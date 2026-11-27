@@ -5,6 +5,7 @@ import { ACUITY_EVENTS_HREF } from "@/lib/constants";
 import GlassCard from "@/components/ui/GlassCard";
 import Reveal from "@/components/motion/Reveal";
 import ButtonPill from "@/components/ui/ButtonPill";
+import { formatListedEvent } from "@/lib/eventListing";
 import EventsGrid from "@/components/EventsGrid";
 
 // Force dynamic rendering - don't pre-render at build time
@@ -87,19 +88,8 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
     } : undefined
   }));
 
-  // Format date for display in Central Time
-  function formatEventDate(isoDate: string): string {
-    const date = new Date(isoDate);
-    return date.toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: 'America/Chicago',
-      timeZoneName: 'short'
-    });
-  }
+  const now = new Date();
+  const listedEvents = pageEvents.map(event => formatListedEvent(event, now));
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
@@ -162,7 +152,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
 
         {/* Events Grid with Filters */}
         {!error && events && events.length > 0 && (
-          <EventsGrid events={pageEvents} totalEvents={matchingEvents.length} cityOptions={cityOptions} categoryOptions={categoryOptions} selectedCity={selectedCity} selectedCategory={selectedCategory} currentPage={currentPage} pageSize={pageSize} />
+          <EventsGrid events={listedEvents} totalEvents={matchingEvents.length} cityOptions={cityOptions} categoryOptions={categoryOptions} selectedCity={selectedCity} selectedCategory={selectedCategory} currentPage={currentPage} pageSize={pageSize} />
         )}
 
         {/* Call to Action */}
