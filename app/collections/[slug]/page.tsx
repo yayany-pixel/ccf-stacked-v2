@@ -189,6 +189,13 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                 return (
                   <GlassCard key={event.id} className="p-5 flex flex-col justify-between">
                     <div>
+                      {event.imageUrl && (
+                        <div className="relative mb-4 aspect-video overflow-hidden rounded-lg">
+                          <Image src={event.imageUrl} alt={event.title} fill
+                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                            className="object-cover" />
+                        </div>
+                      )}
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-amber-300">
                           📍 {event.city}

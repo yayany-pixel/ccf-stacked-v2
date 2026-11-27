@@ -2,7 +2,6 @@
 import { getCatalog, getPublicClassSchedule } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { eventBookingUrl } from "@/lib/booking";
-import { getClassPhoto } from "@/lib/classPhotos";
 import { fromZonedTime } from "date-fns-tz";
 
 export type NormalizedEvent = {
@@ -109,7 +108,7 @@ export async function getAllEvents(daysAhead = 60): Promise<NormalizedEvent[]> {
       city, timeZone: tz, venueName: studio ? `Color Cocktail Factory — ${city}` : "Live online workshop",
       streetAddress: studio?.streetAddress ?? "", addressLocality: studio?.addressLocality ?? "",
       addressRegion: studio?.addressRegion ?? "", postalCode: studio?.postalCode ?? "", addressCountry: studio?.addressCountry ?? "",
-      imageUrl: getClassPhoto(item.id)?.path ?? null, price: item.pricing.price,
+      imageUrl: item.imageUrl || null, price: item.pricing.price,
       ticketUnit, formattedPrice, currency: "USD",
       bookingUrl: eventBookingUrl(item.id, slot.time, slot.calendarID),
       category: eventCategory(title), status: "scheduled", lastUpdated: now.toISOString(),

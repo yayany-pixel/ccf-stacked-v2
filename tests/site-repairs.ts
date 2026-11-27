@@ -8,8 +8,9 @@ async function main() {
   process.env.ACUITY_USER_ID = "test";
   process.env.ACUITY_API_KEY = "test";
   const future = new Date(Date.now() + 86400000).toISOString();
+  const calendarPhoto = "https://cdn-s.acuityscheduling.com/appointmentType-thumb-1.jpeg?123";
   const types = [
-    { id: 1, name: "Eugene Date Night On The Wheel", active: true, category: "Eugene Classes", description: "Located at 1162 Lorella Ave Eugene OR 97401", price: "50", duration: 90 },
+    { id: 1, name: "Eugene Date Night On The Wheel", active: true, category: "Eugene Classes", description: "Located at 1162 Lorella Ave Eugene OR 97401", price: "50", duration: 90, image: calendarPhoto },
     { id: 2, name: "Make a Clay Cauldron — Live Online", active: true, category: "Online Class Series", description: "Hand-build a decorative cauldron. No wheel needed.", price: "29" },
     { id: 3, name: "Alex’s Garden Of Life Party", active: true, category: "Chicago Classes" },
     { id: 4, name: "Private Event Pottery", active: true, category: "Chicago Classes" },
@@ -33,6 +34,7 @@ async function main() {
   assert.equal(calls, 2, "all events require only catalog and schedule requests");
   assert.equal(events.length, 2, "private, inactive, sold-out, and duplicate sessions stay out of the feed");
   const eugene = events.find(event => event.city === "Eugene")!;
+  assert.equal(eugene.imageUrl, calendarPhoto);
   assert.equal(eugene.streetAddress, "3295 Cross Street");
   assert.equal(eugene.postalCode, "97402");
   assert.doesNotMatch(eugene.description, /Lorella|97401/);
@@ -43,6 +45,7 @@ async function main() {
   assert.equal(decodeURIComponent(url.pathname.split("/datetime/")[1]), future);
   assert.ok(url.pathname.includes("/appointment/1/calendar/13582962/"));
   const online = events.find(event => event.city === "Virtual")!;
+  assert.equal(online.imageUrl, null);
   assert.equal(online.streetAddress, "");
   assert.equal(online.category, "Handbuilding");
   assert.equal(eventLocationSchema(online)["@type"], "VirtualLocation");

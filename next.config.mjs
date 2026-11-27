@@ -18,6 +18,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'cdn-s.acuityscheduling.com',
+        pathname: '/appointmentType-*',
+      },
+      {
+        protocol: 'https',
         hostname: 'cdn.shopify.com',
         pathname: '/**',
       },
