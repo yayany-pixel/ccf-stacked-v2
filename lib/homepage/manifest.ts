@@ -11,12 +11,22 @@ const VIP_DATE_NIGHT_PHOTO: ApprovedPhoto = {
 };
 
 const GLASS_FUSION_PHOTO: ApprovedPhoto = {
-  filename: "glass-fusion.png",
+  filename: "glass-fusion-artwork-778d7d27225f.webp",
   driveFileId: "acuity-79183146",
-  path: "/images/classes/glass-fusion.png",
-  width: 700,
-  height: 699,
-  alt: "Handmade fused glass artwork",
+  path: "/images/classes/glass-fusion-artwork-778d7d27225f.webp",
+  width: 981,
+  height: 980,
+  alt: "Yellow and green fused glass artwork made in the workshop",
+  focalPosition: "50% 50%",
+};
+
+const DATE_NIGHT_WHEEL_PHOTO: ApprovedPhoto = {
+  filename: "couple-at-the-pottery-wheel-4c62f9bae544.webp",
+  driveFileId: "acuity-79006071",
+  path: "/images/classes/couple-at-the-pottery-wheel-4c62f9bae544.webp",
+  width: 1178,
+  height: 1579,
+  alt: "A couple shaping clay together at a studio pottery wheel",
   focalPosition: "50% 50%",
 };
 
@@ -543,7 +553,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "eligibility": "ready",
     "reviewNote": "Visual review confirmed Chicago Date Night Pottery.webp depicts wheel throwing; the booking mapping was independently verified by appointment ID.",
     "verifiedAt": "2026-10-05",
-    "image": APPROVED_PHOTOS[6]
+    "image": DATE_NIGHT_WHEEL_PHOTO
   },
   {
     "key": "eugene-date-night-wheel",
@@ -1823,10 +1833,10 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "ageRestriction": null,
     "beginnerFriendly": true,
     "byob": null,
-    "eligibility": "needs-photo",
-    "reviewNote": "No suitable activity-specific approved photograph was available in the supplied folder.",
-    "verifiedAt": "2026-10-05",
-    "image": null
+    "eligibility": "ready",
+    "reviewNote": "The wheel photo shows one of the private date night activities.",
+    "verifiedAt": "2026-11-27",
+    "image": DATE_NIGHT_WHEEL_PHOTO
   },
   {
     "key": "chicago-acuity-98139196",

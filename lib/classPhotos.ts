@@ -1,8 +1,29 @@
-import { ACTIVITY_MANIFEST } from "./homepage/manifest";
+import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "./homepage/manifest";
 
-/** Exact booking IDs preserve the reviewed class and city assignments. */
-export function getClassPhoto(appointmentTypeId: string | number) {
-  return ACTIVITY_MANIFEST.find(activity =>
-    String(activity.appointmentTypeId) === String(appointmentTypeId)
-  )?.image ?? null;
+// Full-size studio photos for scheduled classes without a photo in the homepage manifest.
+const calendarPhotos: Readonly<Record<string, string>> = {
+  // Chicago
+  "100075983": APPROVED_PHOTOS[26].path, // Pottery Art Flight includes handbuilding a vase.
+  "100076094": APPROVED_PHOTOS[7].path, // Date Night Bonsai
+  "100467655": "/images/classes/face-mugs-b06ce77706fb.webp",
+  "100738872": "/images/classes/ceramic-horse-planter-f4a57bca384b.webp",
+  "79186489": "/images/classes/ceramic-bunny-cup-041d0763e894.webp",
+  "94782610": "/images/classes/wheel-thrown-plate-set-f3b8a4a2af3f.webp",
+  "94930972": "/images/classes/date-night-handbuilding-89cae91d9ef9.webp",
+  "96474464": "/images/classes/fat-belly-mugs-86275b5e0a68.webp",
+  "97904101": "/images/classes/date-night-clay-chicks-229381378654.webp",
+  "98139196": "/images/classes/wheel-thrown-lidded-jars-079569f94496.webp",
+  "98323116": "/images/classes/pet-in-clay-4d3e9c9a15ba.webp",
+  // Eugene
+  "100467351": "/images/classes/face-mugs-b06ce77706fb.webp",
+  "100739086": "/images/classes/ceramic-horse-planter-f4a57bca384b.webp",
+  "100953364": "/images/classes/baby-plates-workshop-2ad3656b9624.webp",
+  "99397491": "/images/classes/eugene-watercolor-club-74a3306e083a.webp",
+};
+
+/** Keep photo assignments tied to the exact booking ID. */
+export function getClassPhotoUrl(appointmentTypeId: string | number): string | null {
+  const id = String(appointmentTypeId);
+  const activity = ACTIVITY_MANIFEST.find(item => String(item.appointmentTypeId) === id);
+  return activity?.image?.path ?? calendarPhotos[id] ?? null;
 }
