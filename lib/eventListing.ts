@@ -3,6 +3,13 @@ import { toZonedTime } from "date-fns-tz";
 import type { NormalizedEvent } from "@/lib/eventsAPI";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 
+export const EVENT_PAGE_SIZE = 48;
+
+export function filterListedEvents(events: NormalizedEvent[], city: string, category: string) {
+  return events.filter(event =>
+    (city === "all" || event.city === city) && (category === "all" || event.category === category));
+}
+
 export type ListedEvent = NormalizedEvent & {
   dateGroup: string;
   timelineDate: string;

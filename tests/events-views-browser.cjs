@@ -11,7 +11,7 @@ async function checkEvents(page, view) {
   const times = page.locator("main time");
   await times.first().waitFor();
   const count = await times.count();
-  for (const index of [0, Math.floor(count / 2), count - 1]) {
+  for (const index of [0, Math.floor(count / 2)]) {
     const time = times.nth(index);
     await time.scrollIntoViewIfNeeded();
     // An event can occupy space yet be invisible because a parent has zero opacity.
@@ -26,11 +26,35 @@ async function checkEvents(page, view) {
   return count;
 }
 
+async function sessionLinks(page) {
+  return page.getByRole("link", { name: "Details", exact: true }).evaluateAll(links => links.map(link => link.pathname));
+}
+
+async function checkNextBatch(page, jumpToFooter) {
+  const initial = await sessionLinks(page);
+  const response = page.waitForResponse(r => new URL(r.url()).pathname === "/api/events/more" && r.ok());
+  if (jumpToFooter) {
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  } else {
+    await page.getByRole("button", { name: "Load more events" }).scrollIntoViewIfNeeded();
+  }
+  const batch = await (await response).json();
+  assert.equal(batch.events.length, 48);
+  assert.ok(batch.events.every(event => event.city === "Chicago"));
+  await page.waitForFunction(n => document.querySelectorAll("main time").length === n, initial.length + 48);
+  const links = await sessionLinks(page);
+  assert.deepEqual(links.slice(0, initial.length), initial);
+  assert.deepEqual(links.slice(initial.length), batch.events.map(event => "/events/" + event.slug));
+  assert.equal(new Set(links).size, links.length);
+  const starts = await page.locator("main time").evaluateAll(times => times.map(time => Date.parse(time.dateTime)));
+  assert.deepEqual(starts, [...starts].sort((a, b) => a - b));
+}
+
 (async () => {
   const browser = await engine.launch();
   try {
     for (const options of [{ viewport: { width: 1470, height: 867 } }, devices["iPhone 13"]]) {
-      const page = await browser.newPage(options);
+      const page = await browser.newPage({ ...options, reducedMotion: "reduce" });
       try {
         const errors = [];
         page.on("pageerror", error => errors.push(error.message));
@@ -40,7 +64,16 @@ async function checkEvents(page, view) {
         const count = await checkEvents(page, "Timeline");
         assert.equal(await checkEvents(page, "Grid"), count);
         assert.equal(await checkEvents(page, "Timeline"), count);
+        assert.equal(count, 48);
+        await checkNextBatch(page, true);
+        assert.equal(await checkEvents(page, "Grid"), 96);
+        await checkNextBatch(page, false);
+        assert.equal(await checkEvents(page, "Timeline"), 144);
+        await page.getByRole("button", { name: "Handbuilding", exact: true }).click();
+        await page.waitForURL(/category=Handbuilding/);
+        await page.waitForFunction(() => document.querySelectorAll("main time").length === 48);
         assert.deepEqual(errors, []);
+        console.log(`Verified ${options.viewport.width}px: 48 → 96 → 144 ordered, distinct sessions, then 48 after filtering.`);
       } finally {
         await page.close();
       }

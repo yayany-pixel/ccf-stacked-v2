@@ -114,7 +114,7 @@ export async function getAllEvents(daysAhead = 60): Promise<NormalizedEvent[]> {
       category: eventCategory(title), status: "scheduled", lastUpdated: now.toISOString(),
     });
   }
-  return [...events.values()].sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
+  return [...events.values()].sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate) || a.id.localeCompare(b.id, "en"));
 }
 
 export async function getEventBySlug(slug: string): Promise<NormalizedEvent | null> {

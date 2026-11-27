@@ -5,7 +5,7 @@ import { ACUITY_EVENTS_HREF } from "@/lib/constants";
 import GlassCard from "@/components/ui/GlassCard";
 import Reveal from "@/components/motion/Reveal";
 import ButtonPill from "@/components/ui/ButtonPill";
-import { formatListedEvent } from "@/lib/eventListing";
+import { EVENT_PAGE_SIZE, filterListedEvents, formatListedEvent } from "@/lib/eventListing";
 import EventsGrid from "@/components/EventsGrid";
 
 // Force dynamic rendering - don't pre-render at build time
@@ -52,10 +52,8 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
   const categoryOptions = Array.from(new Set((events ?? []).map(event => event.category))).sort();
   const selectedCity = cityOptions.find(city => city === searchParams.city) ?? "all";
   const selectedCategory = categoryOptions.find(category => category === searchParams.category) ?? "all";
-  const matchingEvents = (events ?? []).filter(event =>
-    (selectedCity === "all" || event.city === selectedCity) &&
-    (selectedCategory === "all" || event.category === selectedCategory));
-  const pageSize = 48;
+  const matchingEvents = filterListedEvents(events ?? [], selectedCity, selectedCategory);
+  const pageSize = EVENT_PAGE_SIZE;
   const pageCount = Math.max(1, Math.ceil(matchingEvents.length / pageSize));
   const requestedPage = Number.parseInt(searchParams.page ?? "1", 10) || 1;
   const currentPage = Math.min(pageCount, Math.max(1, requestedPage));

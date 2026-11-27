@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import NextImage from "next/image";
 import { classImageLoader } from "@/lib/classImageLoader";
 import GlassCard from "@/components/ui/GlassCard";
@@ -20,10 +20,73 @@ interface EventsGridProps {
   pageSize: number;
 }
 
-export default function EventsGrid({ events, totalEvents, cityOptions, categoryOptions, selectedCity, selectedCategory, currentPage, pageSize }: EventsGridProps) {
+type ViewMode = "grid" | "timeline";
+
+export default function EventsGrid(props: EventsGridProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>("timeline");
+  return <EventResults key={JSON.stringify([props.selectedCity, props.selectedCategory, props.currentPage])}
+    {...props} viewMode={viewMode} setViewMode={setViewMode} />;
+}
+
+function EventResults({ events: initialEvents, totalEvents, cityOptions, categoryOptions, selectedCity,
+  selectedCategory, currentPage, pageSize, viewMode, setViewMode }: EventsGridProps & {
+    viewMode: ViewMode; setViewMode: (mode: ViewMode) => void;
+  }) {
   const query = useSearchParams();
   const router = useRouter();
-  const [viewMode, setViewMode] = useState<"grid" | "timeline">("timeline");
+  const [events, setEvents] = useState(initialEvents);
+  const [total, setTotal] = useState(totalEvents);
+  const [hasMore, setHasMore] = useState(currentPage * pageSize < totalEvents);
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const boundary = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const last = events[events.length - 1];
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  const loadMore = useCallback(async () => {
+    if (!last || !hasMore || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setStatus("loading");
+    try {
+      const params = new URLSearchParams({ city: selectedCity, category: selectedCategory, after: last.startDate, id: last.id });
+      const response = await fetch(`/api/events/more?${params}`, { signal: controller.signal });
+      if (!response.ok) throw new Error("Could not load events");
+      const batch: { events: ListedEvent[]; hasMore: boolean; total: number } = await response.json();
+      if (controller.signal.aborted) return;
+      setEvents(previous => {
+        const seen = new Set(previous.map(event => event.id));
+        const added = batch.events.filter(event => !seen.has(event.id));
+        return [...previous, ...added];
+      });
+      setTotal(batch.total);
+      setHasMore(batch.hasMore);
+      setStatus("idle");
+    } catch {
+      if (!controller.signal.aborted) setStatus("error");
+    } finally {
+      request.current = null;
+    }
+  }, [last, hasMore, selectedCity, selectedCategory]);
+
+  useEffect(() => {
+    if (!hasMore || status !== "idle") return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      if (boundary.current && boundary.current.getBoundingClientRect().top <= window.innerHeight + 160) void loadMore();
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [hasMore, loadMore, status]);
   const cities = ["all", ...cityOptions];
   const categories = ["all", ...categoryOptions];
   const updateFilter = (key: string, value: string) => {
@@ -50,7 +113,7 @@ export default function EventsGrid({ events, totalEvents, cityOptions, categoryO
         {/* View Toggle */}
         <div className="flex items-center justify-between flex-wrap gap-4">
           <p className="text-sm text-primary/60">
-            Showing {totalEvents ? (currentPage - 1) * pageSize + 1 : 0}–{(currentPage - 1) * pageSize + events.length} of {totalEvents} matching events
+            Showing {total ? (currentPage - 1) * pageSize + 1 : 0}–{(currentPage - 1) * pageSize + events.length} of {Math.max(total, (currentPage - 1) * pageSize + events.length)} matching events
           </p>
           <div className="flex gap-2">
             <button
@@ -332,13 +395,17 @@ export default function EventsGrid({ events, totalEvents, cityOptions, categoryO
         </div>
       )}
 
-      {totalEvents > pageSize && (
-        <nav aria-label="Event pages" className="mt-8 flex items-center justify-center gap-4">
-          <button disabled={currentPage === 1} onClick={() => updateFilter("page", String(currentPage - 1))} className="rounded-full border border-purple-300/40 px-5 py-3 font-semibold disabled:opacity-30">Previous</button>
-          <span className="text-sm text-primary/70">Page {currentPage} of {Math.ceil(totalEvents / pageSize)}</span>
-          <button disabled={currentPage * pageSize >= totalEvents} onClick={() => updateFilter("page", String(currentPage + 1))} className="rounded-full border border-purple-300/40 bg-btn/20 px-5 py-3 font-semibold disabled:opacity-30">Next Dates</button>
-        </nav>
-      )}
+      <div ref={boundary} className="mt-8 flex items-center justify-center gap-4">
+        {currentPage > 1 && <button onClick={() => updateFilter("page", String(currentPage - 1))}
+          className="rounded-full border border-purple-300/40 px-5 py-3 font-semibold">Previous</button>}
+        {hasMore && <button onClick={loadMore} disabled={status === "loading"}
+          className="rounded-full border border-purple-300/40 bg-btn/20 px-5 py-3 font-semibold">
+          {status === "loading" ? "Loading events…" : status === "error" ? "Retry loading events" : "Load more events"}
+        </button>}
+        <span role="status" className={status === "error" ? "text-sm" : "sr-only"}>
+          {status === "error" ? "More events could not be loaded." : `${events.length} events shown.`}
+        </span>
+      </div>
 
       {/* Empty Filtered State */}
       {events.length === 0 && (
