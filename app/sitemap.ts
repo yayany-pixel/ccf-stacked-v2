@@ -4,6 +4,10 @@ import { getAllActivitySlugs } from "@/lib/activities";
 import { blogPosts, getPostUpdatedAt } from "@/lib/blogPosts";
 import { getAllAuthors } from "@/lib/authors";
 import { COLLECTIONS } from "@/lib/collections";
+import { catalogConfigured } from "@/lib/askccf/catalog";
+import { getAllEvents } from "@/lib/eventsAPI";
+
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://colorcocktailfactory.com";
@@ -53,9 +57,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   ];
 
-  // Individual event session pages are intentionally excluded: they are
-  // date-stamped, short-lived URLs that churn constantly. The /events index
-  // (crawled daily) links to all current sessions.
+  // Publish the same rolling window and canonical slugs as the public calendar.
+  const sessionPages: MetadataRoute.Sitemap = [];
+  if (catalogConfigured()) {
+    try {
+      const events = await getAllEvents();
+      const slugs = new Set(events.filter(event => event.city !== "Virtual").map(event => event.slug));
+      for (const slug of slugs) sessionPages.push({ url: `${base}/events/${slug}` });
+    } catch (error) {
+      // Keep the site's permanent pages discoverable during a booking service outage.
+      console.error("Event schedule unavailable for sitemap", error);
+    }
+  }
 
   // Activities index - high priority
   const activitiesIndex: MetadataRoute.Sitemap = [
@@ -163,6 +176,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...giftCards,
     ...privateEvents,
     ...eventsPage,
+    ...sessionPages,
     ...collectionsIndex,
     ...collectionPages,
     ...activitiesIndex,

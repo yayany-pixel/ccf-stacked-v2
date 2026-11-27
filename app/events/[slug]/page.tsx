@@ -63,7 +63,7 @@ function generateEventSchema(event: NormalizedEvent) {
     "eventStatus": event.status === 'scheduled' ? "https://schema.org/EventScheduled" : "https://schema.org/EventCancelled",
     "eventAttendanceMode": event.city === "Virtual" ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
     "location": eventLocationSchema(event),
-    "image": event.imageUrl || "https://colorcocktailfactory.com/apple-touch-icon.png",
+    "image": event.imageUrl ? new URL(event.imageUrl, "https://colorcocktailfactory.com").href : undefined,
     "organizer": {
       "@type": "Organization",
       "name": "Color Cocktail Factory",
@@ -74,8 +74,7 @@ function generateEventSchema(event: NormalizedEvent) {
       "url": event.bookingUrl,
       "price": event.price,
       "priceCurrency": event.currency,
-      "availability": "https://schema.org/InStock",
-      "validFrom": new Date().toISOString()
+      "availability": "https://schema.org/InStock"
     } : {
       "@type": "Offer",
       "url": event.bookingUrl,
