@@ -433,7 +433,7 @@ export type ManualAcuityProductSpec = {
   requiredPurchaseLinkPattern: string;
 };
 
-export const POTTERY_FINISHING_DISCLOSURE = `Firing and glazing are optional and not included in the workshop or gift certificate price. Guests may take unfired air-dry clay (greenware) home the same day for decorative use at no extra cost, or leave pieces for kiln finishing: $${PRICING.finishing.bisque}/piece bisque firing, $${PRICING.finishing.glazeSolid}/piece regular solid-color glaze, $${PRICING.finishing.glazeSpecialty}/piece specialty glaze, or $${PRICING.finishing.glazeGold}/piece gold glaze when available (or select Acuity's optional "Finish My Piece: Glaze + Kiln Firing" checkout add-on at $25 for 1 piece / $50 for 2 pieces). Whether in-studio bisque firing and glazing fees apply separately or by selected finish tier is confirmed at the studio when choosing finishes. Finished pieces are ready for pickup in approximately 3 weeks.`;
+export const POTTERY_FINISHING_DISCLOSURE = `Firing and glazing are optional and not included in the workshop or gift certificate price. Guests may take unfired air-dry clay (greenware) home the same day for decorative use at no extra cost, or leave pieces for kiln finishing: $${PRICING.finishing.bisque}/piece bisque firing, $${PRICING.finishing.glazeSolid}/piece regular solid-color glaze, $${PRICING.finishing.glazeSpecialty}/piece specialty glaze, or $${PRICING.finishing.glazeGold}/piece gold glaze when available. Whether in-studio bisque firing and glazing fees apply separately or by selected finish tier is confirmed at the studio when choosing finishes. Finished pieces are ready for pickup in approximately 3 weeks.`;
 
 export const MANUAL_ACUITY_SETUP_SPECS: ReadonlyArray<ManualAcuityProductSpec> = [
   {
@@ -1139,7 +1139,7 @@ export function resolveGiftExperiences(
             "Note: Acuity checkout supports fixed denominations ($50–$250) rather than custom arbitrary dollar entries",
           ],
           finishingDisclosure:
-            "For glass, mosaic, bonsai, terrarium, candle, and soap workshops, all take-home materials are included in the class price. For pottery workshops, kiln firing and glazing are optional and paid separately ($10 bisque, $20 solid glaze, $35 specialty glaze, $50 gold glaze per piece in studio, or $35/piece via Acuity checkout add-on).",
+            "For glass, mosaic, bonsai, terrarium, candle, and soap workshops, all take-home materials are included in the class price. For pottery workshops, kiln firing and glazing are optional and paid separately ($10 bisque, $20 solid glaze, $35 specialty glaze, $50 gold glaze per piece in studio).",
           bookingModelNote:
             "Verified active in Acuity: Product IDs 2119866 ($50), 2119869 ($100), 2119870 ($150), 2119872 ($200), and 2119873 ($250).",
           status:
@@ -1354,7 +1354,7 @@ export const GIFT_FAQS: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "Which studio and classes are covered?",
-    a: "Studio eligibility is strictly separated between Chicago (1142 W. 18th Street, Pilsen) and Eugene (3295 Cross Street, Eugene, OR). Our currently active $50–$250 Acuity Gift Cards (IDs 2119866–2119873) are configured and verified for 19 Chicago studio workshops (including Date Night on the Pottery Wheel, Wheel Throwing for Beginners, Ceramic Mug & Bowl, Mosaic Creations, Glass Fusion, Hanging Turkish Mosaic Lamp, Wine Glass Painting, Bonsai, Terrarium, Candle Making, and Soap Making). Dedicated experience certificates for Pottery Date Night for Two ($55 Chicago / $50 Eugene), Their First Pottery Class ($45 Chicago / $35 Eugene), and Eugene workshop gift cards require manual product creation in Acuity Admin before checkout is enabled.",
+    a: "Studio eligibility is strictly separated between Chicago (1142 W. 18th Street, Pilsen) and Eugene (3295 Cross Street, Eugene, OR). Our currently active $50–$250 Acuity Gift Cards (IDs 2119866–2119873) are configured and verified for 19 Chicago studio workshops (including Date Night on the Pottery Wheel, Wheel Throwing for Beginners, Ceramic Mug & Bowl, Mosaic Creations, Glass Fusion, Hanging Turkish Mosaic Lamp, Wine Glass Painting, Bonsai, Terrarium, Candle Making, and Soap Making). Choose the city-specific Date Night certificate for one reservation covering both guests. Check the purchase options shown for your studio before buying.",
   },
   {
     q: "Does a dollar-value gift card guarantee a full class, or might there be a balance due?",
@@ -1362,7 +1362,7 @@ export const GIFT_FAQS: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "What is included in a pottery class, and what costs extra?",
-    a: "All pottery workshops include clay, tools, studio aprons, guided artist instruction, and cleanup. Kiln firing and glazing are optional and are not included in the base class or gift certificate price. Guests can take unfired greenware home the same day for decorative use at no cost, or pay for kiln finishing: $10/piece bisque firing, $20/piece solid-color glaze, $35/piece specialty glaze, or $50/piece gold glaze in studio (or select the optional Acuity checkout add-on 'Finish My Piece: Glaze + Kiln Firing' at $25 for 1 piece / $50 for 2 pieces). Fired pieces are typically ready for pickup in about three weeks.",
+    a: "All pottery workshops include clay, tools, studio aprons, guided artist instruction, and cleanup. Kiln firing and glazing are optional and are not included in the base class or gift certificate price. Guests can take unfired greenware home the same day for decorative use at no cost, or pay for kiln finishing: $10/piece bisque firing, $20/piece solid-color glaze, $35/piece specialty glaze, or $50/piece gold glaze in studio. Fired pieces are typically ready for pickup in about three weeks.",
   },
   {
     q: "Does Pottery Date Night cover one guest or two?",
