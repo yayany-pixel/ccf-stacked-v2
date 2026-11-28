@@ -55,7 +55,7 @@ export default function GiftCardsStorefront({
   // Printable keepsake gift card state
   const [recipientName, setRecipientName] = useState("");
   const [senderName, setSenderName] = useState("");
-  const [certificateGiftLabel, setCertificateGiftLabel] = useState(
+  const [chosenCertificateLabel, setCertificateGiftLabel] = useState(
     "Pottery Date Night for Two",
   );
   const [personalMessage, setPersonalMessage] = useState(
@@ -156,6 +156,9 @@ export default function GiftCardsStorefront({
   );
   const dollarOffering = dollarCard.offerings[city];
   const denominations = dollarOffering.denominations ?? [];
+  const certificateGiftLabel = city === "eugene" && chosenCertificateLabel.startsWith("$")
+    ? "Pottery Date Night for Two"
+    : chosenCertificateLabel;
   const activeDenomination =
     denominations.find((d) => d.amount === selectedAmount) ??
     denominations[1] ??
@@ -272,7 +275,7 @@ export default function GiftCardsStorefront({
                 }
                 className="inline-flex items-center justify-center rounded-full border border-white/25 bg-surface-secondary px-6 py-4 text-sm font-semibold text-primary transition hover:bg-white/15"
               >
-                Flexible Dollar Gift Cards ($50–$250) →
+                {city === "chicago" ? "Flexible Dollar Gift Cards ($50–$250) →" : "Eugene gift card availability →"}
               </a>
             </div>
           </div>
@@ -343,21 +346,13 @@ export default function GiftCardsStorefront({
                 </div>
                 {city === "chicago" ? (
                   <p className="mt-1 text-primary/75">
-                    <strong className="text-emerald-300">
-                      ✓ Live Acuity Gift Certificates Verified:
-                    </strong>{" "}
-                    $50–$250 Chicago Gift Cards are active and redeemable across
-                    19 Chicago workshops. Dedicated $55 Date Night &amp; $45
-                    Beginner Wheel single-class certificates are documented
-                    below for manual Acuity Admin setup.
+                    Chicago gift cards provide credit toward eligible Chicago workshops.
+                    A wheel date-night reservation covers two guests.
                   </p>
                 ) : (
                   <p className="mt-1 text-amber-200/95">
-                    <strong>⚠️ Eugene Acuity Setup Status:</strong> Existing
-                    Acuity gift certificates (#2119866–#2119873) are currently
-                    linked only to Chicago appointment types. Eugene purchase
-                    buttons are disabled until Eugene appointment types are
-                    enabled in Acuity Admin.
+                    Choose the Eugene Date Night certificate for a couple sharing one wheel.
+                    Flexible dollar cards on this page are for Chicago workshops.
                   </p>
                 )}
               </div>
@@ -843,7 +838,7 @@ export default function GiftCardsStorefront({
                             {denom.formattedPrice}
                           </span>
                           <span className="mt-1 text-[11px] text-primary/65">
-                            ID #{denom.productId}
+                            {denom.amount === 50 || denom.amount === 100 ? "Featured amount" : "Studio credit"}
                           </span>
                         </button>
                       );
@@ -1126,17 +1121,7 @@ export default function GiftCardsStorefront({
               ${PRICING.finishing.glazeSpecialty} specialty glaze
             </strong>
             , or <strong>${PRICING.finishing.glazeGold} gold glaze</strong>{" "}
-            (when available), while Acuity checkout also offers an optional
-            combined add-on,{" "}
-            <em>“Finish My Piece: Glaze + Kiln Firing”</em>, at{" "}
-            <strong>$25 for 1 piece</strong> (ID #6000237) or{" "}
-            <strong>$50 for 2 pieces</strong> (ID #7380494). Because piece
-            counts and glaze tiers vary by guest and studio staff confirm
-            in-studio finishing selections at the end of class, we do not sell
-            an unverified “unlimited finishing” package. Buyers who want to help
-            cover kiln glazing for a Chicago recipient can choose a{" "}
-            <strong>$100 or $150 Gift Card</strong> so the extra studio balance
-            stays on the recipient’s certificate code.
+            (when available). Check the class booking page for the current price of any optional finishing add-on.
           </p>
         </GlassCard>
       </section>
@@ -1203,21 +1188,11 @@ export default function GiftCardsStorefront({
                     <option value="Their First Pottery Class">
                       Their First Pottery Class (1 Guest · Beginner Wheel)
                     </option>
-                    <option value="$50 Creative Workshop Gift Certificate">
-                      $50 Creative Workshop Gift Certificate
-                    </option>
-                    <option value="$100 Creative Workshop Gift Certificate">
-                      $100 Creative Workshop Gift Certificate
-                    </option>
-                    <option value="$150 Creative Workshop Gift Certificate">
-                      $150 Creative Workshop Gift Certificate
-                    </option>
-                    <option value="$200 Creative Workshop Gift Certificate">
-                      $200 Creative Workshop Gift Certificate
-                    </option>
-                    <option value="$250 Creative Workshop Gift Certificate">
-                      $250 Creative Workshop Gift Certificate
-                    </option>
+                    {dollarOffering.status === "active" && denominations.map((denom) => (
+                      <option key={denom.productId} value={denom.formattedPrice + " Creative Workshop Gift Certificate"}>
+                        {denom.formattedPrice} Creative Workshop Gift Certificate
+                      </option>
+                    ))}
                   </select>
                 </label>
 
@@ -1447,7 +1422,7 @@ export default function GiftCardsStorefront({
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                {MANUAL_ACUITY_SETUP_SPECS.map((spec) => (
+                {MANUAL_ACUITY_SETUP_SPECS.filter((spec) => !experienceCards.some((card) => spec.key === spec.city + "-" + card.id && card.offerings[spec.city].status === "active")).map((spec) => (
                   <div
                     key={spec.key}
                     className="rounded-2xl border border-white/15 bg-background/30 p-5 space-y-2.5"
