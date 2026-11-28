@@ -1,0 +1,29 @@
+.page{background:#f8f4eb;color:#302b26;min-height:100vh}
+.article{max-width:49rem;margin:0 auto;padding:clamp(2rem,6vw,5rem) clamp(1.1rem,4vw,2rem) 5rem;font:1.13rem/1.72 Georgia,serif}
+.article a{color:#813923;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+.article a:hover{text-decoration-thickness:2px}
+.article a:focus-visible{outline:2px solid #813923;outline-offset:3px}
+.article h1,.article h2,.article h3,.deck{font-family:Georgia,serif;color:#382d25;text-wrap:balance}
+.article h1{font-size:clamp(2.75rem,6.5vw,4.9rem);line-height:1.03;letter-spacing:-.055em;margin:1.45rem 0 .65rem;max-width:13em}
+.article h2{font-size:clamp(1.8rem,4.8vw,2.75rem);line-height:1.12;letter-spacing:-.035em;margin:0 0 1rem}
+.article h3{font-size:1.45rem;line-height:1.22;font-weight:bold;margin:1.15rem 0 .5rem}
+.article p{margin:.7rem 0 1rem}
+.article .deck{font-size:clamp(1.35rem,3vw,1.8rem);font-style:italic}
+.article .byline,.back,.nav,.hero figcaption,.footer{font: .92rem/1.55 system-ui,sans-serif}
+.article .byline{margin:1.1rem 0 1.8rem}
+.hero{margin:1.6rem 0}
+.hero img{display:block;width:100%;height:auto;border-radius:5px}
+.hero figcaption{color:#605349;margin-top:.65rem}
+.nav,.footer{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem;border-block:1px solid #cbbbaa;padding:.85rem 0}
+.article>section,.note{margin-top:2.75rem;scroll-margin-top:6rem}
+.case{display:grid;grid-template-columns:clamp(4rem,12vw,7rem) 1fr;gap:1rem;border-top:1px solid #d6c7b9;padding:1.2rem 0 .35rem}
+.case svg{width:100%;height:auto;margin-top:.16rem}
+.case h3{margin-top:0}
+.note{background:#f0e5d4;border-left:3px solid #9a4b34;padding:1.25rem clamp(1rem,3vw,1.8rem)}
+.note h2{font-size:1.65rem}
+.note p:last-child{margin-bottom:0}
+.article ol{list-style:decimal;padding-left:1.6em;margin:.8rem 0}
+.article li{padding-left:.3rem;margin:.8rem 0}
+.article li::marker{color:#813923;font-weight:bold}
+.article .close{margin:2rem 0;font-style:italic}
+@media(max-width:520px){.case{display:block}.case svg{width:5.4rem;margin:0 0 .35rem}.article{font-size:1.06rem}}

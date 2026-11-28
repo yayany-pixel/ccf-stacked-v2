@@ -83,6 +83,25 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "why-pottery-cracks-while-drying",
+    title: "Why did my pottery crack while drying?",
+    seoTitle: "Why Pottery Cracks While Drying and How to Prevent S-Cracks",
+    description: "Start with where it cracked. Read the clues in a bowl, mug or slab plate, try a two-bowl drying experiment, and learn when and how to reclaim unfired clay.",
+    authorSlug: FOUNDER_AUTHOR_SLUG,
+    author: "Yahya Moosavi",
+    publishedAt: "2026-11-27",
+    updatedAt: "2026-11-27",
+    date: "2026-11-27",
+    category: "Pottery Techniques",
+    readTime: "5 min read",
+    image: "/images/blog/pottery-drying/bowl-study.jpg",
+    imageAlt: "Two ink sketches of a clay bowl: a crack in the floor and a cutaway showing the thickness of the base.",
+    keywords: ["why pottery cracks while drying", "S-cracks in pottery", "drying handbuilt pottery", "reclaiming unfired clay"],
+    city: null,
+    relatedActivitySlugs: ["beginner-wheel", "handbuilding"],
+    relatedPostSlugs: ["pottery-101-beginners-guide"],
+  },
+  {
     slug: "halloween-pottery-clay-fortune-telling",
     title: "On Halloween, Choosing Clay Meant You Were Going to Die",
     seoTitle: "Halloween & Pottery: Clay’s Surprisingly Dark Backstory",
