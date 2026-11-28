@@ -811,10 +811,10 @@ export const sections: SectionConfig[] = [
     badge: "GIFT · GLOW · GO",
     heroTitle: "Gift Cards",
     heroDescription:
-      "Holiday mode: activated. Gift cards work for pottery, mosaics, Turkish lamps, glass fusion, bonsai, terrariums, candle making, watercolor, painting nights — the whole creative universe.",
+      "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene.",
     primaryCta: { label: "Buy gift cards", kind: "custom", href: giftCardUrl },
     secondaryCta: { label: "Share link", kind: "custom", href: giftCardUrl },
-    tags: ["Instant delivery", "Works for any class", "Perfect for couples", "Great for any occasion"],
+    tags: ["Instant delivery", "Studio-specific gifts", "Perfect for couples", "Great for any occasion"],
     valueCards: [
       { label: "STYLE", title: "The easiest win", body: "Looks thoughtful. Requires zero guessing." },
       { label: "RESULT", title: "They choose the vibe", body: "Pottery, mosaics, lamps, glass, bonsai, painting'¦" },
@@ -822,10 +822,10 @@ export const sections: SectionConfig[] = [
     ],
     booking: { customUrl: giftCardUrl },
     faqs: [
-      { q: "Do gift cards work for any class?", a: "Yes — use them toward any public class or workshop booking." },
+      { q: "Do gift cards work for any class?", a: "Flexible dollar cards apply to eligible Chicago workshops. Experience gifts cover the class and studio named on the certificate." },
       { q: "Do they expire?", a: "Generally no. If you ever need help applying one, we'll fix it fast." },
       { q: "Can I send it to someone?", a: "Yep. Buy it, then share the link or forward the confirmation." },
-      { q: "Can it cover two people?", a: "Absolutely — especially great for Date Night classes." },
+      { q: "Can it cover two people?", a: "One Wheel Date Night for Two certificate covers one reservation for both guests. Choose the recipient’s studio when buying." },
       { q: "What if I buy the wrong amount?", a: "No stress. We can help you combine or apply balances." }
     ],
     relatedSlugs: ["private-parties", "beginner-wheel", "mosaic"]
