@@ -5257,8 +5257,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "title": "Gift Cards",
     "navLabel": "Gift Cards",
     "heroTitle": "Gift Cards",
-    "heroDescription": "Holiday mode: activated. Gift cards work for pottery, mosaics, Turkish lamps, glass fusion, bonsai, terrariums, candle making, watercolor, painting nights — the whole creative universe.",
-    "shortDescription": "Holiday mode: activated. Gift cards work for pottery, mosaics, Turkish lamps, glass fusion, bonsai, terrariums, candle making, watercolor, painting nights — the whole creative universe.",
+    "heroDescription": "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene.",
+    "shortDescription": "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene.",
     "category": "special",
     "categoryLabel": "Special Events",
     "categoryIcon": "🎉",
@@ -5283,7 +5283,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "theExperience": [
       {
         "title": "Creative Experience",
-        "body": "Holiday mode: activated. Gift cards work for pottery, mosaics, Turkish lamps, glass fusion, bonsai, terrariums, candle making, watercolor, painting nights — the whole creative universe."
+        "body": "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene."
       }
     ],
     "included": [
@@ -5299,7 +5299,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "faqs": [
       {
         "q": "Do gift cards work for any class?",
-        "a": "Yes — use them toward any public class or workshop booking."
+        "a": "Flexible dollar cards apply to eligible Chicago workshops. Experience gifts cover the class and studio named on the certificate."
       },
       {
         "q": "Do they expire?",
@@ -5311,7 +5311,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       },
       {
         "q": "Can it cover two people?",
-        "a": "Absolutely — especially great for Date Night classes."
+        "a": "One Wheel Date Night for Two certificate covers one reservation for both guests. Choose the recipient’s studio when buying."
       },
       {
         "q": "What if I buy the wrong amount?",
@@ -5320,7 +5320,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     ],
     "tags": [
       "Instant delivery",
-      "Works for any class",
+      "Studio-specific gifts",
       "Perfect for couples",
       "Great for any occasion"
     ],
