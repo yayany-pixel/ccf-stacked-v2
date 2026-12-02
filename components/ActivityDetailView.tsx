@@ -62,6 +62,8 @@ export default function ActivityDetailView({
       : (availableCities[0] ?? "chicago"),
   );
 
+  const isPilsenMugClass = activity.slug === "mug-and-bowl" && preferredCity === "chicago";
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -166,8 +168,18 @@ export default function ActivityDetailView({
               </h1>
 
               <p className="mt-6 text-lg sm:text-xl leading-relaxed text-primary/90 max-w-2xl">
-                {activity.heroDescription}
+                {isPilsenMugClass
+                  ? "Make a cup for your next coffee. In our Pilsen studio, you’ll shape a mug and a bowl by hand, then add your own handle, texture and details. Beginners are welcome at 1142 W. 18th St."
+                  : activity.heroDescription}
               </p>
+              {isPilsenMugClass && (
+                <p className="mt-3 text-sm leading-relaxed text-primary/90">
+                  Want to try the wheel?{" "}
+                  <Link href="/activities/beginner-wheel?city=chicago" className="font-semibold underline underline-offset-4">
+                    Explore beginner wheel throwing in Pilsen
+                  </Link>
+                </p>
+              )}
 
               {/* Price & Coverage Highlight */}
               <div className="mt-6 flex flex-wrap items-baseline gap-3">
