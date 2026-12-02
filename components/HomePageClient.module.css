@@ -351,3 +351,6 @@
 .giftCollectionRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
 .giftCollectionLink { font-weight: 700; color: var(--clay); text-decoration: underline; text-underline-offset: 4px; }
 
+
+.popUpLink { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 24px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.popUpLink:hover { border-color: var(--ink); }

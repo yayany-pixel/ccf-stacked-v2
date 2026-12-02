@@ -111,6 +111,9 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
               Discover our upcoming pottery, glass, painting, and creative workshops in Chicago, Eugene, and online.
               All skill levels welcome!
             </p>
+            {(selectedCity === "all" || selectedCity === "Chicago") && (
+              <Link href="/chicago/pop-ups" className="mt-4 inline-block underline underline-offset-4">Explore Chicagoland café &amp; bar pop-ups</Link>
+            )}
           </div>
         </Reveal>
 

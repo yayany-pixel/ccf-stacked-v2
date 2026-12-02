@@ -1,0 +1,22 @@
+.page { background: #fbf7ef; color: #302d26; font-family: inherit; }
+.inner { max-width: 72rem; padding: clamp(1.25rem,4vw,3.5rem); margin: auto; }
+.back { text-decoration: underline; text-underline-offset: .22em; }
+.inner header { padding: 2rem 0; }
+.inner h1, .inner h2 { font-family: Georgia, serif; line-height: 1.06; font-weight: normal; }
+.inner h1 { font-size: clamp(2.8rem,6vw,5rem); }
+.inner h2 { font-size: clamp(2rem,4vw,3.3rem); }
+.inner p { line-height: 1.6; margin: .85rem 0; }
+.feature { display: grid; grid-template-columns: 1fr 1fr; background: #e8ddca; border-radius: 1.2rem; overflow: hidden; }
+.photo { min-height: 18rem; background: url('/images/classes/cup-creations-763410615494.jpeg') center / cover; }
+.story { padding: clamp(1.5rem,4vw,3rem); }
+.button { display: inline-flex; justify-content: center; align-items: center; background: #344b3e; color: white; font-weight: 600; border-radius: 1.6rem; padding: .7rem 1.25rem; min-height: 44px; margin-top: .5rem; }
+.button:hover { background: #223629; }
+.button:disabled { opacity: .65; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin: 3rem 0; }
+.columns section { scroll-margin-top: 6rem; }
+.columns h2 { font-size: 2rem; }
+.form { display: grid; gap: .8rem; }
+.form label:not([hidden]) { display: grid; gap: .3rem; }
+.form input:not([type=hidden]) { width: 100%; border: 1px solid #837c70; background: white; color: #302d26; border-radius: .4rem; min-height: 44px; padding: .5rem .7rem; font-size: 1rem; }
+.form button { justify-self: start; }
+@media(max-width: 640px) { .feature, .columns { grid-template-columns: 1fr; } .photo { min-height: 13rem; } }
