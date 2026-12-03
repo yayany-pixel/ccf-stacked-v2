@@ -48,6 +48,7 @@
 }
 
 html, body { height: 100%; }
+body:has(main.gift-certificates) > footer { display: none; }
 body:has(.studio-home) > footer { background: #34372d; background-image: none; }
 body:has(.studio-home) > footer .sparkle-noise { display: none; }
 @media (max-width: 679px) {

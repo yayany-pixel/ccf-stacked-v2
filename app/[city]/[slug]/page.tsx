@@ -77,8 +77,10 @@ export default async function DetailPage({ params, searchParams }: {
       if (typeof values === "string") query.set(key, values);
       else if (values) values.forEach((value) => query.append(key, value));
     }
-    query.set("city", city.param);
-    redirect("/gift-cards?" + query.toString());
+    query.delete("city");
+    query.delete("location");
+    const search = query.toString();
+    redirect(search ? "/gift-cards?" + search : "/gift-cards");
   }
 
   const booking = buildBookingLink(city, section);
