@@ -599,6 +599,6 @@ export async function getChicagoPaintingMonth(month: string) {
     if (!c || Number(slot.calendarID) !== 12216179 || !(slot.slotsAvailable > 0) || !(Date.parse(slot.time) > Date.now())) return [];
     const url = new URL(c.bookingUrl);
     url.searchParams.set("datetime", slot.time);
-    return [{ title: c.title, time: slot.time, url: url.toString() }];
+    return [{ title: c.title, time: slot.time, url: url.toString(), imageUrl: c.imageUrl }];
   }).sort((a,b) => Date.parse(a.time) - Date.parse(b.time));
 }

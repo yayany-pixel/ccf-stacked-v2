@@ -1,3 +1,6 @@
+import type { ActivityDetail } from "./activityRegistry";
+import type { CityParam } from "./config";
+import { SPRING_BLOSSOMS_PHOTO } from "./workshopPhotos";
 import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "./homepage/manifest";
 
 // Full-size studio photos for scheduled classes without a photo in the homepage manifest.
@@ -7,6 +10,7 @@ const calendarPhotos: Readonly<Record<string, string>> = {
   "100076094": APPROVED_PHOTOS[7].path, // Date Night Bonsai
   "100467655": "/images/classes/face-mugs-b06ce77706fb.webp",
   "100738872": "/images/classes/ceramic-horse-planter-f4a57bca384b.webp",
+  "101142705": SPRING_BLOSSOMS_PHOTO.path,
   "79186489": "/images/classes/ceramic-bunny-cup-041d0763e894.webp",
   "94782610": "/images/classes/wheel-thrown-plate-set-f3b8a4a2af3f.webp",
   "94930972": "/images/classes/date-night-handbuilding-89cae91d9ef9.webp",
@@ -26,4 +30,16 @@ export function getClassPhotoUrl(appointmentTypeId: string | number): string | n
   const id = String(appointmentTypeId);
   const activity = ACTIVITY_MANIFEST.find(item => String(item.appointmentTypeId) === id);
   return activity?.image?.path ?? calendarPhotos[id] ?? null;
+}
+
+/** Use a studio-specific photo only for the matching activity and booking ID. */
+export function getActivityPhotoForCity(activity: ActivityDetail, city?: CityParam) {
+  const destination = city && activity.destinations[city];
+  if (!destination) return activity.image;
+  const listing = ACTIVITY_MANIFEST.find(item =>
+    item.city === city &&
+    item.appointmentTypeId === destination.appointmentTypeId &&
+    item.detailUrl === `/activities/${activity.slug}`
+  );
+  return listing?.image ?? activity.image;
 }

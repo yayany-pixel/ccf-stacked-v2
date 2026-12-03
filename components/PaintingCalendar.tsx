@@ -1,8 +1,9 @@
 "use client";
 import SpringBlossomsCard from "./SpringBlossomsCard";
 import { useEffect, useState } from "react";
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 
-type Session = { title: string; time: string; url: string };
+type Session = { title: string; time: string; url: string; imageUrl?: string | null };
 const zone = "America/Chicago";
 const dateLabel = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" });
 const timeLabel = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" });
@@ -39,9 +40,12 @@ export default function PaintingCalendar() {
         <p>Live dates are temporarily unavailable. <a className="underline" href={fallbackUrl}>Check the booking calendar</a></p> :
         !result.rows.length ? <p>No sessions are available this month. Try the next month.</p> :
         <ul className="divide-y divide-border">{result.rows.map(row =>
-          <li key={row.url}><a className="block py-3" href={row.url}>
-            <time className="block text-sm" dateTime={row.time}>{dateLabel.format(new Date(row.time))} · {timeLabel.format(new Date(row.time))}</time>
-            <span className="font-semibold underline">{row.title}</span>
+          <li key={row.url}><a className="flex items-center gap-3 py-3" href={row.url}>
+            {row.imageUrl && <WorkshopCardPhoto photo={{ path: row.imageUrl, alt: row.title }} className="h-16 w-20 shrink-0 rounded-lg" sizes="80px" />}
+            <span>
+              <time className="block text-sm" dateTime={row.time}>{dateLabel.format(new Date(row.time))} · {timeLabel.format(new Date(row.time))}</time>
+              <span className="font-semibold underline">{row.title}</span>
+            </span>
           </a></li>)}</ul>}
     </div>
   </section>;

@@ -1,26 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GiftCardsStorefront from "@/components/GiftCardsStorefront";
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { buildAcuityProductPurchaseUrl, fetchLiveAcuityProducts, VERIFIED_ACUITY_PRODUCTS } from "@/lib/gifts";
 
 const description = "Choose a gift amount. We’ll email a certificate to forward or print. The recipient chooses a workshop and enters their code when booking.";
 
-export const metadata: Metadata = {
-  title: "Workshop Gift Certificates",
-  description,
-  alternates: { canonical: "https://colorcocktailfactory.com/gift-cards" },
-  openGraph: {
-    title: "Workshop Gift Certificates | Color Cocktail Factory",
+export function generateMetadata({ searchParams }: {
+  searchParams?: { gift?: string; city?: string; amount?: string };
+}): Metadata {
+  const city = searchParams?.city === "eugene" ? "eugene" : "chicago";
+  const firstClass = searchParams?.gift === "their-first-pottery-class" ||
+    (!searchParams?.gift && searchParams?.amount === "50");
+  const photo = firstClass ? FIRST_POTTERY_PHOTOS[city] : DATE_NIGHT_PHOTOS[city];
+  return {
+    title: "Workshop Gift Certificates",
     description,
-    url: "https://colorcocktailfactory.com/gift-cards",
-    images: ["/images/classes/approved-07-Go6xn9-08daf172fdf1.webp"],
-  },
-};
+    alternates: { canonical: "https://colorcocktailfactory.com/gift-cards" },
+    openGraph: {
+      title: "Workshop Gift Certificates | Color Cocktail Factory",
+      description,
+      url: "https://colorcocktailfactory.com/gift-cards",
+      images: [{ url: photo.path, alt: photo.alt }],
+    },
+  };
+}
 
 export default async function GiftCardsPage({ searchParams }: {
-  searchParams?: { amount?: string };
+  searchParams?: { amount?: string; city?: string };
 }) {
+  const city = searchParams?.city === "eugene" ? "eugene" : "chicago";
   const products = await fetchLiveAcuityProducts();
   const options = VERIFIED_ACUITY_PRODUCTS.flatMap(({ id }) => {
     const card = products.find((p) => p.id === id && !p.hidden && p.type === "value" && (p.isGiftCertificate || p.kind === "certificate"));
@@ -50,12 +61,16 @@ export default async function GiftCardsPage({ searchParams }: {
           <h2 id="gift-guide" className="font-serif text-2xl font-bold">What your gift can cover</h2>
           <dl className="mt-2 divide-y divide-border border-y border-border">
             {[
-              { amount: 50, example: "A beginner wheel-throwing class for one." },
-              { amount: 100, example: "A pottery date night for two." },
-              { amount: 150, example: "Two pottery date nights for two." },
+              { amount: 50, example: "A beginner wheel-throwing class for one.", photo: FIRST_POTTERY_PHOTOS[city] },
+              { amount: 100, example: "A pottery date night for two.", photo: DATE_NIGHT_PHOTOS[city] },
+              { amount: 150, example: "Two pottery date nights for two.", photo: DATE_NIGHT_PHOTOS[city === "chicago" ? "eugene" : "chicago"] },
             ].filter((row) => options.some((card) => card.amount === row.amount)).map((row) => (
-              <div key={row.amount} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 py-3">
-                <dt className="font-bold">${row.amount}</dt><dd>{row.example}</dd>
+              <div key={row.amount} className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-3 py-3">
+                <dt className="font-bold">${row.amount}</dt>
+                <dd className="flex items-center justify-between gap-3">
+                  {row.example}
+                  <WorkshopCardPhoto photo={row.photo} className="h-16 w-20 shrink-0 rounded-lg" sizes="80px" />
+                </dd>
               </div>
             ))}
           </dl>

@@ -1,5 +1,7 @@
 "use client";
 
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import BrandLogo from "@/components/BrandLogo";
@@ -77,7 +79,9 @@ function ActivityCard({ activity: rawActivity, position, listCity, first }: { ac
   if (!photo) return null;
 
   const cardMeta = getActivityCardMeta(activity);
-  const detailHref = cardMeta.detailUrl;
+  const detailHref = listCity === "eugene" && activity.city === "eugene"
+    ? cardMeta.detailUrl + "?city=eugene"
+    : cardMeta.detailUrl;
 
   return (
     <article ref={ref} onClick={event => {
@@ -450,6 +454,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
           <div className={styles.giftGrid}>
             <article className={styles.giftFeatureCard}>
               <div>
+                <WorkshopCardPhoto photo={DATE_NIGHT_PHOTOS[city]} className="mb-4 aspect-[2/1] rounded-lg" />
                 <div className={styles.giftFeatureMeta}>
                   {city === "chicago" ? "$55 for two · Chicago — Pilsen" : "$50 for two · Eugene, OR"} · Covers 2 Guests (Shared Wheel)
                 </div>
@@ -482,6 +487,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
             </article>
             <article className={styles.giftFeatureCard}>
               <div>
+                <WorkshopCardPhoto photo={FIRST_POTTERY_PHOTOS[city]} className="mb-4 aspect-[2/1] rounded-lg" />
                 <div className={styles.giftFeatureMeta}>
                   {city === "chicago" ? "$45 per person · Chicago — Pilsen" : "$35 per person · Eugene, OR"} · Covers 1 Guest (Individual Wheel)
                 </div>

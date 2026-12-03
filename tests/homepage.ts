@@ -2,9 +2,27 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
 import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "../lib/homepage/manifest";
+import { ACTIVITY_REGISTRY } from "../lib/activityRegistry";
+import { getActivityPhotoForCity, getClassPhotoUrl } from "../lib/classPhotos";
+import { COLLECTIONS } from "../lib/collections";
+import { DATE_NIGHT_PHOTOS } from "../lib/workshopPhotos";
 import { activitiesForCity, buildHomepageData, formatNextSession, priceLabel, matchesHomepageFilter, filterHomepageActivities, HOMEPAGE_FILTERS } from "../lib/homepage/data";
 
 const now = new Date("2026-10-05T12:00:00Z");
+const dateNight = ACTIVITY_REGISTRY["date-night-wheel"];
+for (const city of ["chicago", "eugene"] as const) {
+  const photo = DATE_NIGHT_PHOTOS[city];
+  assert.equal(getActivityPhotoForCity(dateNight, city).path, photo.path);
+  assert.equal(getClassPhotoUrl(dateNight.destinations[city]!.appointmentTypeId), photo.path);
+}
+assert.notEqual(getClassPhotoUrl(94930972), DATE_NIGHT_PHOTOS.chicago.path);
+assert.equal(getClassPhotoUrl(101142705), "/images/classes/spring-blossoms-chicago.webp");
+for (const photo of [
+  ...Object.values(ACTIVITY_REGISTRY).map(activity => activity.image),
+  ...COLLECTIONS.map(collection => collection.coverPhoto),
+]) {
+  assert.ok(photo.alt && existsSync(`public${photo.path}`), photo.path);
+}
 const catalog = ACTIVITY_MANIFEST.map(activity => normalize({
   id: activity.appointmentTypeId,
   name: activity.acuityTitle,

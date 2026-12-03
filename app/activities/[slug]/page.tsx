@@ -1,3 +1,4 @@
+import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -39,6 +40,7 @@ export async function generateMetadata({
 
   const fullTitle = `${activity.heroTitle} | Color Cocktail Factory`;
   const city = searchParams?.city || searchParams?.location;
+  const photo = getActivityPhotoForCity(activity, city === "chicago" || city === "eugene" ? city : undefined);
   const description = activity.slug === "date-night-wheel" && (city === "chicago" || city === "eugene")
     ? `Make something one of a kind at a BYOB pottery date night in ${city === "chicago" ? "Pilsen, Chicago. $55" : "Eugene, Oregon. $50"} for two. Beginners welcome; clay, tools and instruction included.`
     : activity.heroDescription;
@@ -55,13 +57,13 @@ export async function generateMetadata({
       description,
       url,
       type: "website",
-      images: [activity.image.path || "/og-image.jpg"]
+      images: [{ url: photo.path, alt: photo.alt }]
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [activity.image.path || "/og-image.jpg"]
+      images: [{ url: photo.path, alt: photo.alt }]
     }
   };
 }
@@ -217,6 +219,10 @@ export default async function ActivityPage({
         />
         <ActivityDetailView
           activity={activity}
+          photosByCity={{
+            chicago: getActivityPhotoForCity(activity, "chicago"),
+            eugene: getActivityPhotoForCity(activity, "eugene"),
+          }}
           pricing={pricing}
           relatedActivities={relatedActivities}
           relatedGuides={getWorkshopGuidesForActivity(activity.slug).map(({ slug, title, description }) => ({ slug, title, description }))}

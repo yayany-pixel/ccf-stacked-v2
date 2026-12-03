@@ -1,3 +1,5 @@
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
+import { getActivityDetailBySlug } from "@/lib/activityRegistry";
 import type { Metadata } from "next";
 import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
@@ -106,6 +108,7 @@ export default function ActivitiesIndexPage() {
                         className="group block"
                       >
                         <GlassCard interactive className={`h-full float-gentle p-6 ${category.colorClass}`} style={{ animationDelay: `${idx * 0.2}s` }}>
+                        <WorkshopCardPhoto photo={getActivityDetailBySlug(activity.slug)?.image} />
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="text-xs font-semibold uppercase tracking-wide category-accent">

@@ -1,3 +1,5 @@
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
+
 /**
  * Centralized Activity Registry
  * Authoritative source of truth for all active workshops, descriptions, verified Acuity destinations,
@@ -193,15 +195,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "for two",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Chicago Date Night Pottery.webp",
-      "driveFileId": "194clPBzrJEB4A7mrJkYSNlPfzmGo6xn9",
-      "path": "/images/classes/approved-07-Go6xn9-08daf172fdf1.webp",
-      "width": 680,
-      "height": 510,
-      "alt": "A couple working together on clay at a pottery wheel",
-      "focalPosition": "48% 55%"
-    },
+    "image": DATE_NIGHT_PHOTOS.chicago,
     "whatYouMake": "Date Night on the Wheel",
     "theExperience": [
       {
@@ -317,15 +311,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Wheel Throwing for Beginners - Chicago.webp",
-      "driveFileId": "1rUWLJ1sUh8iFBVU5xwI0CCmlO5e58mRd",
-      "path": "/images/classes/wheel-throwing-for-beginners-90d2f8c6bb29.jpeg",
-      "width": 1122,
-      "height": 1402,
-      "alt": "Students shaping clay on pottery wheels during a beginner wheel throwing workshop",
-      "focalPosition": "50% 45%"
-    },
+    "image": FIRST_POTTERY_PHOTOS.chicago,
     "whatYouMake": "Wheel Throwing for Beginners",
     "theExperience": [
       {
@@ -1433,12 +1419,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "beginnerFriendly": true,
     "locationsOffered": "Chicago only",
     "image": {
-      "filename": "glass-fusion.png",
+      "filename": "glass-fusion-artwork-778d7d27225f.webp",
       "driveFileId": "acuity-79183146",
-      "path": "/images/classes/glass-fusion.png",
-      "width": 700,
-      "height": 699,
-      "alt": "Handmade fused glass artwork",
+      "path": "/images/classes/glass-fusion-artwork-778d7d27225f.webp",
+      "width": 981,
+      "height": 980,
+      "alt": "Yellow and green fused glass artwork from the studio",
       "focalPosition": "50% 50%"
     },
     "whatYouMake": "Glass Fusion",
@@ -2207,12 +2193,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "locationsOffered": "Chicago & Eugene",
     "image": {
       "filename": "Wheel Throwing for Beginners -Cup Creations.webp",
-      "driveFileId": "1g95LffW6rU7aV1b42T_0Pj-5e-tJ27pM",
+      "driveFileId": "1jqsoqPsiLbjt0OKDsiEHxlArlXZzjDrH",
       "path": "/images/classes/cup-creations-763410615494.jpeg",
-      "width": 1200,
-      "height": 900,
-      "alt": "Ceramic cups crafted on a pottery wheel",
-      "focalPosition": "50% 50%"
+      "width": 1206,
+      "height": 1481,
+      "alt": "Hands shaping a gray clay cup on a spinning pottery wheel",
+      "focalPosition": "50% 55%"
     },
     "whatYouMake": "Cup Creations on the Wheel",
     "theExperience": [
@@ -4570,15 +4556,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Bonsai for Beginners: Hands-On Workshop - Chicago.webp",
-      "driveFileId": "1313Zo8PU-B93TPrRK2BtgSa1PoHsW-Hv",
-      "path": "/images/classes/approved-01-HsW-Hv-48dba9a4f983.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two workshop guests holding their finished bonsai trees",
-      "focalPosition": "50% 42%"
-    },
+    "image": FIRST_POTTERY_PHOTOS.chicago,
     "whatYouMake": "Request a Private Event",
     "theExperience": [
       {
@@ -4688,13 +4666,13 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
     "image": {
-      "filename": "Bonsai for Beginners: Hands-On Workshop - Chicago.webp",
-      "driveFileId": "1313Zo8PU-B93TPrRK2BtgSa1PoHsW-Hv",
-      "path": "/images/classes/approved-01-HsW-Hv-48dba9a4f983.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two workshop guests holding their finished bonsai trees",
-      "focalPosition": "50% 42%"
+      "filename": "Ceramic Mug and a Bowl - Chicago.webp",
+      "driveFileId": "1WtKmP1ivyyj2SBnF1N1FlXOfKB9-c5wW",
+      "path": "/images/classes/approved-05-9-c5wW-833640afcace.webp",
+      "width": 1084,
+      "height": 813,
+      "alt": "A participant handbuilding pottery at a clay-covered studio table",
+      "focalPosition": "60% 50%"
     },
     "whatYouMake": "Handbuilding Pottery",
     "theExperience": [
@@ -4804,13 +4782,13 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
     "image": {
-      "filename": "Bonsai for Beginners: Hands-On Workshop - Chicago.webp",
-      "driveFileId": "1313Zo8PU-B93TPrRK2BtgSa1PoHsW-Hv",
-      "path": "/images/classes/approved-01-HsW-Hv-48dba9a4f983.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two workshop guests holding their finished bonsai trees",
-      "focalPosition": "50% 42%"
+      "filename": "glass-blowing-studio-preview.webp",
+      "driveFileId": "1anWTgRJ54Ak-loI4QDu6rmZ9uuuirs13",
+      "path": "/images/classes/glass-blowing-studio-preview.webp",
+      "width": 1254,
+      "height": 1254,
+      "alt": "Color Cocktail Factory's glassblowing preview with a glassworker shaping molten glass",
+      "focalPosition": "50% 52%"
     },
     "whatYouMake": "Glass Blowing (Coming Soon)",
     "theExperience": [
@@ -4923,13 +4901,13 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
     "image": {
-      "filename": "Bonsai for Beginners: Hands-On Workshop - Chicago.webp",
-      "driveFileId": "1313Zo8PU-B93TPrRK2BtgSa1PoHsW-Hv",
-      "path": "/images/classes/approved-01-HsW-Hv-48dba9a4f983.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two workshop guests holding their finished bonsai trees",
-      "focalPosition": "50% 42%"
+      "filename": "Water Color For Beginners.webp",
+      "driveFileId": "1GujlQ9QUHvUdMFJJoh_ajjyWdg-Yj9yC",
+      "path": "/images/classes/approved-44--Yj9yC-1250486ab1dc.webp",
+      "width": 940,
+      "height": 705,
+      "alt": "Watercolor flowers beside a watercolor palette and brushes",
+      "focalPosition": "50% 50%"
     },
     "whatYouMake": "Paper & Pigment",
     "theExperience": [
@@ -5039,13 +5017,13 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
     "image": {
-      "filename": "Bonsai for Beginners: Hands-On Workshop - Chicago.webp",
-      "driveFileId": "1313Zo8PU-B93TPrRK2BtgSa1PoHsW-Hv",
-      "path": "/images/classes/approved-01-HsW-Hv-48dba9a4f983.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two workshop guests holding their finished bonsai trees",
-      "focalPosition": "50% 42%"
+      "filename": "vip-date-night-painting.png",
+      "driveFileId": "",
+      "path": "/images/classes/vip-date-night-painting.png",
+      "width": 1448,
+      "height": 1086,
+      "alt": "Two guests painting winter birds on snowy branches at studio easels",
+      "focalPosition": "50% 50%"
     },
     "whatYouMake": "Painting Department",
     "theExperience": [
@@ -5155,13 +5133,11 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
     "image": {
-      "filename": "Bonsai for Beginners: Hands-On Workshop - Chicago.webp",
-      "driveFileId": "1313Zo8PU-B93TPrRK2BtgSa1PoHsW-Hv",
-      "path": "/images/classes/approved-01-HsW-Hv-48dba9a4f983.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two workshop guests holding their finished bonsai trees",
-      "focalPosition": "50% 42%"
+      "path": "/images/reusable/ccf-pottery-wheel-clay-vase-hands.webp",
+      "width": 1536,
+      "height": 1024,
+      "alt": "Hands shaping a clay vase on the pottery wheel, as shown in the kids pottery guide",
+      "focalPosition": "50% 50%"
     },
     "whatYouMake": "Parent & Me Classes",
     "theExperience": [
@@ -5270,15 +5246,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Bonsai for Beginners: Hands-On Workshop - Chicago.webp",
-      "driveFileId": "1313Zo8PU-B93TPrRK2BtgSa1PoHsW-Hv",
-      "path": "/images/classes/approved-01-HsW-Hv-48dba9a4f983.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two workshop guests holding their finished bonsai trees",
-      "focalPosition": "50% 42%"
-    },
+    "image": DATE_NIGHT_PHOTOS.chicago,
     "whatYouMake": "Gift Cards",
     "theExperience": [
       {
