@@ -2,7 +2,7 @@ import PaintingCalendar from "@/components/PaintingCalendar";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import SectionBand from "@/components/SectionBand";
 import GlassCard from "@/components/ui/GlassCard";
 import TagPill from "@/components/ui/TagPill";
@@ -10,17 +10,12 @@ import ButtonPill from "@/components/ui/ButtonPill";
 import BookingLink from "@/components/BookingLink";
 import PrivateEventFormCard from "@/components/PrivateEventFormCard";
 import PotteryFinishingSection from "@/components/PotteryFinishingSection";
-import GiftCardsStorefront from "@/components/GiftCardsStorefront";
 import { sections, type SectionConfig } from "@/lib/config";
 import { cities, getCityByParam, buildBookingLink } from "@/lib/links";
 import { buildActivityMetadata } from "@/lib/seo";
 import { activityJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/structuredData";
 import { generateFAQSchema, generateCourseSchema, generateBreadcrumbSchema } from "@/lib/enhancedStructuredData";
-import {
-  fetchLiveAcuityProducts,
-  getClassGiftingContext,
-  resolveGiftExperiences,
-} from "@/lib/gifts";
+import { getClassGiftingContext } from "@/lib/gifts";
 
 function getSection(slug: string): SectionConfig | undefined {
   return sections.find((s) => s.slug === slug);
@@ -65,7 +60,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function DetailPage({ params }: { params: { city: string; slug: string } }) {
+export default async function DetailPage({ params, searchParams }: {
+  params: { city: string; slug: string };
+  searchParams?: Record<string, string | string[] | undefined>;
+}) {
   const city = getCityByParam(params.city);
   const section = getSection(params.slug);
 
@@ -74,25 +72,13 @@ export default async function DetailPage({ params }: { params: { city: string; s
   }
 
   if (section.slug === "gift-cards") {
-    const rawProducts = await fetchLiveAcuityProducts();
-    const experiences = resolveGiftExperiences(rawProducts);
-    return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="min-h-screen px-4 pb-20 pt-28 sm:px-6"
-      >
-        <MetaActivityView
-          id="activity:gift-cards"
-          name={`Gift Cards — ${city.label}`}
-          city={city.param}
-        />
-        <GiftCardsStorefront
-          experiences={experiences}
-          initialCity={city.param}
-        />
-      </main>
-    );
+    const query = new URLSearchParams();
+    for (const [key, values] of Object.entries(searchParams ?? {})) {
+      if (typeof values === "string") query.set(key, values);
+      else if (values) values.forEach((value) => query.append(key, value));
+    }
+    query.set("city", city.param);
+    redirect("/gift-cards?" + query.toString());
   }
 
   const booking = buildBookingLink(city, section);
