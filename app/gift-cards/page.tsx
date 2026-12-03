@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import GiftCardsStorefront from "@/components/GiftCardsStorefront";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
+import { ACTIVITY_REGISTRY } from "@/lib/activityRegistry";
+import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { buildAcuityProductPurchaseUrl, fetchLiveAcuityProducts, VERIFIED_ACUITY_PRODUCTS } from "@/lib/gifts";
@@ -61,9 +63,11 @@ export default async function GiftCardsPage({ searchParams }: {
           <h2 id="gift-guide" className="font-serif text-2xl font-bold">What your gift can cover</h2>
           <dl className="mt-2 divide-y divide-border border-y border-border">
             {[
-              { amount: 50, example: "A beginner wheel-throwing class for one.", photo: FIRST_POTTERY_PHOTOS[city] },
-              { amount: 100, example: "A pottery date night for two.", photo: DATE_NIGHT_PHOTOS[city] },
-              { amount: 150, example: "Two pottery date nights for two.", photo: DATE_NIGHT_PHOTOS[city] },
+              { amount: 50, example: "One spot in beginner wheel throwing, wine glass painting, or mushroom pottery.", photo: FIRST_POTTERY_PHOTOS[city] },
+              { amount: 100, example: "A pottery date night for two, two spots in Mug & Bowl handbuilding, or a Bonsai for Beginners class for one.", photo: DATE_NIGHT_PHOTOS[city] },
+              { amount: 150, example: "Two pottery date nights for two, two spots in Glass Fusion, or three beginner wheel-throwing spots.", photo: DATE_NIGHT_PHOTOS[city] },
+              { amount: 200, example: "Two Bonsai for Beginners spots, four Turkish mosaic lamp spots, or four Mug & Bowl handbuilding spots.", photo: getActivityPhotoForCity(ACTIVITY_REGISTRY["mug-and-bowl"], city) },
+              { amount: 250, example: "Four Glass Fusion spots, two VIP Bonsai Date Night bookings, or six spots in wine glass painting.", photo: getActivityPhotoForCity(ACTIVITY_REGISTRY["wine-glass-painting"], city) },
             ].filter((row) => options.some((card) => card.amount === row.amount)).map((row) => (
               <div key={row.amount} className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-3 py-3">
                 <dt className="font-bold">${row.amount}</dt>
@@ -74,7 +78,7 @@ export default async function GiftCardsPage({ searchParams }: {
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-sm text-secondary">Examples are based on class admission. Optional pottery finishing costs extra.</p>
+          <p className="mt-2 text-sm text-secondary">Each example is a separate way to use the gift. Classes and prices vary by session. Optional pottery finishing costs extra.</p>
         </section>
       )}
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-sm text-secondary">
