@@ -367,6 +367,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
             setAnnouncement(`Showing ${option.toLowerCase()} in ${studio.label}.`);
             trackEvent("homepage_filter_selected", {city, placement: "homepage", class_category: option});
           }}>{option}</button>)}
+          {city === "chicago" && <Link className={styles.popUpLink} href="/chicago/pop-ups">Café &amp; Bar Pop-Ups</Link>}
         </div>
         <p className={styles.filterCount} role="status">{filter === "Under $40" || filter === ("Lowest prices" as any)
           ? `${activities.length} workshops under $40 · ${studio.label} · Lowest to highest listed ticket price. Tickets may cover one or two people; check each card.`
