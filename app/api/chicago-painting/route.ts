@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   }
   try {
     return NextResponse.json(await getChicagoPaintingMonth(month), {
-      headers: { "Cache-Control": "public, max-age=60" },
+      headers: { "Cache-Control": "private, no-store" },
     });
   } catch {
     return NextResponse.json({ error: "Schedule temporarily unavailable" }, { status: 503 });
