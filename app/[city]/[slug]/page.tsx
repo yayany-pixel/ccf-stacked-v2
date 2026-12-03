@@ -1,3 +1,6 @@
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
+import { getActivityDetailBySlug } from "@/lib/activityRegistry";
+import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import PaintingCalendar from "@/components/PaintingCalendar";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
@@ -83,6 +86,8 @@ export default async function DetailPage({ params, searchParams }: {
     redirect(search ? "/gift-cards?" + search : "/gift-cards");
   }
 
+  const detail = getActivityDetailBySlug(section.slug);
+  const photo = detail && getActivityPhotoForCity(detail, city.param);
   const booking = buildBookingLink(city, section);
   const giftContext = getClassGiftingContext(section.slug, city.param, [
     city.param,
@@ -177,6 +182,7 @@ export default async function DetailPage({ params, searchParams }: {
           </div>
 
           <div className="md:col-span-5">
+            <WorkshopCardPhoto photo={photo} className="mb-4 aspect-[4/3] rounded-2xl" sizes="(min-width: 768px) 420px, 90vw" />
             {section.slug === "private-parties" ? (
               <PrivateEventFormCard
                 city={city}

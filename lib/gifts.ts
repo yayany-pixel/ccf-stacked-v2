@@ -1,3 +1,4 @@
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
 import type { CityParam } from "@/lib/config";
 import { PRICING } from "@/lib/constants";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
@@ -454,9 +455,8 @@ export const MANUAL_ACUITY_SETUP_SPECS: ReadonlyArray<ManualAcuityProductSpec> =
         price: "$55.00 (for 2 guests sharing 1 wheel)",
       },
     ],
-    imagePath: "/images/classes/approved-07-Go6xn9-08daf172fdf1.webp",
-    imageUrl:
-      "https://colorcocktailfactory.com/images/classes/approved-07-Go6xn9-08daf172fdf1.webp",
+    imagePath: DATE_NIGHT_PHOTOS.chicago.path,
+    imageUrl: "https://colorcocktailfactory.com" + DATE_NIGHT_PHOTOS.chicago.path,
     description:
       "Gift Certificate for Pottery Date Night for Two at Color Cocktail Factory Chicago (1142 W. 18th Street, Pilsen). Covers 1 Date Night reservation for two guests sharing one pottery wheel ($55.00 value), including 90 minutes of guided wheel throwing, clay, tools, aprons, and cleanup. Recipient chooses their preferred date at https://colorcocktailfactory.as.me/?appointmentType=79006071 and enters their 8-character code at checkout. Optional kiln firing and glazing are paid separately.",
     requiredPurchaseLinkPattern:
@@ -504,10 +504,8 @@ export const MANUAL_ACUITY_SETUP_SPECS: ReadonlyArray<ManualAcuityProductSpec> =
         price: "$45.00 (for 1 guest)",
       },
     ],
-    imagePath:
-      "/images/classes/wheel-throwing-for-beginners-color-cocktail-factory-acuity-600x600.jpg",
-    imageUrl:
-      "https://colorcocktailfactory.com/images/classes/wheel-throwing-for-beginners-color-cocktail-factory-acuity-600x600.jpg",
+    imagePath: FIRST_POTTERY_PHOTOS.chicago.path,
+    imageUrl: "https://colorcocktailfactory.com" + FIRST_POTTERY_PHOTOS.chicago.path,
     description:
       "Gift Certificate for Their First Pottery Class at Color Cocktail Factory Chicago (1142 W. 18th Street, Pilsen). Covers 1 guest in Wheel Throwing for Beginners ($45.00 value), including 90 minutes of guided instruction at an individual pottery wheel, clay, tools, apron, and cleanup. Recipient chooses their preferred date at https://colorcocktailfactory.as.me/?appointmentType=79006616 and enters their 8-character code at checkout. Optional kiln firing and glazing are paid separately.",
     requiredPurchaseLinkPattern:
@@ -531,9 +529,8 @@ export const MANUAL_ACUITY_SETUP_SPECS: ReadonlyArray<ManualAcuityProductSpec> =
         price: "$50.00 (for 2 guests sharing 1 wheel)",
       },
     ],
-    imagePath: "/images/classes/approved-17-h_HdFG-66253a9801df.webp",
-    imageUrl:
-      "https://colorcocktailfactory.com/images/classes/approved-17-h_HdFG-66253a9801df.webp",
+    imagePath: DATE_NIGHT_PHOTOS.eugene.path,
+    imageUrl: "https://colorcocktailfactory.com" + DATE_NIGHT_PHOTOS.eugene.path,
     description:
       "Gift Certificate for Pottery Date Night for Two at Color Cocktail Factory Eugene (3295 Cross Street, Eugene, OR 97402). Covers 1 Date Night reservation for two guests sharing one pottery wheel ($50.00 value), including 90 minutes of guided wheel throwing, clay, tools, and cleanup. Recipient chooses their preferred date at https://colorcocktailfactory.as.me/?appointmentType=91935746 and enters their 8-character code at checkout. Optional kiln firing and glazing are paid separately.",
     requiredPurchaseLinkPattern:
@@ -563,9 +560,8 @@ export const MANUAL_ACUITY_SETUP_SPECS: ReadonlyArray<ManualAcuityProductSpec> =
         price: "$35.00 (for 1 guest)",
       },
     ],
-    imagePath: "/images/classes/approved-21-e-GdkT-20ed285cc994.webp",
-    imageUrl:
-      "https://colorcocktailfactory.com/images/classes/approved-21-e-GdkT-20ed285cc994.webp",
+    imagePath: FIRST_POTTERY_PHOTOS.eugene.path,
+    imageUrl: "https://colorcocktailfactory.com" + FIRST_POTTERY_PHOTOS.eugene.path,
     description:
       "Gift Certificate for Their First Pottery Class at Color Cocktail Factory Eugene (3295 Cross Street, Eugene, OR 97402). Covers 1 guest in Eugene Wheel Throwing for Beginners: Cup Creations or Matcha Bowl ($35.00 value), including 90 minutes of guided instruction at an individual pottery wheel, clay, tools, and cleanup. Recipient chooses their preferred date at https://colorcocktailfactory.as.me/?appointmentType=93539343 and enters their 8-character code at checkout. Optional kiln firing and glazing are paid separately.",
     requiredPurchaseLinkPattern:
@@ -898,13 +894,7 @@ export function resolveGiftExperiences(
               unit: "for two",
             },
           ],
-          photo: {
-            path: "/images/classes/approved-07-Go6xn9-08daf172fdf1.webp",
-            width: 680,
-            height: 510,
-            alt: "A couple working together on clay at a pottery wheel",
-            focalPosition: "48% 55%",
-          },
+          photo: DATE_NIGHT_PHOTOS.chicago,
           included: [
             "90-minute guided pottery wheel session for 2 guests sharing 1 wheel",
             "All clay, pottery tools, studio aprons, and cleanup included",
@@ -953,13 +943,7 @@ export function resolveGiftExperiences(
               unit: "for two",
             },
           ],
-          photo: {
-            path: "/images/classes/approved-17-h_HdFG-66253a9801df.webp",
-            width: 1200,
-            height: 900,
-            alt: "Two guests shaping clay together at a pottery wheel",
-            focalPosition: "50% 58%",
-          },
+          photo: DATE_NIGHT_PHOTOS.eugene,
           included: [
             "90-minute guided pottery wheel session for 2 guests sharing 1 wheel",
             "All clay, pottery tools, and studio cleanup included",
@@ -1006,13 +990,7 @@ export function resolveGiftExperiences(
               unit: "per person",
             },
           ],
-          photo: {
-            path: "/images/classes/wheel-throwing-for-beginners-color-cocktail-factory-acuity-600x600.jpg",
-            width: 600,
-            height: 600,
-            alt: "Students shaping clay on pottery wheels during a beginner workshop",
-            focalPosition: "50% 50%",
-          },
+          photo: FIRST_POTTERY_PHOTOS.chicago,
           included: [
             "90-minute beginner wheel-throwing workshop for 1 guest at an individual wheel",
             "Step-by-step artist instruction on wedging, centering, and shaping a small vessel",
@@ -1068,13 +1046,7 @@ export function resolveGiftExperiences(
               unit: "per person",
             },
           ],
-          photo: {
-            path: "/images/classes/approved-21-e-GdkT-20ed285cc994.webp",
-            width: 1200,
-            height: 900,
-            alt: "A smiling workshop guest holding a freshly made clay cup",
-            focalPosition: "50% 42%",
-          },
+          photo: FIRST_POTTERY_PHOTOS.eugene,
           included: [
             "90-minute beginner wheel-throwing workshop for 1 guest (Cup Creations or Matcha Bowl)",
             "Individual pottery wheel, clay, tools, guided instruction, and cleanup",

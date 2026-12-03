@@ -1,3 +1,4 @@
+import { ACTIVITY_REGISTRY, type ActivityDetail } from "./activityRegistry";
 import { sections, type SectionConfig } from "@/lib/config";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 
@@ -9,7 +10,7 @@ export interface EventCollection {
   description: string;
   longDescription: string;
   icon: string;
-  coverImage: string;
+  coverPhoto: ActivityDetail["image"];
   benefits: string[];
   filterPattern: RegExp;
   seo: {
@@ -25,7 +26,7 @@ export const COLLECTIONS: EventCollection[] = [
     subtitle: "No prior experience required — hands-on coaching, all tools and materials included.",
     badge: "BEGINNER-FRIENDLY",
     icon: "🌱",
-    coverImage: "/images/classes/approved-01-HsW-Hv.webp",
+    coverPhoto: ACTIVITY_REGISTRY["beginner-wheel"].image,
     description:
       "Step into the studio with zero experience and leave with handmade art! Our instructors guide you through foundational techniques step-by-step in a fun, relaxed, and welcoming environment.",
     longDescription:
@@ -48,7 +49,7 @@ export const COLLECTIONS: EventCollection[] = [
     subtitle: "Interactive, real-time live craft sessions from the comfort of home.",
     badge: "LIVE VIRTUAL",
     icon: "💻",
-    coverImage: "/images/classes/approved-15-oM08kA.webp",
+    coverPhoto: ACTIVITY_REGISTRY["online-cauldron"].image,
     description:
       "Join our live virtual studio sessions led by Color Cocktail Factory master artisans. Perfect for remote teams, friends across cities, or cozy creative nights at home.",
     longDescription:
@@ -71,7 +72,7 @@ export const COLLECTIONS: EventCollection[] = [
     subtitle: "Romantic, memorable evenings designed for two with BYOB and candlelight.",
     badge: "COUPLES & DATES",
     icon: "💕",
-    coverImage: "/images/classes/approved-05-9e_v3A.webp",
+    coverPhoto: ACTIVITY_REGISTRY["date-night-wheel"].image,
     description:
       "Skip the standard dinner and a movie. Spend quality time creating custom pottery, glowing mosaic art, living terrariums, or custom canvases together.",
     longDescription:
@@ -94,7 +95,7 @@ export const COLLECTIONS: EventCollection[] = [
     subtitle: "Centering, throwing, trimming, handbuilding, and sculptural ceramics.",
     badge: "CLAY & WHEEL",
     icon: "🏺",
-    coverImage: "/images/classes/wheel-throwing-for-beginners-90d2f8c6bb29.jpeg",
+    coverPhoto: ACTIVITY_REGISTRY["cup-creations"].image,
     description:
       "Immerse yourself in clay. From high-energy wheel throwing sessions to detailed sculptural handbuilding, master foundational ceramic art in our studios.",
     longDescription:
@@ -117,7 +118,7 @@ export const COLLECTIONS: EventCollection[] = [
     subtitle: "Vibrant stained glass, handcrafted lamps, and fused glass design.",
     badge: "GLASS & LIGHT",
     icon: "✨",
-    coverImage: "/images/classes/approved-09-58b9f7.webp",
+    coverPhoto: ACTIVITY_REGISTRY["turkish-lamp"].image,
     description:
       "Craft with light and color! Design radiant Turkish mosaic lamps, stained glass coasters, and vibrant fused glass jewelry in a dazzling hands-on workshop.",
     longDescription:
@@ -140,7 +141,7 @@ export const COLLECTIONS: EventCollection[] = [
     subtitle: "Terrariums, Japanese bonsai styling, organic candle making, and botanical crafts.",
     badge: "BOTANICAL & SCENT",
     icon: "🌿",
-    coverImage: "/images/classes/approved-01-HsW-Hv.webp",
+    coverPhoto: ACTIVITY_REGISTRY["bonsai"].image,
     description:
       "Bring the calming energy of nature into your home. Style living bonsai trees, build miniature glass ecosystems, and pour signature organic soy candles.",
     longDescription:
@@ -163,7 +164,7 @@ export const COLLECTIONS: EventCollection[] = [
     subtitle: "Cheeky, creative, and strictly for adults.",
     badge: "ADULTS ONLY",
     icon: "🔞",
-    coverImage: "/images/classes/approved-21-4b62d3e4e69b.webp", // Defaulting to one of the approved images
+    coverPhoto: ACTIVITY_REGISTRY["boobs-mug"].image,
     description:
       "Join us for a uniquely creative and cheeky night out. These 18+ workshops focus on adult-themed ceramic projects, from anatomical mugs to playful pipes.",
     longDescription:

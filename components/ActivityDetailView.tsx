@@ -1,5 +1,7 @@
 "use client";
 
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
+import { DATE_NIGHT_PHOTOS } from "@/lib/workshopPhotos";
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,6 +35,7 @@ export type RelatedLocalGuideCard = RelatedGuideCard & {
 
 export default function ActivityDetailView({
   activity,
+  photosByCity,
   pricing,
   relatedActivities = [],
   relatedGuides = [],
@@ -40,6 +43,7 @@ export default function ActivityDetailView({
   initialCity,
 }: {
   activity: ActivityDetail;
+  photosByCity?: Record<CityParam, ActivityDetail["image"]>;
   pricing: ActivityPricing;
   relatedActivities?: RelatedActivityWithPrice[];
   relatedGuides?: RelatedGuideCard[];
@@ -62,6 +66,7 @@ export default function ActivityDetailView({
       : (availableCities[0] ?? "chicago"),
   );
 
+  const photo = photosByCity?.[preferredCity] ?? activity.image;
   const isPilsenMugClass = activity.slug === "mug-and-bowl" && preferredCity === "chicago";
 
   useEffect(() => {
@@ -258,13 +263,13 @@ export default function ActivityDetailView({
             <div className="lg:col-span-5">
               <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden rounded-3xl border border-border bg-surface-secondary shadow-2xl backdrop-blur-md">
                 <Image
-                  src={activity.image.path}
-                  alt={activity.image.alt}
+                  src={photo.path}
+                  alt={photo.alt}
                   fill
                   priority
                   sizes="(min-width: 1024px) 480px, 100vw"
                   className="object-cover"
-                  style={{ objectPosition: activity.image.focalPosition || "center" }}
+                  style={{ objectPosition: photo.focalPosition || "center" }}
                 />
               </div>
             </div>
@@ -616,8 +621,13 @@ export default function ActivityDetailView({
                         className="group block"
                       >
                         <GlassCard className="p-4 transition hover:border-white/30 hover:bg-surface-secondary">
-                          <div className="flex items-center justify-between gap-2">
-                            <div>
+                          <div className="flex items-center gap-3">
+                            <WorkshopCardPhoto
+                              photo={related.slug === "date-night-wheel" ? DATE_NIGHT_PHOTOS[preferredCity] : related.image}
+                              className="h-16 w-20 shrink-0 rounded-lg"
+                              sizes="80px"
+                            />
+                            <div className="flex-1">
                               <div className="flex items-center gap-1.5">
                                 <span className="text-xs font-semibold text-accent uppercase tracking-wide">
                                   {related.categoryLabel}

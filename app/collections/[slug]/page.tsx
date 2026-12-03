@@ -1,3 +1,5 @@
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
+import { getActivityDetailBySlug } from "@/lib/activityRegistry";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -36,7 +38,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
       description: collection.description,
       url: `https://colorcocktailfactory.com/collections/${collection.slug}`,
       type: "website",
-      images: [collection.coverImage || "/og-image.jpg"],
+      images: [{ url: collection.coverPhoto.path, alt: collection.coverPhoto.alt }],
     },
   };
 }
@@ -251,6 +253,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                   <Link href={`/activities/${section.slug}`} className="group block h-full">
                     <GlassCard interactive className="flex h-full flex-col justify-between p-6 transition group-hover:border-white/30">
                       <div>
+                        <WorkshopCardPhoto photo={getActivityDetailBySlug(section.slug)?.image} />
                         <div className="text-xs font-semibold uppercase tracking-wider text-amber-400">
                           {section.badge}
                         </div>
@@ -284,6 +287,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                 href={`/collections/${c.slug}`}
                 className="group block rounded-xl border border-border bg-surface-secondary p-5 transition hover:bg-surface-secondary"
               >
+                <WorkshopCardPhoto photo={c.coverPhoto} />
                 <div className="flex items-center gap-3">
                   <span className="text-3xl">{c.icon}</span>
                   <div>

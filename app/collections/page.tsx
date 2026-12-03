@@ -1,3 +1,4 @@
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
@@ -64,6 +65,7 @@ export default function CollectionsIndexPage() {
               >
                 <GlassCard interactive className="flex h-full flex-col justify-between p-7 transition group-hover:border-white/30">
                   <div>
+                    <WorkshopCardPhoto photo={collection.coverPhoto} />
                     <div className="flex items-center justify-between">
                       <span className="text-4xl" role="img" aria-label={collection.title}>
                         {collection.icon}

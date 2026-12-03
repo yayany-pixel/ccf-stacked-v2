@@ -1,3 +1,4 @@
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
 const VIP_DATE_NIGHT_PHOTO: ApprovedPhoto = {
@@ -177,15 +178,7 @@ export const APPROVED_PHOTOS: ApprovedPhoto[] = [
     "alt": "Two guests arranging plants in terrarium containers",
     "focalPosition": "48% 50%"
   },
-  {
-    "filename": "Eugene Date Night On The Wheel.webp",
-    "driveFileId": "1iQ4dV0SfOR30yj6_-5IUKkfq8ih_HdFG",
-    "path": "/images/classes/approved-17-h_HdFG-66253a9801df.webp",
-    "width": 1200,
-    "height": 900,
-    "alt": "Two guests shaping clay together at a pottery wheel",
-    "focalPosition": "50% 58%"
-  },
+  DATE_NIGHT_PHOTOS.eugene,
   {
     "filename": "Eugene Duck Soap holder.webp",
     "driveFileId": "1F6_m5BS08ufMK-lkDrUvOPMCU7iHzJZB",
@@ -213,15 +206,7 @@ export const APPROVED_PHOTOS: ApprovedPhoto[] = [
     "alt": "Guests sculpting clay at a shared studio table",
     "focalPosition": "50% 45%"
   },
-  {
-    "filename": "Eugene Wheel Throwing for Beginners: Cup creations.webp",
-    "driveFileId": "1GPlEk3mPWnLxi_mUfgrXocT4eNe-GdkT",
-    "path": "/images/classes/cup-creations-763410615494.jpeg",
-    "width": 1206,
-    "height": 1481,
-    "alt": "Hands shaping a gray clay cup on a spinning pottery wheel",
-    "focalPosition": "50% 55%"
-  },
+  FIRST_POTTERY_PHOTOS.eugene,
   {
     "filename": "Eugene Wheel Throwing for Beginners: Matcha Bowl.webp",
     "driveFileId": "1X5DfJL0Sy3ohFrMsh5YpXMv6s8jhPcfu",
@@ -429,15 +414,7 @@ export const APPROVED_PHOTOS: ApprovedPhoto[] = [
     "alt": "Watercolor flowers beside a watercolor palette and brushes",
     "focalPosition": "50% 50%"
   },
-  {
-    "filename": "Wheel Throwing for Beginners - Chicago.webp",
-    "driveFileId": "1rUWLJ1sUh8iFBVU5xwI0CCmlO5e58mRd",
-    "path": "/images/classes/wheel-throwing-for-beginners-90d2f8c6bb29.jpeg",
-    "width": 1122,
-    "height": 1402,
-    "alt": "Students shaping clay on pottery wheels during a beginner wheel throwing workshop",
-    "focalPosition": "50% 45%"
-  },
+  FIRST_POTTERY_PHOTOS.chicago,
   {
     "filename": "Wheel Throwing for Beginners -Cup Creations.webp",
     "driveFileId": "1jqsoqPsiLbjt0OKDsiEHxlArlXZzjDrH",
@@ -551,9 +528,9 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "beginnerFriendly": true,
     "byob": null,
     "eligibility": "ready",
-    "reviewNote": "Visual review confirmed Chicago Date Night Pottery.webp depicts wheel throwing; the booking mapping was independently verified by appointment ID.",
+    "reviewNote": "The studio photo shows two guests at one wheel and is also the cover of the Date Night gift certificate.",
     "verifiedAt": "2026-10-05",
-    "image": DATE_NIGHT_WHEEL_PHOTO
+    "image": DATE_NIGHT_PHOTOS.chicago
   },
   {
     "key": "eugene-date-night-wheel",
