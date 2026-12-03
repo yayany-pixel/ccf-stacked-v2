@@ -36,10 +36,12 @@ export function getClassPhotoUrl(appointmentTypeId: string | number): string | n
 export function getActivityPhotoForCity(activity: ActivityDetail, city?: CityParam) {
   const destination = city && activity.destinations[city];
   if (!destination) return activity.image;
+  // Eugene's beginner wheel class is listed in the booking calendar as Cup Creations.
+  const listingSlug = city === "eugene" && activity.slug === "beginner-wheel" ? "cup-creations" : activity.slug;
   const listing = ACTIVITY_MANIFEST.find(item =>
     item.city === city &&
     item.appointmentTypeId === destination.appointmentTypeId &&
-    item.detailUrl === `/activities/${activity.slug}`
+    item.detailUrl === `/activities/${listingSlug}`
   );
   return listing?.image ?? activity.image;
 }

@@ -5,7 +5,7 @@ import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "../lib/homepage/manifest";
 import { ACTIVITY_REGISTRY } from "../lib/activityRegistry";
 import { getActivityPhotoForCity, getClassPhotoUrl } from "../lib/classPhotos";
 import { COLLECTIONS } from "../lib/collections";
-import { DATE_NIGHT_PHOTOS } from "../lib/workshopPhotos";
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../lib/workshopPhotos";
 import { activitiesForCity, buildHomepageData, formatNextSession, priceLabel, matchesHomepageFilter, filterHomepageActivities, HOMEPAGE_FILTERS } from "../lib/homepage/data";
 
 const now = new Date("2026-10-05T12:00:00Z");
@@ -14,6 +14,7 @@ for (const city of ["chicago", "eugene"] as const) {
   const photo = DATE_NIGHT_PHOTOS[city];
   assert.equal(getActivityPhotoForCity(dateNight, city).path, photo.path);
   assert.equal(getClassPhotoUrl(dateNight.destinations[city]!.appointmentTypeId), photo.path);
+  assert.equal(getActivityPhotoForCity(ACTIVITY_REGISTRY["beginner-wheel"], city).path, FIRST_POTTERY_PHOTOS[city].path);
 }
 assert.notEqual(getClassPhotoUrl(94930972), DATE_NIGHT_PHOTOS.chicago.path);
 assert.equal(getClassPhotoUrl(101142705), "/images/classes/spring-blossoms-chicago.webp");
