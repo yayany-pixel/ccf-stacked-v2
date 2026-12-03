@@ -63,7 +63,7 @@ export default async function GiftCardsPage({ searchParams }: {
             {[
               { amount: 50, example: "A beginner wheel-throwing class for one.", photo: FIRST_POTTERY_PHOTOS[city] },
               { amount: 100, example: "A pottery date night for two.", photo: DATE_NIGHT_PHOTOS[city] },
-              { amount: 150, example: "Two pottery date nights for two.", photo: DATE_NIGHT_PHOTOS[city === "chicago" ? "eugene" : "chicago"] },
+              { amount: 150, example: "Two pottery date nights for two.", photo: DATE_NIGHT_PHOTOS[city] },
             ].filter((row) => options.some((card) => card.amount === row.amount)).map((row) => (
               <div key={row.amount} className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-3 py-3">
                 <dt className="font-bold">${row.amount}</dt>

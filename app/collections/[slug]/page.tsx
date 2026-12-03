@@ -287,6 +287,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                 href={`/collections/${c.slug}`}
                 className="group block rounded-xl border border-border bg-surface-secondary p-5 transition hover:bg-surface-secondary"
               >
+                <WorkshopCardPhoto photo={c.coverPhoto} />
                 <div className="flex items-center gap-3">
                   <span className="text-3xl">{c.icon}</span>
                   <div>
