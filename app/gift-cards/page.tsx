@@ -50,16 +50,18 @@ export default async function GiftCardsPage({ searchParams }: {
           <h2 id="gift-guide" className="font-serif text-2xl font-bold">What your gift can cover</h2>
           <dl className="mt-2 divide-y divide-border border-y border-border">
             {[
-              { amount: 50, example: "A beginner wheel-throwing class for one." },
-              { amount: 100, example: "A pottery date night for two." },
-              { amount: 150, example: "Two pottery date nights for two." },
+              { amount: 50, example: "One spot in beginner wheel throwing, wine glass painting, or mushroom pottery." },
+              { amount: 100, example: "A pottery date night for two, two spots in Mug & Bowl handbuilding, or a Bonsai for Beginners class for one." },
+              { amount: 150, example: "Two pottery date nights for two, two spots in Glass Fusion, or three beginner wheel-throwing spots." },
+              { amount: 200, example: "Two Bonsai for Beginners spots, four Turkish mosaic lamp spots, or four Mug & Bowl handbuilding spots." },
+              { amount: 250, example: "Four Glass Fusion spots, two VIP Bonsai Date Night bookings, or six spots in wine glass painting." },
             ].filter((row) => options.some((card) => card.amount === row.amount)).map((row) => (
               <div key={row.amount} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 py-3">
                 <dt className="font-bold">${row.amount}</dt><dd>{row.example}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-sm text-secondary">Examples are based on class admission. Optional pottery finishing costs extra.</p>
+          <p className="mt-2 text-sm text-secondary">Each example is a separate way to use the gift. Classes and prices vary by session. Optional pottery finishing costs extra.</p>
         </section>
       )}
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-sm text-secondary">
