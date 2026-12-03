@@ -21,7 +21,7 @@ const calendarPhotos: Readonly<Record<string, string>> = {
   // Eugene
   "100467351": "/images/classes/face-mugs-b06ce77706fb.webp",
   "100739086": "/images/classes/ceramic-horse-planter-f4a57bca384b.webp",
-  "100953364": "/images/classes/baby-handprint-plate-illustration.webp",
+  "100953364": "/images/classes/baby-plates-workshop-2ad3656b9624.webp",
   "99397491": "/images/classes/eugene-watercolor-club-74a3306e083a.webp",
 };
 

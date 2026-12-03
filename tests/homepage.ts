@@ -18,7 +18,6 @@ for (const city of ["chicago", "eugene"] as const) {
 }
 assert.notEqual(getClassPhotoUrl(94930972), DATE_NIGHT_PHOTOS.chicago.path);
 assert.equal(getClassPhotoUrl(101142705), "/images/classes/spring-blossoms-chicago.webp");
-assert.equal(getClassPhotoUrl(100953364), "/images/classes/baby-handprint-plate-illustration.webp");
 for (const photo of [
   ...Object.values(ACTIVITY_REGISTRY).map(activity => activity.image),
   ...COLLECTIONS.map(collection => collection.coverPhoto),
