@@ -79,7 +79,7 @@ function detectCity(pathname: string): "chicago" | "eugene" | null {
 
 export default function AskCCFWidget() {
   const pathname = usePathname() ?? "/";
-  const hidden = HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const hidden = pathname === "/gift-cards" || HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   const [open, setOpen] = React.useState(false);
   const [homeHelpTarget, setHomeHelpTarget] = React.useState<HTMLElement | null>(null);

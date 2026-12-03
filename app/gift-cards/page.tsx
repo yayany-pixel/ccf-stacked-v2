@@ -1,99 +1,86 @@
 import type { Metadata } from "next";
-import GiftCardsStorefront from "@/components/GiftCardsStorefront";
+import GiftCardsStorefront, { type GiftOption } from "@/components/GiftCardsStorefront";
+import { getCatalog } from "@/lib/askccf/catalog";
 import type { CityParam } from "@/lib/config";
 import {
   fetchLiveAcuityProducts,
-  GIFT_FAQS,
   resolveGiftExperiences,
-  type GiftExperienceId,
+  VERIFIED_CHICAGO_GIFT_WORKSHOPS,
 } from "@/lib/gifts";
-import { faqJsonLd, breadcrumbJsonLd } from "@/lib/structuredData";
 
 export const metadata: Metadata = {
-  title:
-    "Gift Experiences & Pottery Gift Cards | Chicago & Eugene | Color Cocktail Factory",
-  description:
-    "Give them something to look forward to. Gift Pottery Date Night for Two, Their First Pottery Class, or Choose Your Gift Card Amount ($50–$250) at Color Cocktail Factory in Chicago and Eugene. Let them choose the date.",
-  alternates: {
-    canonical: "https://colorcocktailfactory.com/gift-cards",
-  },
+  title: "Workshop Gift Certificates | Chicago & Eugene",
+  description: "Give studio time at Color Cocktail Factory. Choose a gift certificate for Chicago or Eugene and let them pick the date.",
+  alternates: { canonical: "https://colorcocktailfactory.com/gift-cards" },
   openGraph: {
-    title: "Give them something to look forward to | Color Cocktail Factory Gift Cards",
-    description:
-      "A first spin on the pottery wheel. A date together. Something beautiful made by hand. Choose their experience—let them choose the date.",
+    title: "Workshop Gift Certificates | Color Cocktail Factory",
+    description: "Choose their studio and gift amount. They pick the date.",
     url: "https://colorcocktailfactory.com/gift-cards",
-    type: "website",
-    images: [
-      {
-        url: "https://colorcocktailfactory.com/images/classes/approved-07-Go6xn9-08daf172fdf1.webp",
-        width: 1200,
-        height: 630,
-        alt: "Pottery Date Night for Two and Creative Gift Experiences at Color Cocktail Factory",
-      },
-    ],
+    images: ["/images/classes/approved-07-Go6xn9-08daf172fdf1.webp"],
   },
 };
 
-export default async function GiftCardsPage({
-  searchParams,
-}: {
-  searchParams?: {
-    city?: string;
-    location?: string;
-    gift?: string;
-    workshop?: string;
-    amount?: string;
-  };
+const examples = [
+  { amount: 50, slugs: ["beginner-wheel", "candle-making", "mosaic"], tickets: 1 },
+  { amount: 100, slugs: ["date-night-wheel", "bonsai", "glass-fusion"], tickets: 1 },
+  { amount: 150, slugs: ["glass-fusion", "mug-and-bowl", "beginner-wheel"], tickets: 2 },
+];
+
+export default async function GiftCardsPage({ searchParams }: {
+  searchParams?: { city?: string; location?: string; gift?: string; amount?: string };
 }) {
-  const rawProducts = await fetchLiveAcuityProducts();
-  const experiences = resolveGiftExperiences(rawProducts);
-
-  const rawCity = searchParams?.city || searchParams?.location;
-  const initialCity: CityParam = rawCity === "eugene" ? "eugene" : "chicago";
-
-  const rawGift = searchParams?.gift;
-  const initialGiftId: GiftExperienceId | null =
-    rawGift === "pottery-date-night-for-two" ||
-    rawGift === "their-first-pottery-class" ||
-    rawGift === "let-them-choose"
-      ? rawGift
-      : null;
-
-  const initialWorkshopSlug = searchParams?.workshop ?? null;
-  const parsedAmount = searchParams?.amount ? Number(searchParams.amount) : NaN;
-  const initialAmount = Number.isFinite(parsedAmount) ? parsedAmount : null;
-
-  const faqSchema = faqJsonLd([...GIFT_FAQS]);
-  const breadcrumbs = breadcrumbJsonLd([
-    { name: "Home", url: "https://colorcocktailfactory.com" },
-    {
-      name: "Gift Experiences & Choose Your Gift Card Amount",
-      url: "https://colorcocktailfactory.com/gift-cards",
-    },
+  const [products, catalog] = await Promise.all([
+    fetchLiveAcuityProducts(),
+    getCatalog().catch(() => null),
   ]);
+  const experiences = resolveGiftExperiences(products);
+  const valueGift = experiences.find((gift) => gift.id === "let-them-choose");
+  const options: Record<CityParam, GiftOption[]> = { chicago: [], eugene: [] };
+  for (const city of ["chicago", "eugene"] as const) {
+    for (const card of valueGift?.offerings[city].denominations ?? []) {
+      const product = products.find((item) => item.id === card.productId);
+      if (!product || Number(product.value) !== card.amount) continue;
+      options[city].push({
+        id: String(card.productId), label: card.formattedPrice, amount: card.amount,
+        url: card.purchaseUrl, kind: "credit",
+      });
+    }
+    for (const gift of experiences.filter((item) => item.isExperienceCard)) {
+      const offer = gift.offerings[city];
+      if (!offer.purchaseUrl || offer.status !== "active") continue;
+      options[city].push({
+        id: gift.id, label: gift.title + " · " + offer.formattedPrice, amount: offer.price,
+        url: offer.purchaseUrl, kind: "class",
+      });
+    }
+  }
 
+  const guide = examples.flatMap(({ amount, slugs, tickets }) => {
+    const card = options.chicago.find((option) => option.kind === "credit" && option.amount === amount);
+    const product = products.find((item) => String(item.id) === card?.id);
+    if (!product) return [];
+    const choices = slugs.flatMap((slug) => {
+      const workshop = VERIFIED_CHICAGO_GIFT_WORKSHOPS.find((item) => item.slug === slug);
+      if (!workshop || !product.appointmentTypeIDs.includes(workshop.appointmentTypeId)) return [];
+      const current = catalog?.find((item) => item.id === String(workshop.appointmentTypeId) && item.location === "chicago");
+      const price = catalog === null ? workshop.price : current?.pricing.price;
+      if (!price || price * tickets > amount) return [];
+      const unit = tickets === 2 ? " for two tickets" : workshop.priceUnit === "for two" ? " for two" : "";
+      return [workshop.title + " ($" + (price * tickets) + unit + ")"];
+    }).slice(0, 2);
+    return choices.length ? [{ amount, text: choices.join(" or ") + "." }] : [];
+  });
+
+  const city = searchParams?.city ?? searchParams?.location;
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="min-h-screen px-4 pb-20 pt-28 sm:px-6"
-    >
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
-      />
+    <main id="main-content" tabIndex={-1} className="mx-auto min-h-screen w-full max-w-xl px-5 pb-12 pt-6 sm:pt-12">
       <GiftCardsStorefront
-        experiences={experiences}
-        initialCity={initialCity}
-        initialGiftId={initialGiftId}
-        initialWorkshopSlug={initialWorkshopSlug}
-        initialAmount={initialAmount}
+        key={[city, searchParams?.gift, searchParams?.amount].join("-")}
+        initialCity={city === "chicago" || city === "eugene" ? city : null}
+        initialGift={searchParams?.gift}
+        initialAmount={Number(searchParams?.amount) || 0}
+        options={options}
+        guide={guide}
       />
     </main>
   );
