@@ -36,7 +36,7 @@ export default function PrivatePartyCTA({ variant = "header", className = "" }: 
     trackEvent("private_party_cta_click", {placement:variant});
   };
 
-  if (!isVisible || (pathname === "/" && variant === "sticky")) return null;
+  if (!isVisible || ((pathname === "/" || pathname === "/gift-cards") && variant === "sticky")) return null;
 
   // Header variant (compact)
   if (variant === "header") {
