@@ -1,11 +1,12 @@
 "use client";
+import SpringBlossomsCard from "./SpringBlossomsCard";
 import { useEffect, useState } from "react";
 
 type Session = { title: string; time: string; url: string };
 const zone = "America/Chicago";
 const dateLabel = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" });
 const timeLabel = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" });
-const fallbackUrl = "https://colorcocktailfactory.as.me/?appointmentType%5B%5D=101137400&appointmentType%5B%5D=97020385&appointmentType%5B%5D=94935292&appointmentType%5B%5D=79374003";
+const fallbackUrl = "https://colorcocktailfactory.as.me/?appointmentType%5B%5D=101137400&appointmentType%5B%5D=101142705&appointmentType%5B%5D=97020385&appointmentType%5B%5D=94935292&appointmentType%5B%5D=79374003";
 
 export default function PaintingCalendar() {
   const [offset, move] = useState(0);
@@ -27,6 +28,7 @@ export default function PaintingCalendar() {
   return <section id="calendar" className="mt-8 scroll-mt-28 border-t border-border pt-6" aria-labelledby="painting-calendar-title">
     <h2 id="painting-calendar-title" className="font-serif text-3xl">Chicago Sip &amp; Paint calendar</h2>
     <p className="mt-2 text-sm">Choose a class to book. All times are local to Chicago.</p>
+    <SpringBlossomsCard />
     <div className="my-5 flex items-center justify-between gap-2">
       <button type="button" className="p-2 disabled:opacity-30" aria-label="Previous month" disabled={!offset} onClick={() => move(n => n - 1)}>←</button>
       <strong>{first.toLocaleDateString("en-US", {timeZone:"UTC", month:"long", year:"numeric"})}</strong>

@@ -1,3 +1,4 @@
+import SpringBlossomsCard from "@/components/SpringBlossomsCard";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllEvents, eventLocationSchema } from "@/lib/eventsAPI";
@@ -113,6 +114,8 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
             </p>
           </div>
         </Reveal>
+
+        {currentPage === 1 && /^(all|chicago)$/i.test(searchParams.city || "all") && /^(all|painting)$/i.test(searchParams.category || "all") && <SpringBlossomsCard />}
 
         {/* Error State */}
         {error && (
