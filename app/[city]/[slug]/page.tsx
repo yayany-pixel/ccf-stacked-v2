@@ -1,3 +1,4 @@
+import PaintingCalendar from "@/components/PaintingCalendar";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -169,6 +170,7 @@ export default async function DetailPage({ params }: { params: { city: string; s
                 </ButtonPill>
               </div>
 
+              {city.param === "chicago" && section.slug === "painting" && <PaintingCalendar />}
               <div className="mt-8 border-t border-border pt-6">
                 <h2 className="text-sm font-semibold tracking-wide text-primary/85">Fast FAQs</h2>
                 <div className="mt-4 grid gap-3">

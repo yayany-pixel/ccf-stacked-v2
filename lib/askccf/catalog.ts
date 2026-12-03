@@ -103,7 +103,7 @@ const MANUALLY_HIDDEN_IDS = new Set<string>(
 const CRAFT_KEYWORDS = [
   "pott", "clay", "wheel", "ceramic", "porcelain", "handbuilding", "hand building",
   "mosaic", "lamp", "glass", "fusion", "candle", "soap", "bath bomb", "terrarium",
-  "bonsai", "paint", "watercolor", "water color", "pigment", "draw", "art",
+  "van gogh", "bonsai", "paint", "watercolor", "water color", "pigment", "draw", "art",
   "charcuterie", "date night", "workshop", "class", "kurinuki", "sculpt", "mug",
   "bowl", "vase", "plate", "jar", "cauldron", "dildo", "chess", "matcha", "kiln",
 ];
@@ -579,4 +579,26 @@ export async function getPublicClassSchedule(daysAhead = 60): Promise<PublicClas
   const slots = await acuityFetch(`availability/classes?${query}`, 120);
   if (!Array.isArray(slots)) throw new Error("acuity_unexpected_response");
   return slots as PublicClassSlot[];
+}
+
+export async function getChicagoPaintingMonth(month: string) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const query = new URLSearchParams({
+    minDate: month + "-01", maxDate: month + "-" + lastDay,
+    calendarID: "12216179", timezone: "America/Chicago",
+    includePrivate: "false", includeUnavailable: "false",
+  });
+  const [catalog, slots] = await Promise.all([getCatalog(), acuityFetch("availability/classes?" + query, 120)]);
+  if (!Array.isArray(slots)) throw new Error("acuity_unexpected_response");
+  const classes = new Map(catalog.filter(c => c.location === "chicago" && !c.isPrivateSession &&
+    /paint|water\s*color|van gogh|acrylic/i.test(c.title + " " + c.category) &&
+    !/pottery|ceramic|wheel|clay|charcuterie|private/i.test(c.title)).map(c => [Number(c.id), c]));
+  return (slots as PublicClassSlot[]).flatMap(slot => {
+    const c = classes.get(Number(slot.appointmentTypeID));
+    if (!c || Number(slot.calendarID) !== 12216179 || !(slot.slotsAvailable > 0) || !(Date.parse(slot.time) > Date.now())) return [];
+    const url = new URL(c.bookingUrl);
+    url.searchParams.set("datetime", slot.time);
+    return [{ title: c.title, time: slot.time, url: url.toString() }];
+  }).sort((a,b) => Date.parse(a.time) - Date.parse(b.time));
 }

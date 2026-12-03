@@ -345,6 +345,15 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
           <p><strong>{CHICAGO_MILESTONES.rating}<span aria-hidden="true"> ★</span></strong> average rating</p>
           <p>Creating together since <strong>{CHICAGO_MILESTONES.since}</strong></p>
         </section>}
+        {city === "chicago" && <Link href="/chicago/painting#calendar" className={styles.paintFeature}>
+          <Image src="https://cdn-s.acuityscheduling.com/appointmentType-thumb-101137400.jpg" alt="Van Gogh Visits Chicago workshop painting" width={600} height={600} />
+          <div><p className={styles.eyebrow}>Pilsen · Sip &amp; Paint</p>
+            <h2>Van Gogh Visits Chicago</h2>
+            <p>Paint the Chicago skyline with Van Gogh’s swirling brushstrokes.</p>
+            <p>Third Tuesdays · 6:30–8:30 p.m. · $39 per person</p>
+            <strong>See the Sip &amp; Paint calendar →</strong>
+          </div>
+        </Link>}
         <WorkshopSaleBanner />
         <div className={styles.saleCalloutRow}>
           <button
