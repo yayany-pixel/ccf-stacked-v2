@@ -1,87 +1,71 @@
 import type { Metadata } from "next";
-import GiftCardsStorefront, { type GiftOption } from "@/components/GiftCardsStorefront";
-import { getCatalog } from "@/lib/askccf/catalog";
-import type { CityParam } from "@/lib/config";
-import {
-  fetchLiveAcuityProducts,
-  resolveGiftExperiences,
-  VERIFIED_CHICAGO_GIFT_WORKSHOPS,
-} from "@/lib/gifts";
+import Link from "next/link";
+import GiftCardsStorefront from "@/components/GiftCardsStorefront";
+import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
+import { buildAcuityProductPurchaseUrl, fetchLiveAcuityProducts, VERIFIED_ACUITY_PRODUCTS } from "@/lib/gifts";
+
+const description = "Choose a gift amount. We’ll email a certificate to forward or print. The recipient chooses a workshop and enters their code when booking.";
 
 export const metadata: Metadata = {
-  title: "Workshop Gift Certificates | Chicago & Eugene",
-  description: "Give studio time at Color Cocktail Factory. Choose a gift certificate for Chicago or Eugene and let them pick the date.",
+  title: "Workshop Gift Certificates",
+  description,
   alternates: { canonical: "https://colorcocktailfactory.com/gift-cards" },
   openGraph: {
     title: "Workshop Gift Certificates | Color Cocktail Factory",
-    description: "Choose their studio and gift amount. They pick the date.",
+    description,
     url: "https://colorcocktailfactory.com/gift-cards",
     images: ["/images/classes/approved-07-Go6xn9-08daf172fdf1.webp"],
   },
 };
 
-const examples = [
-  { amount: 50, slugs: ["beginner-wheel", "candle-making", "mosaic"], tickets: 1 },
-  { amount: 100, slugs: ["date-night-wheel", "bonsai", "glass-fusion"], tickets: 1 },
-  { amount: 150, slugs: ["glass-fusion", "mug-and-bowl", "beginner-wheel"], tickets: 2 },
-];
-
 export default async function GiftCardsPage({ searchParams }: {
-  searchParams?: { city?: string; location?: string; gift?: string; amount?: string };
+  searchParams?: { amount?: string };
 }) {
-  const [products, catalog] = await Promise.all([
-    fetchLiveAcuityProducts(),
-    getCatalog().catch(() => null),
-  ]);
-  const experiences = resolveGiftExperiences(products);
-  const valueGift = experiences.find((gift) => gift.id === "let-them-choose");
-  const options: Record<CityParam, GiftOption[]> = { chicago: [], eugene: [] };
-  for (const city of ["chicago", "eugene"] as const) {
-    for (const card of valueGift?.offerings[city].denominations ?? []) {
-      const product = products.find((item) => item.id === card.productId);
-      if (!product || Number(product.value) !== card.amount) continue;
-      options[city].push({
-        id: String(card.productId), label: card.formattedPrice, amount: card.amount,
-        url: card.purchaseUrl, kind: "credit",
-      });
-    }
-    for (const gift of experiences.filter((item) => item.isExperienceCard)) {
-      const offer = gift.offerings[city];
-      if (!offer.purchaseUrl || offer.status !== "active") continue;
-      options[city].push({
-        id: gift.id, label: gift.title + " · " + offer.formattedPrice, amount: offer.price,
-        url: offer.purchaseUrl, kind: "class",
-      });
-    }
-  }
-
-  const guide = examples.flatMap(({ amount, slugs, tickets }) => {
-    const card = options.chicago.find((option) => option.kind === "credit" && option.amount === amount);
-    const product = products.find((item) => String(item.id) === card?.id);
-    if (!product) return [];
-    const choices = slugs.flatMap((slug) => {
-      const workshop = VERIFIED_CHICAGO_GIFT_WORKSHOPS.find((item) => item.slug === slug);
-      if (!workshop || !product.appointmentTypeIDs.includes(workshop.appointmentTypeId)) return [];
-      const current = catalog?.find((item) => item.id === String(workshop.appointmentTypeId) && item.location === "chicago");
-      const price = catalog === null ? workshop.price : current?.pricing.price;
-      if (!price || price * tickets > amount) return [];
-      const unit = tickets === 2 ? " for two tickets" : workshop.priceUnit === "for two" ? " for two" : "";
-      return [workshop.title + " ($" + (price * tickets) + unit + ")"];
-    }).slice(0, 2);
-    return choices.length ? [{ amount, text: choices.join(" or ") + "." }] : [];
+  const products = await fetchLiveAcuityProducts();
+  const options = VERIFIED_ACUITY_PRODUCTS.flatMap(({ id }) => {
+    const card = products.find((p) => p.id === id && !p.hidden && p.type === "value" && (p.isGiftCertificate || p.kind === "certificate"));
+    if (!card || Number(card.value) !== Number(card.price)) return [];
+    return [{ id, amount: Number(card.value), url: buildAcuityProductPurchaseUrl(id) }];
   });
 
-  const city = searchParams?.city ?? searchParams?.location;
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto min-h-screen w-full max-w-xl px-5 pb-12 pt-6 sm:pt-12">
-      <GiftCardsStorefront
-        key={[city, searchParams?.gift, searchParams?.amount].join("-")}
-        initialCity={city === "chicago" || city === "eugene" ? city : null}
-        initialGift={searchParams?.gift}
-        initialAmount={Number(searchParams?.amount) || 0}
-        options={options}
-        guide={guide}
-      />
+    <main id="main-content" tabIndex={-1} className="gift-certificates mx-auto w-full max-w-xl px-5 pb-10 pt-6 sm:pt-12">
+      <Link href="/" className="inline-block py-1 text-sm font-bold tracking-wide text-secondary">Color Cocktail Factory</Link>
+      <h1 className="mt-6 font-serif text-4xl font-bold leading-tight sm:text-5xl">Gift certificates</h1>
+      <p className="mt-2 text-lg text-secondary">You choose the amount. They choose the class and date.</p>
+
+      <GiftCardsStorefront options={options} initialAmount={Number(searchParams?.amount)} />
+
+      <section className="mt-7" aria-labelledby="redeem-gift">
+        <h2 id="redeem-gift" className="font-serif text-2xl font-bold">How to use your gift certificate</h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-6 leading-relaxed">
+          <li>Open the <a className="font-semibold underline underline-offset-2" href="https://colorcocktailfactory.as.me/">booking calendar</a> and choose an eligible workshop and date.</li>
+          <li>Enter your gift code in the <strong>Package, gift, or coupon code</strong> field at checkout.</li>
+          <li>Confirm your booking. If the class costs more, pay the difference. Any credit left stays on your code.</li>
+        </ol>
+      </section>
+
+      {options.length > 0 && (
+        <section aria-labelledby="gift-guide" className="mt-7">
+          <h2 id="gift-guide" className="font-serif text-2xl font-bold">What your gift can cover</h2>
+          <dl className="mt-2 divide-y divide-border border-y border-border">
+            {[
+              { amount: 50, example: "A beginner wheel-throwing class for one." },
+              { amount: 100, example: "A pottery date night for two." },
+              { amount: 150, example: "Two pottery date nights for two." },
+            ].filter((row) => options.some((card) => card.amount === row.amount)).map((row) => (
+              <div key={row.amount} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 py-3">
+                <dt className="font-bold">${row.amount}</dt><dd>{row.example}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 text-sm text-secondary">Examples are based on class admission. Optional pottery finishing costs extra.</p>
+        </section>
+      )}
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-sm text-secondary">
+        <a className="underline" href="mailto:support@colorcocktailfactory.com">Gift certificate help</a>
+        <PrivacyPreferencesButton />
+      </footer>
     </main>
   );
 }
