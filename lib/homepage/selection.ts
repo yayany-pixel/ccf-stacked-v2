@@ -1,0 +1,102 @@
+import type { HomepageFilter } from "./data";
+import type { HomepageActivity } from "./types";
+
+function searchableText(activity: HomepageActivity) {
+  return `${activity.title} ${activity.description}`.toLowerCase();
+}
+
+function sessionsFor(activity: HomepageActivity, now: number) {
+  return [...new Set([
+    ...(activity.upcomingSessions ?? []),
+    ...(activity.nextAvailability ? [activity.nextAvailability] : []),
+  ])].filter(session => Number.isFinite(Date.parse(session)) && Date.parse(session) > now)
+    .sort((left, right) => Date.parse(left) - Date.parse(right));
+}
+
+function groupedBookingUrl(activity: HomepageActivity, variants: HomepageActivity[]) {
+  const source = activity.bookingUrl || variants.find(variant => variant.bookingUrl)?.bookingUrl;
+  if (!source) return null;
+  try {
+    const booking = new URL(source);
+    booking.searchParams.delete("appointmentType");
+    booking.searchParams.delete("appointmentType[]");
+    for (const variant of variants) booking.searchParams.append("appointmentType[]", String(variant.appointmentTypeId));
+    return booking.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A grouped class must show the dates and price of the experience being sought.
+ * Run before the ordinary search, price, and date-window filters. The optional
+ * clock keeps this helper pure; pass the same timestamp as the date filter.
+ * Words found only in the parent description are left to the ordinary search.
+ */
+export function narrowHomepageVariants(
+  activity: HomepageActivity,
+  filter: HomepageFilter,
+  queryWords: string[],
+  now = Number.NEGATIVE_INFINITY,
+): HomepageActivity | null {
+  const variants = activity.bookingVariants;
+  if (!variants?.length || variants.length < 2) return activity;
+
+  const words = [...new Set(queryWords.map(word => word.trim().toLowerCase()).filter(Boolean))];
+  // Only words present in an actual variant can establish variant-specific
+  // intent. Generic parent copy must not accidentally remove every option.
+  const variantWords = words.filter(word => variants.some(variant => searchableText(variant).includes(word)));
+  const selected = variants.filter(variant =>
+    (filter !== "Date night" || /date night/i.test(variant.title)) &&
+    variantWords.every(word => searchableText(variant).includes(word)),
+  );
+  if (!selected.length) return null;
+  if (selected.length === variants.length) return activity;
+
+  if (selected.length === 1) {
+    const variant = selected[0];
+    const upcomingSessions = sessionsFor(variant, now).slice(0, 3);
+    return {
+      ...variant,
+      // An exact variant gets its own React and analytics identity. The shared
+      // detail page still explains the complete lamp family before booking.
+      key: variant.key,
+      detailUrl: activity.detailUrl || variant.detailUrl,
+      priority: activity.priority,
+      bookingVariantIds: undefined,
+      bookingVariants: undefined,
+      analyticsContentId: String(variant.appointmentTypeId),
+      upcomingSessions,
+      nextAvailability: upcomingSessions[0] ?? null,
+      availabilityState: upcomingSessions.length ? "available" : variant.availabilityState === "empty-window" ? "empty-window" : "unavailable",
+    };
+  }
+
+  const primary = selected[0];
+  const prices = selected.map(variant => variant.currentPrice)
+    .filter((price): price is number => typeof price === "number" && Number.isFinite(price) && price >= 0);
+  const upcomingSessions = [...new Set(selected.flatMap(variant => sessionsFor(variant, now)))].sort((left, right) => Date.parse(left) - Date.parse(right)).slice(0, 3);
+  return {
+    ...activity,
+    appointmentTypeId: primary.appointmentTypeId,
+    calendarIds: [...new Set(selected.flatMap(variant => variant.calendarIds))],
+    description: `Choose from ${selected.map(variant => variant.title).join(" or ")}.`,
+    bookingUrl: groupedBookingUrl(activity, selected),
+    bookingVariantIds: selected.map(variant => variant.appointmentTypeId),
+    bookingVariants: selected,
+    analyticsContentId: activity.analyticsContentId || `activity:${activity.key}`,
+    currentPrice: prices.length ? Math.min(...prices) : null,
+    priceEvidence: null,
+    formerPrice: null,
+    flashSale: false,
+    flashSaleLabel: null,
+    durationMinutes: selected.every(variant => variant.durationMinutes === primary.durationMinutes) ? primary.durationMinutes : null,
+    listingDescription: null,
+    pickupNotes: [],
+    beginnerFriendly: selected.every(variant => variant.beginnerFriendly) || null,
+    byob: selected.every(variant => variant.byob) || null,
+    upcomingSessions,
+    nextAvailability: upcomingSessions[0] ?? null,
+    availabilityState: upcomingSessions.length ? "available" : selected.every(variant => variant.availabilityState === "empty-window") ? "empty-window" : "unavailable",
+  };
+}

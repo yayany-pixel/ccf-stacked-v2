@@ -12,6 +12,7 @@ import PrivatePartyCTA from "@/components/PrivatePartyCTA";
 import AskCCFWidget from "@/components/askccf/AskCCFWidget";
 import PrivacyPreferences from "@/components/PrivacyPreferences";
 import { HideOnKids } from "@/components/kids/KidsChrome";
+import HomeChromeBoundary, { HideOnDesignPreview } from "@/components/homepage/HomeChromeBoundary";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -65,6 +66,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const orgSchema = generateOrganizationSchema();
+  const isPreview = process.env.CONTEXT === "deploy-preview" || process.env.CONTEXT === "branch-deploy";
   
   return (
     <html lang="en">
@@ -112,12 +114,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <GoogleAnalytics />
+        {!isPreview && <><GoogleAnalytics />
         <SimpleAnalytics />
         <MicrosoftClarity />
         <BookingAnalytics />
         <MetaPixel />
-        <OpenAIPixel />
+        <OpenAIPixel /></>}
         {/* Skip to main content link for keyboard navigation */}
         <a 
           href="#main-content" 
@@ -126,12 +128,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         {children}
-        <HideOnKids>
+        <HideOnDesignPreview><HideOnKids>
+          <HomeChromeBoundary>
           <Footer />
           <PrivatePartyCTA variant="sticky" />
+          </HomeChromeBoundary>
           <AskCCFWidget />
         </HideOnKids>
         <PrivacyPreferences />
+        </HideOnDesignPreview>
       </body>
     </html>
   );

@@ -61,6 +61,27 @@ body:has(.studio-home) > footer .sparkle-noise { display: none; }
 }
 html { scroll-behavior: smooth; }
 
+/* The homepage's porcelain palette also carries through its cookie controls. */
+body:has(.cobalt-home) { background: #fcfbf7; }
+body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) {
+  background: #fffefa;
+  color: #243b5c;
+  border-color: #d9dfe4;
+  box-shadow: 0 8px 32px #1834591c;
+}
+body:has(.cobalt-home) [aria-labelledby="privacy-banner-title"] { width: min(360px, calc(100vw - 32px)); font-size: 12px; }
+body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button {
+  color: #254c88;
+  border-color: #9bb0cb;
+  background: #fffefa;
+  font-size: 12px;
+}
+body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:hover { background: #edf2f7; }
+body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:focus-visible { outline-color: #254c88; }
+@media (max-width: 480px) {
+  body:has(.cobalt-home) [aria-labelledby="privacy-banner-title"] { width: calc(100vw - 24px); }
+}
+
 body { 
   @apply bg-background text-primary antialiased;
 }

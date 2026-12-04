@@ -6,6 +6,7 @@ import { ACTIVITY_REGISTRY } from "../lib/activityRegistry";
 import { getActivityPhotoForCity, getClassPhotoUrl } from "../lib/classPhotos";
 import { COLLECTIONS } from "../lib/collections";
 import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../lib/workshopPhotos";
+import { homepageClockTime } from "../lib/homepage/clock";
 import { activitiesForCity, buildHomepageData, formatNextSession, priceLabel, matchesHomepageFilter, filterHomepageActivities, HOMEPAGE_FILTERS } from "../lib/homepage/data";
 
 const now = new Date("2026-10-05T12:00:00Z");
@@ -43,6 +44,9 @@ const slots: PublicClassSlot[] = [
 const data = buildHomepageData(catalog, slots, now);
 const chicago = activitiesForCity(data.activities, "chicago");
 const eugene = activitiesForCity(data.activities, "eugene");
+// Ordinary catalog prices must never create invented discounts or sale badges.
+assert.ok(data.activities.every(activity => activity.formerPrice === null));
+assert.ok(data.activities.every(activity => activity.flashSale === false && activity.flashSaleLabel === null));
 assert.deepEqual(chicago.slice(0, 10).map(activity => activity.appointmentTypeId), [79006071, 79186725, 79181599, 95588506, 79006616, 94782793, 96649100, 98548612, 94782668, 79188019]);
 assert.deepEqual(eugene.slice(0, 3).map(activity => activity.appointmentTypeId), [91935746, 90210750, 96657402]);
 assert.ok(eugene.some(activity => activity.appointmentTypeId === 89287658));
@@ -78,6 +82,7 @@ assert.match(formatNextSession(eugene[2], now), /Oct 7.*6:00 PM PDT/);
 assert.match(formatNextSession({ ...chicago[0], nextAvailability: "2026-11-01T06:30:00Z" }, now), /1:30 AM CDT/);
 assert.match(formatNextSession({ ...chicago[0], nextAvailability: "2026-11-01T07:30:00Z" }, now), /1:30 AM CST/);
 assert.equal(formatNextSession(chicago[0], new Date("2026-10-20")), "View upcoming dates");
+assert.equal(formatNextSession({ ...chicago[0], nextAvailability: "not-a-date" }, now), "View upcoming dates");
 const offline = buildHomepageData(null, null, now);
 assert.equal(activitiesForCity(offline.activities, "chicago")[0].bookingUrl, chicago[0].bookingUrl);
 assert.ok(offline.activities.every(activity => activity.currentPrice === null && activity.nextAvailability === null));
@@ -145,3 +150,19 @@ assert.equal(adultFiltered.length, 1);
 assert.equal(adultFiltered[0].key, adultWorkshop.key);
 
 console.log('Under $40 and 21+ filter checks passed: prices under $40 ascending, grouped workshops, 21+ restriction, city isolation, and catalog order.');
+
+// Device wall-clock errors must not move verified sessions outside date windows.
+const checkedAt = "2026-12-04T22:40:00Z";
+const serverTime = Date.parse(checkedAt);
+const nextClass = serverTime + 2 * 3600000;
+for (const deviceTime of [Date.parse("2026-10-01T00:00:00Z"), Date.parse("2027-01-01T00:00:00Z")]) {
+  const anchoredTime = homepageClockTime(checkedAt, 60000, deviceTime);
+  assert.equal(anchoredTime, serverTime + 60000);
+  assert.ok(nextClass > anchoredTime && nextClass <= anchoredTime + 48 * 3600000);
+  assert.match(formatNextSession({ ...chicago[0], nextAvailability: new Date(nextClass).toISOString() }, new Date(anchoredTime)), /Dec 4/);
+}
+assert.ok(nextClass <= homepageClockTime(checkedAt, 3 * 3600000, 0));
+assert.equal(homepageClockTime("invalid", 60000, 123456789), 123456789);
+assert.equal(homepageClockTime(checkedAt, -60000, 0), serverTime);
+assert.equal(homepageClockTime("2026-12-04T23:00:00Z", 0, 0), Date.parse("2026-12-04T23:00:00Z"));
+console.log("Homepage clock checks passed: wrong device clocks, elapsed sessions, refreshed anchor, and invalid timestamp fallback.");

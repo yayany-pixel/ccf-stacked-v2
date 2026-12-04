@@ -1,295 +1,219 @@
 "use client";
 
-import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
-import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import BrandLogo from "@/components/BrandLogo";
-import { classImageLoader } from "@/lib/classImageLoader";
 import Link from "next/link";
-import PrivateEventFormCard from "@/components/PrivateEventFormCard";
+import localFont from "next/font/local";
+import { ArrowRight, CalendarDays, ChevronDown, Clock3, MapPin, Menu, Search, X } from "lucide-react";
+import BrandLogo from "@/components/BrandLogo";
+import CeramicIllustration from "@/components/homepage/CeramicIllustration";
+import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
+import { FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
+import { STUDIO_LOCATIONS } from "@/lib/locations";
+import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivities, type HomepageFilter } from "@/lib/homepage/data";
+import { studioPickRank, workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
+import { narrowHomepageVariants } from "@/lib/homepage/selection";
+import { homepageClockTime } from "@/lib/homepage/clock";
+import type { HomepageActivity, HomepageCity, HomepageData } from "@/lib/homepage/types";
 import { trackEvent, trackBeginCheckout, trackCardView, trackCardSelect, trackShowMore, trackCitySelection, metaContent } from "@/lib/analytics";
 import { trackMetaViewContent } from "@/lib/metaPixel";
-import { getCityByParam } from "@/lib/links";
-import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { activitiesForCity, formatNextSession, priceLabel, HOMEPAGE_FILTERS, filterHomepageActivities, type HomepageFilter } from "@/lib/homepage/data";
-import type { HomepageActivity, HomepageCity, HomepageData } from "@/lib/homepage/types";
-import styles from "./HomePageClient.module.css";
-import { HOMEPAGE_REVIEWS } from "@/lib/homepage/reviews";
 import { currentPrivacyPreferences, PRIVACY_EVENT } from "@/lib/privacy";
-import WorkshopSaleBanner from "@/components/WorkshopSaleBanner";
-import { CHICAGO_MILESTONES } from "@/lib/studioMilestones";
+import styles from "./HomePageClient.module.css";
 
-function getActivityCardMeta(activity: HomepageActivity): {
-  displayPrice: string;
-  detailUrl: string;
-} {
-  const slug = (activity.detailUrl ? activity.detailUrl.replace(/^\/activities\//, "") : "") || activity.key.replace(/^(chicago|eugene|online)-/, "");
+const editorial = localFont({ src: "../public/fonts/cormorant-garamond-latin.woff2", display: "swap", variable: "--font-ceramic", weight: "300 700" });
+const PAGE_SIZE = 8;
+const categories = [
+  { label: "All classes", value: "All workshops", icon: "studio" },
+  { label: "Pottery", value: "Pottery", icon: "mug" },
+  { label: "Date night", value: "Date night", icon: "date-night" },
+  { label: "Wheel throwing", value: "Wheel throwing", icon: "wheel" },
+  { label: "Handbuilding", value: "Handbuilding", icon: "handbuilding" },
+  { label: "Glass & lamps", value: "Glass & lamps", icon: "lamp" },
+  { label: "Candles", value: "Candles", icon: "candle" },
+  { label: "Painting", value: "Painting", icon: "paint" },
+  { label: "Plants", value: "Plants", icon: "plant" },
+] as const;
 
-  return {
-    displayPrice: priceLabel(activity),
-    detailUrl: activity.detailUrl || `/activities/${slug}`
-  };
+function clearLiveDetails(activity: HomepageActivity): HomepageActivity {
+  return { ...activity, currentPrice: null, formerPrice: null, flashSale: false, flashSaleLabel: null, nextAvailability: null, upcomingSessions: [], availabilityState: "unavailable", bookingVariants: activity.bookingVariants?.map(clearLiveDetails) };
+}
+function futureActivity(activity: HomepageActivity, now: number): HomepageActivity {
+  const upcomingSessions = (activity.upcomingSessions ?? []).filter(time => Number.isFinite(Date.parse(time)) && Date.parse(time) > now);
+  return { ...activity, upcomingSessions, nextAvailability: upcomingSessions[0] ?? null };
+}
+function detailHref(activity: HomepageActivity, city: HomepageCity) {
+  const path = activity.detailUrl || `/activities/${activity.key.replace(/^(chicago|eugene|online)-/, "")}`;
+  return city === "eugene" && activity.city === "eugene" ? `${path}?city=eugene` : path;
+}
+function durationLabel(minutes: number) {
+  return minutes % 60 === 0 ? `${minutes / 60} hr` : minutes > 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`;
 }
 
-function ActivityCard({ activity: rawActivity, position, listCity, first }: { activity: HomepageActivity; position: number; listCity: HomepageCity; first: boolean }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const [now, setNow] = useState(Date.now());
+function clearFilterParameters() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("occasion");
+  url.searchParams.delete("category");
+  window.history.replaceState(window.history.state, "", url);
+}
 
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const upcomingSessions = rawActivity.upcomingSessions?.filter(time => new Date(time).getTime() > now) ?? [];
-  const nextAvailability = upcomingSessions[0] ?? null;
-  const activity = { ...rawActivity, upcomingSessions, nextAvailability };
-
-  const photo = activity.image;
+function ActivityCard({ activity, position, city, now }: { activity: HomepageActivity; position: number; city: HomepageCity; now: number }) {
+  const [imageFailure, setImageFailure] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const seen = useRef(new Set<string>());
-  const tracking = {city: listCity, class_name: activity.title, class_id: activity.analyticsContentId ?? String(activity.appointmentTypeId), appointment_type_id: activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : String(activity.appointmentTypeId), class_category: 'workshop', card_position: position, item_list_name: `Homepage - ${listCity === 'chicago' ? 'Chicago' : 'Eugene'} Workshops`, displayed_price: activity.currentPrice ?? undefined, mode: activity.mode === 'online' ? 'online' : 'in_studio', batch_number: Math.ceil(position / 10)};
+  const artwork = workshopArtwork(activity);
+  const shownArtwork = imageFailure === 0 ? artwork : null;
+  const photo = activity.image;
+  const href = detailHref(activity, city);
+  const tracking = { city, class_name: activity.title, class_id: activity.analyticsContentId ?? String(activity.appointmentTypeId), appointment_type_id: activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : String(activity.appointmentTypeId), class_category: workshopCategory(activity), card_position: position, item_list_name: `Homepage - ${STUDIO_LOCATIONS[city].label} Workshops`, displayed_price: activity.currentPrice ?? undefined, mode: activity.mode === "online" ? "online" : "in_studio", batch_number: Math.ceil(position / PAGE_SIZE) };
+
   useEffect(() => {
-    const node=ref.current; if(!node)return;
-    const key=listCity + ':' + activity.key;
-    const recordView = () => {
+    const node = ref.current;
+    if (!node) return;
+    const key = city + ":" + activity.key;
+    const record = () => {
       if (currentPrivacyPreferences().analytics && !seen.current.has(key)) {
-        seen.current.add(key);
-        trackCardView(tracking);
-      } else {
-        trackMetaViewContent(metaContent(tracking));
-      }
+        seen.current.add(key); trackCardView(tracking);
+      } else trackMetaViewContent(metaContent(tracking));
     };
-    const observer=new IntersectionObserver(entries=>{
-      if(entries.some(e=>e.isIntersecting && e.intersectionRatio>=0.25)) recordView();
-    },{threshold:0.25});
-    const consentChanged = (event: Event) => {
+    const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .25)) record(); }, { threshold: .25 });
+    const consentChanged = () => {
       if (!currentPrivacyPreferences().analytics) seen.current.delete(key);
-      const box=node.getBoundingClientRect();
-      const visibleHeight=Math.max(0,Math.min(box.bottom,window.innerHeight)-Math.max(box.top,0));
-      if(box.height>0 && visibleHeight/box.height>=0.25) {
-        if (event.type === PRIVACY_EVENT) recordView();
-        else trackMetaViewContent(metaContent(tracking));
-      }
+      const box = node.getBoundingClientRect();
+      const height = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(box.top, 0));
+      if (box.height > 0 && height / box.height >= .25) record();
     };
-    window.addEventListener('ccf-meta-consent',consentChanged);
-    window.addEventListener(PRIVACY_EVENT,consentChanged);
-    observer.observe(node); return ()=>{observer.disconnect();window.removeEventListener('ccf-meta-consent',consentChanged);window.removeEventListener(PRIVACY_EVENT,consentChanged);};
-  },[listCity,activity.key,activity.currentPrice,position]);
+    observer.observe(node);
+    window.addEventListener(PRIVACY_EVENT, consentChanged);
+    window.addEventListener("ccf-meta-consent", consentChanged);
+    return () => { observer.disconnect(); window.removeEventListener(PRIVACY_EVENT, consentChanged); window.removeEventListener("ccf-meta-consent", consentChanged); };
+  }, [city, activity.key, activity.currentPrice, position]);
+
   if (!photo) return null;
+  const session = formatNextSession(activity, new Date(now)).replace(/^Next: /, "");
+  const [date, time] = session.split(" · ");
+  const adult = activity.minimumAge === 21 || activity.adultThemed;
+  const label = activity.flashSale && activity.flashSaleLabel ? activity.flashSaleLabel : adult ? "Ages 21+" : activity.beginnerFriendly ? "Beginners welcome" : workshopCategory(activity);
+  const select = (target: string) => trackCardSelect({ ...tracking, click_target: target, link_url: href });
 
-  const cardMeta = getActivityCardMeta(activity);
-  const detailHref = listCity === "eugene" && activity.city === "eugene"
-    ? cardMeta.detailUrl + "?city=eugene"
-    : cardMeta.detailUrl;
-
-  return (
-    <article ref={ref} onClick={event => {
-      const target=event.target as HTMLElement;
-      if (target.closest('[data-variant-booking]')) return;
-      const click_target=target.closest('summary') ? 'details' : target.closest('img') ? 'image' : target.closest('h2') ? 'title' : target.closest('a') ? 'explore_class_dates' : 'card';
-      trackCardSelect({...tracking,click_target, link_url: detailHref});
-    }} className={styles.card} data-activity={activity.key} data-appointment-id={activity.bookingVariantIds?.length === 1 || !activity.bookingVariantIds ? activity.appointmentTypeId : undefined}>
-      <div className={styles.photo}>
-        {imageFailed ? <p className={styles.imageError}>This photograph is temporarily unavailable.</p> : (
-          <Link href={detailHref} className={styles.photoLink} aria-label={`Explore ${activity.title}`} prefetch={false}>
-            <Image src={photo.path} alt={photo.alt} width={photo.width} height={photo.height}
-              loader={props => classImageLoader({ ...props, width: Math.min(props.width, photo.width) })}
-              sizes="(min-width: 900px) 560px, (min-width: 680px) 640px, calc(100vw - 32px)"
-              priority={first} loading={first ? "eager" : "lazy"}
-              style={{ objectPosition: photo.focalPosition }} onError={() => setImageFailed(true)} />
-          </Link>
-        )}
-      </div>
-      <div className={styles.cardBody}>
-        <div className={styles.badgeRow}>
-          {activity.flashSale ? (
-            <span className={styles.badgeSale}>⚡ {activity.flashSaleLabel || "Flash Sale — $25"}</span>
-          ) : activity.formerPrice && activity.currentPrice !== null && activity.formerPrice.amount > activity.currentPrice ? (
-            <span className={styles.badgeSale}>⚡ Limited-Time Sale</span>
-          ) : null}
-          {(activity.minimumAge === 21 || activity.adultThemed) && (
-            <span className={styles.badgeAge || styles.badgeWeekend}>🔞 21+ Adults Only</span>
-          )}
-          {activity.byob && <span className={styles.badgeWeekend}>🥂 BYOB</span>}
-          {activity.beginnerFriendly && <span className={styles.badgePopular}>✨ First-Timer Friendly</span>}
-        </div>
-        {activity.mode === "online" && <p className={styles.eyebrow}>Live Online · Join from home</p>}
-        {(activity.minimumAge === 21 || activity.adultThemed) ? (
-          <p className={styles.eyebrow}>🔞 Adults Only (21+) · {activity.ageRestriction ?? "Valid photo ID required"}</p>
-        ) : null}
-        <h2>
-          <Link href={detailHref} className={styles.titleLink} prefetch={false}>
-            {activity.title}
-          </Link>
-        </h2>
-        <p className={styles.description}>{activity.description}</p>
-        <div className={styles.facts} aria-live="polite">
-          <p className={styles.price}>
-            {activity.formerPrice && activity.currentPrice !== null && activity.formerPrice.amount > activity.currentPrice && activity.formerPrice.evidence && <del aria-label="Original price">${activity.formerPrice.amount} {activity.priceUnit} </del>}
-            {cardMeta.displayPrice}
-          </p>
-          <p className={styles.nextDate}>{formatNextSession(activity)}</p>
-        </div>
-        <details className={styles.classDetails}>
-          <summary>Workshop details{activity.bookingVariants ? " & options" : ""}</summary>
-          {activity.durationMinutes && <p>{activity.durationMinutes} minutes</p>}
-          {activity.beginnerFriendly && <p>Beginner-friendly</p>}
-          {activity.byob && <p>BYOB · ages 21+ for alcohol</p>}
+  return <article ref={ref} className={styles.card} data-activity={activity.key} data-appointment-id={activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : activity.appointmentTypeId}>
+    <Link href={href} className={styles.photoLink} prefetch={false} aria-label={`Explore ${activity.title}`} onClick={() => select("image")}>
+      {imageFailure > 1 ? <div className={styles.imageFallback}><CeramicIllustration kind="studio" /><span>See the class for more inspiration</span></div> : <Image src={shownArtwork?.path ?? photo.path} alt={shownArtwork?.alt ?? photo.alt} width={shownArtwork ? 1000 : photo.width} height={shownArtwork ? 750 : photo.height} sizes="(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)" style={{ objectPosition: shownArtwork ? "50% 52%" : photo.focalPosition }} onError={() => setImageFailure(value => artwork && value === 0 ? 1 : 2)} />}
+      <span className={styles.photoBadge}>{label}</span>
+      {shownArtwork && <span className={styles.inspirationLabel}>Creative inspiration</span>}
+    </Link>
+    <div className={styles.cardBody}>
+      <p className={styles.cardCategory}>{workshopCategory(activity)}{activity.mode === "online" ? " · Join from home" : ""}</p>
+      <h3><Link href={href} prefetch={false} onClick={() => select("title")}>{activity.title}</Link></h3>
+      <p className={styles.cardDescription}>{activity.description}</p>
+      <div className={styles.cardSchedule}><CalendarDays size={15} aria-hidden="true" /><p>{date}{time && <small>{time}</small>}</p>{activity.durationMinutes ? <span><Clock3 size={14} aria-hidden="true" />{durationLabel(activity.durationMinutes)}</span> : null}</div>
+      <div className={styles.priceRow}><p>{activity.formerPrice && activity.currentPrice !== null && activity.formerPrice.amount > activity.currentPrice ? <del>${activity.formerPrice.amount}</del> : null}<strong>{priceLabel(activity)}</strong></p>{activity.byob && !adult ? <span>BYOB · 21+</span> : adult ? <span>Adults only</span> : null}</div>
+      <details className={styles.classDetails}>
+        <summary onClick={() => select("details")}>{activity.bookingVariants && activity.bookingVariants.length > 1 ? "Class details & lamp options" : "Class details"}<ChevronDown size={14} aria-hidden="true" /></summary>
+        <div>
+          {activity.beginnerFriendly && <p>Beginner-friendly instruction.</p>}
           {activity.ageRestriction && <p>{activity.ageRestriction}</p>}
-          {activity.listingDescription && <p className={styles.listing}>{activity.listingDescription}</p>}
+          {activity.listingDescription && <p>{activity.listingDescription}</p>}
           {activity.pickupNotes?.map(note => <p key={note}>{note}</p>)}
-          {(activity.upcomingSessions?.length ?? 0) > 1 && <><h3>Upcoming sessions</h3><ul>{activity.upcomingSessions!.map(time => <li key={time}>{formatNextSession({...activity, nextAvailability: time}).replace(/^Next: /, "")}</li>)}</ul></>}
-          {activity.bookingVariants && activity.bookingVariants.length > 1 && (
-            <div>
-              <h3>Available styles &amp; pricing</h3>
-              {activity.bookingVariants.map(variant => {
-                const variantLabel =
-                  variant.appointmentTypeId === 95416771
-                    ? "Table Lamp"
-                    : variant.appointmentTypeId === 79374537
-                    ? "Hanging Lamp"
-                    : variant.appointmentTypeId === 95894050
-                    ? "Date Night for Two"
-                    : variant.title.replace(/^chicago\s*-\s*/i, "").replace(/\s*-\s*Chicago$/i, "");
-                const bookingUrl = variant.bookingUrl ?? `https://colorcocktailfactory.as.me/?appointmentType=${variant.appointmentTypeId}`;
-                return (
-                  <div key={variant.appointmentTypeId} className={styles.variant}>
-                    <a
-                      href={bookingUrl}
-                      data-variant-booking=""
-                      data-analytics-booking="true"
-                      onClick={() => {
-                        const vTracking = {
-                          ...tracking,
-                          class_name: variant.title,
-                          class_id: String(variant.appointmentTypeId),
-                          appointment_type_id: String(variant.appointmentTypeId),
-                          displayed_price: variant.currentPrice ?? undefined,
-                          click_target: "variant_booking",
-                          link_url: bookingUrl,
-                        };
-                        trackCardSelect(vTracking);
-                        trackBeginCheckout({
-                          city: listCity,
-                          class_name: variant.title,
-                          class_id: String(variant.appointmentTypeId),
-                          appointment_type_id: String(variant.appointmentTypeId),
-                          link_url: bookingUrl,
-                          displayed_price: variant.currentPrice ?? undefined,
-                          click_target: "variant_booking",
-                          booking_provider: "acuity",
-                        });
-                      }}
-                    >
-                      {variantLabel} — {priceLabel(variant)} →
-                    </a>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </details>
-        <Link
-          href={detailHref}
-          className={styles.bookButton}
-          aria-label={`Explore class & dates for ${activity.title}`}
-        >
-          Explore Class &amp; Dates <span aria-hidden="true">→</span>
-        </Link>
-      </div>
-    </article>
-  );
+          {shownArtwork && <p className={styles.artworkNote}>AI-created image for creative inspiration. Your piece will be your own; class details explain the materials and finishes available.</p>}
+          {activity.bookingVariants && activity.bookingVariants.length > 1 && <div className={styles.variants}>{activity.bookingVariants.map(variant => {
+            const url = variant.bookingUrl;
+            if (!url) return null;
+            const name = variant.appointmentTypeId === 95416771 ? "Table lamp" : variant.appointmentTypeId === 79374537 ? "Hanging lamp" : variant.appointmentTypeId === 95894050 ? "Date night for two" : variant.title;
+            return <a key={variant.key} href={url} data-variant-booking="" data-analytics-booking="true" onClick={() => { const params = { ...tracking, class_name: variant.title, class_id: String(variant.appointmentTypeId), appointment_type_id: String(variant.appointmentTypeId), displayed_price: variant.currentPrice ?? undefined, click_target: "variant_booking", link_url: url }; trackCardSelect(params); trackBeginCheckout({ ...params, booking_provider: "acuity" }); }}>{name}<span>{priceLabel(variant)} <ArrowRight size={14} aria-hidden="true" /></span></a>;
+          })}</div>}
+        </div>
+      </details>
+      <Link href={href} className={styles.cardButton} prefetch={false} aria-label={`View class and dates for ${activity.title}`} onClick={() => select("explore_class_dates")}>View class &amp; dates <ArrowRight size={16} aria-hidden="true" /></Link>
+    </div>
+  </article>;
 }
 
 export default function HomePageClient({ initialData, initialCity = "chicago" }: { initialData: HomepageData; initialCity?: HomepageCity }) {
   const [city, setCity] = useState<HomepageCity>(initialCity);
   const [data, setData] = useState(initialData);
-  const [visibleCount, setVisibleCount] = useState(10);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [filter, setFilter] = useState<HomepageFilter>("All workshops");
-  const [isPartyExpanded, setIsPartyExpanded] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  const [search, setSearch] = useState("");
+  const [dateWindow, setDateWindow] = useState("any");
+  const [sortBy, setSortBy] = useState("featured");
+  const [budget, setBudget] = useState(false);
+  const [audience, setAudience] = useState("any");
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const [hydrated, setHydrated] = useState(false);
-  const revealAnchor = useRef<string | null>(null);
-
+  const [now, setNow] = useState<number | null>(null);
+  const clockAnchor = useRef({ checkedAt: initialData.checkedAt, receivedAt: 0 });
+  const currentTime = now ?? homepageClockTime(initialData.checkedAt, 0, Date.now());
   const cityRef = useRef(initialCity);
   const restored = useRef(false);
-  const selectCity = useCallback((nextCity: HomepageCity, remember = true, source = "homepage_toggle") => {
-    const previous_city = cityRef.current;
+  const revealAnchor = useRef<string | null>(null);
+  const studio = STUDIO_LOCATIONS[city];
+  const heroPhoto = FIRST_POTTERY_PHOTOS[city];
+
+  const resetSelection = () => { setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setSortBy("featured"); setVisibleCount(PAGE_SIZE); clearFilterParameters(); };
+  const selectCity = useCallback((nextCity: HomepageCity, remember = true, source = "homepage_finder") => {
+    const previousCity = cityRef.current;
     cityRef.current = nextCity;
-    trackCitySelection({city:nextCity,previous_city,placement:"homepage",selection_source:source});
     setCity(nextCity);
-    setFilter("All workshops");
-    setVisibleCount(10);
-    setAnnouncement(`Showing ${STUDIO_LOCATIONS[nextCity].label} workshops.`);
+    setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setSortBy("featured"); setVisibleCount(PAGE_SIZE);
+    if (previousCity !== nextCity) trackCitySelection({ city: nextCity, previous_city: previousCity, placement: "homepage", selection_source: source });
     if (remember) {
-      try { localStorage.setItem("preferredCity", nextCity); localStorage.setItem("ccf-city", nextCity); } catch {}
+      try { localStorage.setItem("preferredCity", nextCity); localStorage.setItem("ccf-city", nextCity); } catch { /* Private browsing still works. */ }
       const url = new URL(window.location.href);
-      url.searchParams.set("location", nextCity);
+      url.searchParams.set("city", nextCity); url.searchParams.delete("location");
+      if (source !== "url_parameter" && source !== "saved_preference") { url.searchParams.delete("occasion"); url.searchParams.delete("category"); }
+      if (/^\/(chicago|eugene)\/?$/.test(url.pathname)) url.pathname = "/";
       window.history.replaceState(window.history.state, "", url);
       window.dispatchEvent(new Event("ccf-city-change"));
-
     }
+    setAnnouncement(`Showing ${STUDIO_LOCATIONS[nextCity].label} workshops.`);
   }, []);
 
   useEffect(() => {
     const restoreCity = () => {
-      const search = new URLSearchParams(window.location.search);
-      const query = search.get("city") || search.get("location");
-      if (query === "chicago" || query === "eugene") { selectCity(query, true, "url_parameter"); }
-      
-      const occasion = search.get("occasion");
-      const category = search.get("category");
-      let selectedFilter: HomepageFilter | null = null;
-      if (occasion === "date-night") selectedFilter = "Date night";
-      else if (category === "pottery") selectedFilter = "Pottery";
-      else if (category === "glass") selectedFilter = "Glass & lamps";
-      else if (category === "under-40" || category === "lowest-prices") selectedFilter = "Under $40";
-      else if (category === "21-plus" || category === "adults-only" || category === "21-adults-only") selectedFilter = "21+ Adults Only";
-      
-      if (selectedFilter) {
-        setFilter(selectedFilter);
-        setTimeout(() => {
-          document.getElementById("workshops")?.scrollIntoView({ behavior: "smooth" });
-        }, 300);
-      }
+      const params = new URLSearchParams(window.location.search);
+      const explicit = params.get("city") || params.get("location") || window.location.pathname.match(/^\/(chicago|eugene)\/?$/)?.[1];
+      let saved: string | null = null;
+      try { saved = localStorage.getItem("preferredCity") || localStorage.getItem("ccf-city"); } catch { /* Optional preference. */ }
+      const requested = explicit || saved;
+      if (requested === "chicago" || requested === "eugene") selectCity(requested, true, explicit ? "url_parameter" : "saved_preference");
+      const category = params.get("category");
+      if (params.get("occasion") === "date-night") setFilter("Date night");
+      else if (category === "pottery") setFilter("Pottery");
+      else if (category === "glass") setFilter("Glass & lamps");
+      else if (category === "under-40" || category === "lowest-prices") { setBudget(true); setSortBy("price"); }
+      else if (["21-plus", "adults-only", "21-adults-only"].includes(category ?? "")) setAudience("adults");
     };
     if (!restored.current) { restored.current = true; restoreCity(); }
-    setHydrated(true);
+    clockAnchor.current = { checkedAt: initialData.checkedAt, receivedAt: performance.now() };
+    const updateClock = () => setNow(homepageClockTime(clockAnchor.current.checkedAt, performance.now() - clockAnchor.current.receivedAt, Date.now()));
+    updateClock();
+    const interval = setInterval(updateClock, 60000);
     window.addEventListener("popstate", restoreCity);
-    return () => window.removeEventListener("popstate", restoreCity);
-  }, [selectCity]);
+    return () => { clearInterval(interval); window.removeEventListener("popstate", restoreCity); };
+  }, [selectCity, initialData.checkedAt]);
 
   useEffect(() => {
     let controller: AbortController | null = null;
     let active = true;
     const refresh = async () => {
       if (document.hidden) return;
-      controller?.abort();
-      controller = new AbortController();
-      const requestController = controller;
-      const timeout = window.setTimeout(() => requestController.abort(), 20000);
-      setRefreshing(true);
+      controller?.abort(); controller = new AbortController();
+      const request = controller;
+      const timeout = window.setTimeout(() => request.abort(), 20000);
       try {
-        const response = await fetch("/api/homepage", { signal: requestController.signal });
+        const response = await fetch("/api/homepage", { signal: request.signal });
         if (!response.ok) throw new Error("Homepage data unavailable");
         const nextData: HomepageData = await response.json();
         if (!Array.isArray(nextData.activities)) throw new Error("Invalid homepage data");
-        if (active && controller === requestController) {
+        if (active && controller === request) {
+          clockAnchor.current = { checkedAt: nextData.checkedAt, receivedAt: performance.now() };
           setData(nextData);
+          setNow(homepageClockTime(nextData.checkedAt, 0, Date.now()));
           setRefreshFailed(nextData.catalogState === "unavailable" || nextData.availabilityState === "unavailable");
         }
       } catch {
-        if (active && controller === requestController) {
-          setRefreshFailed(true);
-          setData(previous => ({ ...previous, activities: previous.activities.map(activity => ({ ...activity, currentPrice: null, nextAvailability: null, upcomingSessions: [], availabilityState: "unavailable" })) }));
-        }
-      } finally {
-        window.clearTimeout(timeout);
-        if (active && controller === requestController) setRefreshing(false);
-      }
+        if (active && controller === request) { setRefreshFailed(true); setData(previous => ({ ...previous, catalogState: "unavailable", availabilityState: "unavailable", activities: previous.activities.map(clearLiveDetails) })); }
+      } finally { window.clearTimeout(timeout); }
     };
     void refresh();
     const interval = window.setInterval(refresh, 120000);
@@ -297,255 +221,85 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
     return () => { active = false; controller?.abort(); window.clearInterval(interval); document.removeEventListener("visibilitychange", refresh); };
   }, []);
 
-  const cityActivities = activitiesForCity(data.activities, city);
-  const activities = filterHomepageActivities(cityActivities, filter);
+  const activities = useMemo(() => {
+    const time = currentTime;
+    const query = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const all = activitiesForCity(data.activities, city)
+      .map(activity => narrowHomepageVariants(activity, filter, query, time))
+      .filter((activity): activity is HomepageActivity => activity !== null)
+      .map(activity => futureActivity(activity, time));
+    const hours = dateWindow === "48h" ? 48 : dateWindow === "7d" ? 168 : 0;
+    const matches = filterHomepageActivities(all, filter).filter(activity => {
+      const words = [activity.title, activity.description, ...(activity.bookingVariants ?? []).map(item => item.title)].join(" ").toLowerCase();
+      if (!query.every(word => words.includes(word))) return false;
+      if (budget && !(activity.currentPrice !== null && activity.currentPrice < 40)) return false;
+      if (audience === "adults" && !(activity.minimumAge === 21 || activity.adultThemed)) return false;
+      if (audience === "online" && activity.mode !== "online") return false;
+      return !hours || (activity.upcomingSessions ?? []).some(session => Date.parse(session) <= time + hours * 3600000);
+    });
+    if (sortBy === "price") matches.sort((a, b) => (a.currentPrice ?? Infinity) - (b.currentPrice ?? Infinity) || a.priority - b.priority);
+    else if (sortBy === "soonest") matches.sort((a, b) => (a.nextAvailability ? Date.parse(a.nextAvailability) : Infinity) - (b.nextAvailability ? Date.parse(b.nextAvailability) : Infinity) || a.priority - b.priority);
+    else matches.sort((a, b) => studioPickRank(a) - studioPickRank(b) || a.priority - b.priority);
+    return matches;
+  }, [data, city, filter, search, budget, audience, dateWindow, sortBy, currentTime]);
   const visible = activities.slice(0, visibleCount);
-  const studio = STUDIO_LOCATIONS[city];
+  const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || audience !== "any";
+  const changeFilter = (value: HomepageFilter) => { setFilter(value); setVisibleCount(PAGE_SIZE); revealAnchor.current = null; clearFilterParameters(); trackEvent("homepage_filter_selected", { city, placement: "homepage", class_category: value }); };
 
   useEffect(() => {
     if (!revealAnchor.current) return;
-    document.querySelector<HTMLElement>(`[data-activity="${revealAnchor.current}"]`)?.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
+    document.querySelector<HTMLElement>(`[data-activity="${revealAnchor.current}"] a`)?.focus({ preventScroll: true });
     revealAnchor.current = null;
   }, [visibleCount]);
-
   const showMore = () => {
-    const count = Math.min(10, activities.length - visibleCount);
+    const count = Math.min(PAGE_SIZE, activities.length - visibleCount);
     revealAnchor.current = activities[visibleCount]?.key ?? null;
-    setVisibleCount(previous => previous + count);
-    setAnnouncement(`${count} more workshops added. ${Math.min(visibleCount + count, activities.length)} workshops shown.`);
-    trackShowMore({ city, previous_visible_count: visibleCount, new_visible_count: visibleCount + count, batch_number: Math.ceil((visibleCount + count) / 10), total_available_classes: activities.length });
+    setVisibleCount(value => value + count);
+    setAnnouncement(`${count} more classes added. ${visibleCount + count} classes shown.`);
+    trackShowMore({ city, previous_visible_count: visibleCount, new_visible_count: visibleCount + count, total_available_classes: activities.length, batch_number: Math.ceil((visibleCount + count) / PAGE_SIZE) });
   };
 
-  return (
-    <div className={`studio-home ${styles.home}`}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link href="/" className={styles.brand} aria-label="Color Cocktail Factory home">
-            <BrandLogo className={styles.brandMark} />
-            <span>Color Cocktail <span>Factory</span></span>
-          </Link>
-          <nav className={styles.desktopNav} aria-label="Main navigation"><a href="#classes">Classes</a><Link href="/kids">Kids &amp; Birthdays</Link><a href="#private-party">Private parties</a><Link href="/gift-cards">Gift cards</Link></nav>
-          <div className={styles.headerActions}>
-            <div className={styles.citySelector} role="group" aria-label="Choose your studio">
-              {(["chicago", "eugene"] as const).map(option => <button key={option} type="button" disabled={!hydrated} aria-pressed={city === option} onClick={() => selectCity(option)}>{STUDIO_LOCATIONS[option].label}</button>)}
-            </div>
-            <details className={styles.menu}>
-              <summary aria-label="Open navigation menu"><span aria-hidden="true">☰</span><span className={styles.menuLabel}>Menu</span></summary>
-              <nav aria-label="More navigation" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
-                <a href="#classes">All classes</a><Link href="/kids">Kids &amp; Birthdays</Link><a href="#private-party">Private parties</a><Link href="/gift-cards">Gift cards</Link>
-                <Link href="/blog">Studio journal</Link><Link href="/teach">Teach with us</Link><Link href={`/${city}`}>{studio.label} studio</Link>
-                <Link href={`/${city}/paper-pigment`}>Pigment Lab</Link><Link href="/activities/date-night-wheel">Date night pottery</Link><Link href="/activities/mosaic">Mosaics & glass</Link><Link href="/activities/bonsai">Bonsai</Link>
-                <div id="home-help" />
-              </nav>
-            </details>
-          </div>
-        </div>
-      </header>
-      <main tabIndex={-1} id="main-content" className={styles.main}>
-        <aside className={styles.kidsCallout} aria-label="Kids pottery and birthdays"><strong>Big ideas. Little hands.</strong><span>Kids pottery &amp; creative birthday parties</span><Link href="/kids">Explore Kids &amp; Birthdays →</Link></aside>
-        <div className={styles.intro}><h1>The future is <em>handmade</em> in {studio.label}...</h1><p>Pottery &amp; creative workshops. Come make something together.</p></div>
-        {city === "chicago" && <section className={styles.studioMilestones} aria-label="Our Chicago studio at a glance">
-          <p><strong>{CHICAGO_MILESTONES.customers}</strong> customers served in Chicago</p>
-          <p><strong>{CHICAGO_MILESTONES.rating}<span aria-hidden="true"> ★</span></strong> average rating</p>
-          <p>Creating together since <strong>{CHICAGO_MILESTONES.since}</strong></p>
-        </section>}
-        {city === "chicago" && <Link href="/chicago/painting#calendar" className={styles.paintFeature}>
-          <Image src="https://cdn-s.acuityscheduling.com/appointmentType-thumb-101137400.jpg" alt="Van Gogh Visits Chicago workshop painting" width={600} height={600} />
-          <div><p className={styles.eyebrow}>Pilsen · Sip &amp; Paint</p>
-            <h2>Van Gogh Visits Chicago</h2>
-            <p>Paint the Chicago skyline with Van Gogh’s swirling brushstrokes.</p>
-            <p>Third Tuesdays · 6:30–8:30 p.m. · $39 per person</p>
-            <strong>See the Sip &amp; Paint calendar →</strong>
-          </div>
-        </Link>}
-        <WorkshopSaleBanner />
-        <div className={styles.saleCalloutRow}>
-          <button
-            type="button"
-            onClick={() => {
-              setFilter("Under $40");
-              trackEvent("homepage_filter_selected", {city, placement: "sale_shortcut", class_category: "Under $40"});
-              setVisibleCount(10);
-              document.getElementById("workshops")?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className={styles.saleLink}
-          >
-            Creative Workshops Starting at $25 →
-          </button>
-        </div>
-        <div id="workshops" style={{ scrollMarginTop: "100px" }} className={styles.filters} role="group" aria-label="Filter workshops">
-          {HOMEPAGE_FILTERS.map(option => <button key={option} type="button" aria-pressed={filter === option} onClick={() => {
-            if (filter === option) return;
-            setFilter(option); setVisibleCount(10); revealAnchor.current = null;
-            setAnnouncement(`Showing ${option.toLowerCase()} in ${studio.label}.`);
-            trackEvent("homepage_filter_selected", {city, placement: "homepage", class_category: option});
-          }}>{option}</button>)}
-        </div>
-        <p className={styles.filterCount} role="status">{filter === "Under $40" || filter === ("Lowest prices" as any)
-          ? `${activities.length} workshops under $40 · ${studio.label} · Lowest to highest listed ticket price. Tickets may cover one or two people; check each card.`
-          : filter === "21+ Adults Only"
-          ? `${activities.length} 21+ adults-only workshops · ${studio.label}`
-          : `${activities.length} ${filter === "All workshops" ? "workshops" : filter.toLowerCase() + " workshops"} · ${studio.label}`}</p>
-        {!activities.length && <p className={styles.empty}>{filter === "Under $40" || filter === ("Lowest prices" as any) ? "Current prices are unavailable right now. Try All workshops to explore classes and check prices at booking." : "No matching workshops are listed right now. Try another filter or city."}</p>}
-        <div className={styles.feed} id="classes" aria-label={`${studio.label} creative workshops`}>
-          {visible.slice(0, 3).map((activity, index) => <ActivityCard key={activity.key} activity={activity} position={index + 1} listCity={city} first={index === 0} />)}
-          <section id="private-party" className={`${styles.party} ${isPartyExpanded ? styles.partyExpanded : styles.partyCollapsed}`} aria-labelledby="private-party-title">
-            <div className={styles.partyIntro}>
-              <div className={styles.partyHeaderRow}>
-                <span className={styles.partyBadge}>🎉 Private Events</span>
-                <span className={styles.partyGroupSize}>8–50+ Guests</span>
-              </div>
-              <h2 id="private-party-title">Make it a <em>private party.</em></h2>
-              <p className={styles.partySummary}>Birthdays, team-building, bachelorettes, and creative get-togethers in {studio.label}.</p>
-              <p className={styles.partyDetailText}>Planning for 8–50+ guests? Share your city, preferred date, group size, and activity. Studio staff confirm the space, options, and quote for your event.</p>
-              <p className={styles.partyDetailText}><Link href="/group-pricing" className="underline underline-offset-4">See adult group prices for 10 or 20 guests →</Link></p>
-              <div className={styles.partyToggleRow}>
-                <button
-                  type="button"
-                  className={styles.partyToggleBtn}
-                  onClick={() => setIsPartyExpanded(previous => !previous)}
-                  aria-expanded={isPartyExpanded}
-                  aria-controls="private-party-quote"
-                >
-                  {isPartyExpanded ? "Collapse inquiry form ↑" : "Request Private Party Quote ↓"}
-                </button>
-              </div>
-            </div>
-            <div id="private-party-quote" style={{ scrollMarginTop: "100px" }} className={isPartyExpanded ? styles.formVisible : styles.formHidden}>
-              <PrivateEventFormCard city={getCityByParam(city)} timeWindows={[]} variant="homepage" onCityChange={selectCity} />
-            </div>
-          </section>
-          {visible.slice(3).map((activity, index) => <ActivityCard key={activity.key} activity={activity} position={index + 4} listCity={city} first={false} />)}
-        </div>
-        {visibleCount < activities.length && <div className={styles.more}><button type="button" disabled={!hydrated} onClick={showMore}>Show me more</button><p>{visible.length} of {activities.length} workshops</p></div>}
+  return <div className={`studio-home cobalt-home ${styles.home} ${editorial.variable}`} data-homepage-theme="cobalt-and-clay">
+    <header className={styles.header}><div className={styles.headerInner}>
+      <Link href="/" className={styles.brand} aria-label="Color Cocktail Factory home"><BrandLogo className={styles.brandMark} /><span>Color Cocktail Factory<small>ART STUDIO &amp; CREATIVE WORKSHOPS</small></span></Link>
+      <nav className={styles.desktopNav} aria-label="Main navigation"><a href="#workshops">Classes</a><Link href="/kids">Kids &amp; birthdays</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link></nav>
+      <div className={styles.headerActions}><a href="#workshops" className={styles.headerBook}>Find a class <ArrowRight size={16} aria-hidden="true" /></a>
+        <details className={styles.menu}><summary aria-label="Open navigation menu"><Menu size={23} aria-hidden="true" /><span className="sr-only">Menu</span></summary><nav aria-label="More navigation" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}><a href="#workshops">Find a class</a><Link href="/kids">Kids &amp; birthdays</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><a href="#our-studios">Our studios</a><Link href="/blog">Studio journal</Link><Link href="/teach">Teach with us</Link><div id="home-help" /></nav></details>
+      </div>
+    </div></header>
+    <main id="main-content" tabIndex={-1} className={styles.main}>
+      <section className={styles.hero} aria-labelledby="hero-title">
+        <div className={styles.heroCopy}><p className={styles.eyebrow}>A little time. Something handmade.</p><h1 id="hero-title">Make something<br /><em>beautiful.</em></h1><p className={styles.heroDescription}>Step into our {studio.label} studio. Slow down, try something new, and see what your hands can do.</p><a href="#workshops" className={styles.primaryButton}>Find your next class <ArrowRight size={18} aria-hidden="true" /></a><p className={styles.heroFootnote}>Pottery, glass, painting &amp; more.</p><CeramicIllustration kind="sprig" className={styles.heroSprig} /></div>
+        <div className={styles.heroPhoto}><Image src={heroPhoto.path} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} priority sizes="(min-width: 1400px) 740px, (min-width: 760px) 56vw, 100vw" style={{ objectPosition: heroPhoto.focalPosition }} /><span className={styles.heroCaption}><span />A moment at our {studio.label} studio</span></div>
+      </section>
+
+      <section id="workshops" className={styles.finder} aria-labelledby="finder-title">
+        <div className={styles.finderHeading}><CeramicIllustration kind="sprig" /><h2 id="finder-title">Find your next creative class.</h2><span>MAKE A LITTLE TIME FOR YOU</span></div>
+        <form className={styles.finderFields} role="search" aria-label="Find a creative class" onSubmit={event => { event.preventDefault(); document.getElementById("classes")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <label className={styles.selectField}><MapPin size={18} aria-hidden="true" /><span className="sr-only">Studio</span><select aria-label="Studio" value={city} onChange={event => selectCity(event.target.value as HomepageCity)}><option value="chicago">Chicago</option><option value="eugene">Eugene</option></select><ChevronDown size={15} aria-hidden="true" /></label>
+          <label className={styles.selectField}><CalendarDays size={18} aria-hidden="true" /><span className="sr-only">When</span><select aria-label="When" value={dateWindow} onChange={event => { setDateWindow(event.target.value); setVisibleCount(PAGE_SIZE); }}><option value="any">Any date</option><option value="48h">Next 48 hours</option><option value="7d">Next 7 days</option></select><ChevronDown size={15} aria-hidden="true" /></label>
+          <div className={styles.searchField}><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="class-search">Find a class</label><input id="class-search" type="search" placeholder="Mug, mosaic, date night…" value={search} onChange={event => { setSearch(event.target.value); setVisibleCount(PAGE_SIZE); }} /><button type="submit">Find classes <ArrowRight size={15} aria-hidden="true" /></button></div>
+        </form>
+        <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}</span></button>)}<Link href="/kids"><span className={styles.ceramicTile}><CeramicIllustration kind="kids" /></span><span>Kids &amp; birthdays</span></Link></div>
+      </section>
+
+      <section id="classes" className={styles.classes} aria-labelledby="classes-title">
+        <div className={styles.resultsHeading}><div><p className={styles.eyebrow}>A SEAT AT THE STUDIO</p><h2 id="classes-title">{filter === "All workshops" ? "Discover" : filter} classes in {studio.label}</h2></div><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" value={sortBy} onChange={event => { setSortBy(event.target.value); setVisibleCount(PAGE_SIZE); }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
+        <div className={styles.resultsToolbar}><p role="status">{activities.length} {activities.length === 1 ? "class" : "classes"}{filtered ? " found" : " to explore"}</p><div><button type="button" className={styles.smallFilter} aria-pressed={budget} onClick={() => { if (!budget) setSortBy("price"); setBudget(!budget); setVisibleCount(PAGE_SIZE); clearFilterParameters(); }}>Under $40</button><select className={styles.audienceSelect} aria-label="More class filters" value={audience} onChange={event => { setAudience(event.target.value); setVisibleCount(PAGE_SIZE); }}><option value="any">More filters</option><option value="adults">21+ adults only</option><option value="online">Live online</option></select>{filtered && <button type="button" className={styles.clearButton} onClick={resetSelection}>Clear <X size={13} aria-hidden="true" /></button>}</div></div>
+        {budget && <p className={styles.filterNote}>Prices are per ticket. Some tickets cover two people; check the card.</p>}
+        {(refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable") && <p className={styles.dataNote}>Some live details are taking a little longer. Open a class to check current prices and dates.</p>}
+        {activities.length ? <div className={styles.grid}>{visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} now={currentTime} />)}</div> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p><button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
+        {visibleCount < activities.length && <div className={styles.more}><span className={styles.ornamentalLine} /><button type="button" className={styles.outlineButton} onClick={showMore}>Explore more classes <ArrowRight size={17} aria-hidden="true" /></button><span className={styles.ornamentalLine} /><p>{visible.length} of {activities.length} classes</p></div>}
         <p role="status" className="sr-only">{announcement}</p>
-        <section className={styles.enrichment} aria-labelledby="workshop-inspiration">
-          <p className={styles.eyebrow}>From the studio</p><h2 id="workshop-inspiration">A little inspiration for your next creation.</h2>
-          <div className={styles.gallery}>{cityActivities.filter(activity => /bonsai|cat vase|turkish/i.test(activity.title)).slice(0, 3).map(activity => <figure key={activity.key}>
-            <Image src={activity.image!.path} alt={activity.image!.alt} width={activity.image!.width} height={activity.image!.height} loader={classImageLoader} sizes="(min-width: 680px) 320px, 85vw" loading="lazy" />
-            <figcaption>{activity.title}</figcaption>
-          </figure>)}</div>
-          <p className={styles.dataStatus}>Workshop photos from our approved studio collection. Each guest’s creation is their own.</p>
-        </section>
-        {HOMEPAGE_REVIEWS.some(review => review.city === city) && <section className={styles.enrichment} aria-labelledby="guest-reviews">
-          <p className={styles.eyebrow}>In our guests’ words</p><h2 id="guest-reviews">Made here. Remembered together.</h2>
-          {HOMEPAGE_REVIEWS.filter(review => review.city === city).map(review => <figure className={styles.review} key={review.sourceUrl + review.attribution}>
-            <blockquote>{review.quote}</blockquote><figcaption>{review.attribution} · {review.workshop} · <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer">{review.sourceLabel}</a></figcaption>
-          </figure>)}
-        </section>}
-        <section className={styles.enrichment} aria-labelledby="before-visit">
-          <p className={styles.eyebrow}>A few useful details</p><h2 id="before-visit">Before you visit {studio.label}</h2>
-          {city === "chicago" && (
-            <details>
-              <summary>Where should we eat before or after our workshop in Pilsen?</summary>
-              <p>Our Chicago studio is at 1142 W. 18th Street, surrounded by Pilsen’s restaurants, cafés, and bakeries. Whether you’re looking for tacos, coffee, a quick bite, or dinner after making art, our neighborhood guide has ideas to explore. Check each place’s current hours and leave enough time to arrive for your class.</p>
-              <Link href="/blog/pilsen-student-guide">Explore our Pilsen food and neighborhood guide →</Link>
-            </details>
-          )}
-          <details><summary>Where do I go, and where can I park?</summary><p>{studio.address}. Check local parking signs and allow time to arrive. For parking or accessibility guidance, contact the studio before your visit.</p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(studio.address)}`} target="_blank" rel="noopener noreferrer">Open studio map →</a></details>
-          <details><summary>What’s included, and what do I take home?</summary><p>Open Workshop details on a card for the class listing. Materials, tools, finishing fees, and pickup arrangements vary. Pottery may need firing and a later pickup; a finished wheel-thrown piece is not guaranteed.</p></details>
-          <details><summary>Can I bring drinks?</summary><p>Look for BYOB in the workshop details and confirm your class’s rules. Alcohol is for guests 21+ with valid ID. Bring your own cups, ice, and mixers, and keep drinks away from art-making surfaces.</p></details>
-          <details><summary>Do I need experience? Can children attend?</summary><p>Look for the beginner-friendly note and check the age requirements on your chosen booking listing. Ask staff about suitability for children before booking; age requirements vary by workshop.</p></details>
-          <details><summary>What if I need to cancel or change my date?</summary><p>Policies vary by booking. Refer to your booking confirmation and contact <a href="mailto:support@colorcocktailfactory.com">support@colorcocktailfactory.com</a> with your booking details. Staff handle cancellation and rescheduling requests.</p></details>
-        </section>
-        <section className={styles.enrichment} id="homepage-gift-cards" aria-labelledby="homepage-gift-heading">
-          <p className={styles.eyebrow}>Give them something to look forward to</p>
-          <h2 id="homepage-gift-heading">Gift a {studio.label} creative experience—let them choose the date.</h2>
-          <div className={styles.giftGrid}>
-            <article className={styles.giftFeatureCard}>
-              <div>
-                <WorkshopCardPhoto photo={DATE_NIGHT_PHOTOS[city]} className="mb-4 aspect-[2/1] rounded-lg" />
-                <div className={styles.giftFeatureMeta}>
-                  {city === "chicago" ? "$55 for two · Chicago — Pilsen" : "$50 for two · Eugene, OR"} · Covers 2 Guests (Shared Wheel)
-                </div>
-                <h3>Pottery Date Night for Two</h3>
-                <p className={styles.giftFeatureCopy}>
-                  “Give your favorite couple a little clay, a little laughter, and time together.”
-                </p>
-                <p className={styles.giftFeatureFacts}>
-                  Includes 90-minute guided wheel session for 2 guests sharing 1 wheel, clay, tools, and cleanup. Optional kiln firing &amp; glazing extra.
-                </p>
-              </div>
-              <Link
-                href={`/gift-cards?city=${city}&gift=pottery-date-night-for-two&workshop=date-night-wheel#pottery-date-night-for-two`}
-                className={styles.giftFeatureCta}
-                onClick={() =>
-                  trackEvent("cta_click", {
-                    event_category: "CTA",
-                    cta_location: "Homepage Gift Section",
-                    cta_text: "Gift a Date Night",
-                    cta_type: "primary",
-                    city,
-                    class_name: "Pottery Date Night for Two",
-                    class_id: "pottery-date-night-for-two",
-                  })
-                }
-              >
-                <span>Gift a Date Night ({studio.label})</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            </article>
-            <article className={styles.giftFeatureCard}>
-              <div>
-                <WorkshopCardPhoto photo={FIRST_POTTERY_PHOTOS[city]} className="mb-4 aspect-[2/1] rounded-lg" />
-                <div className={styles.giftFeatureMeta}>
-                  {city === "chicago" ? "$45 per person · Chicago — Pilsen" : "$35 per person · Eugene, OR"} · Covers 1 Guest (Individual Wheel)
-                </div>
-                <h3>Their First Pottery Class (Beginner Pottery)</h3>
-                <p className={styles.giftFeatureCopy}>
-                  “For the person who keeps saying, ‘I’ve always wanted to try that.’”
-                </p>
-                <p className={styles.giftFeatureFacts}>
-                  Includes 90-minute beginner wheel-throwing instruction for 1 guest, clay, tools, and cleanup. Optional kiln firing &amp; glazing extra.
-                </p>
-              </div>
-              <Link
-                href={`/gift-cards?city=${city}&gift=their-first-pottery-class&workshop=beginner-wheel#their-first-pottery-class`}
-                className={styles.giftFeatureCta}
-                onClick={() =>
-                  trackEvent("cta_click", {
-                    event_category: "CTA",
-                    cta_location: "Homepage Gift Section",
-                    cta_text: "Gift Their First Spin",
-                    cta_type: "primary",
-                    city,
-                    class_name: "Their First Pottery Class",
-                    class_id: "their-first-pottery-class",
-                  })
-                }
-              >
-                <span>Gift Their First Spin ({studio.label})</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            </article>
-          </div>
-          <div className={styles.giftCollectionRow}>
-            <p className={styles.dataStatus} style={{ margin: 0 }}>
-              Unsure which workshop they’ll pick? Explore flexible dollar-value certificates ($50–$250) and printable keepsake cards.
-            </p>
-            <Link
-              href={`/gift-cards?city=${city}`}
-              className={styles.giftCollectionLink}
-              onClick={() =>
-                trackEvent("cta_click", {
-                  event_category: "CTA",
-                  cta_location: "Homepage Gift Section",
-                  cta_text: "Explore Full Gift Collection",
-                  cta_type: "secondary",
-                  city,
-                })
-              }
-            >
-              Explore the full {studio.label} gift collection →
-            </Link>
-          </div>
-        </section>
-        <section className={styles.studioInfo} aria-label="Selected studio">
-          <p className={styles.eyebrow}>Meet us at the studio</p><h2>{studio.label}{city === "chicago" ? ", Pilsen" : ", Oregon"}</h2><p>{studio.address}</p>
-          <p className={styles.dataStatus}>{refreshing ? "Checking current class details…" : refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable" ? "Some live details are temporarily unavailable. Choose a date to check the studio’s current schedule." : "Prices and upcoming sessions come from the studio’s booking calendar. Your studio’s local time is shown."}</p>
-          <Link href={`/gift-cards?city=${city}`}>Give a little creative time <span aria-hidden="true">↗</span></Link>
-        </section>
-      </main>
-    </div>
-  );
+      </section>
+
+      <section className={styles.howItWorks} aria-labelledby="how-title"><div className={styles.howIntro}><p className={styles.eyebrow}>COME AS YOU ARE</p><h2 id="how-title">A little less scrolling.<br /><em>A little more making.</em></h2></div><div className={styles.step}><CeramicIllustration kind="calendar" /><span>01</span><h3>Find your thing</h3><p>Choose a class, a studio, and a date that works for you.</p></div><div className={styles.step}><CeramicIllustration kind="handbuilding" /><span>02</span><h3>Make it your own</h3><p>Get hands-on, with an instructor to help you along the way.</p></div><div className={styles.step}><CeramicIllustration kind="mug" /><span>03</span><h3>Keep the feeling</h3><p>Take your work home, or collect it after firing. Check your class for details.</p></div></section>
+
+      <section className={styles.invitations} aria-label="More ways to create"><article className={styles.invitation}><div><p className={styles.eyebrow}>THE GIFT OF A LITTLE POSSIBILITY</p><h2>Give a creative moment.</h2><p>A gift card lets them choose what they want to make—and when.</p><Link href={`/gift-cards?city=${city}`} className={styles.textLink}>Explore gift cards <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="gift" /></article><article className={styles.invitation} id="private-party"><div><p className={styles.eyebrow}>GOOD COMPANY. SOMETHING HANDMADE.</p><h2>Make it a gathering.</h2><p>Birthdays, team days, and just-because celebrations at the studio.</p><Link href={`/private-events?city=${city}`} className={styles.textLink}>Plan a private party <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="community" /></article></section>
+      <div className={styles.kidsLink}><CeramicIllustration kind="kids" /><p>Big ideas. Little hands.<span>Creative classes and birthday parties for kids.</span></p><Link href="/kids">Explore kids &amp; birthdays <ArrowRight size={16} aria-hidden="true" /></Link></div>
+
+      <section className={styles.studios} id="our-studios" aria-labelledby="studios-title"><div><p className={styles.eyebrow}>COME MAKE YOURSELF AT HOME</p><h2 id="studios-title">Two studios.<br /><em>So many possibilities.</em></h2><CeramicIllustration kind="sprig" className={styles.studioSprig} /></div>{(["chicago", "eugene"] as const).map(place => <article key={place}><MapPin size={19} aria-hidden="true" /><h3>{STUDIO_LOCATIONS[place].label}<span>{place === "chicago" ? "Pilsen, Illinois" : "Oregon"}</span></h3><p>{STUDIO_LOCATIONS[place].streetAddress}<br />{STUDIO_LOCATIONS[place].addressLocality}, {STUDIO_LOCATIONS[place].addressRegion} {STUDIO_LOCATIONS[place].postalCode}</p><button type="button" className={styles.textLink} onClick={() => { selectCity(place); document.getElementById("workshops")?.scrollIntoView({ behavior: "smooth" }); }}>Explore {STUDIO_LOCATIONS[place].label} <ArrowRight size={16} aria-hidden="true" /></button></article>)}</section>
+    </main>
+    <footer className={styles.footer}><div className={styles.footerTop}><Link href="/" className={styles.brand}><BrandLogo className={styles.brandMark} /><span>Color Cocktail Factory<small>CREATE. CONNECT. UNWIND.</small></span></Link><nav aria-label="Footer navigation"><a href="#workshops">Find a class</a><Link href="/gift-cards">Gift cards</Link><Link href="/private-events">Private parties</Link><Link href="/blog">Studio journal</Link><a href="mailto:support@colorcocktailfactory.com">Get in touch</a></nav><CeramicIllustration kind="studio" className={styles.footerDrawing} /></div><div className={styles.footerBottom}><p>Made for making memories.</p><div><a href="https://www.instagram.com/colorcocktailfactory" target="_blank" rel="noopener noreferrer">Instagram</a><PrivacyPreferencesButton /></div></div></footer>
+  </div>;
 }

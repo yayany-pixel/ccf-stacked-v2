@@ -1,0 +1,17 @@
+/* The host toolbar is not part of either isolated design-review surface. */
+:global(body):has(.reviewSurface) > :global([data-netlify-deploy-id]) {
+  display: none !important;
+}
+
+/* Review-only: show settings when requested without covering the design. */
+.privacy :global([aria-labelledby="privacy-banner-title"]) { display: none; }
+.privacy :global([aria-labelledby="privacy-dialog-title"]) {
+  background: #fffefa;
+  color: #243b5c;
+  border-color: #d9dfe4;
+}
+.privacy button {
+  color: #254c88;
+  border-color: #9bb0cb;
+  background: #fffefa;
+}
