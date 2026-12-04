@@ -43,6 +43,9 @@ const slots: PublicClassSlot[] = [
 const data = buildHomepageData(catalog, slots, now);
 const chicago = activitiesForCity(data.activities, "chicago");
 const eugene = activitiesForCity(data.activities, "eugene");
+// Ordinary catalog prices must never create invented discounts or sale badges.
+assert.ok(data.activities.every(activity => activity.formerPrice === null));
+assert.ok(data.activities.every(activity => activity.flashSale === false && activity.flashSaleLabel === null));
 assert.deepEqual(chicago.slice(0, 10).map(activity => activity.appointmentTypeId), [79006071, 79186725, 79181599, 95588506, 79006616, 94782793, 96649100, 98548612, 94782668, 79188019]);
 assert.deepEqual(eugene.slice(0, 3).map(activity => activity.appointmentTypeId), [91935746, 90210750, 96657402]);
 assert.ok(eugene.some(activity => activity.appointmentTypeId === 89287658));
@@ -78,6 +81,7 @@ assert.match(formatNextSession(eugene[2], now), /Oct 7.*6:00 PM PDT/);
 assert.match(formatNextSession({ ...chicago[0], nextAvailability: "2026-11-01T06:30:00Z" }, now), /1:30 AM CDT/);
 assert.match(formatNextSession({ ...chicago[0], nextAvailability: "2026-11-01T07:30:00Z" }, now), /1:30 AM CST/);
 assert.equal(formatNextSession(chicago[0], new Date("2026-10-20")), "View upcoming dates");
+assert.equal(formatNextSession({ ...chicago[0], nextAvailability: "not-a-date" }, now), "View upcoming dates");
 const offline = buildHomepageData(null, null, now);
 assert.equal(activitiesForCity(offline.activities, "chicago")[0].bookingUrl, chicago[0].bookingUrl);
 assert.ok(offline.activities.every(activity => activity.currentPrice === null && activity.nextAvailability === null));

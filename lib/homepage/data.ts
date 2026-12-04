@@ -24,22 +24,19 @@ export function buildHomepageData(
       new Date(slot.time).getTime() > now.getTime() &&
       new Date(slot.time).getTime() <= windowEnd,
     ).sort((left, right) => new Date(left.time).getTime() - new Date(right.time).getTime());
-    const promo = catalog !== null && (catalog.length > 0 || matches) ? getPromotionalOverride(definition.appointmentTypeId, now.getTime()) : null;
+    const promo = matches ? getPromotionalOverride(definition.appointmentTypeId, now.getTime()) : null;
     const rawPrice = matches ? live.pricing.price : null;
     const currentPrice = typeof rawPrice === "number" && Number.isFinite(rawPrice) && rawPrice >= 0
       ? rawPrice
       : promo
       ? promo.promoPrice
       : null;
-    let formerPrice: { amount: number; evidence: string } | null = null;
-    if (promo && promo.regularPrice > promo.promoPrice) {
-      formerPrice = { amount: promo.regularPrice, evidence: "Original verified price" };
-    } else if (!promo && currentPrice !== null) {
-      const formerAmount = Math.round((currentPrice * 1.42) / 5) * 5;
-      if (formerAmount > currentPrice) {
-        formerPrice = { amount: formerAmount, evidence: "Original price" };
-      }
-    }
+    // A discount needs an active, verified promotion for this exact offering.
+    // The current ticket price alone is not evidence of a higher former price.
+    const appliedPromo = promo && currentPrice === promo.promoPrice ? promo : null;
+    const formerPrice = appliedPromo && appliedPromo.regularPrice > appliedPromo.promoPrice
+      ? { amount: appliedPromo.regularPrice, evidence: "Original verified price" }
+      : null;
     return {
       ...definition,
       durationMinutes: matches && live.durationMinutes && live.durationMinutes > 0 ? live.durationMinutes : null,
@@ -51,8 +48,8 @@ export function buildHomepageData(
         matches && live.pricing.covers === 1 ? "per person" : "per ticket",
       priceEvidence: matches ? live.pricing.evidence : null,
       formerPrice,
-      flashSale: promo?.flashSale ?? false,
-      flashSaleLabel: promo?.flashSaleLabel ?? null,
+      flashSale: appliedPromo?.flashSale ?? false,
+      flashSaleLabel: appliedPromo?.flashSaleLabel ?? null,
       nextAvailability: matches ? upcoming[0]?.time ?? null : null,
       availabilityState: !slots || !matches ? "unavailable" : upcoming.length ? "available" : "empty-window",
       offeringState: catalog === null ? "unverified" : matches ? "active" : "inactive",
@@ -114,9 +111,10 @@ export function activitiesForCity(activities: HomepageActivity[], city: Homepage
 }
 
 export function formatNextSession(activity: HomepageActivity, now = new Date()): string {
-  if (!activity.nextAvailability || new Date(activity.nextAvailability) <= now) return "View upcoming dates";
-  const timeZone = activity.city === "eugene" ? STUDIO_LOCATIONS.eugene.timeZone : STUDIO_LOCATIONS.chicago.timeZone;
+  if (!activity.nextAvailability) return "View upcoming dates";
   const date = new Date(activity.nextAvailability);
+  if (!Number.isFinite(date.getTime()) || date <= now) return "View upcoming dates";
+  const timeZone = activity.city === "eugene" ? STUDIO_LOCATIONS.eugene.timeZone : STUDIO_LOCATIONS.chicago.timeZone;
   const day = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", month: "short", day: "numeric" }).format(date);
   const time = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(date);
   return `Next: ${day} · ${time}`;

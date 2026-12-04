@@ -12,6 +12,7 @@ import PrivatePartyCTA from "@/components/PrivatePartyCTA";
 import AskCCFWidget from "@/components/askccf/AskCCFWidget";
 import PrivacyPreferences from "@/components/PrivacyPreferences";
 import { HideOnKids } from "@/components/kids/KidsChrome";
+import HomeChromeBoundary, { HideOnDesignPreview } from "@/components/homepage/HomeChromeBoundary";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -127,12 +128,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         {children}
-        <HideOnKids>
+        <HideOnDesignPreview><HideOnKids>
+          <HomeChromeBoundary>
           <Footer />
           <PrivatePartyCTA variant="sticky" />
+          </HomeChromeBoundary>
           <AskCCFWidget />
         </HideOnKids>
         <PrivacyPreferences />
+        </HideOnDesignPreview>
       </body>
     </html>
   );

@@ -1,0 +1,55 @@
+import type { HomepageActivity } from "./types";
+
+/** Homepage-only concept imagery. Original studio photographs stay on class pages. */
+export type WorkshopArtwork = { path: string; alt: string };
+
+const art = (name: string, subject: string): WorkshopArtwork => ({
+  path: `/images/cobalt-clay/${name}.webp`,
+  alt: `Creative inspiration: ${subject}. AI-created concept image.`,
+});
+
+export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | null {
+  const key = activity.key.replace(/^(chicago|eugene|online)-/, "");
+  if (/turkish-lamp/.test(key)) return art("mosaic-lamp", "a blue and white glass mosaic lamp");
+  if (/cat-vase/.test(key)) return art("cat-vase", "a handbuilt cat vase with cobalt details");
+  if (/cauldron/.test(key)) return art("cauldron", "a white ceramic cauldron with blue botanical brushwork");
+  if (/matcha/.test(key)) return art("matcha", "a handmade matcha bowl with a pouring spout");
+  if (/mug-and-bowl/.test(key)) return art("mug-bowl", "a handmade mug and bowl with cobalt leaves");
+  if (/date-night-wheel|date-night-handbuilding/.test(key)) return art("date-night", "two handmade blue and white cups");
+  if (/beginner-wheel|^open-studio$|make-and-paint-wheel/.test(key)) return art("wheel", "a handmade bowl on a pottery wheel");
+  if (/cup-creations/.test(key)) return art("cup-wheel", "an unglazed clay cup on a pottery wheel");
+  if (/glass-fusion/.test(key)) return art("glass", "a translucent glass panel with blue botanical shapes");
+  if (/wine-glass/.test(key)) return art("wine-glass", "a clear wine glass painted with cobalt leaves");
+  if (/^mosaic$/.test(key)) return art("mosaic", "small blue and white mosaic tiles");
+  if (/date-night-candle|^candle$/.test(key)) return art("candle", "a candle in a blue and white ceramic vessel");
+  if (/bonsai/.test(key)) return art("bonsai", "a small green bonsai in a blue and white pot");
+  if (/terrarium/.test(key)) return art("terrarium", "a glass terrarium with ferns and moss");
+  if (/paint-pottery/.test(key)) return art("painting", "a white ceramic plate painted with cobalt leaves");
+  if (/watercolor/.test(key)) return art("watercolor", "a cobalt botanical watercolor on paper");
+  if (/mushroom/.test(key)) return art("mushroom", "handbuilt ceramic mushrooms with blue botanical details");
+  if (/clay-pumpkin|wheel-pumpkin/.test(key)) return art("pumpkin", "a white ceramic pumpkin lantern with cobalt decoration");
+  if (/charcuterie/.test(key)) return art("charcuterie", "a handmade ceramic serving board with blue leaves");
+  if (/handbuilt-vase|wheel-vase/.test(key)) return art("vase", "a handmade white vase with blue botanical brushwork");
+  if (/^soap$/.test(key)) return art("soap", "handmade soap bars on a blue and white dish");
+  return null;
+}
+
+/** A varied opening shelf; catalog priorities still order the rest of the list. */
+const featuredSlugs = ["mug-and-bowl", "date-night-wheel", "turkish-lamp", "glass-fusion", "beginner-wheel", "cup-creations", "cat-vase", "candle", "bonsai", "cauldron", "matcha-bowl", "terrarium", "date-night-terrarium"];
+export function studioPickRank(activity: HomepageActivity): number {
+  const index = featuredSlugs.indexOf(activity.key.replace(/^(chicago|eugene)-/, ""));
+  return index < 0 ? 1000 + activity.priority : index;
+}
+
+export function workshopCategory(activity: HomepageActivity): string {
+  if (activity.mode === "online") return "Live online";
+  if (/date night/i.test(activity.title)) return "Time for two";
+  if (/lamp|mosaic/i.test(activity.title)) return "Mosaics";
+  if (/glass/i.test(activity.title)) return "Glass art";
+  if (/bonsai|terrarium/i.test(activity.title)) return "A little green";
+  if (/candle making/i.test(activity.title)) return "Candle making";
+  if (/painting|watercolor|paint your/i.test(activity.title)) return "Paint & play";
+  if (/wheel/i.test(activity.title)) return "On the wheel";
+  if (/soap/i.test(activity.title)) return "Handmade essentials";
+  return "Handbuilding";
+}

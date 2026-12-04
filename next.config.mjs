@@ -6,6 +6,7 @@ const nextConfig = {
     CCF_SITE_ORIGIN: process.env.URL || 'https://colorcocktailfactory.com',
     CCF_DEPLOY_ORIGIN: process.env.DEPLOY_PRIME_URL || '',
     CCF_DEPLOY_PERMALINK: process.env.DEPLOY_URL || '',
+    CCF_DESIGN_PREVIEW: ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT || '') ? 'true' : 'false',
   },
   // ESLint runs via `npm run lint`. Skipping during production build preserves
   // the project's prior behavior (no .eslintrc.json existed before) and avoids
@@ -84,7 +85,7 @@ const nextConfig = {
   },
   // Security headers
   async headers() {
-    return [
+    const rules = [
       {
         source: '/:path*',
         headers: [
@@ -112,6 +113,17 @@ const nextConfig = {
         ],
       },
     ];
+    // Only the isolated design-review routes can embed their own preview.
+    // Production and every ordinary route retain the existing DENY policy.
+    if (['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT || '')) {
+      const policy = rules[0].headers.find(header => header.key === 'Content-Security-Policy').value;
+      rules.push({ source: '/design-preview', headers: [{ key: 'Content-Security-Policy', value: policy.replace('frame-src ', "frame-src 'self' ") }] });
+      rules.push({ source: '/design-preview/frame', headers: [
+        { key: 'Content-Security-Policy', value: policy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      ] });
+    }
+    return rules;
   },
 };
 
