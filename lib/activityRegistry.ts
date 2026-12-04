@@ -5233,8 +5233,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "title": "Gift Cards",
     "navLabel": "Gift Cards",
     "heroTitle": "Gift Cards",
-    "heroDescription": "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene.",
-    "shortDescription": "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene.",
+    "heroDescription": "Choose a dollar amount. The recipient chooses an eligible workshop and date.",
+    "shortDescription": "Choose a dollar amount. The recipient chooses an eligible workshop and date.",
     "category": "special",
     "categoryLabel": "Special Events",
     "categoryIcon": "🎉",
@@ -5242,21 +5242,21 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "overlayClass": "bg-gradient-to-br from-rose-900/60 via-amber-900/35 to-indigo-900/55",
     "isPottery": false,
     "coversTwo": false,
-    "duration": "90–120 minutes",
+    "duration": "Chosen at booking",
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
     "image": DATE_NIGHT_PHOTOS.chicago,
-    "whatYouMake": "Gift Cards",
+    "whatYouMake": "The recipient chooses their workshop",
     "theExperience": [
       {
         "title": "Creative Experience",
-        "body": "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene."
+        "body": "Choose a dollar amount. The recipient chooses an eligible workshop and date."
       }
     ],
     "included": [
-      "All required materials",
-      "Expert instruction"
+      "Dollar-value credit",
+      "Digital gift certificate and redemption code"
     ],
     "practicalInfo": [
       {
@@ -5267,7 +5267,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "faqs": [
       {
         "q": "Do gift cards work for any class?",
-        "a": "Flexible dollar cards apply to eligible Chicago workshops. Experience gifts cover the class and studio named on the certificate."
+        "a": "Gift cards apply dollar credit to eligible workshops booked through our scheduler."
       },
       {
         "q": "Do they expire?",
@@ -5279,16 +5279,16 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       },
       {
         "q": "Can it cover two people?",
-        "a": "One Wheel Date Night for Two certificate covers one reservation for both guests. Choose the recipient’s studio when buying."
+        "a": "Yes, if the selected workshop and reservation are eligible. The recipient can use credit toward the booking and pay any difference."
       },
       {
         "q": "What if I buy the wrong amount?",
-        "a": "No stress. We can help you combine or apply balances."
+        "a": "Unused credit stays on the code. If the workshop costs more, pay the difference at checkout."
       }
     ],
     "tags": [
       "Instant delivery",
-      "Studio-specific gifts",
+      "Flexible dollar credit",
       "Perfect for couples",
       "Great for any occasion"
     ],
@@ -5310,21 +5310,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       }
     ],
     "scheduleRows": [
-      {
-        "time": "$50 · Popular pick",
-        "note": "Perfect for a first class",
-        "href": "https://app.acuityscheduling.com/catalog.php?owner=35932879&category=Gift+Cards"
-      },
-      {
-        "time": "$100 · Date night energy",
-        "note": "Two people, one great plan",
-        "href": "https://app.acuityscheduling.com/catalog.php?owner=35932879&category=Gift+Cards"
-      },
-      {
-        "time": "$200 · Full experience",
-        "note": "Premium workshop + extras",
-        "href": "https://app.acuityscheduling.com/catalog.php?owner=35932879&category=Gift+Cards"
-      }
+      { "time": "Choose a gift amount", "note": "They choose the workshop and date", "href": "/gift-cards" }
     ],
     "destinations": {
       "chicago": {
