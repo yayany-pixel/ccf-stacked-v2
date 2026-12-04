@@ -6,6 +6,7 @@ import { ACTIVITY_REGISTRY } from "../lib/activityRegistry";
 import { getActivityPhotoForCity, getClassPhotoUrl } from "../lib/classPhotos";
 import { COLLECTIONS } from "../lib/collections";
 import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../lib/workshopPhotos";
+import { homepageClockTime } from "../lib/homepage/clock";
 import { activitiesForCity, buildHomepageData, formatNextSession, priceLabel, matchesHomepageFilter, filterHomepageActivities, HOMEPAGE_FILTERS } from "../lib/homepage/data";
 
 const now = new Date("2026-10-05T12:00:00Z");
@@ -149,3 +150,19 @@ assert.equal(adultFiltered.length, 1);
 assert.equal(adultFiltered[0].key, adultWorkshop.key);
 
 console.log('Under $40 and 21+ filter checks passed: prices under $40 ascending, grouped workshops, 21+ restriction, city isolation, and catalog order.');
+
+// Device wall-clock errors must not move verified sessions outside date windows.
+const checkedAt = "2026-12-04T22:40:00Z";
+const serverTime = Date.parse(checkedAt);
+const nextClass = serverTime + 2 * 3600000;
+for (const deviceTime of [Date.parse("2026-10-01T00:00:00Z"), Date.parse("2027-01-01T00:00:00Z")]) {
+  const anchoredTime = homepageClockTime(checkedAt, 60000, deviceTime);
+  assert.equal(anchoredTime, serverTime + 60000);
+  assert.ok(nextClass > anchoredTime && nextClass <= anchoredTime + 48 * 3600000);
+  assert.match(formatNextSession({ ...chicago[0], nextAvailability: new Date(nextClass).toISOString() }, new Date(anchoredTime)), /Dec 4/);
+}
+assert.ok(nextClass <= homepageClockTime(checkedAt, 3 * 3600000, 0));
+assert.equal(homepageClockTime("invalid", 60000, 123456789), 123456789);
+assert.equal(homepageClockTime(checkedAt, -60000, 0), serverTime);
+assert.equal(homepageClockTime("2026-12-04T23:00:00Z", 0, 0), Date.parse("2026-12-04T23:00:00Z"));
+console.log("Homepage clock checks passed: wrong device clocks, elapsed sessions, refreshed anchor, and invalid timestamp fallback.");

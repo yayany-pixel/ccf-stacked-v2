@@ -13,6 +13,7 @@ import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivities, type HomepageFilter } from "@/lib/homepage/data";
 import { studioPickRank, workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
 import { narrowHomepageVariants } from "@/lib/homepage/selection";
+import { homepageClockTime } from "@/lib/homepage/clock";
 import type { HomepageActivity, HomepageCity, HomepageData } from "@/lib/homepage/types";
 import { trackEvent, trackBeginCheckout, trackCardView, trackCardSelect, trackShowMore, trackCitySelection, metaContent } from "@/lib/analytics";
 import { trackMetaViewContent } from "@/lib/metaPixel";
@@ -55,7 +56,7 @@ function clearFilterParameters() {
   window.history.replaceState(window.history.state, "", url);
 }
 
-function ActivityCard({ activity, position, city }: { activity: HomepageActivity; position: number; city: HomepageCity }) {
+function ActivityCard({ activity, position, city, now }: { activity: HomepageActivity; position: number; city: HomepageCity; now: number }) {
   const [imageFailure, setImageFailure] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const seen = useRef(new Set<string>());
@@ -88,7 +89,7 @@ function ActivityCard({ activity, position, city }: { activity: HomepageActivity
   }, [city, activity.key, activity.currentPrice, position]);
 
   if (!photo) return null;
-  const session = formatNextSession(activity).replace(/^Next: /, "");
+  const session = formatNextSession(activity, new Date(now)).replace(/^Next: /, "");
   const [date, time] = session.split(" · ");
   const adult = activity.minimumAge === 21 || activity.adultThemed;
   const label = activity.flashSale && activity.flashSaleLabel ? activity.flashSaleLabel : adult ? "Ages 21+" : activity.beginnerFriendly ? "Beginners welcome" : workshopCategory(activity);
@@ -140,6 +141,8 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [now, setNow] = useState<number | null>(null);
+  const clockAnchor = useRef({ checkedAt: initialData.checkedAt, receivedAt: 0 });
+  const currentTime = now ?? homepageClockTime(initialData.checkedAt, 0, Date.now());
   const cityRef = useRef(initialCity);
   const restored = useRef(false);
   const revealAnchor = useRef<string | null>(null);
@@ -181,11 +184,13 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       else if (["21-plus", "adults-only", "21-adults-only"].includes(category ?? "")) setAudience("adults");
     };
     if (!restored.current) { restored.current = true; restoreCity(); }
-    setNow(Date.now());
-    const interval = setInterval(() => setNow(Date.now()), 60000);
+    clockAnchor.current = { checkedAt: initialData.checkedAt, receivedAt: performance.now() };
+    const updateClock = () => setNow(homepageClockTime(clockAnchor.current.checkedAt, performance.now() - clockAnchor.current.receivedAt, Date.now()));
+    updateClock();
+    const interval = setInterval(updateClock, 60000);
     window.addEventListener("popstate", restoreCity);
     return () => { clearInterval(interval); window.removeEventListener("popstate", restoreCity); };
-  }, [selectCity]);
+  }, [selectCity, initialData.checkedAt]);
 
   useEffect(() => {
     let controller: AbortController | null = null;
@@ -200,7 +205,12 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
         if (!response.ok) throw new Error("Homepage data unavailable");
         const nextData: HomepageData = await response.json();
         if (!Array.isArray(nextData.activities)) throw new Error("Invalid homepage data");
-        if (active && controller === request) { setData(nextData); setNow(Date.now()); setRefreshFailed(nextData.catalogState === "unavailable" || nextData.availabilityState === "unavailable"); }
+        if (active && controller === request) {
+          clockAnchor.current = { checkedAt: nextData.checkedAt, receivedAt: performance.now() };
+          setData(nextData);
+          setNow(homepageClockTime(nextData.checkedAt, 0, Date.now()));
+          setRefreshFailed(nextData.catalogState === "unavailable" || nextData.availabilityState === "unavailable");
+        }
       } catch {
         if (active && controller === request) { setRefreshFailed(true); setData(previous => ({ ...previous, catalogState: "unavailable", availabilityState: "unavailable", activities: previous.activities.map(clearLiveDetails) })); }
       } finally { window.clearTimeout(timeout); }
@@ -212,7 +222,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
   }, []);
 
   const activities = useMemo(() => {
-    const time = now ?? Date.parse(initialData.checkedAt);
+    const time = currentTime;
     const query = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const all = activitiesForCity(data.activities, city)
       .map(activity => narrowHomepageVariants(activity, filter, query, time))
@@ -231,7 +241,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
     else if (sortBy === "soonest") matches.sort((a, b) => (a.nextAvailability ? Date.parse(a.nextAvailability) : Infinity) - (b.nextAvailability ? Date.parse(b.nextAvailability) : Infinity) || a.priority - b.priority);
     else matches.sort((a, b) => studioPickRank(a) - studioPickRank(b) || a.priority - b.priority);
     return matches;
-  }, [data, city, filter, search, budget, audience, dateWindow, sortBy, now, initialData.checkedAt]);
+  }, [data, city, filter, search, budget, audience, dateWindow, sortBy, currentTime]);
   const visible = activities.slice(0, visibleCount);
   const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || audience !== "any";
   const changeFilter = (value: HomepageFilter) => { setFilter(value); setVisibleCount(PAGE_SIZE); revealAnchor.current = null; clearFilterParameters(); trackEvent("homepage_filter_selected", { city, placement: "homepage", class_category: value }); };
@@ -278,7 +288,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
         <div className={styles.resultsToolbar}><p role="status">{activities.length} {activities.length === 1 ? "class" : "classes"}{filtered ? " found" : " to explore"}</p><div><button type="button" className={styles.smallFilter} aria-pressed={budget} onClick={() => { if (!budget) setSortBy("price"); setBudget(!budget); setVisibleCount(PAGE_SIZE); clearFilterParameters(); }}>Under $40</button><select className={styles.audienceSelect} aria-label="More class filters" value={audience} onChange={event => { setAudience(event.target.value); setVisibleCount(PAGE_SIZE); }}><option value="any">More filters</option><option value="adults">21+ adults only</option><option value="online">Live online</option></select>{filtered && <button type="button" className={styles.clearButton} onClick={resetSelection}>Clear <X size={13} aria-hidden="true" /></button>}</div></div>
         {budget && <p className={styles.filterNote}>Prices are per ticket. Some tickets cover two people; check the card.</p>}
         {(refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable") && <p className={styles.dataNote}>Some live details are taking a little longer. Open a class to check current prices and dates.</p>}
-        {activities.length ? <div className={styles.grid}>{visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} />)}</div> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p><button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
+        {activities.length ? <div className={styles.grid}>{visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} now={currentTime} />)}</div> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p><button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
         {visibleCount < activities.length && <div className={styles.more}><span className={styles.ornamentalLine} /><button type="button" className={styles.outlineButton} onClick={showMore}>Explore more classes <ArrowRight size={17} aria-hidden="true" /></button><span className={styles.ornamentalLine} /><p>{visible.length} of {activities.length} classes</p></div>}
         <p role="status" className="sr-only">{announcement}</p>
       </section>
