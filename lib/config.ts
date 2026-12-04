@@ -81,7 +81,7 @@ export type SectionConfig = {
 export const PRIVATE_EVENT_EMAIL = "support@colorcocktailfactory.com";
 
 export const giftCardUrl =
-  "https://app.acuityscheduling.com/catalog.php?owner=35932879&category=Gift+Cards";
+  "/gift-cards";
 
 const placeholderVideo = "/videos/placeholder.mp4";
 
@@ -799,22 +799,20 @@ export const sections: SectionConfig[] = [
       "https://images.unsplash.com/photo-1464118370970-c89d87b06326?w=1920&q=80"  // Gift cards and ribbons
     ],
 
-    scheduleLabel: "POPULAR PICKS",
+    scheduleLabel: "GIFT AMOUNTS",
     scheduleTitle: "Gift Cards",
-    schedulePill: "GIFTABLE",
+    schedulePill: "FLEXIBLE CREDIT",
     scheduleRows: [
-      { time: "$50 · Popular pick", note: "Perfect for a first class", href: giftCardUrl },
-      { time: "$100 · Date night energy", note: "Two people, one great plan", href: giftCardUrl },
-      { time: "$200 · Full experience", note: "Premium workshop + extras", href: giftCardUrl }
+      { time: "Choose a gift amount", note: "They choose the workshop and date", href: giftCardUrl }
     ],
 
     badge: "GIFT · GLOW · GO",
     heroTitle: "Gift Cards",
     heroDescription:
-      "Choose flexible credit for eligible Chicago workshops or give a wheel date night for two in Chicago or Eugene.",
+      "Choose a dollar amount. The recipient chooses an eligible workshop and date.",
     primaryCta: { label: "Buy gift cards", kind: "custom", href: giftCardUrl },
     secondaryCta: { label: "Share link", kind: "custom", href: giftCardUrl },
-    tags: ["Instant delivery", "Studio-specific gifts", "Perfect for couples", "Great for any occasion"],
+    tags: ["Instant delivery", "Flexible dollar credit", "Perfect for couples", "Great for any occasion"],
     valueCards: [
       { label: "STYLE", title: "The easiest win", body: "Looks thoughtful. Requires zero guessing." },
       { label: "RESULT", title: "They choose the vibe", body: "Pottery, mosaics, lamps, glass, bonsai, painting'¦" },
@@ -822,11 +820,11 @@ export const sections: SectionConfig[] = [
     ],
     booking: { customUrl: giftCardUrl },
     faqs: [
-      { q: "Do gift cards work for any class?", a: "Flexible dollar cards apply to eligible Chicago workshops. Experience gifts cover the class and studio named on the certificate." },
+      { q: "Do gift cards work for any class?", a: "Gift cards apply dollar credit to eligible workshops booked through our scheduler." },
       { q: "Do they expire?", a: "Generally no. If you ever need help applying one, we'll fix it fast." },
       { q: "Can I send it to someone?", a: "Yep. Buy it, then share the link or forward the confirmation." },
-      { q: "Can it cover two people?", a: "One Wheel Date Night for Two certificate covers one reservation for both guests. Choose the recipient’s studio when buying." },
-      { q: "What if I buy the wrong amount?", a: "No stress. We can help you combine or apply balances." }
+      { q: "Can it cover two people?", a: "Yes, if the selected workshop and reservation are eligible. The recipient can use credit toward the booking and pay any difference." },
+      { q: "What if I buy the wrong amount?", a: "Unused credit stays on the code. If the workshop costs more, pay the difference at checkout." }
     ],
     relatedSlugs: ["private-parties", "beginner-wheel", "mosaic"]
   }
