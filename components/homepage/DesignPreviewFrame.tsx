@@ -42,7 +42,7 @@ export default function DesignPreviewFrame({ width, view, city }: { width: numbe
       frameWindow.removeEventListener(OPEN_PRIVACY_EVENT, openPrivacy);
     };
   }
-  return <main style={{ minHeight: "100vh", background: "#e8edf2", color: "#183459", padding: "24px 24px 40px", minWidth: width + 48, fontFamily: "system-ui, sans-serif" }}>
+  return <main className={styles.reviewSurface} style={{ minHeight: "100vh", background: "#e8edf2", color: "#183459", padding: "24px 24px 40px", minWidth: width + 48, fontFamily: "system-ui, sans-serif" }}>
     <header style={{ width, margin: "0 auto 20px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
       <div><p style={{ fontSize: 11, letterSpacing: ".15em", margin: "0 0 4px" }}>COLOR COCKTAIL FACTORY</p><h1 style={{ fontFamily: "Georgia, serif", fontSize: 25, margin: 0 }}>Cobalt &amp; Clay</h1><p style={{ fontSize: 11, margin: "7px 0 0", color: "#536b86" }}>Homepage design review · {width}px · {city === "chicago" ? "Chicago" : "Eugene"}</p></div>
       <nav aria-label="Preview size" style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: 12 }}>{["desktop", "tablet", "mobile"].map(size => <Link key={size} href={`/design-preview?view=${size}&city=${city}`} aria-current={view === size ? "page" : undefined} style={{ padding: "8px 13px", border: "1px solid #a3b4ca", borderRadius: 20, background: view === size ? "#254c88" : "#f8fafc", color: view === size ? "white" : "#254c88" }}>{size[0].toUpperCase() + size.slice(1)}</Link>)}<a href={`/?city=${city}`} style={{ padding: "8px 0", textDecoration: "underline", textUnderlineOffset: 4 }}>Open homepage ↗</a></nav>
