@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GiftCardsStorefront from "@/components/GiftCardsStorefront";
-import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
-import { ACTIVITY_REGISTRY } from "@/lib/activityRegistry";
-import { getActivityPhotoForCity } from "@/lib/classPhotos";
-import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
+import { FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
-import { buildAcuityProductPurchaseUrl, fetchLiveAcuityProducts, VERIFIED_ACUITY_PRODUCTS } from "@/lib/gifts";
+import { fetchLiveAcuityProducts, selectMonetaryGiftOptions } from "@/lib/gifts";
 
 const description = "Choose a gift amount. We’ll email a certificate to forward or print. The recipient chooses a workshop and enters their code when booking.";
 
-export function generateMetadata({ searchParams }: {
-  searchParams?: { gift?: string; city?: string; amount?: string };
-}): Metadata {
-  const city = searchParams?.city === "eugene" ? "eugene" : "chicago";
-  const firstClass = searchParams?.gift === "their-first-pottery-class" ||
-    (!searchParams?.gift && searchParams?.amount === "50");
-  const photo = firstClass ? FIRST_POTTERY_PHOTOS[city] : DATE_NIGHT_PHOTOS[city];
+export function generateMetadata(): Metadata {
+  const photo = FIRST_POTTERY_PHOTOS.chicago;
   return {
     title: "Workshop Gift Certificates",
     description,
@@ -31,15 +23,10 @@ export function generateMetadata({ searchParams }: {
 }
 
 export default async function GiftCardsPage({ searchParams }: {
-  searchParams?: { amount?: string; city?: string };
+  searchParams?: { amount?: string };
 }) {
-  const city = searchParams?.city === "eugene" ? "eugene" : "chicago";
   const products = await fetchLiveAcuityProducts();
-  const options = VERIFIED_ACUITY_PRODUCTS.flatMap(({ id }) => {
-    const card = products.find((p) => p.id === id && !p.hidden && p.type === "value" && (p.isGiftCertificate || p.kind === "certificate"));
-    if (!card || Number(card.value) !== Number(card.price)) return [];
-    return [{ id, amount: Number(card.value), url: buildAcuityProductPurchaseUrl(id) }];
-  });
+  const options = selectMonetaryGiftOptions(products);
 
   return (
     <main id="main-content" tabIndex={-1} className="gift-certificates mx-auto w-full max-w-xl px-5 pb-10 pt-6 sm:pt-12">
@@ -58,29 +45,7 @@ export default async function GiftCardsPage({ searchParams }: {
         </ol>
       </section>
 
-      {options.length > 0 && (
-        <section aria-labelledby="gift-guide" className="mt-7">
-          <h2 id="gift-guide" className="font-serif text-2xl font-bold">What your gift can cover</h2>
-          <dl className="mt-2 divide-y divide-border border-y border-border">
-            {[
-              { amount: 50, example: "One spot in beginner wheel throwing, wine glass painting, or mushroom pottery.", photo: FIRST_POTTERY_PHOTOS[city] },
-              { amount: 100, example: "A pottery date night for two, two spots in Mug & Bowl handbuilding, or a Bonsai for Beginners class for one.", photo: DATE_NIGHT_PHOTOS[city] },
-              { amount: 150, example: "Two pottery date nights for two, two spots in Glass Fusion, or three beginner wheel-throwing spots.", photo: DATE_NIGHT_PHOTOS[city] },
-              { amount: 200, example: "Two Bonsai for Beginners spots, four Turkish mosaic lamp spots, or four Mug & Bowl handbuilding spots.", photo: getActivityPhotoForCity(ACTIVITY_REGISTRY["mug-and-bowl"], city) },
-              { amount: 250, example: "Four Glass Fusion spots, two VIP Bonsai Date Night bookings, or six spots in wine glass painting.", photo: getActivityPhotoForCity(ACTIVITY_REGISTRY["wine-glass-painting"], city) },
-            ].filter((row) => options.some((card) => card.amount === row.amount)).map((row) => (
-              <div key={row.amount} className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-3 py-3">
-                <dt className="font-bold">${row.amount}</dt>
-                <dd className="flex items-center justify-between gap-3">
-                  {row.example}
-                  <WorkshopCardPhoto photo={row.photo} className="h-16 w-20 shrink-0 rounded-lg" sizes="80px" />
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-2 text-sm text-secondary">Each example is a separate way to use the gift. Classes and prices vary by session. Optional pottery finishing costs extra.</p>
-        </section>
-      )}
+      <p className="mt-5 text-sm leading-relaxed text-secondary">No workshop or date is selected at purchase. The recipient chooses an eligible class when they book. Optional finishing or other extras may cost additional.</p>
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-sm text-secondary">
         <a className="underline" href="mailto:support@colorcocktailfactory.com">Gift certificate help</a>
         <PrivacyPreferencesButton />
