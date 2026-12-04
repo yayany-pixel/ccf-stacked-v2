@@ -144,6 +144,11 @@ export const HOMEPAGE_FILTERS = [
   "Date night",
   "Pottery",
   "Glass & lamps",
+  "Wheel throwing",
+  "Handbuilding",
+  "Candles",
+  "Painting",
+  "Plants",
   "Online",
 ] as const;
 export type HomepageFilter = typeof HOMEPAGE_FILTERS[number];
@@ -159,6 +164,11 @@ export function matchesHomepageFilter(activity: HomepageActivity, filter: Homepa
     case "Date night": return /date night/i.test(title);
     case "Pottery": return /pottery|ceramic|clay|wheel|handbuild|mug|vase/i.test(title);
     case "Glass & lamps": return /glass|mosaic|lamp/i.test(title);
+    case "Wheel throwing": return /wheel|wheel.throwing/i.test(title);
+    case "Handbuilding": return /handbuild|hand.build|ceramic mug and a bowl|cat vase|clay pumpkin|cauldron|mushroom pottery|ghost pottery|ceramic bunny|ceramic chess/i.test(title) && !/wheel/i.test(title);
+    case "Candles": return /candle making/i.test(title);
+    case "Painting": return /painting|watercolor|paint your own pottery/i.test(title);
+    case "Plants": return /bonsai|terrarium/i.test(title);
     case "Online": return activity.mode === "online";
     default: return true;
   }
