@@ -65,6 +65,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const orgSchema = generateOrganizationSchema();
+  const isPreview = process.env.CONTEXT === "deploy-preview" || process.env.CONTEXT === "branch-deploy";
   
   return (
     <html lang="en">
@@ -112,12 +113,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <GoogleAnalytics />
+        {!isPreview && <><GoogleAnalytics />
         <SimpleAnalytics />
         <MicrosoftClarity />
         <BookingAnalytics />
         <MetaPixel />
-        <OpenAIPixel />
+        <OpenAIPixel /></>}
         {/* Skip to main content link for keyboard navigation */}
         <a 
           href="#main-content" 
