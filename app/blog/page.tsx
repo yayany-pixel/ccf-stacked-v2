@@ -53,13 +53,13 @@ export default function BlogPage({ searchParams }: Props) {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/40 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <section className="px-6 pb-12 pt-16 sm:pt-20">
         <div className="mx-auto max-w-6xl">
-          <Link href="/activities" className="text-sm font-semibold text-purple-200 hover:text-primary">
+          <Link href="/activities" className="text-sm font-semibold text-accent hover:text-primary">
             ← Explore Creative Workshops
           </Link>
-          <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-purple-200">
+          <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-accent">
             Ideas, Techniques &amp; Inspiration
           </p>
           <h1 className="mt-3 max-w-4xl font-serif text-4xl font-bold leading-tight text-primary sm:text-6xl">
@@ -131,16 +131,16 @@ export default function BlogPage({ searchParams }: Props) {
                         />
                       )}
                       <div className="flex flex-wrap items-center gap-2 text-xs text-primary/60">
-                        <span className="rounded-full bg-btn/20 px-3 py-1 font-semibold text-purple-200">
+                        <span className="rounded-full bg-btn/20 px-3 py-1 font-semibold text-accent">
                           {post.category}
                         </span>
                         {activity?.adultThemed ? (
-                          <span className="rounded-full border border-rose-400/30 px-3 py-1 font-semibold text-rose-200">
+                          <span className="rounded-full border border-border px-3 py-1 font-semibold text-accent">
                             {activity.ageRestriction || "Adults only"}
                           </span>
                         ) : null}
                       </div>
-                      <h3 className="mt-5 font-serif text-xl font-bold leading-snug text-primary group-hover:text-purple-200">
+                      <h3 className="mt-5 font-serif text-xl font-bold leading-snug text-primary group-hover:text-accent">
                         {post.title}
                       </h3>
                       <p className="mt-3 flex-1 text-sm leading-7 text-primary/70">{post.description}</p>
@@ -151,7 +151,7 @@ export default function BlogPage({ searchParams }: Props) {
                       ) : null}
                       <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-sm">
                         <span className="text-primary/60">{post.readTime}</span>
-                        <span className="font-semibold text-purple-200 group-hover:text-primary">Read Guide →</span>
+                        <span className="font-semibold text-accent group-hover:text-primary">Read Guide →</span>
                       </div>
                     </div>
                   </GlassCard>
@@ -169,7 +169,7 @@ export default function BlogPage({ searchParams }: Props) {
                   href={pageHref(n)}
                   aria-current={n === page ? "page" : undefined}
                   className={`rounded-xl border px-4 py-3 text-sm font-semibold ${n === page
-                    ? "border-purple-400 bg-btn text-primary"
+                    ? "border-border bg-btn text-primary"
                     : "border-border text-primary/80 hover:bg-surface-secondary"}`}
                 >
                   {n}
@@ -179,7 +179,7 @@ export default function BlogPage({ searchParams }: Props) {
             </nav>
           ) : null}
 
-          <div className="mt-14 rounded-3xl border border-white/15 bg-surface-secondary p-8 text-center">
+          <div className="mt-14 rounded-3xl border border-border bg-surface-secondary p-8 text-center">
             <h2 className="font-serif text-2xl font-bold text-primary">Ready to Make Something?</h2>
             <p className="mx-auto mt-3 max-w-2xl text-primary/75">Browse actual sessions, compare your studio location, and reserve the workshop that fits your interests.</p>
             <Link href="/activities" className="mt-6 inline-flex rounded-full bg-btn px-6 py-3 font-semibold text-primary hover:bg-btn">

@@ -1,4 +1,5 @@
 "use client";
+import StudioSymbol from "@/components/StudioSymbol";
 
 import { trackCitySelection } from "@/lib/analytics";
 import { useState, useEffect } from "react";
@@ -21,7 +22,7 @@ const cityData = {
     name: "Chicago",
     subtitle: "Pilsen Neighborhood",
     emoji: "🏙️",
-    gradient: "from-purple-500/20 to-pink-500/20",
+    gradient: " ",
     description: "Our Pilsen studio sits in Chicago's most vibrant artistic neighborhood—colorful murals, Mexican heritage, and creative energy everywhere. Perfect for date nights, team building, and celebrating with friends.",
     location: "Pilsen, Chicago, IL",
     hours: "Wed-Fri 5:30-9pm, Sat 12-9:30pm, Sun 2:30-6:30pm",
@@ -37,7 +38,7 @@ const cityData = {
     name: "Eugene",
     subtitle: "Oregon",
     emoji: "🌲",
-    gradient: "from-green-500/20 to-cyan-500/20",
+    gradient: "from-green-500/20 ",
     description: "Our Eugene studio brings hands-on creativity to Oregon's gem city. Surrounded by nature, university culture, and Pacific Northwest charm. Perfect for couples, groups, and anyone seeking a unique creative escape.",
     location: "Eugene, Oregon",
     hours: "Hours vary by class",
@@ -58,7 +59,7 @@ export default function LocationSelector() {
   // Handle initial load - check URL params and localStorage
   useEffect(() => {
     setIsClient(true);
-    
+
     // Check URL parameter first
     const params = new URLSearchParams(window.location.search);
     const urlCity = params.get("location");
@@ -95,7 +96,7 @@ export default function LocationSelector() {
             onClick={() => handleCityChange("chicago")}
             className={`flex-1 px-6 py-4 text-center font-semibold transition-all ${
               selectedCity === "chicago"
-                ? "bg-btn/20 text-primary border-b-2 border-purple-400"
+                ? "bg-btn/20 text-primary border-b-2 border-border"
                 : "text-primary/60 hover:text-primary/80 hover:bg-surface-secondary"
             }`}
             role="tab"
@@ -122,10 +123,10 @@ export default function LocationSelector() {
         {/* City Content */}
         <div id="city-content" role="tabpanel" aria-live="polite">
           {/* Header Banner */}
-          <div className={`relative h-48 overflow-hidden bg-gradient-to-br ${currentCity.gradient}`}>
-            <div className="absolute inset-0  opacity-20" />
+          <div className={`relative h-48 overflow-hidden  ${currentCity.gradient}`}>
+            <div className="absolute inset-0 opacity-20" />
             <div className="relative z-10 flex h-full flex-col items-center justify-center p-8 text-center">
-              <div className="text-5xl">{currentCity.emoji}</div>
+              <div className="text-5xl"><StudioSymbol symbol={currentCity.emoji} /></div>
               <h2 className="mt-3 font-serif text-3xl font-bold">{currentCity.name}</h2>
               <p className="mt-1 text-base text-primary/80">{currentCity.subtitle}</p>
             </div>
@@ -166,7 +167,7 @@ export default function LocationSelector() {
                     href={pick.href}
                     className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm transition hover:bg-surface-secondary hover:border-border"
                   >
-                    <span>{pick.icon}</span>
+                    <span><StudioSymbol symbol={pick.icon} /></span>
                     <span className="text-primary/75 hover:text-primary">{pick.label}</span>
                   </Link>
                 ))}

@@ -34,7 +34,7 @@ export default function Testimonials() {
   const nextTestimonial = () => {
     setCurrentIndex((prev) => (prev + 1) % testimonials.length);
   };
-  
+
   const prevTestimonial = () => {
     setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
@@ -47,14 +47,14 @@ export default function Testimonials() {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900/60 via-purple-900/40 to-pink-900/30 py-16">
+    <section className="relative overflow-hidden py-16">
       <div className="sparkle-noise absolute inset-0 opacity-30" />
-      
+
       <div className="relative mx-auto max-w-7xl px-6">
         <Reveal variant="fade-up">
           <div className="text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm font-semibold backdrop-blur-xl">
-              <span className="text-yellow-400">★★★★★</span>
+              <span className="text-accent">★★★★★</span>
               <span>{CHICAGO_MILESTONES.rating}/5 Chicago average rating</span>
             </div>
             <h2 className="mt-6 font-serif text-4xl font-bold sm:text-5xl">
@@ -73,21 +73,21 @@ export default function Testimonials() {
               <GlassCard className="h-full">
                 <div className="flex h-full flex-col p-6">
                   <div className="flex items-center justify-between">
-                    <div className="flex gap-1 text-yellow-400">
+                    <div className="flex gap-1 text-accent">
                       {Array.from({ length: testimonial.rating }).map((_, i) => (
                         <span key={i}>★</span>
                       ))}
                     </div>
                     <span className="text-xs text-primary/50">{testimonial.date}</span>
                   </div>
-                  
+
                   <p className="mt-4 flex-1 leading-relaxed text-primary/85">
                     "{testimonial.text}"
                   </p>
-                  
+
                   <div className="mt-4 border-t border-border pt-4">
                     <div className="flex items-center gap-3">
-                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${testimonial.avatarColor} text-sm font-bold text-primary shadow-lg`}>
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full  ${testimonial.avatarColor} text-sm font-bold text-primary shadow-lg`}>
                         {testimonial.initials}
                       </div>
                       <div>
@@ -99,7 +99,7 @@ export default function Testimonials() {
                         <span>Google</span>
                       </div>
                     </div>
-                    <div className="mt-3 inline-block rounded-full bg-btn/20 px-3 py-1 text-xs font-medium text-purple-200">
+                    <div className="mt-3 inline-block rounded-full bg-btn/20 px-3 py-1 text-xs font-medium text-accent">
                       {testimonial.workshop}
                     </div>
                   </div>
@@ -115,21 +115,21 @@ export default function Testimonials() {
             <GlassCard>
               <div className="flex flex-col p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex gap-1 text-yellow-400">
+                  <div className="flex gap-1 text-accent">
                     {Array.from({ length: visibleTestimonials[0].rating }).map((_, i) => (
                       <span key={i}>★</span>
                     ))}
                   </div>
                   <span className="text-xs text-primary/50">{visibleTestimonials[0].date}</span>
                 </div>
-                
+
                 <p className="mt-4 leading-relaxed text-primary/85">
                   "{visibleTestimonials[0].text}"
                 </p>
-                
+
                 <div className="mt-4 border-t border-border pt-4">
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${visibleTestimonials[0].avatarColor} text-sm font-bold text-primary shadow-lg`}>
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full  ${visibleTestimonials[0].avatarColor} text-sm font-bold text-primary shadow-lg`}>
                       {visibleTestimonials[0].initials}
                     </div>
                     <div>
@@ -141,7 +141,7 @@ export default function Testimonials() {
                       <span>Google</span>
                     </div>
                   </div>
-                  <div className="mt-3 inline-block rounded-full bg-btn/20 px-3 py-1 text-xs font-medium text-purple-200">
+                  <div className="mt-3 inline-block rounded-full bg-btn/20 px-3 py-1 text-xs font-medium text-accent">
                     {visibleTestimonials[0].workshop}
                   </div>
                 </div>
@@ -179,7 +179,7 @@ export default function Testimonials() {
               onClick={() => setCurrentIndex(idx)}
               className={`h-2 w-2 rounded-full transition-all ${
                 idx === currentIndex
-                  ? "w-8 bg-purple-400"
+                  ? "w-8 bg-surface-secondary"
                   : "bg-white/30 hover:bg-surface-secondary0"
               }`}
               aria-label={`Go to testimonial ${idx + 1}`}

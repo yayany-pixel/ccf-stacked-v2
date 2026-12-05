@@ -17,9 +17,9 @@ export default function Error({
   }, [error]);
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-900/40 via-purple-900/50 to-pink-900/40">
+    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center">
       <div className="sparkle-noise absolute inset-0 opacity-20" />
-      
+
       <div className="relative z-10 mx-auto max-w-2xl px-6 text-center">
         <div className="rounded-3xl border border-border bg-surface-secondary p-12 shadow-glass backdrop-blur-xl">
           {/* Error Icon */}
@@ -31,7 +31,7 @@ export default function Error({
           <h1 className="font-serif text-4xl font-bold mb-4">
             Oops! Something Went Wrong
           </h1>
-          
+
           <p className="text-lg text-primary/80 mb-8">
             We encountered an unexpected error. Our team has been notified and we're working on it.
           </p>
@@ -39,7 +39,7 @@ export default function Error({
           {/* Error Details (development only) */}
           {process.env.NODE_ENV === 'development' && (
             <div className="mb-8 rounded-lg bg-red-500/10 border border-red-500/20 p-4 text-left">
-              <p className="text-sm font-mono text-red-300 break-all">
+              <p className="text-sm font-mono text-red-800 break-all">
                 {error.message}
               </p>
             </div>
@@ -49,13 +49,13 @@ export default function Error({
           <div className="flex flex-wrap gap-4 justify-center">
             <button
               onClick={reset}
-              className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 bg-gradient-to-r from-pink-500/80 via-purple-500/80 to-indigo-500/80 text-primary shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50"
+              className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
             >
               Try Again
             </button>
-            
+
             <Link href="/">
-              <button className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border border-white/15 bg-surface-secondary text-primary/85 hover:bg-surface-secondary">
+              <button className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border border-border bg-surface-secondary text-primary/85 hover:bg-surface-secondary">
                 Go Home
               </button>
             </Link>
@@ -64,9 +64,9 @@ export default function Error({
           {/* Help Text */}
           <p className="mt-8 text-sm text-primary/60">
             If this problem persists, please{' '}
-            <a 
-              href="mailto:support@colorcocktailfactory.com" 
-              className="text-purple-300 hover:text-purple-200 underline"
+            <a
+              href="mailto:support@colorcocktailfactory.com"
+              className="text-accent hover:text-accent underline"
             >
               contact support
             </a>

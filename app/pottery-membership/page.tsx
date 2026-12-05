@@ -40,12 +40,12 @@ export default async function PotteryMembershipPage() {
     hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT9H" },
   };
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 px-6 py-16">
+    <main id="main-content" tabIndex={-1} className="min-h-screen px-6 py-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <div className="mx-auto max-w-4xl">
         <Reveal variant="fade-up">
           <div className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-widest text-purple-200">Live online · Beginner-friendly</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-accent">Live online · Beginner-friendly</p>
             <h1 className="mt-4 font-serif text-4xl font-bold sm:text-6xl">Learn Pottery at Home<br />Six Sessions for $150</h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-primary/75">Build your wheel-throwing skills with live instruction and a beginner tabletop pottery wheel kit delivered to you and yours to keep.</p>
           </div>

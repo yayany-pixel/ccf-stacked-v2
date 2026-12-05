@@ -4,7 +4,7 @@ export default function EventsLoading() {
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
       {/* Hero Section */}
-      <div className="gradient-breathing relative overflow-hidden bg-gradient-to-br from-purple-900/40 via-slate-900/60 to-pink-900/40">
+      <div className="gradient-breathing relative overflow-hidden">
         <div className="sparkle-noise absolute inset-0" />
         <div className="relative mx-auto max-w-7xl px-6 py-20 sm:py-28">
           <div className="mx-auto max-w-3xl text-center">

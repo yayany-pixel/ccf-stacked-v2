@@ -21,9 +21,9 @@ export default async function AnalyticsPage() {
   const visitorData = await getVisitorComparisonData("America/Chicago");
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/40 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <div className="sparkle-noise absolute inset-0 opacity-20" />
-      
+
       <div className="relative mx-auto max-w-7xl px-6 py-20">
         <Reveal variant="fade-up">
           <div className="text-center">
@@ -42,9 +42,9 @@ export default async function AnalyticsPage() {
         {/* Quick Links */}
         <section className="mt-12 grid gap-6 md:grid-cols-3">
           <Reveal delay={100}>
-            <a 
-              href="https://analytics.google.com/analytics/web/#/p123456789/reports/intelligenthome" 
-              target="_blank" 
+            <a
+              href="https://analytics.google.com/analytics/web/#/p123456789/reports/intelligenthome"
+              target="_blank"
               rel="noopener noreferrer"
               className="block"
             >
@@ -52,15 +52,15 @@ export default async function AnalyticsPage() {
                 <div className="text-4xl">📈</div>
                 <h2 className="mt-3 text-xl font-bold text-primary">Google Analytics</h2>
                 <p className="mt-2 text-sm text-primary/70">Real-time traffic &amp; conversions</p>
-                <div className="mt-4 text-xs font-mono text-purple-300">G-CPKCDF56W2</div>
+                <div className="mt-4 text-xs font-mono text-accent">G-CPKCDF56W2</div>
               </GlassCard>
             </a>
           </Reveal>
 
           <Reveal delay={200}>
-            <a 
-              href="https://business.facebook.com/events_manager" 
-              target="_blank" 
+            <a
+              href="https://business.facebook.com/events_manager"
+              target="_blank"
               rel="noopener noreferrer"
               className="block"
             >
@@ -68,15 +68,15 @@ export default async function AnalyticsPage() {
                 <div className="text-4xl">📱</div>
                 <h2 className="mt-3 text-xl font-bold text-primary">Meta Pixel</h2>
                 <p className="mt-2 text-sm text-primary/70">Facebook/Instagram insights</p>
-                <div className="mt-4 text-xs font-mono text-cyan-300">1554498828184467</div>
+                <div className="mt-4 text-xs font-mono text-accent">1554498828184467</div>
               </GlassCard>
             </a>
           </Reveal>
 
           <Reveal delay={300}>
-            <a 
-              href="https://app.netlify.com" 
-              target="_blank" 
+            <a
+              href="https://app.netlify.com"
+              target="_blank"
               rel="noopener noreferrer"
               className="block"
             >
@@ -148,23 +148,23 @@ export default async function AnalyticsPage() {
                   </div>
                   <ul className="mt-4 space-y-2 text-sm text-primary/75">
                     <li className="flex items-center gap-2">
-                      <span className="text-cyan-400">▸</span>
+                      <span className="text-accent">▸</span>
                       <strong className="text-primary">Top Pages:</strong> Most visited content
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="text-cyan-400">▸</span>
+                      <span className="text-accent">▸</span>
                       <strong className="text-primary">RezClick Conversions:</strong> Booking clicks
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="text-cyan-400">▸</span>
+                      <span className="text-accent">▸</span>
                       <strong className="text-primary">Traffic Sources:</strong> Where users come from
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="text-cyan-400">▸</span>
+                      <span className="text-accent">▸</span>
                       <strong className="text-primary">Device Breakdown:</strong> Mobile vs Desktop
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="text-cyan-400">▸</span>
+                      <span className="text-accent">▸</span>
                       <strong className="text-primary">City Preference:</strong> Chicago vs Eugene clicks
                     </li>
                   </ul>
@@ -252,7 +252,7 @@ export default async function AnalyticsPage() {
             <Reveal delay={100}>
               <GlassCard>
                 <div className="p-6">
-                  <h3 className="text-xl font-bold text-purple-200">📊 Daily Performance Report</h3>
+                  <h3 className="text-xl font-bold text-accent">📊 Daily Performance Report</h3>
                   <p className="mt-2 text-sm text-primary/75">
                     Track daily trends and identify patterns
                   </p>
@@ -261,11 +261,11 @@ export default async function AnalyticsPage() {
                     <p className="text-primary/60"><strong>Dimensions:</strong> Date, Source/Medium, Device Category</p>
                     <p className="text-primary/60"><strong>Filters:</strong> Last 30 days, exclude internal traffic</p>
                   </div>
-                  <a 
-                    href="https://analytics.google.com" 
-                    target="_blank" 
+                  <a
+                    href="https://analytics.google.com"
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-block text-sm text-purple-300 hover:text-purple-200"
+                    className="mt-4 inline-block text-sm text-accent hover:text-accent"
                   >
                     Set up in Google Analytics →
                   </a>
@@ -276,7 +276,7 @@ export default async function AnalyticsPage() {
             <Reveal delay={200}>
               <GlassCard>
                 <div className="p-6">
-                  <h3 className="text-xl font-bold text-cyan-200">🎨 Content Performance Report</h3>
+                  <h3 className="text-xl font-bold text-accent">🎨 Content Performance Report</h3>
                   <p className="mt-2 text-sm text-primary/75">
                     See which activities and blog posts drive traffic
                   </p>
@@ -285,11 +285,11 @@ export default async function AnalyticsPage() {
                     <p className="text-primary/60"><strong>Dimensions:</strong> Page Path, Page Title</p>
                     <p className="text-primary/60"><strong>Segments:</strong> Group by /chicago vs /eugene, /blog vs activities</p>
                   </div>
-                  <a 
-                    href="https://analytics.google.com" 
-                    target="_blank" 
+                  <a
+                    href="https://analytics.google.com"
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-block text-sm text-cyan-300 hover:text-cyan-200"
+                    className="mt-4 inline-block text-sm text-accent hover:text-accent"
                   >
                     Set up in Google Analytics →
                   </a>
@@ -309,9 +309,9 @@ export default async function AnalyticsPage() {
                     <p className="text-primary/60"><strong>Events:</strong> RezClick, Eventbrite Click, Private Event Form Submit</p>
                     <p className="text-primary/60"><strong>Goal:</strong> Measure drop-off at each step</p>
                   </div>
-                  <a 
-                    href="https://analytics.google.com" 
-                    target="_blank" 
+                  <a
+                    href="https://analytics.google.com"
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="mt-4 inline-block text-sm text-green-300 hover:text-green-200"
                   >
@@ -333,8 +333,8 @@ export default async function AnalyticsPage() {
                   Access detailed setup guides and documentation
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <Link 
-                    href="/" 
+                  <Link
+                    href="/"
                     className="rounded-full border border-border bg-surface-secondary px-6 py-2 text-sm font-semibold text-primary transition hover:bg-surface-secondary"
                   >
                     ← Back to Site

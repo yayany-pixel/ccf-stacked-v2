@@ -9,7 +9,7 @@ function OrganizationCard({ organization }: { organization: Collaboration }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Visit ${organization.name} homepage (opens in a new tab)`}
-        className="group flex h-full flex-col items-center rounded-xl border border-white/15 bg-white/[0.04] p-3 text-center transition-colors hover:border-purple-300/60 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-300"
+        className="group flex h-full flex-col items-center rounded-xl border border-border bg-white/[0.04] p-3 text-center transition-colors hover:border-border hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-300"
       >
         <span className={`flex h-20 w-full items-center justify-center rounded-lg px-3 py-2 ${organization.darkLogoBackground ? "bg-surface" : "bg-white"}`}>
           <Image
@@ -36,7 +36,7 @@ export default function FooterCollaborations() {
   return (
     <section id="our-collaborations" aria-labelledby="collaborations-heading" className="mb-12 border-b border-border pb-12">
       <div className="mx-auto mb-7 max-w-2xl text-center">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-purple-300">Made together</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-accent">Made together</p>
         <h2 id="collaborations-heading" className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
           Creative experiences for teams &amp; communities
         </h2>

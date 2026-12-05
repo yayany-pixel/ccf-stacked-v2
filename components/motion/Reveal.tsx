@@ -22,9 +22,9 @@ interface RevealProps {
  * Applies CSS classes when element enters viewport
  * Respects prefers-reduced-motion
  */
-export default function Reveal({ 
-  children, 
-  className = "", 
+export default function Reveal({
+  children,
+  className = "",
   delay = 0,
   once = false,
   variant = "fade-up"
@@ -58,7 +58,7 @@ export default function Reveal({
           // Bi-directional: hide when scrolling out
           setIsVisible(false);
         }
-        
+
         if (once && hasAnimated) {
           observer.disconnect();
         }

@@ -141,7 +141,7 @@ export default function ActivityDetailView({
       </nav>
 
       {/* Hero Section */}
-      <section className={`relative overflow-hidden ${activity.overlayClass} py-16 sm:py-24`}>
+      <section className={`relative overflow-hidden bg-surface-secondary py-16 sm:py-24`}>
         <div className="sparkle-noise absolute inset-0 opacity-20 pointer-events-none" />
         <div className="relative mx-auto max-w-7xl px-6">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
@@ -150,17 +150,17 @@ export default function ActivityDetailView({
               <div className="flex flex-wrap items-center gap-2">
                 <TagPill>{activity.categoryIcon} {activity.categoryLabel}</TagPill>
                 <TagPill>{isDateNight ? (preferredCity === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon") : activity.locationsOffered}</TagPill>
-                {!isDateNight && (displayPricing.isFlashSale || activity.slug === "cat-vase") ? (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-200">
-                    ⚡ {displayPricing.flashSaleLabel || "Flash Sale — $25"}
+                {!isDateNight && displayPricing.isFlashSale ? (
+                  <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
+                    ⚡ {displayPricing.flashSaleLabel || "Current promotion"}
                   </span>
                 ) : !isDateNight && displayPricing.hasSaleBadge ? (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-200">
+                  <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
                     ⚡ Limited-Time Sale
                   </span>
                 ) : null}
                 {(activity.minimumAge === 21 || activity.adultThemed) && (
-                  <span className="rounded-full border border-red-500/40 bg-red-500/20 px-3 py-1 text-xs font-bold text-red-200">
+                  <span className="rounded-full border border-red-500/40 bg-red-500/20 px-3 py-1 text-xs font-bold text-red-800">
                     🔞 21+ Adults Only
                   </span>
                 )}
@@ -193,11 +193,11 @@ export default function ActivityDetailView({
                     ${displayPricing.wasPrice}{" "}
                   </del>
                 )}
-                <span className="font-serif text-2xl sm:text-3xl font-bold text-amber-300">
+                <span className="font-serif text-2xl sm:text-3xl font-bold text-accent">
                   {displayPricing.displayPrice}
                 </span>
                 {!isDateNight && activity.coversNote && (
-                  <span className="rounded-full border border-pink-400/40 bg-btn/20 px-3 py-1 text-xs font-semibold text-pink-200">
+                  <span className="rounded-full border border-border bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
                     {activity.coversNote}
                   </span>
                 )}
@@ -213,11 +213,11 @@ export default function ActivityDetailView({
                     >
                       <div>
                         <div className="font-semibold text-primary text-sm">{v.title}</div>
-                        <div className="mt-1 text-xs font-bold text-amber-300">{v.formattedPrice}</div>
+                        <div className="mt-1 text-xs font-bold text-accent">{v.formattedPrice}</div>
                       </div>
                       <a
                         href={v.bookingUrl}
-                        className="mt-3 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 px-3 py-2 text-xs font-bold text-primary shadow-md hover:from-pink-600 hover:to-purple-700 transition"
+                        className="mt-3 inline-flex items-center justify-center rounded-xl px-3 py-2 text-xs font-bold text-primary shadow-md hover: hover: transition"
                       >
                         Book {v.title} →
                       </a>
@@ -231,7 +231,7 @@ export default function ActivityDetailView({
                 <button
                   type="button"
                   onClick={openBooking}
-                  className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 px-8 py-4 text-base font-bold text-primary shadow-xl shadow-pink-500/25 transition-all duration-200 hover:scale-[1.02] hover:shadow-pink-500/40 focus:outline-none focus:ring-2 focus:ring-pink-400"
+                  className="inline-flex items-center justify-center rounded-2xl via-rose-500 px-8 py-4 text-base font-bold text-primary shadow-xl shadow-soft transition-all duration-200 hover:scale-[1.02] hover:shadow-soft focus:outline-none focus:ring-2 focus:ring-pink-400"
                   aria-haspopup="dialog"
                 >
                   See Dates &amp; Book
@@ -350,7 +350,7 @@ export default function ActivityDetailView({
               <div className="grid gap-4 sm:grid-cols-2">
                 {/* Duration */}
                 <div className="flex items-start gap-4 rounded-2xl border border-border bg-surface-secondary p-5">
-                  <div className="rounded-xl bg-btn/20 p-3 text-pink-300 text-xl shrink-0">⏱️</div>
+                  <div className="rounded-xl bg-btn/20 p-3 text-accent text-xl shrink-0">⏱️</div>
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-primary/50">Duration</div>
                     <div className="mt-1 font-semibold text-primary text-sm sm:text-base">{activity.duration}</div>
@@ -359,7 +359,7 @@ export default function ActivityDetailView({
 
                 {/* Admission */}
                 <div className="flex items-start gap-4 rounded-2xl border border-border bg-surface-secondary p-5">
-                  <div className="rounded-xl bg-btn/20 p-3 text-purple-300 text-xl shrink-0">🎟️</div>
+                  <div className="rounded-xl bg-btn/20 p-3 text-accent text-xl shrink-0">🎟️</div>
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-primary/50">Admission</div>
                     <div className="mt-1 font-semibold text-primary text-sm sm:text-base">
@@ -371,7 +371,7 @@ export default function ActivityDetailView({
                 {/* Practical Info Items */}
                 {activity.practicalInfo.map((info, idx) => (
                   <div key={idx} className="flex items-start gap-4 rounded-2xl border border-border bg-surface-secondary p-5">
-                    <div className="rounded-xl bg-amber-500/20 p-3 text-amber-300 text-xl shrink-0">
+                    <div className="rounded-xl bg-surface-secondary p-3 text-accent text-xl shrink-0">
                       {info.label.toLowerCase().includes("byob") ? "🍷" : "📍"}
                     </div>
                     <div>
@@ -458,11 +458,11 @@ export default function ActivityDetailView({
                     <Link
                       key={guide.slug}
                       href={`/blog/${guide.slug}`}
-                      className="group block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-purple-400/40 hover:bg-surface-secondary"
+                      className="group block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary"
                     >
-                      <h3 className="font-serif text-lg font-bold leading-snug text-primary group-hover:text-purple-200">{guide.title}</h3>
+                      <h3 className="font-serif text-lg font-bold leading-snug text-primary group-hover:text-accent">{guide.title}</h3>
                       <p className="mt-2 line-clamp-3 text-sm leading-6 text-primary/70">{guide.description}</p>
-                      <span className="mt-4 inline-block text-sm font-semibold text-purple-300 group-hover:text-purple-200">Read guide →</span>
+                      <span className="mt-4 inline-block text-sm font-semibold text-accent group-hover:text-accent">Read guide →</span>
                     </Link>
                   ))}
                 </div>
@@ -485,11 +485,11 @@ export default function ActivityDetailView({
                     <Link
                       key={guide.slug}
                       href={`/blog/${guide.slug}`}
-                      className="group rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-purple-400/40 hover:bg-surface-secondary"
+                      className="group rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary"
                     >
-                      <h3 className="font-serif text-lg font-bold text-primary group-hover:text-purple-200">{guide.title}</h3>
+                      <h3 className="font-serif text-lg font-bold text-primary group-hover:text-accent">{guide.title}</h3>
                       <p className="mt-2 line-clamp-3 text-sm leading-6 text-primary/70">{guide.description}</p>
-                      <span className="mt-3 inline-block text-sm font-semibold text-purple-200">Read local guide →</span>
+                      <span className="mt-3 inline-block text-sm font-semibold text-accent">Read local guide →</span>
                     </Link>
                   ))}
                 </div>
@@ -497,7 +497,7 @@ export default function ActivityDetailView({
             )}
 
             {/* Final CTA Banner */}
-            <section className="rounded-3xl border border-pink-500/30 bg-gradient-to-r from-pink-900/40 via-purple-900/30 to-slate-900/40 p-8 text-center sm:p-12">
+            <section className="rounded-3xl border border-border p-8 text-center sm:p-12">
               <h2 className="font-serif text-2xl sm:text-4xl font-bold text-primary">
                 Ready to Create?
               </h2>
@@ -508,7 +508,7 @@ export default function ActivityDetailView({
                 <button
                   type="button"
                   onClick={openBooking}
-                  className="rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-8 py-4 font-semibold text-primary shadow-lg shadow-pink-500/30 transition hover:from-pink-600 hover:to-purple-700"
+                  className="rounded-full px-8 py-4 font-semibold text-primary shadow-lg shadow-soft transition hover: hover:"
                   aria-haspopup="dialog"
                 >
                   See Dates &amp; Book →
@@ -527,7 +527,7 @@ export default function ActivityDetailView({
                         class_id: activity.slug,
                       })
                     }
-                    className="rounded-full border border-white/25 bg-surface-secondary px-6 py-4 font-semibold text-primary transition hover:bg-white/15"
+                    className="rounded-full border border-border bg-surface-secondary px-6 py-4 font-semibold text-primary transition hover:bg-white/15"
                   >
                     🎁 {giftContext.label} →
                   </Link>
@@ -540,7 +540,7 @@ export default function ActivityDetailView({
           <div className="lg:col-span-4">
             <div className="sticky top-28 space-y-8">
               {/* Quick Booking Box */}
-              <GlassCard className="p-6 text-center border-pink-500/30 shadow-lg">
+              <GlassCard className="p-6 text-center border-border shadow-lg">
                 <div className="text-xs font-semibold uppercase tracking-wider text-accent">
                   Join A Session
                 </div>
@@ -551,11 +551,11 @@ export default function ActivityDetailView({
                   {!isDateNight && displayPricing.wasPrice && displayPricing.displayPrice !== "See price at checkout" && (
                     <del className="text-primary/50 text-xs" aria-label="Original price">${displayPricing.wasPrice}</del>
                   )}
-                  <span className="font-semibold text-amber-300">{displayPricing.displayPrice}</span>
+                  <span className="font-semibold text-accent">{displayPricing.displayPrice}</span>
                 </div>
                 {!isDateNight && displayPricing.hasSaleBadge && (
                   <div className="mt-2">
-                    <span className="inline-block rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                    <span className="inline-block rounded-full border border-border bg-surface-secondary px-2.5 py-0.5 text-[11px] font-bold text-accent">
                       ⚡ Limited-Time Sale
                     </span>
                   </div>
@@ -566,7 +566,7 @@ export default function ActivityDetailView({
                       <div key={v.id} className="rounded-xl border border-border bg-surface-secondary p-3 flex items-center justify-between gap-2">
                         <div>
                           <div className="text-xs font-semibold text-primary">{v.title}</div>
-                          <div className="text-[11px] font-bold text-amber-300">{v.formattedPrice}</div>
+                          <div className="text-[11px] font-bold text-accent">{v.formattedPrice}</div>
                         </div>
                         <a
                           href={v.bookingUrl}
@@ -581,7 +581,7 @@ export default function ActivityDetailView({
                   <button
                     type="button"
                     onClick={openBooking}
-                    className="mt-5 w-full inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 px-5 py-3 text-sm font-bold text-primary shadow-md hover:from-pink-600 hover:to-purple-700 transition"
+                    className="mt-5 w-full inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold text-primary shadow-md hover: hover: transition"
                     aria-haspopup="dialog"
                   >
                     See Dates &amp; Book →
@@ -620,7 +620,7 @@ export default function ActivityDetailView({
                         href={`/activities/${related.slug}`}
                         className="group block"
                       >
-                        <GlassCard className="p-4 transition hover:border-white/30 hover:bg-surface-secondary">
+                        <GlassCard className="p-4 transition hover:border-border hover:bg-surface-secondary">
                           <div className="flex items-center gap-3">
                             <WorkshopCardPhoto
                               photo={related.slug === "date-night-wheel" ? DATE_NIGHT_PHOTOS[preferredCity] : related.image}
@@ -633,12 +633,12 @@ export default function ActivityDetailView({
                                   {related.categoryLabel}
                                 </span>
                                 {related.adultThemed && (
-                                  <span className="rounded bg-red-500/30 px-1 py-0.5 text-[10px] font-bold text-red-200">
+                                  <span className="rounded bg-red-500/30 px-1 py-0.5 text-[10px] font-bold text-red-800">
                                     18+
                                   </span>
                                 )}
                               </div>
-                              <h4 className="mt-1 text-sm font-semibold text-primary group-hover:text-pink-200 transition">
+                              <h4 className="mt-1 text-sm font-semibold text-primary group-hover:text-accent transition">
                                 {related.title}
                               </h4>
                               <p className="mt-0.5 text-xs text-primary/60">
@@ -673,7 +673,7 @@ export default function ActivityDetailView({
         <button
           type="button"
           onClick={openBooking}
-          className="w-full flex items-center justify-between rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 px-6 py-3.5 text-sm font-bold text-primary shadow-2xl shadow-pink-500/50 backdrop-blur-md active:scale-95 transition"
+          className="w-full flex items-center justify-between rounded-2xl px-6 py-3.5 text-sm font-bold text-primary shadow-2xl shadow-soft backdrop-blur-md active:scale-95 transition"
           aria-haspopup="dialog"
         >
           <span>{activity.title}</span>

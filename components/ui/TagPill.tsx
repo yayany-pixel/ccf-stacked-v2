@@ -12,8 +12,8 @@ export default function TagPill({
       className={cn(
         "inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold tracking-wide transition-all",
         subtle
-          ? "border-pink-400/20 bg-pink-400/10 text-pink-300/90 hover:bg-pink-400/15"
-          : "border-cyan-400/30 bg-cyan-400/15 text-cyan-200 hover:bg-cyan-400/20 shadow-sm shadow-cyan-500/20"
+          ? "border-border bg-surface-secondary text-accent hover:bg-surface-secondary"
+          : "border-border bg-surface-secondary text-accent hover:bg-surface-secondary shadow-sm shadow-soft"
       )}
     >
       {children}

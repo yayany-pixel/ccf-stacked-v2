@@ -49,7 +49,7 @@ export default function TeachHowItWorks({ detailed = false }: TeachHowItWorksPro
           <Reveal key={step.number} delay={index * 0.1}>
             <GlassCard className="p-6">
               <div className="mb-4 flex items-center gap-4">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 text-xl font-bold">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-xl font-bold">
                   {step.number}
                 </div>
                 <h3 className="text-xl font-semibold">{step.title}</h3>

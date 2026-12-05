@@ -120,7 +120,7 @@ export default function TeachFAQ() {
       {teachFaqCategories.map((category, catIndex) => (
         <div key={category.category} className="mb-12">
           <Reveal delay={catIndex * 0.1}>
-            <h2 className="mb-6 text-2xl font-bold text-purple-300">{category.category}</h2>
+            <h2 className="mb-6 text-2xl font-bold text-accent">{category.category}</h2>
           </Reveal>
           <div className="space-y-4">
             {category.questions.map((faq, qIndex) => (

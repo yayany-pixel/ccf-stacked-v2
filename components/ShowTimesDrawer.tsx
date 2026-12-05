@@ -75,7 +75,7 @@ export default function ShowTimesDrawer({ times, maxVisible = 4, city, className
               return (
                 <div
                   key={idx}
-                  className="flex items-center justify-between gap-3 rounded border border-white/5 bg-surface-secondary px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-3 rounded border border-border bg-surface-secondary px-3 py-2 text-sm"
                 >
                   <div className="flex items-center gap-2 text-primary/70">
                     <span className="text-primary/40">•</span>

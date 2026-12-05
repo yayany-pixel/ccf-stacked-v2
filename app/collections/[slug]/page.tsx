@@ -1,3 +1,4 @@
+import StudioSymbol from "@/components/StudioSymbol";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import { getActivityDetailBySlug } from "@/lib/activityRegistry";
 import type { Metadata } from "next";
@@ -73,9 +74,9 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
       {/* Hero Section */}
-      <div className="gradient-breathing relative overflow-hidden bg-gradient-to-br from-purple-900/40 via-slate-900/60 to-pink-900/40">
+      <div className="gradient-breathing relative overflow-hidden">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
-        
+
         {/* Breadcrumb Navigation */}
         <div className="relative mx-auto max-w-7xl px-6 pt-24 sm:pt-28">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-primary/60">
@@ -89,15 +90,15 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
 
         <div className="relative mx-auto max-w-7xl px-6 py-12 sm:py-16">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-1 text-xs font-semibold tracking-wider text-amber-300">
-              <span>{collection.icon}</span>
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-1 text-xs font-semibold tracking-wider text-accent">
+              <span><StudioSymbol symbol={collection.icon} /></span>
               <span>{collection.badge}</span>
             </div>
-            
+
             <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-6xl text-primary">
               {collection.title}
             </h1>
-            
+
             <p className="mt-4 text-lg leading-relaxed text-primary/80">
               {collection.subtitle}
             </p>
@@ -117,10 +118,10 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
 
       <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
         {/* Direct Acuity Booking Fee-Saver Notice */}
-        <div className="mb-14 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-6 sm:p-8">
+        <div className="mb-14 rounded-2xl border border-border from-amber-500/10 via-amber-500/5 to-transparent p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-amber-300 font-semibold text-sm">
+              <div className="flex items-center gap-2 text-accent font-semibold text-sm">
                 <span>⚡</span>
                 <span>DIRECT BOOKING BENEFIT</span>
               </div>
@@ -135,7 +136,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
               href="https://colorcocktailfactory.as.me/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 shrink-0"
+              className="inline-flex items-center gap-2 rounded-full bg-surface-secondary px-6 py-3 text-sm font-semibold text-accent transition hover:bg-surface-secondary shrink-0"
             >
               <span>Open Direct Scheduler</span>
               <span>→</span>
@@ -152,11 +153,11 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-surface-secondary p-6">
-            <h3 className="font-serif text-lg font-bold text-amber-200">What’s Included in Every Ticket</h3>
+            <h3 className="font-serif text-lg font-bold text-accent">What’s Included in Every Ticket</h3>
             <ul className="mt-4 space-y-3 text-sm text-primary/75">
               {collection.benefits.map((b, i) => (
                 <li key={i} className="flex items-start gap-2.5">
-                  <span className="text-amber-400 mt-0.5">✓</span>
+                  <span className="text-accent mt-0.5">✓</span>
                   <span>{b}</span>
                 </li>
               ))}
@@ -174,9 +175,9 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                   Real-time schedule from our Acuity reservation system. Click any date to book direct.
                 </p>
               </div>
-              <Link 
-                href="/events" 
-                className="text-sm font-semibold text-amber-300 hover:text-amber-200 transition"
+              <Link
+                href="/events"
+                className="text-sm font-semibold text-accent hover:text-accent transition"
               >
                 View full calendar →
               </Link>
@@ -199,7 +200,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                         </div>
                       )}
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-amber-300">
+                        <span className="font-semibold text-accent">
                           📍 {event.city}
                         </span>
                         <TagPill>{event.category}</TagPill>
@@ -228,7 +229,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                         href={event.bookingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-full bg-surface-secondary px-4 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
+                        className="rounded-full bg-surface-secondary px-4 py-1.5 text-xs font-semibold text-accent transition hover:bg-surface-secondary hover:text-accent"
                       >
                         Book Direct
                       </a>
@@ -251,13 +252,13 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
               {matchedSections.map((section, idx) => (
                 <Reveal key={section.id} variant="fade-up" delay={idx * 50}>
                   <Link href={`/activities/${section.slug}`} className="group block h-full">
-                    <GlassCard interactive className="flex h-full flex-col justify-between p-6 transition group-hover:border-white/30">
+                    <GlassCard interactive className="flex h-full flex-col justify-between p-6 transition group-hover:border-border">
                       <div>
                         <WorkshopCardPhoto photo={getActivityDetailBySlug(section.slug)?.image} />
-                        <div className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-accent">
                           {section.badge}
                         </div>
-                        <h3 className="mt-2 font-serif text-xl font-bold text-primary group-hover:text-amber-200">
+                        <h3 className="mt-2 font-serif text-xl font-bold text-primary group-hover:text-accent">
                           {section.heroTitle}
                         </h3>
                         <p className="mt-3 text-xs leading-relaxed text-primary/70 line-clamp-3">
@@ -265,7 +266,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                         </p>
                       </div>
 
-                      <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs font-semibold text-amber-300">
+                      <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs font-semibold text-accent">
                         <span>Details & Registration</span>
                         <span>→</span>
                       </div>
@@ -282,16 +283,16 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
           <h2 className="font-serif text-2xl font-bold text-primary">Explore More Collections</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
             {otherCollections.map((c) => (
-              <Link 
-                key={c.slug} 
+              <Link
+                key={c.slug}
                 href={`/collections/${c.slug}`}
                 className="group block rounded-xl border border-border bg-surface-secondary p-5 transition hover:bg-surface-secondary"
               >
                 <WorkshopCardPhoto photo={c.coverPhoto} />
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{c.icon}</span>
+                  <span className="text-3xl"><StudioSymbol symbol={c.icon} /></span>
                   <div>
-                    <h3 className="font-serif text-base font-bold text-primary group-hover:text-amber-300">
+                    <h3 className="font-serif text-base font-bold text-primary group-hover:text-accent">
                       {c.title}
                     </h3>
                     <p className="mt-1 text-xs text-primary/60 line-clamp-2">

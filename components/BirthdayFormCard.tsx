@@ -1,4 +1,5 @@
 "use client";
+import StudioSymbol from "@/components/StudioSymbol";
 
 import { metaMatchContext, newMetaEventId } from "@/lib/metaPixel";
 
@@ -32,7 +33,7 @@ const INITIAL: FormState = {
 };
 
 const INPUT =
-  "w-full rounded-xl border border-white/15 bg-surface-secondary px-4 py-3 text-sm text-primary placeholder-white/35 backdrop-blur-sm transition focus:border-purple-400/60 focus:bg-white/8 focus:outline-none focus:ring-2 focus:ring-purple-500/20";
+  "w-full rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm text-primary placeholder-white/35 backdrop-blur-sm transition focus:border-border focus:bg-white/8 focus:outline-none focus:ring-2 focus:ring-purple-500/20";
 
 const LABEL = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary/55";
 
@@ -106,7 +107,7 @@ export default function BirthdayFormCard({ byobEnabled = true }: BirthdayFormCar
   if (status === "success") {
     return (
       <div className="rounded-3xl border border-emerald-400/25 bg-emerald-500/10 p-10 text-center backdrop-blur-xl">
-        <div className="mb-3 text-4xl">🎉</div>
+        <div className="mb-3 text-4xl"><StudioSymbol symbol="🎉" /></div>
         <h3 className="font-serif text-2xl font-light text-primary">
           Your inquiry is in!
         </h3>
@@ -116,13 +117,13 @@ export default function BirthdayFormCard({ byobEnabled = true }: BirthdayFormCar
         </p>
         <p className="mt-5 text-xs text-primary/40">
           Questions right now?{" "}
-          <a href="tel:3128819929" className="text-accent hover:text-purple-300">
+          <a href="tel:3128819929" className="text-accent hover:text-accent">
             (312) 881-9929
           </a>
         </p>
         <button
           onClick={() => setStatus("idle")}
-          className="mt-6 rounded-full border border-white/15 bg-surface-secondary px-6 py-2.5 text-sm font-semibold text-primary/70 transition hover:bg-surface-secondary"
+          className="mt-6 rounded-full border border-border bg-surface-secondary px-6 py-2.5 text-sm font-semibold text-primary/70 transition hover:bg-surface-secondary"
         >
           Submit another inquiry
         </button>
@@ -295,7 +296,7 @@ export default function BirthdayFormCard({ byobEnabled = true }: BirthdayFormCar
 
       {/* Error */}
       {status === "error" && (
-        <p className="mt-4 rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <p className="mt-4 rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-800">
           Something went wrong — please try again or call us at (312) 881-9929.
         </p>
       )}
@@ -304,7 +305,7 @@ export default function BirthdayFormCard({ byobEnabled = true }: BirthdayFormCar
       <button
         type="submit"
         disabled={status === "sending"}
-        className="mt-6 w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-600 py-4 text-base font-bold text-primary shadow-lg shadow-purple-600/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-purple-500/30 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="mt-6 w-full rounded-full py-4 text-base font-bold text-primary shadow-lg shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-soft disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {status === "sending" ? "Sending…" : "Get My Birthday Quote →"}
       </button>

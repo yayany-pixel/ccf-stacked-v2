@@ -50,7 +50,7 @@ export default function ClassCards({ cards }: { cards: ClassCard[] }) {
               {card.nextLocaleTime ? <span>• {card.isSeries ? "Next lesson" : "Next class"}: {card.nextLocaleTime}</span> : null}
             </div>
             <div className="mt-2 text-xs text-primary/80">{card.pricingSummary}</div>
-            {card.enrollmentNotes?.map((note, i) => <p key={i} className="mt-2 text-xs text-amber-200">{note}</p>)}
+            {card.enrollmentNotes?.map((note, i) => <p key={i} className="mt-2 text-xs text-accent">{note}</p>)}
             <a
               href={card.bookingUrl} data-analytics-booking="true"
               target="_blank"
@@ -74,7 +74,7 @@ export default function ClassCards({ cards }: { cards: ClassCard[] }) {
                   mode: card.location === "online" ? "online" : "in_studio",
                 });
               }}
-              className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-2 text-sm font-semibold text-primary transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="mt-3 inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-primary transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               Check dates &amp; book
             </a>

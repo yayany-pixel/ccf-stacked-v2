@@ -5,7 +5,7 @@ export default function InstructorPortalNotice() {
   return (
     <div className="mx-auto max-w-xl px-4 py-20">
       <GlassCard className="p-8 sm:p-12">
-        <p className="mb-3 text-sm uppercase tracking-widest text-purple-300">For our instructors</p>
+        <p className="mb-3 text-sm uppercase tracking-widest text-accent">For our instructors</p>
         <h1 className="mb-4 font-serif text-3xl">Your portal is coming soon.</h1>
         <p className="mb-4 leading-relaxed text-primary/80">
           Online sign-in and dashboard access are not available yet. Please contact your studio manager for your schedule, class materials, and resources.

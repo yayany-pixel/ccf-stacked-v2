@@ -30,7 +30,7 @@ export default function StackedSection({
   section: SectionConfig;
 }) {
   const bookingHref = buildBookingLink(city, section);
-  
+
   // Show Eventbrite Events link for selected curated sections
   const showEventbriteLink = [
     'date-night-wheel',
@@ -101,7 +101,7 @@ export default function StackedSection({
                           city={city.label}
                           classNameText={section.heroTitle}
                           classId={section.slug}
-                          className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 bg-gradient-to-r from-pink-500/80 via-purple-500/80 to-indigo-500/80 text-primary shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50"
+                          className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                         >
                           {section.primaryCta.label}
                         </BookingLink>
@@ -123,7 +123,7 @@ export default function StackedSection({
                           city={city.label}
                           classNameText={section.heroTitle}
                           classId={section.slug}
-                          className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border border-white/15 bg-surface-secondary text-primary/85 hover:bg-surface-secondary"
+                          className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border border-border bg-surface-secondary text-primary/85 hover:bg-surface-secondary"
                         >
                           {section.secondaryCta.label}
                         </BookingLink>
@@ -152,7 +152,7 @@ export default function StackedSection({
                             <Link
                               key={subClass.slug}
                               href={`/activities/${subClass.slug}`}
-                              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs transition-all hover:border-purple-400/40 hover:bg-surface-secondary hover:scale-105"
+                              className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs transition-all hover:border-border hover:bg-surface-secondary hover:scale-105"
                             >
                               {subClass.label}
                             </Link>
@@ -199,7 +199,7 @@ export default function StackedSection({
                           {" · "}
                           <Link
                             href={EVENTBRITE_EVENTS_HREF}
-                            className="inline-block py-2 font-semibold text-purple-300 underline decoration-purple-400/30 underline-offset-4 hover:text-purple-200"
+                            className="inline-block py-2 font-semibold text-accent underline decoration-purple-400/30 underline-offset-4 hover:text-accent"
                           >
                             Exclusive Eventbrite Events →
                           </Link>

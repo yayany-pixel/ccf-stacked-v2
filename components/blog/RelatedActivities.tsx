@@ -36,7 +36,7 @@ export default function RelatedActivities({
             <Link
               key={s.slug}
               href={hrefFor(s.slug)}
-              className="block rounded-xl border border-border bg-surface-secondary p-4 transition hover:border-white/25 hover:bg-surface-secondary"
+              className="block rounded-xl border border-border bg-surface-secondary p-4 transition hover:border-border hover:bg-surface-secondary"
             >
               <div className="font-semibold text-primary">{s.heroTitle}</div>
               <p className="mt-1 line-clamp-2 text-sm text-primary/70">

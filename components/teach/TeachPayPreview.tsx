@@ -34,7 +34,7 @@ export default function TeachPayPreview() {
         {highlights.map((item, index) => (
           <Reveal key={item.role} delay={index * 0.1}>
             <GlassCard className="p-6 text-center">
-              <div className="mb-2 bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-3xl font-bold text-transparent">
+              <div className="mb-2 text-3xl font-bold text-accent">
                 {item.amount}
               </div>
               <div className="mb-1 font-semibold text-primary/90">{item.role}</div>
@@ -45,11 +45,11 @@ export default function TeachPayPreview() {
       </div>
 
       <Reveal delay={0.4}>
-        <GlassCard className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 p-8">
+        <GlassCard className="p-8">
           <h3 className="mb-4 text-center text-xl font-bold">What We Provide vs What You Provide</h3>
           <div className="grid gap-6 md:grid-cols-2">
             <div>
-              <h4 className="mb-3 font-semibold text-purple-300">CCF Provides:</h4>
+              <h4 className="mb-3 font-semibold text-accent">CCF Provides:</h4>
               <div className="space-y-2">
                 <div className="flex items-start gap-3">
                   <span className="text-accent">✓</span>
@@ -82,31 +82,31 @@ export default function TeachPayPreview() {
               </div>
             </div>
             <div>
-              <h4 className="mb-3 font-semibold text-cyan-300">You Provide:</h4>
+              <h4 className="mb-3 font-semibold text-accent">You Provide:</h4>
               <div className="space-y-2">
                 <div className="flex items-start gap-3">
-                  <span className="text-cyan-400">✓</span>
+                  <span className="text-accent">✓</span>
                   <div>
                     <div className="font-semibold">Teaching & Instruction</div>
                     <div className="text-sm text-primary/60">Lead the 2-hour classes</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="text-cyan-400">✓</span>
+                  <span className="text-accent">✓</span>
                   <div>
                     <div className="font-semibold">Kiln Access & Firing</div>
                     <div className="text-sm text-primary/60">Bisque + glaze firing workflow</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="text-cyan-400">✓</span>
+                  <span className="text-accent">✓</span>
                   <div>
                     <div className="font-semibold">Teaching Space</div>
                     <div className="text-sm text-primary/60">Clean, safe, guest-ready area</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="text-cyan-400">✓</span>
+                  <span className="text-accent">✓</span>
                   <div>
                     <div className="font-semibold">Customer Support</div>
                     <div className="text-sm text-primary/60">Pickup/shipping, questions</div>
@@ -118,7 +118,7 @@ export default function TeachPayPreview() {
           <div className="mt-6 text-center">
             <Link
               href="/teach/pay"
-              className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-purple-300"
+              className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent"
             >
               See full compensation details →
             </Link>

@@ -14,15 +14,15 @@ function ResourceLink({ item, label }: { item: DiscoveryLink; label?: string }) 
   const external = /^https?:\/\//i.test(item.href);
   const content = label || item.label;
   return external
-    ? <a href={item.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-200 underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{content} <span className="sr-only">(opens a new tab)</span>↗</a>
-    : <Link href={item.href} className="font-semibold text-purple-200 underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{content} →</Link>;
+    ? <a href={item.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{content} <span className="sr-only">(opens a new tab)</span>↗</a>
+    : <Link href={item.href} className="font-semibold text-accent underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{content} →</Link>;
 }
 
 function StudioCTA({ cta }: { cta: DiscoveryCTA }) {
   const location = STUDIO_LOCATIONS[cta.city];
   return (
-    <div className="rounded-2xl border border-purple-400/25 bg-gradient-to-br from-purple-900/55 to-slate-900/65 p-6">
-      <p className="text-xs font-semibold uppercase tracking-wider text-purple-200">
+    <div className="rounded-2xl border border-border p-6">
+      <p className="text-xs font-semibold uppercase tracking-wider text-accent">
         {cta.city === "eugene" ? "Eugene, Oregon" : "Chicago, Illinois"} Studio
       </p>
       <h3 className="mt-3 font-serif text-2xl font-bold text-primary">{cta.headline}</h3>
@@ -33,7 +33,7 @@ function StudioCTA({ cta }: { cta: DiscoveryCTA }) {
           {cta.label}
         </Link>
         {cta.secondaryHref && cta.secondaryLabel ? (
-          <Link href={cta.secondaryHref} className="inline-flex rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-primary hover:bg-surface-secondary">
+          <Link href={cta.secondaryHref} className="inline-flex rounded-full border border-border px-5 py-3 text-sm font-semibold text-primary hover:bg-surface-secondary">
             {cta.secondaryLabel} →
           </Link>
         ) : null}
@@ -51,7 +51,7 @@ export default function LocalDiscoveryArticle({ post, guide }: Props) {
   });
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/25 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-6 sm:pt-16">
         <nav aria-label="Breadcrumb" className="text-sm text-primary/65">
           <Link href="/" className="hover:text-primary">Home</Link>
@@ -63,7 +63,7 @@ export default function LocalDiscoveryArticle({ post, guide }: Props) {
 
         <header className="mt-9 max-w-4xl">
           <div className="flex flex-wrap items-center gap-3 text-sm text-primary/65">
-            <span className="rounded-full border border-purple-400/30 bg-purple-400/10 px-3 py-1 font-semibold text-purple-200">{guide.category}</span>
+            <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 font-semibold text-accent">{guide.category}</span>
             {guide.city ? (
               <span className="rounded-full border border-border px-3 py-1 font-semibold text-primary">
                 {isEugene ? "Eugene, Oregon Only" : "Chicago, Illinois"}
@@ -110,7 +110,7 @@ export default function LocalDiscoveryArticle({ post, guide }: Props) {
               <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
                 {guide.sections.map((section, i) => (
                   <li key={i}>
-                    <a href={`#local-section-${i}`} className="text-purple-200 hover:text-primary">{section.heading}</a>
+                    <a href={`#local-section-${i}`} className="text-accent hover:text-primary">{section.heading}</a>
                   </li>
                 ))}
               </ol>
@@ -119,7 +119,7 @@ export default function LocalDiscoveryArticle({ post, guide }: Props) {
             {guide.sections.map((section, index) => (
               <section key={index} id={`local-section-${index}`} className="mb-12 scroll-mt-28" aria-labelledby={`local-heading-${index}`}>
                 {section.city ? (
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-200">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-accent">
                     {section.city === "eugene" ? "Eugene, Oregon" : "Chicago, Illinois"}
                   </p>
                 ) : null}
@@ -181,7 +181,7 @@ export default function LocalDiscoveryArticle({ post, guide }: Props) {
           </article>
 
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="Studio booking and reading">
-            <div className="rounded-2xl border border-white/15 bg-surface-secondary p-6">
+            <div className="rounded-2xl border border-border bg-surface-secondary p-6">
               <h2 className="font-serif text-xl font-bold text-primary">{isEugene ? "Eugene Studio" : isChicago ? "Chicago Studio" : "Two Studio Locations"}</h2>
               {isTwoCity ? (
                 <>
@@ -204,7 +204,7 @@ export default function LocalDiscoveryArticle({ post, guide }: Props) {
             <div className="rounded-2xl border border-border bg-surface-secondary p-5">
               <h2 className="font-semibold text-primary">Another guide?</h2>
               <p className="mt-2 text-sm leading-6 text-primary/70">Explore more neighborhood, event and creative ideas.</p>
-              <Link href="/blog" className="mt-4 inline-block text-sm font-semibold text-purple-200 underline underline-offset-4">Browse the Blog →</Link>
+              <Link href="/blog" className="mt-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">Browse the Blog →</Link>
             </div>
           </aside>
         </div>

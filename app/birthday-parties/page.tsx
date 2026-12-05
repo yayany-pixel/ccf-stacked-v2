@@ -1,3 +1,4 @@
+import StudioSymbol from "@/components/StudioSymbol";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/motion/Reveal";
@@ -91,7 +92,7 @@ const packages = [
   {
     emoji: "🏺",
     badge: "Most Popular",
-    badgeColor: "border-pink-400/40 bg-btn/15 text-pink-300",
+    badgeColor: "border-border bg-btn/15 text-accent",
     title: "Wheel Night Party",
     subtitle: "Pottery Wheel Experience",
     description:
@@ -108,7 +109,7 @@ const packages = [
   {
     emoji: "🎨",
     badge: "Great for Groups",
-    badgeColor: "border-violet-400/40 bg-violet-500/15 text-violet-300",
+    badgeColor: "border-border bg-surface-secondary text-accent",
     title: "Paint & Sip Party",
     subtitle: "Canvas or Wine-Glass Painting",
     description:
@@ -125,7 +126,7 @@ const packages = [
   {
     emoji: "✨",
     badge: "Bold Take-Home",
-    badgeColor: "border-cyan-400/40 bg-cyan-500/15 text-cyan-300",
+    badgeColor: "border-border bg-surface-secondary text-accent",
     title: "Signature Experience",
     subtitle: "Mosaics · Turkish Lamp · Candle · Terrarium",
     description:
@@ -156,7 +157,7 @@ const testimonials = [
     name: "Marcus T.",
     location: "Chicago",
     initials: "MT",
-    avatar: "from-purple-500 to-indigo-600",
+    avatar: " ",
   },
   {
     quote:
@@ -164,7 +165,7 @@ const testimonials = [
     name: "Jasmine L.",
     location: "Eugene",
     initials: "JL",
-    avatar: "from-pink-500 to-rose-500",
+    avatar: " to-rose-500",
   },
   {
     quote:
@@ -172,7 +173,7 @@ const testimonials = [
     name: "Renée C.",
     location: "Chicago",
     initials: "RC",
-    avatar: "from-cyan-500 to-blue-600",
+    avatar: " to-blue-600",
   },
   {
     quote:
@@ -180,7 +181,7 @@ const testimonials = [
     name: "Diane F.",
     location: "Eugene",
     initials: "DF",
-    avatar: "from-amber-500 to-orange-500",
+    avatar: "from-amber-500 ",
   },
 ];
 
@@ -304,7 +305,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
-      <aside className="bg-amber-100 px-6 py-5 text-center text-stone-900">Planning a child’s birthday? <Link href="/kids#birthdays" className="font-bold underline">Explore kids pottery birthday parties in Chicago and Eugene →</Link></aside>
+      <aside className="bg-surface-secondary px-6 py-5 text-center text-accent">Planning a child’s birthday? <Link href="/kids#birthdays" className="font-bold underline">Explore kids pottery birthday parties in Chicago and Eugene →</Link></aside>
       {/* Structured Data */}
       <script
         type="application/ld+json"
@@ -323,8 +324,8 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           100% { transform: rotate(360deg) scale(1);     opacity: 0.55; }
         }
         @keyframes badge-glow {
-          0%, 100% { box-shadow: 0 0 10px rgba(168,85,247,0.2); }
-          50%       { box-shadow: 0 0 24px rgba(168,85,247,0.5), 0 0 40px rgba(236,72,153,0.2); }
+          0%, 100% { box-shadow: 0 0 10px rgba(37,76,136,0.2); }
+          50%       { box-shadow: 0 0 24px rgba(37,76,136,0.5), 0 0 40px rgba(37,76,136,0.2); }
         }
         @keyframes shimmer-sweep {
           0%   { background-position: -200% center; }
@@ -333,7 +334,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
         .shimmer-ring { animation: shimmer-ring 10s linear infinite; }
         .badge-glow   { animation: badge-glow 3s ease-in-out infinite; }
         .shimmer-text {
-          background: linear-gradient(90deg, #c084fc 0%, #f9a8d4 30%, #ffffff 50%, #f9a8d4 70%, #c084fc 100%);
+          background: linear-gradient(90deg, #254c88 0%, #647185 30%, #ffffff 50%, #647185 70%, #254c88 100%);
           background-size: 200% auto;
           -webkit-background-clip: text;
           background-clip: text;
@@ -341,7 +342,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           animation: shimmer-sweep 4s linear infinite;
         }
         .card-lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-        .card-lift:hover { transform: translateY(-5px); box-shadow: 0 24px 48px rgba(168,85,247,0.22); }
+        .card-lift:hover { transform: translateY(-5px); box-shadow: 0 24px 48px rgba(37,76,136,0.22); }
         .upgrade-chip { transition: transform 0.2s ease, background 0.2s ease; }
         .upgrade-chip:hover { transform: translateY(-2px); background: rgba(255,255,255,0.09); }
         details summary::-webkit-details-marker { display: none; }
@@ -363,7 +364,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       <div className="sticky-cta" aria-label="Mobile sticky CTA">
         <a
           href="#birthday-form"
-          className="block w-full rounded-full bg-gradient-to-r from-pink-500 to-purple-600 py-3 text-center text-sm font-bold text-primary shadow-lg"
+          className="block w-full rounded-full py-3 text-center text-sm font-bold text-primary shadow-lg"
         >
           Get Birthday Quote
         </a>
@@ -372,7 +373,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           1. HERO
       ────────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-purple-950 to-pink-950 pb-28 pt-32">
+      <section className="relative overflow-hidden pb-28 pt-32">
         {/* Rotating ring accent */}
         <div aria-hidden="true" className="shimmer-ring pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/3">
           <svg width="640" height="640" viewBox="0 0 640 640" fill="none" className="text-accent/15">
@@ -381,11 +382,11 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             <circle cx="320" cy="320" r="170" stroke="currentColor" strokeWidth="1.5" strokeDasharray="12 8" opacity="0.4" />
           </svg>
         </div>
-        <div className="absolute inset-0  opacity-10" />
+        <div className="absolute inset-0 opacity-10" />
 
         <div className="relative z-10 mx-auto max-w-5xl px-6 text-center">
           <Reveal variant="scale">
-            <div className="badge-glow mb-6 inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-btn/10 px-4 py-2 text-sm font-semibold text-purple-300 backdrop-blur-xl">
+            <div className="badge-glow mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-btn/10 px-4 py-2 text-sm font-semibold text-accent backdrop-blur-xl">
               ✦ {isChicago ? "Birthday Art Parties · Pilsen, Chicago" : "Adult Birthday Party Venue · Chicago & Eugene"}
             </div>
           </Reveal>
@@ -409,7 +410,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <a
                 href="#birthday-form"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-8 py-4 text-base font-bold text-primary shadow-lg shadow-purple-600/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-purple-500/40"
+                className="inline-flex items-center gap-2 rounded-full px-8 py-4 text-base font-bold text-primary shadow-lg shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-soft"
               >
                 Check Availability
               </a>
@@ -421,7 +422,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
               </a>
               <a
                 href="tel:3128819929"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-6 py-4 text-sm font-semibold text-emerald-300 backdrop-blur-sm transition hover:bg-emerald-500/15"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-6 py-4 text-sm font-semibold text-emerald-800 backdrop-blur-sm transition hover:bg-emerald-500/15"
                 aria-label="Call us"
               >
                 📞 (312) 881-9929
@@ -452,13 +453,13 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           2. THE VIBE
       ────────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 py-24">
+      <section className="py-24">
         <div className="mx-auto max-w-4xl px-6">
           <Reveal variant="fade-up">
             <div className="text-center">
               <h2 className="font-serif text-4xl font-light tracking-wide sm:text-5xl">
                 Date-night energy,{" "}
-                <span className="italic text-purple-300">for your whole crew</span>
+                <span className="italic text-accent">for your whole crew</span>
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-primary/65">
                 No awkward mixing with strangers. No restaurant noise. Just your people, a private studio,
@@ -477,8 +478,8 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
               { icon: "🎂", text: "Built for milestones — 21st, 30th, 40th, 50th, and beyond" },
             ].map((item, i) => (
               <Reveal key={i} delay={i * 60} variant="fade-up">
-                <div className="flex items-start gap-4 rounded-2xl border border-white/8 bg-white/4 p-5 backdrop-blur-sm">
-                  <span className="mt-0.5 shrink-0 text-2xl">{item.icon}</span>
+                <div className="flex items-start gap-4 rounded-2xl border border-border bg-white/4 p-5 backdrop-blur-sm">
+                  <span className="mt-0.5 shrink-0 text-2xl"><StudioSymbol symbol={item.icon} /></span>
                   <p className="text-sm leading-relaxed text-primary/75">{localCopy(item.text)}</p>
                 </div>
               </Reveal>
@@ -490,13 +491,13 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           3. PARTY MODES
       ────────────────────────────────────────────────────────────── */}
-      <section id="packages" className="bg-gradient-to-br from-indigo-900/30 via-purple-900/40 to-pink-900/30 py-24">
+      <section id="packages" className="py-24">
         <div className="mx-auto max-w-6xl px-6">
           <Reveal variant="fade-up">
             <div className="mx-auto max-w-3xl text-center">
               <h2 className="font-serif text-4xl font-light tracking-wide sm:text-5xl">
                 Choose Your{" "}
-                <span className="italic text-pink-300">Adult Party Mode</span>
+                <span className="italic text-accent">Adult Party Mode</span>
               </h2>
               <p className="mt-4 text-primary/65">
                 {isChicago ? "Choose the way your crew loves to create. Birthday art parties from $55 per person." : "Three approaches to a birthday they'll actually remember. All run 2 hours, starting at $55/person."}
@@ -507,9 +508,9 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           <div className="mt-14 grid gap-8 lg:grid-cols-3">
             {visiblePackages.map((pkg, i) => (
               <Reveal key={pkg.title} delay={i * 100} variant="fade-up">
-                <GlassCard className="card-lift flex h-full flex-col p-8 hover:border-purple-400/25">
+                <GlassCard className="card-lift flex h-full flex-col p-8 hover:border-border">
                   <div className="mb-3 flex items-start justify-between">
-                    <span className="text-4xl">{pkg.emoji}</span>
+                    <span className="text-4xl"><StudioSymbol symbol={pkg.emoji} /></span>
                     <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${pkg.badgeColor}`}>
                       {pkg.badge}
                     </span>
@@ -531,7 +532,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
                   </div>
                   <a
                     href="#birthday-form"
-                    className="mt-6 block rounded-full border border-white/15 bg-surface-secondary py-2.5 text-center text-sm font-semibold text-primary/80 transition hover:bg-surface-secondary"
+                    className="mt-6 block rounded-full border border-border bg-surface-secondary py-2.5 text-center text-sm font-semibold text-primary/80 transition hover:bg-surface-secondary"
                   >
                     Book This Experience →
                   </a>
@@ -552,13 +553,13 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           4. PREMIUM UPGRADES
       ────────────────────────────────────────────────────────────── */}
 {!isChicago && (<>
-      <section className="bg-gradient-to-br from-slate-900 via-indigo-900/15 to-slate-900 py-20">
+      <section className="py-20">
         <div className="mx-auto max-w-5xl px-6">
           <Reveal variant="fade-up">
             <div className="mb-10 text-center">
               <h2 className="font-serif text-3xl font-light tracking-wide sm:text-4xl">
                 Elevate the Night —{" "}
-                <span className="italic text-purple-300">Premium Upgrades</span>
+                <span className="italic text-accent">Premium Upgrades</span>
               </h2>
               <p className="mt-3 text-sm text-primary/55">
                 Paid add-ons available on request. Ask about pricing in your birthday inquiry.
@@ -570,7 +571,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             {UPGRADES.map((u, i) => (
               <Reveal key={u.label} delay={i * 60} variant="fade-up">
                 <div className="upgrade-chip flex max-w-xs flex-col gap-2 rounded-2xl border border-border bg-surface-secondary p-5 backdrop-blur-sm">
-                  <div className="text-2xl">{u.icon}</div>
+                  <div className="text-2xl"><StudioSymbol symbol={u.icon} /></div>
                   <div className="text-sm font-bold text-primary/90">{u.label}</div>
                   <p className="text-xs leading-relaxed text-primary/55">{u.detail}</p>
                   {/* PLACEHOLDER pricing — update labels before launch */}
@@ -587,7 +588,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           5. BYOB BLOCK
       ────────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-indigo-900/25 via-slate-900 to-purple-900/20 py-20">
+      <section className="py-20">
         <div className="mx-auto max-w-3xl px-6">
           <Reveal variant="fade-up">
             <GlassCard className="p-8">
@@ -615,7 +616,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           6. HOW IT WORKS
       ────────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-slate-900 via-purple-900/15 to-slate-900 py-24">
+      <section className="py-24">
         <div className="mx-auto max-w-5xl px-6">
           <Reveal variant="fade-up">
             <div className="mx-auto max-w-2xl text-center">
@@ -628,8 +629,8 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             {PARTY_STEPS.map((item, i) => (
               <Reveal key={item.step} delay={i * 80} variant="fade-up">
                 <div className="text-center">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-purple-400/30 bg-gradient-to-br from-purple-600/25 to-pink-600/25 text-xl">
-                    {item.icon}
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-border text-xl">
+                    <StudioSymbol symbol={item.icon} />
                   </div>
                   <div className="mb-1 text-xs font-bold uppercase tracking-widest text-primary/25">{item.step}</div>
                   <h3 className="text-sm font-bold leading-snug">{item.title}</h3>
@@ -646,15 +647,15 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           7. FORM
       ────────────────────────────────────────────────────────────── */}
-      <section id="birthday-form" className="bg-gradient-to-br from-purple-950 via-pink-950/50 to-indigo-950 py-24">
+      <section id="birthday-form" className="py-24">
         <div className="mx-auto max-w-2xl px-6">
           <Reveal variant="fade-up">
             <div className="mb-10 text-center">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-pink-400/25 bg-btn/10 px-4 py-1.5 text-xs font-semibold text-pink-300">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-btn/10 px-4 py-1.5 text-xs font-semibold text-accent">
                 ✦ Birthday Inquiry
               </div>
               <h2 className="font-serif text-3xl font-light tracking-wide sm:text-4xl">
-                Get My <span className="italic text-pink-300">Birthday Quote</span>
+                Get My <span className="italic text-accent">Birthday Quote</span>
               </h2>
               <p className="mx-auto mt-3 max-w-md text-sm text-primary/55">
                 {isChicago ? "Tell us about the birthday you’re imagining. We’ll help you choose a creative celebration for your crew." : "We reply within 24 hours. No deposit to inquire."}
@@ -670,13 +671,13 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           8. TESTIMONIALS
       ────────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 py-24">
+      <section className="py-24">
         <div className="mx-auto max-w-6xl px-6">
           <Reveal variant="fade-up">
             <div className="mx-auto mb-14 max-w-2xl text-center">
               <h2 className="font-serif text-4xl font-light tracking-wide sm:text-5xl">
                 What Adults{" "}
-                <span className="italic text-purple-300">Actually Said</span>
+                <span className="italic text-accent">Actually Said</span>
               </h2>
             </div>
           </Reveal>
@@ -685,12 +686,12 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delay={i * 80} variant="fade-up">
                 <GlassCard className="card-lift flex h-full flex-col p-7">
-                  <div className="mb-4 text-sm text-yellow-400" aria-label="5 stars">★★★★★</div>
+                  <div className="mb-4 text-sm text-accent" aria-label="5 stars">★★★★★</div>
                   <blockquote className="flex-1 text-sm leading-relaxed text-primary/80">
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                   <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${t.avatar} text-xs font-bold text-primary`}>
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full  ${t.avatar} text-xs font-bold text-primary`}>
                       {t.initials}
                     </div>
                     <div className="min-w-0">
@@ -717,12 +718,12 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           9. FAQ
       ────────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-indigo-950 via-purple-950/40 to-slate-950 py-24">
+      <section className="py-24">
         <div className="mx-auto max-w-3xl px-6">
           <Reveal variant="fade-up">
             <div className="mb-12 text-center">
               <h2 className="font-serif text-4xl font-light tracking-wide sm:text-5xl">
-                {isChicago ? "Good to know" : <>Questions? <span className="italic text-pink-300">Answered.</span></>}
+                {isChicago ? "Good to know" : <>Questions? <span className="italic text-accent">Answered.</span></>}
               </h2>
               <p className="mt-3 text-primary/55">Everything you need to know before you book.</p>
             </div>
@@ -732,7 +733,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             {isChicago && <>
               <details className="rounded-2xl border border-border bg-surface-secondary">
                 <summary className="cursor-pointer px-6 py-4 font-semibold">Optional celebration extras</summary>
-                <div className="space-y-4 px-6 pb-5 text-sm text-primary/65"><p>Paid add-ons available on request. Ask about pricing in your birthday inquiry.</p>{UPGRADES.map(u => <div key={u.label}><h3 className="font-semibold text-primary/90">{u.icon} {u.label}</h3><p>{u.detail}</p><a href="#birthday-form" className="underline">Ask in inquiry</a></div>)}</div>
+                <div className="space-y-4 px-6 pb-5 text-sm text-primary/65"><p>Paid add-ons available on request. Ask about pricing in your birthday inquiry.</p>{UPGRADES.map(u => <div key={u.label}><h3 className="font-semibold text-primary/90"><StudioSymbol symbol={u.icon} /> {u.label}</h3><p>{u.detail}</p><a href="#birthday-form" className="underline">Ask in inquiry</a></div>)}</div>
               </details>
               <details className="rounded-2xl border border-border bg-surface-secondary">
                 <summary className="cursor-pointer px-6 py-4 font-semibold">What should we bring?</summary>
@@ -760,11 +761,11 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             <div className="mt-10 text-center">
               <p className="text-sm text-primary/40">
                 More questions?{" "}
-                <a href="tel:3128819929" className="text-accent transition hover:text-purple-300">
+                <a href="tel:3128819929" className="text-accent transition hover:text-accent">
                   Call (312) 881-9929
                 </a>{" "}
                 or{" "}
-                <a href="mailto:hello@colorcocktailfactory.com" className="text-accent transition hover:text-purple-300">
+                <a href="mailto:hello@colorcocktailfactory.com" className="text-accent transition hover:text-accent">
                   email us
                 </a>.
               </p>
@@ -776,13 +777,13 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           10. LOCATIONS
       ────────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-slate-900 via-purple-900/15 to-slate-900 py-24">
+      <section className="py-24">
         <div className="mx-auto max-w-4xl px-6">
           <Reveal variant="fade-up">
             <div className="mb-12 text-center">
               <h2 className="font-serif text-4xl font-light tracking-wide sm:text-5xl">
                 Find a Studio{" "}
-                <span className="italic text-purple-300">Near You</span>
+                <span className="italic text-accent">Near You</span>
               </h2>
               <p className="mt-3 text-primary/55">Two private studios. Both ready for your birthday.</p>
             </div>
@@ -797,7 +798,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
                 parking: "Free street parking on 18th St",
                 access: "Wheelchair accessible (pottery classes)",
                 emoji: "🏙️",
-                gradient: "from-purple-800/40 to-indigo-800/40",
+                gradient: " ",
                 href: "/chicago",
                 cta: "View Chicago Studio",
               },
@@ -815,11 +816,11 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             ].map((loc, i) => (
               <Reveal key={loc.city} delay={i * 100} variant="fade-up">
                 <GlassCard className="card-lift h-full p-8">
-                  <div className={`mb-5 flex h-16 w-full items-center justify-center rounded-2xl bg-gradient-to-br ${loc.gradient} text-3xl`}>
-                    {loc.emoji}
+                  <div className={`mb-5 flex h-16 w-full items-center justify-center rounded-2xl  ${loc.gradient} text-3xl`}>
+                    <StudioSymbol symbol={loc.emoji} />
                   </div>
                   <h3 className="text-xl font-bold">{loc.city}</h3>
-                  <p className="mt-0.5 text-xs uppercase tracking-wider text-purple-300">{loc.neighborhood}</p>
+                  <p className="mt-0.5 text-xs uppercase tracking-wider text-accent">{loc.neighborhood}</p>
                   <div className="mt-4 space-y-2 text-sm text-primary/60">
                     <div className="flex items-start gap-2"><span>📍</span>{loc.address}</div>
                     <div className="flex items-center gap-2"><span>📞</span>
@@ -830,7 +831,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
                   </div>
                   <Link
                     href={loc.href}
-                    className="mt-5 block rounded-full border border-white/15 bg-surface-secondary py-2.5 text-center text-sm font-semibold text-primary/75 transition hover:bg-surface-secondary"
+                    className="mt-5 block rounded-full border border-border bg-surface-secondary py-2.5 text-center text-sm font-semibold text-primary/75 transition hover:bg-surface-secondary"
                   >
                     {loc.cta} →
                   </Link>
@@ -844,8 +845,8 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
       {/* ──────────────────────────────────────────────────────────────
           11. FINAL CTA
       ────────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-pink-950 via-purple-950 to-indigo-950 py-28 text-center">
-        <div className="absolute inset-0  opacity-8" />
+      <section className="relative overflow-hidden py-28 text-center">
+        <div className="absolute inset-0 opacity-8" />
         <div className="relative z-10 mx-auto max-w-2xl px-6">
           <Reveal variant="scale">
             <div className="mb-5 text-5xl">🎂</div>
@@ -853,7 +854,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           <Reveal delay={80} variant="fade-up">
             <h2 className="font-serif text-4xl font-light leading-tight tracking-wide sm:text-5xl">
               Ready for a Birthday{" "}
-              <span className="italic text-pink-300">Worth Remembering?</span>
+              <span className="italic text-accent">Worth Remembering?</span>
             </h2>
           </Reveal>
           <Reveal delay={160} variant="fade-up">
@@ -865,7 +866,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <a
                 href="#birthday-form"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 px-9 py-4 text-base font-bold text-primary shadow-lg shadow-pink-500/30 transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-full px-9 py-4 text-base font-bold text-primary shadow-lg shadow-soft transition-all hover:-translate-y-0.5"
               >
                 Get My Birthday Quote
               </a>
@@ -879,15 +880,15 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           </Reveal>
           <Reveal delay={320} variant="fade-up">
             <div className="mt-10 flex flex-wrap items-center justify-center gap-5 text-xs text-primary/35">
-              <Link href="/chicago" className="transition hover:text-purple-300">Chicago Studio</Link>
+              <Link href="/chicago" className="transition hover:text-accent">Chicago Studio</Link>
               <span>·</span>
-              <Link href="/eugene" className="transition hover:text-purple-300">Eugene Studio</Link>
+              <Link href="/eugene" className="transition hover:text-accent">Eugene Studio</Link>
               <span>·</span>
-              <Link href="/team-building" className="transition hover:text-purple-300">Team Building</Link>
+              <Link href="/team-building" className="transition hover:text-accent">Team Building</Link>
               <span>·</span>
-              <Link href="/bachelorette-parties" className="transition hover:text-purple-300">Bachelorette Parties</Link>
+              <Link href="/bachelorette-parties" className="transition hover:text-accent">Bachelorette Parties</Link>
               <span>·</span>
-              <Link href="/gift-cards" className="transition hover:text-purple-300">Gift Cards</Link>
+              <Link href="/gift-cards" className="transition hover:text-accent">Gift Cards</Link>
             </div>
           </Reveal>
         </div>

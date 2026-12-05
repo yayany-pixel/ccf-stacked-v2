@@ -121,7 +121,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
               onClick={() => setViewMode("timeline")}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                 viewMode === "timeline"
-                  ? "bg-btn/30 text-purple-200"
+                  ? "bg-btn/30 text-accent"
                   : "bg-surface-secondary text-primary/60 hover:bg-surface-secondary"
               }`}
             >
@@ -132,7 +132,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
               onClick={() => setViewMode("grid")}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                 viewMode === "grid"
-                  ? "bg-btn/30 text-purple-200"
+                  ? "bg-btn/30 text-accent"
                   : "bg-surface-secondary text-primary/60 hover:bg-surface-secondary"
               }`}
             >
@@ -153,7 +153,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                   onClick={() => updateFilter("city", city)}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     selectedCity === city
-                      ? "bg-cyan-500/30 text-cyan-200 ring-1 ring-cyan-400/50"
+                      ? "bg-surface-secondary text-accent ring-1 ring-cyan-400/50"
                       : "bg-surface-secondary text-primary/60 hover:bg-surface-secondary"
                   }`}
                 >
@@ -173,7 +173,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                   onClick={() => updateFilter("category", category)}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     selectedCategory === category
-                      ? "bg-btn/30 text-purple-200 ring-1 ring-purple-400/50"
+                      ? "bg-btn/30 text-accent ring-1 ring-purple-400/50"
                       : "bg-surface-secondary text-primary/60 hover:bg-surface-secondary"
                   }`}
                 >
@@ -192,10 +192,10 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
             <div key={groupName}>
               {/* Group Header */}
               <div className="mb-4 flex items-center gap-3">
-                <h2 className="bg-gradient-to-r from-purple-200 to-pink-200 bg-clip-text text-2xl font-bold text-transparent">
+                <h2 className="text-2xl font-bold text-accent">
                   {groupName}
                 </h2>
-                <div className="h-px flex-1 bg-gradient-to-r from-purple-500/30 to-transparent" />
+                <div className="h-px flex-1 to-transparent" />
                 <span className="text-sm text-primary/40">
                   {groupEvents.length} event{groupEvents.length !== 1 ? 's' : ''}
                 </span>
@@ -226,10 +226,10 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                           <div className="flex-1">
                             {/* Category & City Badges */}
                             <div className="mb-2 flex flex-wrap items-center gap-2">
-                              <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-purple-300">
+                              <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
                                 {event.category}
                               </span>
-                              <span className="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-semibold text-cyan-300">
+                              <span className="rounded-full bg-surface-secondary px-3 py-1 text-xs font-semibold text-accent">
                                 📍 {event.city}
                               </span>
                               {event.price === 0 && (
@@ -251,7 +251,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                                 <time dateTime={event.startDate}>{event.timelineDate}</time>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="text-cyan-400">📍</span>
+                                <span className="text-accent">📍</span>
                                 <span>{event.venueName}</span>
                               </div>
                             </div>
@@ -269,7 +269,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                               city={event.city}
                               classNameText={event.title}
                               classId={event.slug}
-                              className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 flex-1 md:w-full border-0 bg-gradient-to-r from-pink-500/80 via-purple-500/80 to-indigo-500/80 text-primary shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50"
+                              className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 flex-1 md:w-full border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                             >
                               Book Now
                             </BookingLink>
@@ -284,13 +284,13 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                         </div>
 
                         {/* Price & Source */}
-                        <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3">
+                        <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                           {event.formattedPrice ? (
-                            <span className="text-sm font-semibold text-pink-300">
+                            <span className="text-sm font-semibold text-accent">
                               {event.formattedPrice}
                             </span>
                           ) : event.price !== null && event.price > 0 ? (
-                            <span className="text-sm font-semibold text-pink-300">
+                            <span className="text-sm font-semibold text-accent">
                               ${event.price.toFixed(2)} {event.ticketUnit || "per ticket"}
                             </span>
                           ) : null}
@@ -330,10 +330,10 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
 
                 {/* Category Badge */}
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-purple-300">
+                  <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
                     {event.category}
                   </span>
-                  <span className="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-semibold text-cyan-300">
+                  <span className="rounded-full bg-surface-secondary px-3 py-1 text-xs font-semibold text-accent">
                     {event.city}
                   </span>
                 </div>
@@ -350,7 +350,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                     <time dateTime={event.startDate}>{event.gridDate}</time>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-cyan-400">📍</span>
+                    <span className="text-accent">📍</span>
                     <span>{event.venueName}</span>
                   </div>
                   {event.price !== null && (
@@ -397,9 +397,9 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
 
       <div ref={boundary} className="mt-8 flex items-center justify-center gap-4">
         {currentPage > 1 && <button onClick={() => updateFilter("page", String(currentPage - 1))}
-          className="rounded-full border border-purple-300/40 px-5 py-3 font-semibold">Previous</button>}
+          className="rounded-full border border-border px-5 py-3 font-semibold">Previous</button>}
         {hasMore && <button onClick={loadMore} disabled={status === "loading"}
-          className="rounded-full border border-purple-300/40 bg-btn/20 px-5 py-3 font-semibold">
+          className="rounded-full border border-border bg-btn/20 px-5 py-3 font-semibold">
           {status === "loading" ? "Loading events…" : status === "error" ? "Retry loading events" : "Load more events"}
         </button>}
         <span role="status" className={status === "error" ? "text-sm" : "sr-only"}>
@@ -417,7 +417,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
             onClick={() => {
               router.push("/events", { scroll: false });
             }}
-            className="mt-4 text-accent hover:text-purple-300 underline"
+            className="mt-4 text-accent hover:text-accent underline"
           >
             Clear all filters
           </button>

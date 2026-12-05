@@ -1,3 +1,4 @@
+import StudioSymbol from "@/components/StudioSymbol";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/motion/Reveal";
@@ -21,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function BachelorettePartiesPage() {
   // Filter for bachelorette-friendly workshops - fun, social, photo-worthy
-  const bacheloretteWorkshops = sections.filter(section => 
-    ['beginner-wheel', 'handbuilding', 'turkish', 'mosaic', 'glass-fusion', 
+  const bacheloretteWorkshops = sections.filter(section =>
+    ['beginner-wheel', 'handbuilding', 'turkish', 'mosaic', 'glass-fusion',
      'candle', 'terrarium'].includes(section.id)
   );
 
@@ -38,7 +39,7 @@ export default function BachelorettePartiesPage() {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       {/* FAQ Schema */}
       <script
         type="application/ld+json"
@@ -93,7 +94,7 @@ export default function BachelorettePartiesPage() {
       />
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-600 text-primary py-20 md:py-32">
+      <section className="relative text-primary py-20 md:py-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="text-center max-w-4xl mx-auto">
@@ -103,7 +104,7 @@ export default function BachelorettePartiesPage() {
               <p className="text-xl md:text-2xl mb-8 text-primary/90">
                 Skip the typical bar crawl! Make pottery, mosaics, or glass art together. BYOB, Instagram-worthy, and unforgettable.
               </p>
-              
+
               {/* Benefits */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 text-center">
                 <div className="bg-surface-secondary backdrop-blur-sm rounded-lg p-6">
@@ -117,20 +118,20 @@ export default function BachelorettePartiesPage() {
                   <p className="text-sm text-primary/80">Beautiful studio spaces perfect for photos & memories</p>
                 </div>
                 <div className="bg-surface-secondary backdrop-blur-sm rounded-lg p-6">
-                  <div className="text-4xl mb-3">✨</div>
+                  <div className="text-4xl mb-3"><StudioSymbol symbol="✨" /></div>
                   <h3 className="font-bold text-lg mb-2">Totally Unique</h3>
                   <p className="text-sm text-primary/80">Create custom keepsakes from the celebration</p>
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Link 
+                <Link
                   href="/private-events"
-                  className="bg-white text-pink-600 px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
+                  className="bg-white text-accent px-8 py-4 rounded-full font-bold text-lg hover:bg-surface-secondary transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
                 >
                   Plan Your Bachelorette 💍
                 </Link>
-                <Link 
+                <Link
                   href="#workshops"
                   className="bg-surface-secondary backdrop-blur-sm text-primary px-8 py-4 rounded-full font-bold text-lg hover:bg-white/30 transition-all"
                 >
@@ -150,7 +151,7 @@ export default function BachelorettePartiesPage() {
               <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 Why Brides Love Our Bachelorette Workshops
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              <p className="text-xl text-accent max-w-3xl mx-auto">
                 More meaningful than another bar, more creative than the usual brunch, and way more memorable than anything generic!
               </p>
             </div>
@@ -190,10 +191,10 @@ export default function BachelorettePartiesPage() {
               }
             ].map((item, index) => (
               <Reveal key={item.title} delay={index * 0.1}>
-                <div className="text-center p-6 bg-gradient-to-br from-pink-50 to-purple-50 rounded-xl">
-                  <div className="text-5xl mb-4">{item.icon}</div>
+                <div className="text-center p-6 rounded-xl">
+                  <div className="text-5xl mb-4"><StudioSymbol symbol={item.icon} /></div>
                   <h3 className="text-xl font-bold mb-3">{item.title}</h3>
-                  <p className="text-gray-600">{item.description}</p>
+                  <p className="text-accent">{item.description}</p>
                 </div>
               </Reveal>
             ))}
@@ -202,14 +203,14 @@ export default function BachelorettePartiesPage() {
       </section>
 
       {/* Workshop Options */}
-      <section id="workshops" className="py-20 bg-gradient-to-br from-purple-50 to-pink-50">
+      <section id="workshops" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="text-center mb-16">
               <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 Bachelorette Workshop Ideas
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              <p className="text-xl text-accent max-w-3xl mx-auto">
                 Choose the vibe that matches your group! All workshops include expert instruction, materials, and plenty of time for photos & celebrating.
               </p>
             </div>
@@ -218,14 +219,14 @@ export default function BachelorettePartiesPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {bacheloretteWorkshops.map((workshop, index) => (
               <Reveal key={workshop.id} delay={index * 0.1}>
-                <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 border-pink-200">
-                  <div className="aspect-[4/3] bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center text-6xl">
-                    {emojiMap[workshop.id] || '🎨'}
+                <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 border-border">
+                  <div className="aspect-[4/3] flex items-center justify-center text-6xl">
+                    <StudioSymbol symbol={emojiMap[workshop.id] || "🎨"} />
                   </div>
                   <div className="p-6">
                     <h3 className="text-2xl font-bold mb-3">{workshop.heroTitle}</h3>
-                    <p className="text-gray-600 mb-4">{workshop.heroDescription}</p>
-                    
+                    <p className="text-accent mb-4">{workshop.heroDescription}</p>
+
                     <div className="space-y-3">
                       {/* Chicago Link */}
                       <Link
@@ -234,7 +235,7 @@ export default function BachelorettePartiesPage() {
                       >
                         Book in Chicago (Pilsen)
                       </Link>
-                      
+
                       {/* Eugene Link */}
                       <Link
                         href={`/eugene/${workshop.slug}`}
@@ -253,7 +254,7 @@ export default function BachelorettePartiesPage() {
             <div className="text-center mt-12">
               <Link
                 href="/private-events"
-                className="inline-block bg-gradient-to-r from-pink-500 to-purple-600 text-primary px-10 py-5 rounded-full font-bold text-lg hover:shadow-xl transition-all transform hover:scale-105"
+                className="inline-block text-primary px-10 py-5 rounded-full font-bold text-lg hover:shadow-xl transition-all transform hover:scale-105"
               >
                 Book Your Bachelorette Workshop
               </Link>
@@ -270,7 +271,7 @@ export default function BachelorettePartiesPage() {
               <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 How Your Bachelorette Workshop Works
               </h2>
-              <p className="text-xl text-gray-600">Easy planning, epic memories</p>
+              <p className="text-xl text-accent">Easy planning, epic memories</p>
             </div>
           </Reveal>
 
@@ -299,11 +300,11 @@ export default function BachelorettePartiesPage() {
             ].map((item, index) => (
               <Reveal key={item.step} delay={index * 0.1}>
                 <div className="text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-pink-500 to-purple-600 text-primary rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                  <div className="w-16 h-16 text-primary rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
                     {item.step}
                   </div>
                   <h3 className="text-xl font-bold mb-3">{item.title}</h3>
-                  <p className="text-gray-600">{item.description}</p>
+                  <p className="text-accent">{item.description}</p>
                 </div>
               </Reveal>
             ))}
@@ -312,27 +313,27 @@ export default function BachelorettePartiesPage() {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-20 bg-gradient-to-br from-pink-50 to-purple-50">
+      <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="text-center mb-16">
               <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 Bachelorette Party Pricing
               </h2>
-              <p className="text-xl text-gray-600">Clear pricing, no surprises</p>
+              <p className="text-xl text-accent">Clear pricing, no surprises</p>
             </div>
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             <Reveal delay={0.1}>
-              <div className="bg-white rounded-2xl p-8 border-2 border-pink-300 shadow-lg">
+              <div className="bg-white rounded-2xl p-8 border-2 border-border shadow-lg">
                 <div className="text-center mb-6">
                   <h3 className="text-2xl font-bold mb-2">Small Squads</h3>
-                  <p className="text-gray-600">Intimate bachelorette groups</p>
+                  <p className="text-accent">Intimate bachelorette groups</p>
                 </div>
                 <div className="text-center mb-6">
-                  <div className="text-5xl font-bold text-pink-600 mb-2">$55-$85</div>
-                  <div className="text-gray-600">per person</div>
+                  <div className="text-5xl font-bold text-accent mb-2">$55-$85</div>
+                  <div className="text-accent">per person</div>
                 </div>
                 <ul className="space-y-3 mb-8">
                   <li className="flex items-start">
@@ -363,7 +364,7 @@ export default function BachelorettePartiesPage() {
             </Reveal>
 
             <Reveal delay={0.2}>
-              <div className="bg-gradient-to-br from-pink-500 to-purple-600 text-primary rounded-2xl p-8 shadow-xl">
+              <div className="text-primary rounded-2xl p-8 shadow-xl">
                 <div className="text-center mb-6">
                   <h3 className="text-2xl font-bold mb-2">Big Bride Tribes</h3>
                   <p className="text-primary/90">Large bachelorette parties</p>
@@ -374,29 +375,29 @@ export default function BachelorettePartiesPage() {
                 </div>
                 <ul className="space-y-3 mb-8">
                   <li className="flex items-start">
-                    <span className="mr-3 mt-1">✨</span>
+                    <span className="mr-3 mt-1"><StudioSymbol symbol="✨" /></span>
                     <span>10+ guests (volume discounts!)</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="mr-3 mt-1">✨</span>
+                    <span className="mr-3 mt-1"><StudioSymbol symbol="✨" /></span>
                     <span>Private studio space available</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="mr-3 mt-1">✨</span>
+                    <span className="mr-3 mt-1"><StudioSymbol symbol="✨" /></span>
                     <span>Customized bride experiences</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="mr-3 mt-1">✨</span>
+                    <span className="mr-3 mt-1"><StudioSymbol symbol="✨" /></span>
                     <span>Mix & match workshop combos</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="mr-3 mt-1">✨</span>
+                    <span className="mr-3 mt-1"><StudioSymbol symbol="✨" /></span>
                     <span>Extended time options available</span>
                   </li>
                 </ul>
                 <Link
                   href="/private-events"
-                  className="block w-full bg-white text-pink-600 text-center py-4 rounded-lg font-bold hover:bg-gray-100 transition-all"
+                  className="block w-full bg-white text-accent text-center py-4 rounded-lg font-bold hover:bg-surface-secondary transition-all"
                 >
                   Get Your Custom Quote
                 </Link>
@@ -406,7 +407,7 @@ export default function BachelorettePartiesPage() {
 
           <Reveal delay={0.3}>
             <div className="text-center mt-12">
-              <p className="text-gray-600 max-w-2xl mx-auto">
+              <p className="text-accent max-w-2xl mx-auto">
                 <strong>💡 Pro tip:</strong> Book early for bachelorette weekends! Popular dates (Friday-Sunday) fill up fast, especially in summer and fall.
               </p>
             </div>
@@ -422,7 +423,7 @@ export default function BachelorettePartiesPage() {
               <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 📸 Instagram-Worthy Every Step of the Way
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              <p className="text-xl text-accent max-w-3xl mx-auto">
                 From the process to the final creations, you'll have amazing content for the 'gram (and memories that last way longer than stories!)
               </p>
             </div>
@@ -447,18 +448,18 @@ export default function BachelorettePartiesPage() {
               }
             ].map((item, index) => (
               <Reveal key={item.title} delay={index * 0.1}>
-                <div className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-xl p-8 text-center">
-                  <div className="text-6xl mb-4">{item.emoji}</div>
+                <div className="rounded-xl p-8 text-center">
+                  <div className="text-6xl mb-4"><StudioSymbol symbol={item.emoji} /></div>
                   <h3 className="text-2xl font-bold mb-3">{item.title}</h3>
-                  <p className="text-gray-600">{item.description}</p>
+                  <p className="text-accent">{item.description}</p>
                 </div>
               </Reveal>
             ))}
           </div>
 
           <Reveal delay={0.3}>
-            <div className="text-center mt-12 bg-gradient-to-r from-pink-100 to-purple-100 rounded-2xl p-8">
-              <p className="text-lg text-gray-700">
+            <div className="text-center mt-12 rounded-2xl p-8">
+              <p className="text-lg text-accent">
                 <strong>🎀 Styling Tip:</strong> Coordinate matching outfits (white for the bride, pastels for the crew?), bring fun props like sashes or flower crowns, and don't forget to tag us <span className="font-bold">@colorcocktailfactory</span>!
               </p>
             </div>
@@ -467,14 +468,14 @@ export default function BachelorettePartiesPage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-white">
+      <section className="py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="text-center mb-16">
               <h2 className="text-4xl md:text-5xl font-bold mb-4">
                 Bachelorette Party FAQs
               </h2>
-              <p className="text-xl text-gray-600">Questions we get from every maid of honor</p>
+              <p className="text-xl text-accent">Questions we get from every maid of honor</p>
             </div>
           </Reveal>
 
@@ -502,12 +503,12 @@ export default function BachelorettePartiesPage() {
               }
             ].map((faq, index) => (
               <Reveal key={index} delay={index * 0.1}>
-                <details className="bg-gradient-to-br from-pink-50 to-purple-50 rounded-lg p-6 group">
+                <details className="rounded-lg p-6 group">
                   <summary className="text-xl font-bold cursor-pointer list-none flex items-center justify-between">
                     <span>{faq.question}</span>
                     <span className="text-accent group-open:rotate-180 transition-transform">▼</span>
                   </summary>
-                  <p className="mt-4 text-gray-600 leading-relaxed">{faq.answer}</p>
+                  <p className="mt-4 text-accent leading-relaxed">{faq.answer}</p>
                 </details>
               </Reveal>
             ))}
@@ -516,7 +517,7 @@ export default function BachelorettePartiesPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-600 text-primary">
+      <section className="py-20 text-primary">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Reveal>
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
@@ -528,7 +529,7 @@ export default function BachelorettePartiesPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Link
                 href="/private-events"
-                className="bg-white text-pink-600 px-10 py-5 rounded-full font-bold text-lg hover:bg-gray-100 transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
+                className="bg-white text-accent px-10 py-5 rounded-full font-bold text-lg hover:bg-surface-secondary transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Book Your Bachelorette Workshop
               </Link>

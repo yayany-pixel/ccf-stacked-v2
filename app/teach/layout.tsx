@@ -40,8 +40,8 @@ export default function TeachLayout({
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               {/* Logo */}
               <Link href="/teach" className="flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-2xl border border-white/15 bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-cyan-500/20 shadow-lg shadow-purple-500/20">
-                  <span className="bg-gradient-to-br from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-sm font-semibold text-transparent">CCF</span>
+                <div className="grid h-10 w-10 place-items-center rounded-2xl border border-border shadow-lg shadow-soft">
+                  <span className="text-sm font-semibold text-accent">CCF</span>
                 </div>
                 <div className="hidden sm:block">
                   <div className="text-sm font-semibold leading-none">Teach with CCF</div>
@@ -64,15 +64,15 @@ export default function TeachLayout({
 
               {/* CTA Buttons */}
               <div className="flex items-center gap-2">
-                <ButtonPill 
-                  href="/teach/instructors/login" 
+                <ButtonPill
+                  href="/teach/instructors/login"
                   variant="ghost"
                   className="hidden md:inline-flex text-xs"
                 >
                   Instructor Portal
                 </ButtonPill>
-                <ButtonPill 
-                  href="/teach/apply" 
+                <ButtonPill
+                  href="/teach/apply"
                   variant="primary"
                   className="text-xs sm:text-sm"
                 >

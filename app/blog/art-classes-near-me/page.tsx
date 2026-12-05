@@ -69,16 +69,16 @@ export default function ArtClassesNearMePage() {
     <>
       {post ? <BlogPostSchema post={post} /> : null}
 
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/40 to-slate-900">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
-        
+
         <div className="relative mx-auto max-w-4xl px-6 py-20">
           {/* Breadcrumbs */}
           <Reveal variant="fade-up">
             <nav className="flex items-center gap-2 text-sm text-primary/60" aria-label="Breadcrumb">
-              <Link href="/" className="hover:text-purple-300">Home</Link>
+              <Link href="/" className="hover:text-accent">Home</Link>
               <span>/</span>
-              <Link href="/blog" className="hover:text-purple-300">Blog</Link>
+              <Link href="/blog" className="hover:text-accent">Blog</Link>
               <span>/</span>
               <span className="text-primary/90">Art Classes Near Me</span>
             </nav>
@@ -88,16 +88,16 @@ export default function ArtClassesNearMePage() {
           <Reveal delay={100} variant="fade-up">
             <div className="mt-6">
               <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-primary/60">
-                <span className="rounded-full bg-btn/20 px-3 py-1 text-purple-200">Local Guides</span>
+                <span className="rounded-full bg-btn/20 px-3 py-1 text-accent">Local Guides</span>
                 <span>January 20, 2026</span>
                 <span>•</span>
                 <span>10 min read</span>
               </div>
-              
+
               <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl">
                 Art Classes Near Me: Find the Right Class for Adults, Kids, and Date Nights
               </h1>
-              
+
               <p className="mt-4 text-xl leading-relaxed text-primary/80">
                 Looking for art classes near you? Whether you're searching for pottery workshops, painting sessions, or creative date night ideas, finding the right local class is easier than you think. Here's everything you need to know to choose your city, pick a class, and book your spot today.
               </p>
@@ -111,7 +111,7 @@ export default function ArtClassesNearMePage() {
 
           {/* Main Content */}
           <div className="mt-12 space-y-8 text-primary/85">
-            
+
             {/* Introduction */}
             <Reveal variant="fade-up">
               <GlassCard>
@@ -131,7 +131,7 @@ export default function ArtClassesNearMePage() {
                       <li><strong className="text-primary/90">Glass Art:</strong> Glass fusion, stained glass, mosaics, glass blowing</li>
                       <li><strong className="text-primary/90">Mixed Media & Crafts:</strong> Candle making, bonsai, terrariums, Turkish lamp making</li>
                     </ul>
-                    <div className="mt-6 rounded-lg border border-purple-500/30 bg-btn/10 p-4">
+                    <div className="mt-6 rounded-lg border border-border bg-btn/10 p-4">
                       <p className="text-center text-primary/90">
                         <strong>Want the fastest path?</strong> Pick your city above and book a spot in our beginner-friendly workshops. Classes run weekly with same-day availability.
                       </p>
@@ -163,14 +163,14 @@ export default function ArtClassesNearMePage() {
                     <p className="mt-4">
                       Popular kids' classes include pottery handbuilding, painting, clay sculpture, drawing basics, and seasonal craft projects. Many studios offer shorter sessions (60-90 minutes) perfect for younger attention spans.
                     </p>
-                    <div className="mt-6 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-4">
+                    <div className="mt-6 rounded-lg border border-border bg-surface-secondary p-4">
                       <p className="text-sm text-primary/80">
                         <strong>Looking for kids or family sessions?</strong>{" "}
-                        <Link href="/activities" className="text-cyan-300 hover:text-cyan-200 hover:underline">
+                        <Link href="/activities" className="text-accent hover:text-accent hover:underline">
                           Check the calendar for family-friendly workshops
                         </Link>{" "}
                         or{" "}
-                        <Link href="/private-events" className="text-cyan-300 hover:text-cyan-200 hover:underline">
+                        <Link href="/private-events" className="text-accent hover:text-accent hover:underline">
                           book a private family event
                         </Link>.
                       </p>
@@ -194,20 +194,20 @@ export default function ArtClassesNearMePage() {
                     </p>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <div className="rounded-lg border border-border bg-surface-secondary p-4">
-                        <h3 className="font-semibold text-purple-300">Social + Hands-On</h3>
+                        <h3 className="font-semibold text-accent">Social + Hands-On</h3>
                         <p className="mt-2 text-sm text-primary/70">
                           Pottery wheel throwing, ceramics, handbuilding—perfect for couples and groups
                         </p>
-                        <Link href="/chicago/date-night-wheel" className="mt-2 inline-block text-sm text-purple-300 hover:underline">
+                        <Link href="/chicago/date-night-wheel" className="mt-2 inline-block text-sm text-accent hover:underline">
                           Explore pottery classes →
                         </Link>
                       </div>
                       <div className="rounded-lg border border-border bg-surface-secondary p-4">
-                        <h3 className="font-semibold text-cyan-300">Color + Pattern</h3>
+                        <h3 className="font-semibold text-accent">Color + Pattern</h3>
                         <p className="mt-2 text-sm text-primary/70">
                           Mosaic workshops, glass fusion, Turkish lamp making
                         </p>
-                        <Link href="/chicago/mosaic" className="mt-2 inline-block text-sm text-cyan-300 hover:underline">
+                        <Link href="/chicago/mosaic" className="mt-2 inline-block text-sm text-accent hover:underline">
                           Explore mosaic classes →
                         </Link>
                       </div>
@@ -221,11 +221,11 @@ export default function ArtClassesNearMePage() {
                         </Link>
                       </div>
                       <div className="rounded-lg border border-border bg-surface-secondary p-4">
-                        <h3 className="font-semibold text-pink-300">Quick Win</h3>
+                        <h3 className="font-semibold text-accent">Quick Win</h3>
                         <p className="mt-2 text-sm text-primary/70">
                           Candle making, wine glass painting, single-session projects
                         </p>
-                        <Link href="/activities" className="mt-2 inline-block text-sm text-pink-300 hover:underline">
+                        <Link href="/activities" className="mt-2 inline-block text-sm text-accent hover:underline">
                           See all workshops →
                         </Link>
                       </div>
@@ -233,21 +233,21 @@ export default function ArtClassesNearMePage() {
                     <div className="mt-6">
                       <p className="mb-3 text-center font-semibold">Ready to book an adult-friendly class?</p>
                       <div className="grid gap-3 sm:grid-cols-3">
-                        <ButtonPill 
+                        <ButtonPill
                           href="/book/chicago/beginner-wheel"
                           variant="romanceCta"
                           className="w-full text-center"
                         >
                           Book Pottery
                         </ButtonPill>
-                        <ButtonPill 
+                        <ButtonPill
                           href="/book/chicago/mosaic"
                           variant="romanceCta"
                           className="w-full text-center"
                         >
                           Book Mosaic
                         </ButtonPill>
-                        <ButtonPill 
+                        <ButtonPill
                           href="/book/chicago/bonsai"
                           variant="romanceCta"
                           className="w-full text-center"
@@ -266,17 +266,17 @@ export default function ArtClassesNearMePage() {
               <GlassCard>
                 <div className="p-8">
                   <h2 className="font-serif text-3xl font-bold">Finding the Right Art Class Near You</h2>
-                  
+
                   <div className="mt-6 space-y-6">
                     <div>
-                      <h3 className="text-xl font-semibold text-purple-300">Match the Class to Your Skill Level</h3>
+                      <h3 className="text-xl font-semibold text-accent">Match the Class to Your Skill Level</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         Most local studios welcome absolute beginners. Look for classes labeled "beginner-friendly," "intro," or "no experience required." Instructors provide step-by-step guidance, and all materials are typically included. If you're nervous, start with a shorter single-session workshop before committing to a multi-week course.
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-semibold text-cyan-300">Choose by Interests (Not Just Medium)</h3>
+                      <h3 className="text-xl font-semibold text-accent">Choose by Interests (Not Just Medium)</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         Don't just search for "painting classes near me" or "drawing classes near me"—think about <em>why</em> you want to take a class. Use these filters:
                       </p>
@@ -355,14 +355,14 @@ export default function ArtClassesNearMePage() {
                     <p className="mt-4">
                       Pro tip: Summer schedules are typically posted in late April or May. Sign up early for popular camps and workshops—spots fill quickly!
                     </p>
-                    <div className="mt-6 rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4">
+                    <div className="mt-6 rounded-lg border border-border bg-surface-secondary p-4">
                       <p className="text-sm text-primary/80">
                         <strong>Planning ahead?</strong>{" "}
-                        <Link href="/activities" className="text-yellow-300 hover:text-yellow-200 hover:underline">
+                        <Link href="/activities" className="text-accent hover:text-accent hover:underline">
                           See our current calendar
                         </Link>{" "}
                         or{" "}
-                        <Link href="/private-events" className="text-yellow-300 hover:text-yellow-200 hover:underline">
+                        <Link href="/private-events" className="text-accent hover:text-accent hover:underline">
                           book a private summer event
                         </Link>.
                       </p>
@@ -378,37 +378,37 @@ export default function ArtClassesNearMePage() {
                 <div className="p-8">
                   <h2 className="font-serif text-3xl font-bold">FAQ: Art Classes Near Me</h2>
                   <div className="mt-6 space-y-6">
-                    
+
                     <div>
-                      <h3 className="text-lg font-semibold text-purple-300">What types of art classes are available near me?</h3>
+                      <h3 className="text-lg font-semibold text-accent">What types of art classes are available near me?</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         Common art classes near you include pottery and ceramics (wheel throwing, handbuilding), painting (watercolor, acrylic, oil), drawing (figure drawing, sketching), glass art (fusion, blowing, stained glass), mosaics, mixed media, sculpture, printmaking, and craft workshops like candle making, bonsai, and terrarium building. Many studios offer beginner-friendly sessions with all materials included.
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-purple-300">Are there art classes for kids near me?</h3>
+                      <h3 className="text-lg font-semibold text-accent">Are there art classes for kids near me?</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         Yes! Many art studios offer kids and family-friendly sessions, especially during school breaks, summer camps, and weekends. Look for age-specific classes (5-7, 8-12, teens) or family workshops where kids and adults work together. Common kids' classes include drawing, painting, pottery, clay sculpture, and craft projects designed for young artists.
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-purple-300">How can I find local art classes for adults?</h3>
+                      <h3 className="text-lg font-semibold text-accent">How can I find local art classes for adults?</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         To find local art classes for adults: 1) Search Google Maps for "pottery classes near me" or "art studios near me", 2) Check community centers and recreation departments, 3) Browse studio websites for class calendars, 4) Look on platforms like Eventbrite or ClassPass, 5) Ask at local art supply stores, 6) Follow studios on Instagram for schedule updates. Many studios offer drop-in sessions perfect for beginners.
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-purple-300">What are the benefits of taking art classes?</h3>
+                      <h3 className="text-lg font-semibold text-accent">What are the benefits of taking art classes?</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         Benefits of art classes include: stress relief and relaxation, creative self-expression, learning new skills, meeting like-minded people, improved focus and mindfulness, creating meaningful handmade gifts, boosting confidence, trying something outside your routine, and having a screen-free hobby. Art classes provide hands-on experiences that engage both mind and body.
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-purple-300">Where can I find summer art classes near me?</h3>
+                      <h3 className="text-lg font-semibold text-accent">Where can I find summer art classes near me?</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         Summer art classes are offered by art studios, community centers, parks & recreation departments, university extension programs, and camps. Summer sessions often include kids' camps, intensive workshops, outdoor classes, and themed programs. Check studio websites in May-June for summer schedules, or search for "summer art camps near me" or "summer pottery workshops".
                       </p>
@@ -435,21 +435,21 @@ export default function ArtClassesNearMePage() {
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <Link
                       href="/chicago"
-                      className="group rounded-xl border border-border bg-gradient-to-br from-purple-500/20 to-pink-500/20 p-6 transition-all hover:border-white/40 hover:shadow-lg hover:shadow-purple-500/30"
+                      className="group rounded-xl border border-border p-6 transition-all hover:border-border hover:shadow-lg hover:shadow-soft"
                     >
-                      <h3 className="text-xl font-semibold text-purple-300 group-hover:text-purple-200">Chicago, IL</h3>
+                      <h3 className="text-xl font-semibold text-accent group-hover:text-accent">Chicago, IL</h3>
                       <p className="mt-2 text-sm text-primary/70">Pilsen studio • Pottery, mosaics, glass art & more</p>
-                      <div className="mt-3 text-sm font-semibold text-purple-300 group-hover:text-purple-200">
+                      <div className="mt-3 text-sm font-semibold text-accent group-hover:text-accent">
                         View Chicago classes →
                       </div>
                     </Link>
                     <Link
                       href="/eugene"
-                      className="group rounded-xl border border-border bg-gradient-to-br from-cyan-500/20 to-blue-500/20 p-6 transition-all hover:border-white/40 hover:shadow-lg hover:shadow-cyan-500/30"
+                      className="group rounded-xl border border-border to-blue-500/20 p-6 transition-all hover:border-border hover:shadow-lg hover:shadow-soft"
                     >
-                      <h3 className="text-xl font-semibold text-cyan-300 group-hover:text-cyan-200">Eugene, OR</h3>
+                      <h3 className="text-xl font-semibold text-accent group-hover:text-accent">Eugene, OR</h3>
                       <p className="mt-2 text-sm text-primary/70">Downtown Eugene • Creative workshops & pottery</p>
-                      <div className="mt-3 text-sm font-semibold text-cyan-300 group-hover:text-cyan-200">
+                      <div className="mt-3 text-sm font-semibold text-accent group-hover:text-accent">
                         View Eugene classes →
                       </div>
                     </Link>
@@ -457,21 +457,21 @@ export default function ArtClassesNearMePage() {
                   <div className="mt-8 border-t border-border pt-6">
                     <p className="mb-3 text-center text-sm text-primary/70">Looking for something else?</p>
                     <div className="flex flex-wrap justify-center gap-3">
-                      <Link 
-                        href="/gift-cards" 
-                        className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/80 transition-all hover:border-white/40 hover:bg-surface-secondary"
+                      <Link
+                        href="/gift-cards"
+                        className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/80 transition-all hover:border-border hover:bg-surface-secondary"
                       >
                         Gift Cards
                       </Link>
-                      <Link 
-                        href="/private-events" 
-                        className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/80 transition-all hover:border-white/40 hover:bg-surface-secondary"
+                      <Link
+                        href="/private-events"
+                        className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/80 transition-all hover:border-border hover:bg-surface-secondary"
                       >
                         Private Events
                       </Link>
-                      <Link 
-                        href="/corporate" 
-                        className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/80 transition-all hover:border-white/40 hover:bg-surface-secondary"
+                      <Link
+                        href="/corporate"
+                        className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/80 transition-all hover:border-border hover:bg-surface-secondary"
                       >
                         Corporate Team Building
                       </Link>
@@ -486,7 +486,7 @@ export default function ArtClassesNearMePage() {
           {/* Back to Blog */}
           <Reveal variant="fade-up" delay={100}>
             <div className="mt-12">
-              <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-purple-300 hover:text-purple-200">
+              <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-accent hover:text-accent">
                 ← Back to Blog
               </Link>
             </div>

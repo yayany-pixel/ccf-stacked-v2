@@ -4,7 +4,7 @@ import { PRICING } from "@/lib/constants";
 export default function PotteryFinishingSection() {
   return (
     <section className="my-12" aria-labelledby="pottery-finishing-title">
-      <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-6 sm:p-8 backdrop-blur-sm">
+      <div className="rounded-2xl border border-border bg-white/[0.04] p-6 sm:p-8 backdrop-blur-sm">
         <h2 id="pottery-finishing-title" className="font-serif text-2xl font-bold text-primary">
           Optional Firing &amp; Glazing
         </h2>
@@ -16,7 +16,7 @@ export default function PotteryFinishingSection() {
           <table className="w-full text-left text-sm text-primary/90">
             <caption className="sr-only">Approved pottery firing and glazing pricing</caption>
             <thead>
-              <tr className="border-b border-white/15 text-xs font-semibold uppercase tracking-wider text-primary/60">
+              <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-primary/60">
                 <th scope="col" className="pb-3 pr-4">Finishing Service</th>
                 <th scope="col" className="pb-3 pl-4 text-right">Price</th>
               </tr>
@@ -24,19 +24,19 @@ export default function PotteryFinishingSection() {
             <tbody className="divide-y divide-white/10">
               <tr>
                 <td className="py-3.5 pr-4 font-medium">Bisque firing</td>
-                <td className="py-3.5 pl-4 text-right font-semibold text-amber-300">${PRICING.finishing.bisque} per piece</td>
+                <td className="py-3.5 pl-4 text-right font-semibold text-accent">${PRICING.finishing.bisque} per piece</td>
               </tr>
               <tr>
                 <td className="py-3.5 pr-4 font-medium">Regular solid-color glaze</td>
-                <td className="py-3.5 pl-4 text-right font-semibold text-amber-300">${PRICING.finishing.glazeSolid} per piece</td>
+                <td className="py-3.5 pl-4 text-right font-semibold text-accent">${PRICING.finishing.glazeSolid} per piece</td>
               </tr>
               <tr>
                 <td className="py-3.5 pr-4 font-medium">Specialty/fancy glaze</td>
-                <td className="py-3.5 pl-4 text-right font-semibold text-amber-300">${PRICING.finishing.glazeSpecialty} per piece</td>
+                <td className="py-3.5 pl-4 text-right font-semibold text-accent">${PRICING.finishing.glazeSpecialty} per piece</td>
               </tr>
               <tr>
                 <td className="py-3.5 pr-4 font-medium">Gold glaze, when available</td>
-                <td className="py-3.5 pl-4 text-right font-semibold text-amber-300">${PRICING.finishing.glazeGold} per piece</td>
+                <td className="py-3.5 pl-4 text-right font-semibold text-accent">${PRICING.finishing.glazeGold} per piece</td>
               </tr>
             </tbody>
           </table>

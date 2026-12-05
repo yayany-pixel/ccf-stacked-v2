@@ -20,7 +20,7 @@ export default function CityBookingCTA({
 }: Props) {
   const chicagoFirst = primaryCity === "chicago";
   return (
-    <GlassCard className="bg-gradient-to-br from-purple-500/20 to-pink-500/20">
+    <GlassCard className="">
       <div className="p-8 text-center">
         <h2 className="font-serif text-2xl font-bold">{headline}</h2>
         <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-primary/85">

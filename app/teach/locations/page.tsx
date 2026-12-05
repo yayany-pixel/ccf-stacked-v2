@@ -58,11 +58,11 @@ export default function LocationsPage() {
   return (
     <div className="relative">
       <div className="mx-auto max-w-4xl px-4 py-12">
-        <h1 className="mb-4 bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+        <h1 className="mb-4 text-4xl font-bold text-accent md:text-5xl">
           Teach Anywhere
         </h1>
         <p className="mb-12 text-lg text-primary/70">
-          Our instructor partnership program is available throughout the USA and Canada. 
+          Our instructor partnership program is available throughout the USA and Canada.
           Teach wheel-throwing date night classes from your own space.
         </p>
       </div>
@@ -79,7 +79,7 @@ export default function LocationsPage() {
           {regions.map((area, index) => (
             <Reveal key={area.region} delay={index * 0.1}>
               <GlassCard className="p-4">
-                <h3 className="mb-2 font-semibold text-purple-300">{area.region}</h3>
+                <h3 className="mb-2 font-semibold text-accent">{area.region}</h3>
                 <p className="text-xs text-primary/50">{area.note}</p>
               </GlassCard>
             </Reveal>
@@ -96,7 +96,7 @@ export default function LocationsPage() {
           {requirements.map((req, index) => (
             <Reveal key={req.title} delay={index * 0.1}>
               <GlassCard className="p-6">
-                <h3 className="mb-3 text-lg font-semibold text-cyan-300">{req.title}</h3>
+                <h3 className="mb-3 text-lg font-semibold text-accent">{req.title}</h3>
                 <p className="mb-4 text-sm text-primary/70">{req.description}</p>
                 <ul className="space-y-2">
                   {req.examples.map((example, i) => (

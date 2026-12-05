@@ -10,7 +10,7 @@ const COLONOWARE_SOURCE = "https://www.si.edu/object/colonoware-pot-cooper-river
 const DRAKE_SOURCE = "https://nmaahc.si.edu/object/nmaahc_2011.69";
 
 function SourceLink({ href, children }: { href: string; children: ReactNode }) {
-  return <a href={href} className="text-purple-200 underline decoration-purple-300/50 underline-offset-4 hover:text-primary">{children}</a>;
+  return <a href={href} className="text-accent underline decoration-purple-300/50 underline-offset-4 hover:text-primary">{children}</a>;
 }
 
 export default function ColonowareArticle({ post }: { post: BlogPost }) {
@@ -20,7 +20,7 @@ export default function ColonowareArticle({ post }: { post: BlogPost }) {
   });
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/30 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <div className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:px-6 sm:pt-16">
         <nav aria-label="Breadcrumb" className="text-sm text-primary/65">
           <Link href="/" className="hover:text-primary">Home</Link>
@@ -33,12 +33,12 @@ export default function ColonowareArticle({ post }: { post: BlogPost }) {
         <article className="mt-9 text-base leading-8 text-primary/85 sm:text-lg">
           <header>
             <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-primary/65">
-              <span className="rounded-full border border-purple-400/30 bg-purple-400/10 px-3 py-1 font-semibold text-purple-200">{post.category}</span>
+              <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 font-semibold text-accent">{post.category}</span>
               <time dateTime={post.publishedAt}>{published}</time>
               <span>{post.readTime}</span>
             </div>
             <h1 className="font-serif text-4xl font-bold leading-tight text-primary sm:text-5xl">{post.title}</h1>
-            {author && <p className="mt-5 text-sm text-primary/65">By <Link href={`/author/${author.slug}`} className="text-purple-200 underline underline-offset-4">{author.name}</Link></p>}
+            {author && <p className="mt-5 text-sm text-primary/65">By <Link href={`/author/${author.slug}`} className="text-accent underline underline-offset-4">{author.name}</Link></p>}
           </header>
 
           <div className="mt-8 space-y-5">

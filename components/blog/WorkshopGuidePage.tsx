@@ -73,7 +73,7 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
   });
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/30 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-6 sm:pt-16">
         <nav className="text-sm text-primary/60" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-primary">Home</Link>
@@ -85,9 +85,9 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
 
         <header className="mt-9 max-w-4xl">
           <div className="flex flex-wrap items-center gap-3 text-sm text-primary/60">
-            <span className="rounded-full border border-purple-400/30 bg-purple-400/10 px-3 py-1 font-semibold text-purple-200">{guide.category}</span>
+            <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 font-semibold text-accent">{guide.category}</span>
             {activity?.adultThemed ? (
-              <span className="rounded-full border border-rose-400/30 px-3 py-1 text-rose-200">{activity.ageRestriction || "Adults only"}</span>
+              <span className="rounded-full border border-border px-3 py-1 text-accent">{activity.ageRestriction || "Adults only"}</span>
             ) : null}
             <time dateTime={post.publishedAt}>{publishedLabel}</time>
             <span aria-hidden="true">•</span>
@@ -114,8 +114,8 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
               {guide.intro.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </div>
 
-            <div className="my-9 rounded-2xl border border-purple-400/25 bg-btn/10 p-6">
-              <p className="text-sm font-semibold uppercase tracking-wider text-purple-200">{action.eyebrow}</p>
+            <div className="my-9 rounded-2xl border border-border bg-btn/10 p-6">
+              <p className="text-sm font-semibold uppercase tracking-wider text-accent">{action.eyebrow}</p>
               <p className="mt-2 font-serif text-xl font-semibold text-primary">
                 {action.headline}
               </p>
@@ -157,7 +157,7 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
               </div>
             </section>
 
-            <section className="mt-10 rounded-3xl border border-pink-400/20 bg-gradient-to-r from-pink-900/40 to-purple-900/40 p-7 sm:p-9">
+            <section className="mt-10 rounded-3xl border border-border p-7 sm:p-9">
               <h2 className="font-serif text-2xl font-bold text-primary">{action.bottomHeading}</h2>
               <p className="mt-3 leading-7 text-primary/80">
                 {action.bottomDescription}
@@ -169,8 +169,8 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
           </article>
 
           <aside className="space-y-6 lg:self-start lg:sticky lg:top-24" aria-label="Workshop booking and related resources">
-            <div className="rounded-2xl border border-white/15 bg-surface-secondary p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-purple-200">Related workshop</p>
+            <div className="rounded-2xl border border-border bg-surface-secondary p-6">
+              <p className="text-xs font-semibold uppercase tracking-wider text-accent">Related workshop</p>
               <h2 className="mt-2 font-serif text-xl font-bold text-primary">{activityName}</h2>
               <p className="mt-2 text-sm leading-6 text-primary/70">
                 {action.sidebarDescription}
@@ -184,7 +184,7 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
               <div className="rounded-2xl border border-border bg-surface-secondary p-5">
                 <h2 className="font-semibold text-primary">Planning a group?</h2>
                 <p className="mt-2 text-sm text-primary/70">Ask about a private event instead of assuming a public session can hold everyone.</p>
-                <Link href="/private-events" className="mt-3 inline-block text-sm font-semibold text-purple-200 underline">Explore private events →</Link>
+                <Link href="/private-events" className="mt-3 inline-block text-sm font-semibold text-accent underline">Explore private events →</Link>
               </div>
             ) : null}
           </aside>

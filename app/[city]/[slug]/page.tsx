@@ -47,9 +47,9 @@ export async function generateMetadata({
     // 200 before the page body can call notFound()).
     notFound();
   }
-  
+
   const metadata = buildActivityMetadata(city, section);
-  
+
   // Enforce primary canonical to /activities/[slug] to prevent duplicate content issues
   // between /chicago/[slug], /eugene/[slug] and /activities/[slug]
   return {
@@ -124,7 +124,7 @@ export default async function DetailPage({ params, searchParams }: {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
-      
+
       <div className="h-20" />
       <SectionBand section={section}>
         <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 md:grid-cols-12">
@@ -149,7 +149,7 @@ export default async function DetailPage({ params, searchParams }: {
                   city={city.label}
                   classNameText={section.heroTitle}
                   classId={section.slug}
-                  className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 bg-gradient-to-r from-pink-500/80 via-purple-500/80 to-indigo-500/80 text-primary shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50"
+                  className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                 >
                   Open booking
                 </BookingLink>
@@ -202,7 +202,7 @@ export default async function DetailPage({ params, searchParams }: {
                       city={city.label}
                       classNameText={section.heroTitle}
                       classId={section.slug}
-                      className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 w-full border-0 bg-gradient-to-r from-pink-500/80 via-purple-500/80 to-indigo-500/80 text-primary shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50"
+                      className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 w-full border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                     >
                       Open calendar
                     </BookingLink>
@@ -229,13 +229,13 @@ export default async function DetailPage({ params, searchParams }: {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(activityJsonLd(city, section)) }}
       />
-      
+
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(section.faqs)) }}
       />
-      
+
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
@@ -265,19 +265,19 @@ export default async function DetailPage({ params, searchParams }: {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href={`/${city.param}`}
-                  className="rounded-full border border-white/15 bg-surface-secondary px-4 py-2 text-sm text-primary/85 hover:bg-surface-secondary"
+                  className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/85 hover:bg-surface-secondary"
                 >
                   Home
                 </Link>
                 <Link
                   href={`/${city.param}/beginner-wheel`}
-                  className="rounded-full border border-white/15 bg-surface-secondary px-4 py-2 text-sm text-primary/85 hover:bg-surface-secondary"
+                  className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/85 hover:bg-surface-secondary"
                 >
                   Beginner Wheel
                 </Link>
                 <Link
                   href={`/${city.param}/handbuilding`}
-                  className="rounded-full border border-white/15 bg-surface-secondary px-4 py-2 text-sm text-primary/85 hover:bg-surface-secondary"
+                  className="rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm text-primary/85 hover:bg-surface-secondary"
                 >
                   Handbuilding
                 </Link>

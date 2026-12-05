@@ -175,7 +175,7 @@ export default function LocationModal({
             <div className="flex items-start gap-3">
               <span className="text-2xl" role="img" aria-label="21 plus warning">🔞</span>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-red-300">
+                <p className="text-xs font-bold uppercase tracking-wider text-red-800">
                   21+ Adults Only Age Requirement
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-primary/80">
@@ -186,7 +186,7 @@ export default function LocationModal({
                     type="checkbox"
                     checked={isAgeConfirmed}
                     onChange={(e) => setIsAgeConfirmed(e.target.checked)}
-                    className="h-4 w-4 rounded border-white/40 bg-surface-secondary text-accent focus:ring-pink-400"
+                    className="h-4 w-4 rounded border-border bg-surface-secondary text-accent focus:ring-pink-400"
                   />
                   <span className="text-xs font-semibold text-primary">
                     I confirm that all attending guests are 21 years of age or older
@@ -203,7 +203,7 @@ export default function LocationModal({
             {variants.map((v) => (
               <div
                 key={v.id}
-                className="rounded-2xl border border-white/15 bg-surface-secondary p-5 transition hover:border-pink-500/50 hover:bg-surface-secondary"
+                className="rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-accent">
@@ -215,7 +215,7 @@ export default function LocationModal({
                   {STUDIO_LOCATIONS.chicago.address}
                 </p>
                 <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="text-sm font-semibold text-amber-300">
+                  <div className="text-sm font-semibold text-accent">
                     {v.wasPrice && v.currentPrice && v.wasPrice > v.currentPrice && (
                       <del className="text-xs text-primary/50 mr-1.5" aria-label="Original price">${v.wasPrice}</del>
                     )}
@@ -242,8 +242,8 @@ export default function LocationModal({
                     }}
                     className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary shadow-lg shrink-0 transition focus:outline-none focus:ring-2 focus:ring-pink-400 ${
                       canBook
-                        ? "bg-gradient-to-r from-pink-500 to-purple-600 shadow-pink-500/25 hover:from-pink-600 hover:to-purple-700 hover:shadow-pink-500/40"
-                        : "bg-slate-700 text-primary/50 cursor-not-allowed"
+                        ? "   shadow-soft hover: hover: hover:shadow-soft"
+                        : "bg-surface-secondary text-primary/50 cursor-not-allowed"
                     }`}
                   >
                     See {v.title} Dates →
@@ -259,14 +259,14 @@ export default function LocationModal({
           <div className="mt-6 space-y-4">
             {/* Chicago Option */}
             {locations.chicago && (
-              <div className="rounded-2xl border border-white/15 bg-surface-secondary p-5 transition hover:border-pink-500/50 hover:bg-surface-secondary">
+              <div className="rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-accent">
                       Chicago, Illinois
                     </span>
                     {preferredCity === "chicago" && (
-                      <span className="ml-2 rounded-full border border-pink-400/40 bg-btn/20 px-2 py-0.5 text-[10px] font-semibold text-pink-300">
+                      <span className="ml-2 rounded-full border border-border bg-btn/20 px-2 py-0.5 text-[10px] font-semibold text-accent">
                         Suggested
                       </span>
                     )}
@@ -277,7 +277,7 @@ export default function LocationModal({
                   {STUDIO_LOCATIONS.chicago.address}
                 </p>
                 <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="text-sm font-semibold text-amber-300">
+                  <div className="text-sm font-semibold text-accent">
                     {locations.chicago.wasPrice && locations.chicago.price && locations.chicago.wasPrice > locations.chicago.price && (
                       <del className="text-xs text-primary/50 mr-1.5" aria-label="Original price">${locations.chicago.wasPrice}</del>
                     )}
@@ -292,8 +292,8 @@ export default function LocationModal({
                     }}
                     className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary shadow-lg shrink-0 transition focus:outline-none focus:ring-2 focus:ring-pink-400 ${
                       canBook
-                        ? "bg-gradient-to-r from-pink-500 to-purple-600 shadow-pink-500/25 hover:from-pink-600 hover:to-purple-700 hover:shadow-pink-500/40"
-                        : "bg-slate-700 text-primary/50 cursor-not-allowed"
+                        ? "   shadow-soft hover: hover: hover:shadow-soft"
+                        : "bg-surface-secondary text-primary/50 cursor-not-allowed"
                     }`}
                   >
                     See Chicago Dates →
@@ -304,14 +304,14 @@ export default function LocationModal({
 
             {/* Eugene Option */}
             {locations.eugene && (
-              <div className="rounded-2xl border border-white/15 bg-surface-secondary p-5 transition hover:border-emerald-500/50 hover:bg-surface-secondary">
+              <div className="rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-emerald-500/50 hover:bg-surface-secondary">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
                       Eugene, Oregon
                     </span>
                     {preferredCity === "eugene" && (
-                      <span className="ml-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      <span className="ml-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                         Suggested
                       </span>
                     )}
@@ -322,7 +322,7 @@ export default function LocationModal({
                   {STUDIO_LOCATIONS.eugene.address}
                 </p>
                 <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="text-sm font-semibold text-amber-300">
+                  <div className="text-sm font-semibold text-accent">
                     {locations.eugene.wasPrice && locations.eugene.price && locations.eugene.wasPrice > locations.eugene.price && (
                       <del className="text-xs text-primary/50 mr-1.5" aria-label="Original price">${locations.eugene.wasPrice}</del>
                     )}
@@ -337,8 +337,8 @@ export default function LocationModal({
                     }}
                     className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary shadow-lg shrink-0 transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
                       canBook
-                        ? "bg-gradient-to-r from-emerald-500 to-teal-600 shadow-emerald-500/25 hover:from-emerald-600 hover:to-teal-700 hover:shadow-emerald-500/40"
-                        : "bg-slate-700 text-primary/50 cursor-not-allowed"
+                        ? " from-emerald-500 to-teal-600 shadow-emerald-500/25 hover:from-emerald-600 hover:to-teal-700 hover:shadow-emerald-500/40"
+                        : "bg-surface-secondary text-primary/50 cursor-not-allowed"
                     }`}
                   >
                     See Eugene Dates →
@@ -351,7 +351,7 @@ export default function LocationModal({
 
         {/* Single City - Chicago Only */}
         {!isBoth && !hasVariants && hasChicago && locations.chicago && (
-          <div className="mt-6 rounded-2xl border border-white/15 bg-surface-secondary p-6">
+          <div className="mt-6 rounded-2xl border border-border bg-surface-secondary p-6">
             <span className="text-xs font-bold uppercase tracking-wider text-accent">
               In-person workshop
             </span>
@@ -363,7 +363,7 @@ export default function LocationModal({
             </p>
             <div className="mt-6 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-sm font-semibold text-amber-300">
+                <div className="text-sm font-semibold text-accent">
                   {locations.chicago.wasPrice && locations.chicago.price && locations.chicago.wasPrice > locations.chicago.price && (
                     <del className="text-xs text-primary/50 mr-1.5" aria-label="Original price">${locations.chicago.wasPrice}</del>
                   )}
@@ -378,8 +378,8 @@ export default function LocationModal({
                   }}
                   className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary shadow-lg shrink-0 transition focus:outline-none focus:ring-2 focus:ring-pink-400 ${
                     canBook
-                      ? "bg-gradient-to-r from-pink-500 to-purple-600 shadow-pink-500/25 hover:from-pink-600 hover:to-purple-700"
-                      : "bg-slate-700 text-primary/50 cursor-not-allowed"
+                      ? "   shadow-soft hover: hover:"
+                      : "bg-surface-secondary text-primary/50 cursor-not-allowed"
                   }`}
                 >
                   See Chicago Dates →
@@ -398,7 +398,7 @@ export default function LocationModal({
 
         {/* Single City - Eugene Only */}
         {!isBoth && !hasVariants && hasEugene && locations.eugene && (
-          <div className="mt-6 rounded-2xl border border-white/15 bg-surface-secondary p-6">
+          <div className="mt-6 rounded-2xl border border-border bg-surface-secondary p-6">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
               In-person workshop
             </span>
@@ -410,7 +410,7 @@ export default function LocationModal({
             </p>
             <div className="mt-6 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-sm font-semibold text-amber-300">
+                <div className="text-sm font-semibold text-accent">
                   {locations.eugene.wasPrice && locations.eugene.price && locations.eugene.wasPrice > locations.eugene.price && (
                     <del className="text-xs text-primary/50 mr-1.5" aria-label="Original price">${locations.eugene.wasPrice}</del>
                   )}
@@ -425,8 +425,8 @@ export default function LocationModal({
                   }}
                   className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary shadow-lg shrink-0 transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
                     canBook
-                      ? "bg-gradient-to-r from-emerald-500 to-teal-600 shadow-emerald-500/25 hover:from-emerald-600 hover:to-teal-700"
-                      : "bg-slate-700 text-primary/50 cursor-not-allowed"
+                      ? " from-emerald-500 to-teal-600 shadow-emerald-500/25 hover:from-emerald-600 hover:to-teal-700"
+                      : "bg-surface-secondary text-primary/50 cursor-not-allowed"
                   }`}
                 >
                   See Eugene Dates →
@@ -445,7 +445,7 @@ export default function LocationModal({
 
         {/* Online Workshop Only */}
         {!hasVariants && isOnline && locations.online && (
-          <div className="mt-6 rounded-2xl border border-white/15 bg-surface-secondary p-6">
+          <div className="mt-6 rounded-2xl border border-border bg-surface-secondary p-6">
             <span className="text-xs font-bold uppercase tracking-wider text-accent">
               Virtual Studio
             </span>
@@ -457,7 +457,7 @@ export default function LocationModal({
             </p>
             <div className="mt-6 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-sm font-semibold text-amber-300">
+                <div className="text-sm font-semibold text-accent">
                   {locations.online.wasPrice && locations.online.price && locations.online.wasPrice > locations.online.price && (
                     <del className="text-xs text-primary/50 mr-1.5" aria-label="Original price">${locations.online.wasPrice}</del>
                   )}
@@ -472,8 +472,8 @@ export default function LocationModal({
                   }}
                   className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-primary shadow-lg shrink-0 transition focus:outline-none focus:ring-2 focus:ring-purple-400 ${
                     canBook
-                      ? "bg-gradient-to-r from-purple-500 to-indigo-600 shadow-purple-500/25 hover:from-purple-600 hover:to-indigo-700"
-                      : "bg-slate-700 text-primary/50 cursor-not-allowed"
+                      ? "   shadow-soft hover: hover:"
+                      : "bg-surface-secondary text-primary/50 cursor-not-allowed"
                   }`}
                 >
                   See Online Dates →
@@ -492,11 +492,11 @@ export default function LocationModal({
 
         {/* Safe fallback if neither is available */}
         {!hasVariants && !hasChicago && !hasEugene && !isOnline && (
-          <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-center">
-            <p className="text-sm font-semibold text-amber-200">
+          <div className="mt-6 rounded-2xl border border-border bg-surface-secondary p-5 text-center">
+            <p className="text-sm font-semibold text-accent">
               Booking is not currently available for this workshop.
             </p>
-            <p className="mt-1 text-xs text-amber-300/80">
+            <p className="mt-1 text-xs text-accent">
               Check back soon or explore our other available workshops.
             </p>
             <button

@@ -3,14 +3,14 @@
 import { useState, useTransition } from "react";
 import GlassCard from "@/components/ui/GlassCard";
 import type { VisitorComparisonSummary, HourlyVisitorData } from "@/lib/analyticsVisitorMetrics";
-import { 
-  Users, 
-  TrendingUp, 
-  TrendingDown, 
-  Clock, 
-  ShieldCheck, 
-  Sparkles, 
-  RefreshCw, 
+import {
+  Users,
+  TrendingUp,
+  TrendingDown,
+  Clock,
+  ShieldCheck,
+  Sparkles,
+  RefreshCw,
   Calendar,
   Zap,
   BarChart2
@@ -72,7 +72,7 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
   return (
     <div className="space-y-6">
       {/* Header and Controls */}
-      <GlassCard className="p-6 md:p-8 border-purple-500/20 bg-gradient-to-r from-purple-950/40 via-slate-900/60 to-purple-950/30">
+      <GlassCard className="p-6 md:p-8 border-border">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -154,8 +154,8 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
               <span
                 className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-xs font-bold ${
                   isPositivePace
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                    ? "bg-emerald-500/20 text-emerald-800 border border-emerald-500/30"
+                    : "bg-surface-secondary text-accent border border-border"
                 }`}
               >
                 {isPositivePace ? (
@@ -173,7 +173,7 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
           <div className="relative overflow-hidden rounded-2xl border border-border bg-white/[0.04] p-5 backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-primary/60">
               <span className="font-semibold uppercase tracking-wider">Yesterday Baseline</span>
-              <Calendar className="w-4 h-4 text-cyan-400" />
+              <Calendar className="w-4 h-4 text-accent" />
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-4xl font-extrabold text-primary tracking-tight">
@@ -211,10 +211,10 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
           <div className="relative overflow-hidden rounded-2xl border border-border bg-white/[0.04] p-5 backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-primary/60">
               <span className="font-semibold uppercase tracking-wider">AI Assistant Chats</span>
-              <Sparkles className="w-4 h-4 text-amber-400" />
+              <Sparkles className="w-4 h-4 text-accent" />
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold text-amber-300 tracking-tight">
+              <span className="text-4xl font-extrabold text-accent tracking-tight">
                 {data.todayChatRequests}
               </span>
               <span className="text-xs text-primary/50">sessions</span>
@@ -226,9 +226,9 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
         </div>
 
         {/* Pace Insight Banner */}
-        <div className="mt-6 rounded-2xl border border-purple-500/30 bg-purple-900/20 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="mt-6 rounded-2xl border border-border bg-surface-secondary p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-btn/20 text-purple-300">
+            <div className="p-2 rounded-xl bg-btn/20 text-accent">
               <Zap className="w-5 h-5" />
             </div>
             <div>
@@ -242,7 +242,7 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
                   ? `Traffic today is tracking higher than yesterday's benchmark at the identical time of day.`
                   : `Traffic is currently tracking behind yesterday's volume.`}
                 {data.peakHourToday && (
-                  <span className="ml-1 text-purple-300 font-medium">
+                  <span className="ml-1 text-accent font-medium">
                     Peak surge occurred at {data.peakHourToday.label} with {data.peakHourToday.count} visitors.
                   </span>
                 )}
@@ -257,7 +257,7 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h3 className="text-lg md:text-xl font-serif font-bold text-primary flex items-center gap-2">
-              <BarChart2 className="w-5 h-5 text-cyan-400" />
+              <BarChart2 className="w-5 h-5 text-accent" />
               24-Hour Traffic Comparison ({timezone === "America/Chicago" ? "CDT" : "UTC"})
             </h3>
             <p className="text-xs text-primary/60 mt-1">
@@ -267,11 +267,11 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
 
           <div className="flex items-center gap-4 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-btn shadow-sm shadow-purple-500/50" />
+              <span className="w-3 h-3 rounded-sm bg-btn shadow-sm shadow-soft" />
               <span className="text-primary/80 font-medium">Today</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-slate-600/70 border border-border" />
+              <span className="w-3 h-3 rounded-sm bg-surface-secondary border border-border" />
               <span className="text-primary/60">Yesterday</span>
             </div>
           </div>
@@ -285,14 +285,14 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
                 Hour: {activeHoverHour.label} ({timezone === "America/Chicago" ? "Studio Time" : "UTC"})
               </span>
               <div className="flex items-center gap-4">
-                <span className="text-purple-300">
+                <span className="text-accent">
                   Today: <strong>{activeHoverHour.today} visitors</strong>
                 </span>
                 <span className="text-primary/60">
                   Yesterday: <strong>{activeHoverHour.yesterday} visitors</strong>
                 </span>
                 <span className={`font-semibold ${
-                  activeHoverHour.today >= activeHoverHour.yesterday ? "text-emerald-400" : "text-amber-400"
+                  activeHoverHour.today >= activeHoverHour.yesterday ? "text-emerald-400" : "text-accent"
                 }`}>
                   Diff: {activeHoverHour.today - activeHoverHour.yesterday >= 0 ? "+" : ""}
                   {activeHoverHour.today - activeHoverHour.yesterday}
@@ -328,8 +328,8 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
                     style={{ height: `${yesterdayHeight}px` }}
                     className={`w-2 md:w-2.5 rounded-t-sm transition-all ${
                       isHovered
-                        ? "bg-slate-400"
-                        : "bg-slate-600/80 group-hover:bg-slate-500"
+                        ? "bg-surface-secondary"
+                        : "bg-surface-secondary group-hover:bg-surface-secondary"
                     }`}
                     title={`Yesterday ${item.label}: ${item.yesterday} visitors`}
                   />
@@ -339,9 +339,9 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
                     className={`w-2 md:w-2.5 rounded-t-sm transition-all ${
                       item.today > 0
                         ? isHovered
-                          ? "bg-purple-400 shadow-md shadow-purple-500/50"
+                          ? "bg-surface-secondary shadow-md shadow-soft"
                           : "bg-btn group-hover:bg-btn"
-                        : "bg-purple-900/30"
+                        : "bg-surface-secondary"
                     }`}
                     title={`Today ${item.label}: ${item.today} visitors`}
                   />
@@ -385,7 +385,7 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
                   key={day.date}
                   className={`rounded-2xl border p-4 text-center transition-all ${
                     isToday
-                      ? "border-purple-500/50 bg-purple-900/30 shadow-lg shadow-purple-900/20 ring-1 ring-purple-500/30"
+                      ? "border-border bg-surface-secondary shadow-lg shadow-soft ring-1 ring-purple-500/30"
                       : "border-border bg-white/[0.03] hover:border-border"
                   }`}
                 >
@@ -393,7 +393,7 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
                     {day.label}
                   </div>
                   {isToday && (
-                    <span className="inline-block mt-1 px-1.5 py-0.2 text-[10px] uppercase font-bold tracking-wider rounded bg-btn/30 text-purple-300">
+                    <span className="inline-block mt-1 px-1.5 py-0.2 text-[10px] uppercase font-bold tracking-wider rounded bg-btn/30 text-accent">
                       In Progress
                     </span>
                   )}

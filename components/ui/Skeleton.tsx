@@ -5,18 +5,18 @@ export default function SkeletonCard() {
         <div className="h-4 w-24 rounded-full bg-surface-secondary" />
         <div className="h-4 w-16 rounded-full bg-surface-secondary" />
       </div>
-      
+
       <div className="mt-4 space-y-3">
         <div className="h-6 w-3/4 rounded bg-surface-secondary" />
         <div className="h-6 w-1/2 rounded bg-surface-secondary" />
       </div>
-      
+
       <div className="mt-4 space-y-2">
         <div className="h-4 w-full rounded bg-surface-secondary" />
         <div className="h-4 w-full rounded bg-surface-secondary" />
         <div className="h-4 w-2/3 rounded bg-surface-secondary" />
       </div>
-      
+
       <div className="mt-6 flex gap-2">
         <div className="h-10 w-32 rounded-xl bg-surface-secondary" />
         <div className="h-10 w-28 rounded-xl bg-surface-secondary" />

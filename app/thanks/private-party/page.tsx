@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivatePartyThanksPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-800 to-orange-700 px-4 py-16">
+    <main id="main-content" tabIndex={-1} className="min-h-screen px-4 py-16">
       <div className="mx-auto max-w-4xl">
         {/* Success Message */}
         <div className="mb-12 text-center">
@@ -28,24 +28,24 @@ export default function PrivatePartyThanksPage() {
         {/* What's Next */}
         <div className="mb-12 rounded-3xl border border-border bg-surface-secondary p-8 backdrop-blur-xl">
           <div className="mb-6 flex items-center gap-3">
-            <Clock className="h-6 w-6 text-purple-300" />
+            <Clock className="h-6 w-6 text-accent" />
             <h2 className="text-2xl font-bold text-primary">What happens next?</h2>
           </div>
           <ul className="space-y-3 text-primary/90">
             <li className="flex items-start gap-3">
-              <span className="mt-1 text-purple-300">•</span>
+              <span className="mt-1 text-accent">•</span>
               <span>Our team will <strong>review your request</strong> and check availability for your preferred date and city.</span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="mt-1 text-purple-300">•</span>
+              <span className="mt-1 text-accent">•</span>
               <span>We'll <strong>reply within 24 hours</strong> (usually much faster!) with available time slots, project recommendations, and a custom quote.</span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="mt-1 text-purple-300">•</span>
+              <span className="mt-1 text-accent">•</span>
               <span>Once you confirm, we'll <strong>reserve your date</strong> and send you a detailed planning guide with everything you need to know.</span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="mt-1 text-purple-300">•</span>
+              <span className="mt-1 text-accent">•</span>
               <span>Check your email (including spam folder) for our response from <strong>support@colorcocktailfactory.com</strong>.</span>
             </li>
           </ul>
@@ -54,17 +54,17 @@ export default function PrivatePartyThanksPage() {
         {/* Popular Private Party Ideas */}
         <div className="mb-8 rounded-3xl border border-border bg-surface-secondary p-8 backdrop-blur-xl">
           <div className="mb-6 flex items-center gap-3">
-            <Users className="h-6 w-6 text-pink-300" />
+            <Users className="h-6 w-6 text-accent" />
             <h2 className="text-2xl font-bold text-primary">Popular private party projects</h2>
           </div>
           <p className="mb-6 text-primary/80">
             While you wait, check out some of our most popular group activities. We can customize any workshop for your party!
           </p>
-          
+
           <div className="grid gap-4 sm:grid-cols-2">
             {/* Wheel Throwing */}
             <div className="rounded-2xl border border-border bg-surface-secondary p-6">
-              <div className="mb-3 text-sm font-semibold uppercase tracking-wide text-purple-300">
+              <div className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">
                 Wheel Throwing
               </div>
               <div className="text-lg font-semibold text-primary">
@@ -73,14 +73,14 @@ export default function PrivatePartyThanksPage() {
               <div className="mt-2 text-sm text-primary/60">
                 Perfect for couples, birthdays, or bachelorette parties. Everyone gets to make 2-3 pieces on the wheel.
               </div>
-              <div className="mt-3 text-sm font-semibold text-purple-300">
+              <div className="mt-3 text-sm font-semibold text-accent">
                 From $65/person
               </div>
             </div>
 
             {/* Mosaics */}
             <div className="rounded-2xl border border-border bg-surface-secondary p-6">
-              <div className="mb-3 text-sm font-semibold uppercase tracking-wide text-pink-300">
+              <div className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">
                 Turkish Lamps
               </div>
               <div className="text-lg font-semibold text-primary">
@@ -89,7 +89,7 @@ export default function PrivatePartyThanksPage() {
               <div className="mt-2 text-sm text-primary/60">
                 Create stunning glowing lamps with colorful glass mosaics. Take your finished piece home the same day!
               </div>
-              <div className="mt-3 text-sm font-semibold text-pink-300">
+              <div className="mt-3 text-sm font-semibold text-accent">
                 From $75/person
               </div>
             </div>
@@ -130,9 +130,9 @@ export default function PrivatePartyThanksPage() {
 
         {/* Browse More */}
         <div className="mb-8 text-center">
-          <Link 
+          <Link
             href="/activities"
-            className="inline-flex items-center gap-2 rounded-full border border-purple-400/40 bg-gradient-to-r from-purple-500/30 to-pink-500/30 px-6 py-3 font-semibold text-primary shadow-lg shadow-purple-500/20 transition-all hover:border-purple-400/60 hover:shadow-purple-500/30"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 font-semibold text-primary shadow-lg shadow-soft transition-all hover:border-border hover:shadow-soft"
           >
             <Sparkles className="h-5 w-5" />
             Browse All Workshop Types
@@ -143,21 +143,21 @@ export default function PrivatePartyThanksPage() {
         <div className="mb-8 rounded-3xl border border-border bg-surface-secondary p-8 backdrop-blur-xl">
           <h3 className="mb-4 text-xl font-bold text-primary">More information</h3>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Link 
+            <Link
               href="/team-building"
-              className="block rounded-xl border border-border bg-surface-secondary p-4 text-center transition-all hover:border-purple-400/40 hover:bg-surface-secondary"
+              className="block rounded-xl border border-border bg-surface-secondary p-4 text-center transition-all hover:border-border hover:bg-surface-secondary"
             >
               <div className="text-sm font-semibold text-primary">Team Building</div>
               <div className="mt-1 text-xs text-primary/60">Corporate events & offsites</div>
             </Link>
-            <Link 
+            <Link
               href="/birthday-parties"
-              className="block rounded-xl border border-border bg-surface-secondary p-4 text-center transition-all hover:border-pink-400/40 hover:bg-surface-secondary"
+              className="block rounded-xl border border-border bg-surface-secondary p-4 text-center transition-all hover:border-border hover:bg-surface-secondary"
             >
               <div className="text-sm font-semibold text-primary">Birthday Parties</div>
               <div className="mt-1 text-xs text-primary/60">Celebrate with creativity</div>
             </Link>
-            <Link 
+            <Link
               href="/bachelorette-parties"
               className="block rounded-xl border border-border bg-surface-secondary p-4 text-center transition-all hover:border-orange-400/40 hover:bg-surface-secondary"
             >
@@ -169,7 +169,7 @@ export default function PrivatePartyThanksPage() {
 
         {/* Navigate Home */}
         <div className="text-center">
-          <Link 
+          <Link
             href="/"
             className="inline-block text-primary/60 underline decoration-white/30 underline-offset-4 transition-colors hover:text-primary/90"
           >

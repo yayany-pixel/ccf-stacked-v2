@@ -1,4 +1,5 @@
 "use client";
+import StudioSymbol from "@/components/StudioSymbol";
 
 import { trackSignup } from "@/lib/analytics";
 import { useState } from "react";
@@ -46,7 +47,7 @@ export default function NewsletterSignup() {
         <GlassCard>
           <div className="p-6 sm:p-8">
             <div className="text-center">
-              <div className="mb-2 text-2xl">✨</div>
+              <div className="mb-2 text-2xl"><StudioSymbol symbol="✨" /></div>
               <h3 className="font-serif text-xl sm:text-2xl font-semibold">Join Our Creative Community</h3>
               <p className="mt-2 text-sm text-primary/70">
                 Get exclusive workshop updates, special offers, and creative inspiration delivered to your inbox.
@@ -54,22 +55,22 @@ export default function NewsletterSignup() {
             </div>
 
             <form data-clarity-mask="true"
-              name="newsletter" 
-              method="POST" 
-              data-netlify="true" 
+              name="newsletter"
+              method="POST"
+              data-netlify="true"
               data-netlify-honeypot="bot-field"
-              onSubmit={handleSubmit} 
+              onSubmit={handleSubmit}
               className="mt-6"
             >
               <input type="hidden" name="form-name" value="newsletter" />
               <input type="hidden" name="bot-field" style={{ display: 'none' }} aria-hidden="true" />
-              
+
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <input
                   type="email"
                   name="email"
                   placeholder="Enter your email"
-                  className="flex-1 rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm text-primary backdrop-blur-xl transition-all placeholder:text-primary/40 focus:border-purple-400/50 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-purple-400/20"
+                  className="flex-1 rounded-xl border border-border bg-surface-secondary px-4 py-3 text-sm text-primary backdrop-blur-xl transition-all placeholder:text-primary/40 focus:border-border focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-purple-400/20"
                   required
                   disabled={isSubmitting}
                   aria-label="Email address for newsletter"
@@ -79,17 +80,17 @@ export default function NewsletterSignup() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="whitespace-nowrap rounded-xl border border-purple-400/40 bg-gradient-to-r from-purple-500/30 to-pink-500/30 px-6 py-3 text-sm font-semibold shadow-lg shadow-purple-500/20 transition-all hover:border-purple-400/60 hover:shadow-purple-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="whitespace-nowrap rounded-xl border border-border px-6 py-3 text-sm font-semibold shadow-lg shadow-soft transition-all hover:border-border hover:shadow-soft disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? "Subscribing..." : "Subscribe"}
                 </button>
               </div>
-              
+
               {status === "error" && (
-                <div 
+                <div
                   id="newsletter-error"
                   role="alert"
-                  className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-center text-sm text-red-300"
+                  className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-center text-sm text-red-800"
                 >
                   {errorMessage || "Please enter a valid email address."}
                 </div>
