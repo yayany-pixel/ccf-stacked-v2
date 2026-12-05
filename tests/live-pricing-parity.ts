@@ -54,7 +54,7 @@ async function runLivePricingTests() {
       );
       const promo = getPromotionalOverride(dest.appointmentTypeId);
       if (catalogItem && catalogItem.pricing.price !== null) {
-        const expectedPrice: number | null = promo ? promo.promoPrice : catalogItem.pricing.price;
+        const expectedPrice: number | null = catalogItem.pricing.price;
         assert.equal(
           dest.currentPrice,
           expectedPrice,
@@ -73,16 +73,15 @@ async function runLivePricingTests() {
           `${activity.slug} (${city}) unit must match Acuity coverage`,
         );
 
-        // Check was price rule: strictly higher (using verified promotional regular price or dynamic 1.42 formula)
-        const former = promo
-          ? (promo.regularPrice > (dest.currentPrice ?? 0) ? promo.regularPrice : null)
-          : (dest.currentPrice !== null ? Math.round((dest.currentPrice * 1.42) / 5) * 5 : null);
+        // Former prices require an active promotion that matches the live offer.
+        const former = promo && promo.city === city && promo.promoPrice === dest.currentPrice && promo.priceUnit === dest.priceUnit && promo.regularPrice > dest.currentPrice!
+          ? promo.regularPrice : null;
 
         if (former !== null && former > dest.currentPrice!) {
           assert.equal(
             dest.wasPrice,
             former,
-            `${activity.slug} (${city}) was price must equal dynamically calculated price`,
+            `${activity.slug} (${city}) was price must equal the verified promotion price`,
           );
         } else {
           assert.equal(

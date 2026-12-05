@@ -894,7 +894,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
 
                     <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4">
-                      <h3 className="font-semibold text-red-200">Hector Duarte's "Gulliver in Wonderland" (1900 W. Cullerton St.)</h3>
+                      <h3 className="font-semibold text-red-800">Hector Duarte's "Gulliver in Wonderland" (1900 W. Cullerton St.)</h3>
                       <p className="mt-2 text-sm leading-relaxed text-primary/75">
                         The prolific muralist's home is wrapped in a 3,000 sq ft mural depicting a giant Latino immigrant entangled in barbed wire—a powerful commentary on immigration. Duarte's work has become a favorite stop on mural tours.
                       </p>

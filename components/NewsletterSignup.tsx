@@ -90,7 +90,7 @@ export default function NewsletterSignup() {
                 <div
                   id="newsletter-error"
                   role="alert"
-                  className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-center text-sm text-red-300"
+                  className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-center text-sm text-red-800"
                 >
                   {errorMessage || "Please enter a valid email address."}
                 </div>

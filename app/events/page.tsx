@@ -121,7 +121,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
         {error && (
           <Reveal variant="scale">
             <GlassCard className="mx-auto max-w-2xl p-8 text-center">
-              <div className="text-xl font-semibold text-red-400">Unable to Load Events</div>
+              <div className="text-xl font-semibold text-red-800">Unable to Load Events</div>
               <p className="mt-3 text-primary/70">{error}</p>
               <p className="mt-4 text-sm text-primary/60">
                 Availability and booking remain available on our scheduling page.

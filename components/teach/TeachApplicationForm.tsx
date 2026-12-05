@@ -295,7 +295,7 @@ export default function TeachApplicationForm() {
         {/* Submit */}
         <div className="border-t border-border pt-6">
           {error && (
-            <div role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-800">
               {error}
             </div>
           )}

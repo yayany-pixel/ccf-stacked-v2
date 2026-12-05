@@ -175,7 +175,7 @@ export default function LocationModal({
             <div className="flex items-start gap-3">
               <span className="text-2xl" role="img" aria-label="21 plus warning">🔞</span>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-red-300">
+                <p className="text-xs font-bold uppercase tracking-wider text-red-800">
                   21+ Adults Only Age Requirement
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-primary/80">

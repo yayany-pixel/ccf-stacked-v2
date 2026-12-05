@@ -150,9 +150,9 @@ export default function ActivityDetailView({
               <div className="flex flex-wrap items-center gap-2">
                 <TagPill>{activity.categoryIcon} {activity.categoryLabel}</TagPill>
                 <TagPill>{isDateNight ? (preferredCity === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon") : activity.locationsOffered}</TagPill>
-                {!isDateNight && (displayPricing.isFlashSale || activity.slug === "cat-vase") ? (
+                {!isDateNight && displayPricing.isFlashSale ? (
                   <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
-                    ⚡ {displayPricing.flashSaleLabel || "Flash Sale — $25"}
+                    ⚡ {displayPricing.flashSaleLabel || "Current promotion"}
                   </span>
                 ) : !isDateNight && displayPricing.hasSaleBadge ? (
                   <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
@@ -160,7 +160,7 @@ export default function ActivityDetailView({
                   </span>
                 ) : null}
                 {(activity.minimumAge === 21 || activity.adultThemed) && (
-                  <span className="rounded-full border border-red-500/40 bg-red-500/20 px-3 py-1 text-xs font-bold text-red-200">
+                  <span className="rounded-full border border-red-500/40 bg-red-500/20 px-3 py-1 text-xs font-bold text-red-800">
                     🔞 21+ Adults Only
                   </span>
                 )}
@@ -633,7 +633,7 @@ export default function ActivityDetailView({
                                   {related.categoryLabel}
                                 </span>
                                 {related.adultThemed && (
-                                  <span className="rounded bg-red-500/30 px-1 py-0.5 text-[10px] font-bold text-red-200">
+                                  <span className="rounded bg-red-500/30 px-1 py-0.5 text-[10px] font-bold text-red-800">
                                     18+
                                   </span>
                                 )}

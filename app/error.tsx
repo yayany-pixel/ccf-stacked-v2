@@ -39,7 +39,7 @@ export default function Error({
           {/* Error Details (development only) */}
           {process.env.NODE_ENV === 'development' && (
             <div className="mb-8 rounded-lg bg-red-500/10 border border-red-500/20 p-4 text-left">
-              <p className="text-sm font-mono text-red-300 break-all">
+              <p className="text-sm font-mono text-red-800 break-all">
                 {error.message}
               </p>
             </div>

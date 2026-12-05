@@ -296,7 +296,7 @@ export default function BirthdayFormCard({ byobEnabled = true }: BirthdayFormCar
 
       {/* Error */}
       {status === "error" && (
-        <p className="mt-4 rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <p className="mt-4 rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-800">
           Something went wrong — please try again or call us at (312) 881-9929.
         </p>
       )}

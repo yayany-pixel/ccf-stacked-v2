@@ -143,7 +143,7 @@ export default function AcuitySeriesCard({ series }: AcuitySeriesCardProps) {
                   {time.remainingSeats !== undefined && (
                     <div className="ml-5 text-xs text-primary/60">
                       {time.remainingSeats === 0 ? (
-                        <span className="text-red-400">Sold out</span>
+                        <span className="text-red-800">Sold out</span>
                       ) : time.remainingSeats <= 3 ? (
                         <span className="text-accent">{time.remainingSeats} seats left</span>
                       ) : (

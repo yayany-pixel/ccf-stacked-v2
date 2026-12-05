@@ -111,8 +111,6 @@ export async function getLivePrice(
   const rawPrice = live?.pricing.price;
   const currentPrice = typeof rawPrice === "number" && Number.isFinite(rawPrice) && rawPrice >= 0
     ? rawPrice
-    : promo
-    ? promo.promoPrice
     : null;
 
   // Determine ticket unit from live catalog covers count
@@ -123,15 +121,9 @@ export async function getLivePrice(
       ? "per person"
       : "per ticket";
 
-  let wasPrice: number | null = null;
-  if (promo && promo.regularPrice > promo.promoPrice) {
-    wasPrice = promo.regularPrice;
-  } else if (!promo && currentPrice !== null) {
-    const formerAmount = Math.round((currentPrice * 1.42) / 5) * 5;
-    if (formerAmount > currentPrice) {
-      wasPrice = formerAmount;
-    }
-  }
+  // A former price needs matching, active promotion evidence, never a multiplier.
+  const verifiedPromo = promo && promo.city === city && promo.promoPrice === currentPrice && promo.priceUnit === priceUnit ? promo : null;
+  const wasPrice = verifiedPromo && verifiedPromo.regularPrice > currentPrice! ? verifiedPromo.regularPrice : null;
 
   const formattedPrice =
     currentPrice !== null ? `$${currentPrice} ${priceUnit}` : "See price at checkout";
@@ -141,8 +133,8 @@ export async function getLivePrice(
     priceUnit,
     wasPrice,
     formattedPrice,
-    isFlashSale: promo?.flashSale,
-    flashSaleLabel: promo?.flashSaleLabel,
+    isFlashSale: verifiedPromo?.flashSale,
+    flashSaleLabel: verifiedPromo?.flashSaleLabel,
   };
 }
 
@@ -241,8 +233,8 @@ export async function getActivityPricing(
     (d): d is DestinationPricing => Boolean(d),
   );
 
-  const isFlashSale = activity.slug === "cat-vase" || destList.some((d) => d.isFlashSale);
-  const flashSaleLabel = isFlashSale ? "Flash Sale — $25" : undefined;
+  const isFlashSale = destList.some((d) => d.isFlashSale);
+  const flashSaleLabel = destList.find((d) => d.isFlashSale)?.flashSaleLabel;
 
   if (destList.length === 0) {
     return {
