@@ -100,6 +100,8 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   }, [city, activity.key, activity.currentPrice, position]);
 
   if (!photo) return null;
+  const frameFirePhoto = activity.key === "chicago-date-night-on-fire" && imageFailure <= 1;
+  const imageSizes = "(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)";
   const session = formatNextSession(activity, new Date(now)).replace(/^Next: /, "");
   const [date, time] = session.split(" · ");
   const adult = activity.minimumAge === 21 || activity.adultThemed;
@@ -107,8 +109,23 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const select = (target: string) => trackCardSelect({ ...tracking, click_target: target, link_url: href });
 
   return <article ref={ref} className={styles.card} data-activity={activity.key} data-appointment-id={activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : activity.appointmentTypeId}>
-    <Link href={href} className={styles.photoLink} prefetch={false} aria-label={`Explore ${activity.title}`} onClick={() => select("image")}>
-      {imageFailure > 1 ? <div className={styles.imageFallback}><CeramicIllustration kind="studio" /><span>See the class for more inspiration</span></div> : <Image src={shownAcuityPhoto ?? shownArtwork?.path ?? photo.path} alt={shownAcuityPhoto ? `${activity.title} — ${STUDIO_LOCATIONS[city].label} Acuity booking photo` : shownArtwork?.alt ?? photo.alt} width={shownArtwork ? 1000 : photo.width} height={shownArtwork ? 750 : photo.height} sizes="(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)" style={{ objectPosition: shownArtwork ? "50% 52%" : photo.focalPosition }} onError={() => setImageFailure(value => (artwork || acuityPhoto) && value === 0 ? 1 : 2)} />}
+    <Link href={href} className={frameFirePhoto ? `${styles.photoLink} ${styles.firePhotoFrame}` : styles.photoLink} prefetch={false} aria-label={`Explore ${activity.title}`} onClick={() => select("image")}>
+      {imageFailure > 1 ? <div className={styles.imageFallback}><CeramicIllustration kind="studio" /><span>See the class for more inspiration</span></div> : <>
+        {frameFirePhoto && (
+          <span className={styles.firePhotoBackdrop} aria-hidden="true">
+            <Image src={photo.path} alt="" width={photo.width} height={photo.height} sizes={imageSizes} />
+          </span>
+        )}
+        <Image
+          src={shownAcuityPhoto ?? shownArtwork?.path ?? photo.path}
+          alt={shownAcuityPhoto ? `${activity.title} — ${STUDIO_LOCATIONS[city].label} Acuity booking photo` : shownArtwork?.alt ?? photo.alt}
+          width={shownArtwork ? 1000 : photo.width}
+          height={shownArtwork ? 750 : photo.height}
+          sizes={imageSizes}
+          style={{ objectPosition: frameFirePhoto ? "50% 20%" : shownArtwork ? "50% 52%" : photo.focalPosition }}
+          onError={() => setImageFailure(value => (artwork || acuityPhoto) && value === 0 ? 1 : 2)}
+        />
+      </>}
       <span className={styles.photoBadge}>{label}</span>
       {shownArtwork && <span className={styles.inspirationLabel}>Creative inspiration</span>}
     </Link>
