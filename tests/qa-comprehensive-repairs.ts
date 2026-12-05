@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 async function runQASuite() {
+  process.env.NEXT_PUBLIC_GA_ID_1 = "G-TESTONLY";
   console.log("Starting Comprehensive CCF Quality Assurance & Regression Suite...\n");
 
   // 1. Chicago activity links retain Chicago context
@@ -124,7 +125,8 @@ async function runQASuite() {
   // 9. Gift-card buttons behave as labeled
   console.log("9. Verifying gift-card amount selection behavior...");
   const giftCardPage = fs.readFileSync(path.join(__dirname, "../app/gift-cards/page.tsx"), "utf8");
-  assert.ok(giftCardPage.includes("Choose Your Gift Card Amount"), "Must use transparent, accurate action label");
+  const giftStorefront = fs.readFileSync(path.join(__dirname, "../components/GiftCardsStorefront.tsx"), "utf8");
+  assert.ok(giftCardPage.includes("GiftCardsStorefront") && giftStorefront.includes('"Buy $"') && giftStorefront.includes('" gift certificate"'), "Purchase action must identify the selected gift amount");
   assert.doesNotMatch(giftCardPage, /amt\s*=>\s*<ButtonPill[^>]*Select →/i, "Must not have separate misleading select buttons to generic catalog");
   console.log("✓ Gift-card selection adheres to Phase 7 requirements.\n");
 

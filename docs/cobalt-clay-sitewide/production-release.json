@@ -1,0 +1,215 @@
+{
+  "site": "https://colorcocktailfactory.com/",
+  "pullRequest": "https://github.com/yayany-pixel/ccf-stacked-v2/pull/97",
+  "productionCommit": "7d13d1f82721cd2e72dd762262b24f3c40eb9443",
+  "productionDeployId": "6b13812e718f7694e88abca9",
+  "productionDeploy": "https://app.netlify.com/projects/teal-concha-819f3e/deploys/6b13812e718f7694e88abca9",
+  "publishedAt": "2026-12-05T03:14:21.120Z",
+  "publishedPacific": "December 4, 2026, 7:14 p.m. Pacific",
+  "verifiedPreview": "https://6b13800d4df97a455c418aeb--teal-concha-819f3e.netlify.app/",
+  "routeInventory": {
+    "templates": 51,
+    "prerendered": 355,
+    "dynamicPatterns": 5
+  },
+  "productionRoutes": {
+    "checked": 366,
+    "successfulPublicPages": 363,
+    "expectedCorporateRedirect": 308,
+    "previewOnlyRoutes": "Both returned 404",
+    "unexpectedFailures": []
+  },
+  "browser": {
+    "routeViewportChecks": 60,
+    "widths": [
+      1440,
+      768,
+      390
+    ],
+    "pageOverflow": 0,
+    "runtimeErrors": 0,
+    "brokenLoadedImages": 0,
+    "galleryControls": "Passed single row, desktop four cards, mobile peek, arrows, Home and End at all sizes"
+  },
+  "liveInteractions": {
+    "checkedAt": "2026-12-05T03:18:42.077Z",
+    "report": [
+      {
+        "city": "chicago",
+        "cards": 37,
+        "livePricesAndUnits": "passed",
+        "search": "passed",
+        "category": "passed",
+        "date48h": 30,
+        "budgetAndSort": "passed",
+        "online": "passed"
+      },
+      {
+        "city": "eugene",
+        "cards": 17,
+        "livePricesAndUnits": "passed",
+        "search": "passed",
+        "category": "passed",
+        "date48h": 13,
+        "budgetAndSort": "passed",
+        "online": "passed"
+      },
+      {
+        "bookingChoices": [
+          {
+            "text": "See Chicago Dates \u2192",
+            "url": "https://colorcocktailfactory.as.me/?appointmentType=79006616"
+          },
+          {
+            "text": "See Eugene Dates \u2192",
+            "url": "https://colorcocktailfactory.as.me/?appointmentType=93539343"
+          }
+        ],
+        "scheduler": "https://colorcocktailfactory.as.me/schedule/a8dfb300/?appointmentTypeIds[]=79006616",
+        "stoppedBeforeSelectingSession": true
+      },
+      {
+        "consentVisibleTitles": [
+          "Ceramic Mug and a Bowl",
+          "Date Night Pottery on the Wheel",
+          "Turkish Mosaic Lamp",
+          "Glass Fusion"
+        ],
+        "recordedEvents": 4,
+        "recorded": [
+          {
+            "page_path": "/",
+            "city": "chicago",
+            "class_name": "Ceramic Mug and a Bowl",
+            "class_id": "79186725",
+            "appointment_type_id": "79186725",
+            "class_category": "Handbuilding",
+            "card_position": 1,
+            "item_list_name": "Homepage - Chicago Workshops",
+            "displayed_price": 35,
+            "mode": "in_studio",
+            "batch_number": 1,
+            "items": [
+              {
+                "item_id": "79186725",
+                "item_name": "Ceramic Mug and a Bowl",
+                "item_category": "Handbuilding",
+                "item_list_name": "Homepage - Chicago Workshops",
+                "index": 1,
+                "price": 35,
+                "quantity": 1,
+                "city": "chicago"
+              }
+            ],
+            "send_to": "G-CPKCDF56W2"
+          },
+          {
+            "page_path": "/",
+            "city": "chicago",
+            "class_name": "Date Night Pottery on the Wheel",
+            "class_id": "79006071",
+            "appointment_type_id": "79006071",
+            "class_category": "Time for two",
+            "card_position": 2,
+            "item_list_name": "Homepage - Chicago Workshops",
+            "displayed_price": 55,
+            "mode": "in_studio",
+            "batch_number": 1,
+            "items": [
+              {
+                "item_id": "79006071",
+                "item_name": "Date Night Pottery on the Wheel",
+                "item_category": "Time for two",
+                "item_list_name": "Homepage - Chicago Workshops",
+                "index": 2,
+                "price": 55,
+                "quantity": 1,
+                "city": "chicago"
+              }
+            ],
+            "send_to": "G-CPKCDF56W2"
+          },
+          {
+            "page_path": "/",
+            "city": "chicago",
+            "class_name": "Turkish Mosaic Lamp",
+            "class_id": "activity:turkish-lamp",
+            "class_category": "Mosaics",
+            "card_position": 3,
+            "item_list_name": "Homepage - Chicago Workshops",
+            "displayed_price": 45,
+            "mode": "in_studio",
+            "batch_number": 1,
+            "items": [
+              {
+                "item_id": "activity:turkish-lamp",
+                "item_name": "Turkish Mosaic Lamp",
+                "item_category": "Mosaics",
+                "item_list_name": "Homepage - Chicago Workshops",
+                "index": 3,
+                "price": 45,
+                "quantity": 1,
+                "city": "chicago"
+              }
+            ],
+            "send_to": "G-CPKCDF56W2"
+          },
+          {
+            "page_path": "/",
+            "city": "chicago",
+            "class_name": "Glass Fusion",
+            "class_id": "79183146",
+            "appointment_type_id": "79183146",
+            "class_category": "Glass art",
+            "card_position": 4,
+            "item_list_name": "Homepage - Chicago Workshops",
+            "displayed_price": 55,
+            "mode": "in_studio",
+            "batch_number": 1,
+            "items": [
+              {
+                "item_id": "79183146",
+                "item_name": "Glass Fusion",
+                "item_category": "Glass art",
+                "item_list_name": "Homepage - Chicago Workshops",
+                "index": 4,
+                "price": 55,
+                "quantity": 1,
+                "city": "chicago"
+              }
+            ],
+            "send_to": "G-CPKCDF56W2"
+          }
+        ]
+      }
+    ]
+  },
+  "regressions": [
+    "TypeScript and Netlify builds",
+    "Homepage catalog, images, city isolation, price units, clock and outages",
+    "Grouped lamp variants and filters",
+    "All-activity pricing without invented discounts",
+    "Gift certificates",
+    "Activity and city-safe booking links",
+    "Analytics payload, SSR, webhook, deduplication and no PII",
+    "Authenticated conversion and attribution cases using mocks",
+    "OpenAI pixel consent and reference preservation",
+    "Marketing denied/missing/failed consent at desktop and mobile",
+    "Workshop promotion expiry",
+    "Website repair checks",
+    "Comprehensive legacy QA suite after refreshing obsolete gift-button assertion and supplying its mock analytics ID"
+  ],
+  "limitations": [
+    "No order, session reservation, payment, or lead submission was created.",
+    "Receipt of real payment conversions and attribution is unverified until a real consented purchase occurs.",
+    "Every resolved built route was checked over HTTP; visual browser review sampled 20 routes across three viewport sizes.",
+    "Protected instructor account workflows were not exercised with credentials."
+  ],
+  "imagery": "Authentic studio/class photography retained; previously approved AI inspiration artwork stays labeled. No mockup placeholder prices or reviews were copied.",
+  "auditCorrections": [
+    "No inferred former prices or forced cat-vase flash sale",
+    "Only visible horizontal cards counted on consent grant",
+    "Legacy dark/neon styles and theme experiment retired",
+    "Obsolete gift-card test expectation and old purchase-button assertion refreshed"
+  ]
+}
