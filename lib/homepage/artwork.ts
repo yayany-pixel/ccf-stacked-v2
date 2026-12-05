@@ -29,7 +29,6 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
   if (/mushroom/.test(key)) return art("mushroom", "handbuilt ceramic mushrooms with blue botanical details");
   if (/clay-pumpkin|wheel-pumpkin/.test(key)) return art("pumpkin", "a white ceramic pumpkin lantern with cobalt decoration");
   if (/charcuterie/.test(key)) return art("charcuterie", "a handmade ceramic serving board with blue leaves");
-  if (/handbuilt-vase|wheel-vase/.test(key)) return art("vase", "a handmade white vase with blue botanical brushwork");
   if (/^soap$/.test(key)) return art("soap", "handmade soap bars on a blue and white dish");
   return null;
 }
