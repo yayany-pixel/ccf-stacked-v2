@@ -61,8 +61,16 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const [imageFailure, setImageFailure] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const seen = useRef(new Set<string>());
-  const artwork = workshopArtwork(activity);
+  // Use the actual, city-specific Acuity booking listing image for shared-wheel date night.
+  // Retain the approved local studio photo as a fallback, never generated artwork.
+  const acuityPhoto = activity.key === "chicago-date-night-wheel"
+    ? "https://cdn-s.acuityscheduling.com/appointmentType-thumb-79006071.jpeg?1791231298"
+    : activity.key === "eugene-date-night-wheel"
+    ? "https://cdn-s.acuityscheduling.com/appointmentType-thumb-91935746.jpeg?1791232332"
+    : null;
+  const artwork = acuityPhoto ? null : workshopArtwork(activity);
   const shownArtwork = imageFailure === 0 ? artwork : null;
+  const shownAcuityPhoto = imageFailure === 0 ? acuityPhoto : null;
   const photo = activity.image;
   const href = detailHref(activity, city);
   const tracking = { city, class_name: activity.title, class_id: activity.analyticsContentId ?? String(activity.appointmentTypeId), appointment_type_id: activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : String(activity.appointmentTypeId), class_category: workshopCategory(activity), card_position: position, item_list_name: `Homepage - ${STUDIO_LOCATIONS[city].label} Workshops`, displayed_price: activity.currentPrice ?? undefined, mode: activity.mode === "online" ? "online" : "in_studio", batch_number: Math.ceil(position / PAGE_SIZE) };
@@ -100,7 +108,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
 
   return <article ref={ref} className={styles.card} data-activity={activity.key} data-appointment-id={activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : activity.appointmentTypeId}>
     <Link href={href} className={styles.photoLink} prefetch={false} aria-label={`Explore ${activity.title}`} onClick={() => select("image")}>
-      {imageFailure > 1 ? <div className={styles.imageFallback}><CeramicIllustration kind="studio" /><span>See the class for more inspiration</span></div> : <Image src={shownArtwork?.path ?? photo.path} alt={shownArtwork?.alt ?? photo.alt} width={shownArtwork ? 1000 : photo.width} height={shownArtwork ? 750 : photo.height} sizes="(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)" style={{ objectPosition: shownArtwork ? "50% 52%" : photo.focalPosition }} onError={() => setImageFailure(value => artwork && value === 0 ? 1 : 2)} />}
+      {imageFailure > 1 ? <div className={styles.imageFallback}><CeramicIllustration kind="studio" /><span>See the class for more inspiration</span></div> : <Image src={shownAcuityPhoto ?? shownArtwork?.path ?? photo.path} alt={shownAcuityPhoto ? `${activity.title} — ${STUDIO_LOCATIONS[city].label} Acuity booking photo` : shownArtwork?.alt ?? photo.alt} width={shownArtwork ? 1000 : photo.width} height={shownArtwork ? 750 : photo.height} sizes="(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)" style={{ objectPosition: shownArtwork ? "50% 52%" : photo.focalPosition }} onError={() => setImageFailure(value => (artwork || acuityPhoto) && value === 0 ? 1 : 2)} />}
       <span className={styles.photoBadge}>{label}</span>
       {shownArtwork && <span className={styles.inspirationLabel}>Creative inspiration</span>}
     </Link>
