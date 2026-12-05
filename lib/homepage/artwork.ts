@@ -30,7 +30,7 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
   if (/watercolor/.test(key)) return art("watercolor", "a cobalt botanical watercolor on paper");
   if (/mushroom/.test(key)) return art("mushroom", "handbuilt ceramic mushrooms with blue botanical details");
   if (/clay-pumpkin|wheel-pumpkin/.test(key)) return art("pumpkin", "a white ceramic pumpkin lantern with cobalt decoration");
-  if (/charcuterie/.test(key)) return art("charcuterie", "a handmade ceramic serving board with blue leaves");
+  if (key === "charcuterie-board") return art("charcuterie-divided-platter", "a divided handbuilt clay platter with a small dip bowl and cobalt brush marks");
   if (/^soap$/.test(key)) return art("soap", "handmade soap bars on a blue and white dish");
   return null;
 }
