@@ -16,7 +16,7 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
   if (/matcha/.test(key)) return art("matcha", "a handmade matcha bowl with a pouring spout");
   if (/mug-and-bowl/.test(key)) return art("mug-bowl", "a handmade mug and bowl with cobalt leaves");
   if (/date-night-wheel|date-night-handbuilding/.test(key)) return art("date-night", "two handmade blue and white cups");
-  if (key === "make-and-paint-wheel") return art("make-and-paint-wheel-swirl", "a brush painting a spiral of cobalt-blue slip on a clay bowl spinning on a pottery wheel");
+  if (key === "make-and-paint-wheel") return art("make-and-paint-wheel-inverted", "a brush applying cobalt slip to an upside-down porcelain bowl spinning on a pottery wheel");
   if (/beginner-wheel|^open-studio$/.test(key)) return art("wheel", "a handmade bowl on a pottery wheel");
   if (/cup-creations/.test(key)) return art("cup-wheel", "an unglazed clay cup on a pottery wheel");
   if (/glass-fusion/.test(key)) return art("glass", "a translucent glass panel with blue botanical shapes");
