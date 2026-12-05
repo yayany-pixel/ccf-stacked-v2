@@ -9,7 +9,7 @@ export default function CityToggle({ city }: { city: City }) {
   const pathname = usePathname() || `/${city.param}`;
 
   return (
-    <div className="flex items-center rounded-full border border-white/15 bg-surface-secondary p-1 backdrop-blur">
+    <div className="flex items-center rounded-full border border-border bg-surface-secondary p-1 backdrop-blur">
       <Link
         href={swapCityInPath(pathname, "chicago")}
         className={`city-toggle-btn rounded-full px-3 py-1.5 text-xs font-semibold ${

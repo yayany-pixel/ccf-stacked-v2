@@ -14,7 +14,7 @@ const registration = "https://colorcocktailfactory.as.me/?appointmentType=101142
 export default function SpringBlossomsCard() {
   const upcoming = sessions.filter(time => Date.parse(time) > Date.now());
   if (!upcoming.length) return null;
-  return <article id="spring-blossoms" className="my-6 scroll-mt-28 rounded-2xl border border-pink-200 bg-rose-50 p-5 text-slate-900 sm:p-7">
+  return <article id="spring-blossoms" className="my-6 scroll-mt-28 rounded-2xl border border-border bg-rose-50 p-5 text-accent sm:p-7">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
       <WorkshopCardPhoto photo={SPRING_BLOSSOMS_PHOTO} className="aspect-[4/3] w-full rounded-xl sm:w-40 sm:shrink-0" sizes="(min-width: 640px) 160px, 88vw" />
       <div>

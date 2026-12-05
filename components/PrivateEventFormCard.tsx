@@ -49,7 +49,7 @@ export default function PrivateEventFormCard({
   onCityChange?: (city: "chicago" | "eugene") => void;
 }) {
   const minDate = getDateString(7); // Minimum selectable date is 7 days from today
-  
+
   const [s, setS] = React.useState<FormState>(() => ({
     ...initial,
     city: city.label, // Use city.label (Chicago or Eugene)
@@ -113,9 +113,9 @@ export default function PrivateEventFormCard({
       </div>}
 
       <form data-clarity-mask="true"
-        name="private-party" 
-        method="POST" 
-        data-netlify="true" 
+        name="private-party"
+        method="POST"
+        data-netlify="true"
         data-netlify-honeypot="bot-field"
         onSubmit={handleSubmit}
       >
@@ -290,7 +290,7 @@ export default function PrivateEventFormCard({
         <div className="mt-4">
           <button
             type="submit"
-            className="inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-btn px-6 py-3 text-sm font-semibold uppercase tracking-wide text-primary hover:bg-pink-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex w-full items-center justify-center rounded-full border border-border bg-btn px-6 py-3 text-sm font-semibold uppercase tracking-wide text-primary hover:bg-surface-secondary disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Sending..." : variant === "homepage" ? "Request My Private Event Quote" : "Send Private Event Inquiry"}

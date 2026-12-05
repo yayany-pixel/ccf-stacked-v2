@@ -40,10 +40,10 @@ export default function HeroVideoBackground() {
       </video>
 
       {/* Dark Gradient Overlay (z-10) - ensures text legibility */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/85 via-black/60 to-black/85" />
+      <div className="absolute inset-0 z-10" />
 
       {/* Subtle Brand Tint (z-10) - adds warmth without blocking readability */}
-      <div className="absolute inset-0 z-10 bg-purple-900/15" />
+      <div className="absolute inset-0 z-10 bg-surface-secondary" />
     </>
   );
 }

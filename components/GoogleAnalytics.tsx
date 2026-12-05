@@ -50,7 +50,7 @@ function GoogleAnalyticsInner() {
       if (ga && preferences.analytics) {
         trackPageView(window.location.href);
         const exp = document.documentElement.getAttribute("data-theme");
-        if (exp && !sessionStorage.getItem("exp_exposed")) {
+        if ((exp === "earthy" || exp === "cyberpunk") && !sessionStorage.getItem("exp_exposed")) {
           sessionStorage.setItem("exp_exposed", "true");
           window.gtag!("event", "experiment_impression", {
             test_name: "site_theme_v1",

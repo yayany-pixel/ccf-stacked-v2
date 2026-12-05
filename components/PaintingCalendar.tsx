@@ -23,10 +23,10 @@ const vanGoghDates = [
 function VanGoghCard() {
   const upcoming = vanGoghDates.filter(time => Date.parse(time) > Date.now());
   if (!upcoming.length) return null;
-  return <article id="van-gogh-visits-chicago" className="my-6 scroll-mt-28 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 text-slate-900 sm:p-7">
+  return <article id="van-gogh-visits-chicago" className="my-6 scroll-mt-28 rounded-2xl border border-border bg-surface-secondary p-5 text-accent sm:p-7">
     <div className="flex items-start gap-4">
       <Image unoptimized src="https://cdn-s.acuityscheduling.com/appointmentType-thumb-101137400.jpg" alt="The workshop painting of Chicago under a swirling night sky" width={100} height={100} className="h-20 w-20 rounded-lg object-cover sm:h-24 sm:w-24" />
-      <div><p className="text-xs font-bold uppercase tracking-widest text-indigo-800">Pilsen studio · BYOB Sip &amp; Paint</p>
+      <div><p className="text-xs font-bold uppercase tracking-widest text-accent">Pilsen studio · BYOB Sip &amp; Paint</p>
       <h3 className="mt-2 font-serif text-3xl">Van Gogh Visits Chicago</h3></div>
     </div>
     <p className="mt-3">Paint the Chicago skyline under a swirling, Starry Night–inspired sky.</p>
@@ -35,11 +35,11 @@ function VanGoghCard() {
     <details className="my-4">
       <summary className="cursor-pointer font-semibold">2027 dates · Next: {dateLabel.format(new Date(upcoming[0]))}</summary>
       <ul className="mt-2 flex flex-wrap gap-2">{upcoming.map(time => <li key={time}>
-        <a href={vanGoghRegistration + "&datetime=" + encodeURIComponent(time)} className="inline-flex min-h-11 items-center rounded-lg border border-indigo-300 bg-white px-3 font-semibold text-indigo-900 hover:underline">
+        <a href={vanGoghRegistration + "&datetime=" + encodeURIComponent(time)} className="inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-3 font-semibold text-accent hover:underline">
           <time dateTime={time}>{dateLabel.format(new Date(time))}</time>
         </a></li>)}</ul>
     </details>
-    <a href={vanGoghRegistration} className="inline-flex min-h-11 items-center rounded-full bg-indigo-900 px-5 py-2 font-semibold text-white hover:bg-indigo-800">Register for Van Gogh Visits Chicago →</a>
+    <a href={vanGoghRegistration} className="inline-flex min-h-11 items-center rounded-full bg-surface-secondary px-5 py-2 font-semibold text-white hover:bg-surface-secondary">Register for Van Gogh Visits Chicago →</a>
   </article>;
 }
 

@@ -24,8 +24,8 @@ interface HomeTimesDrawerProps {
   classId: string;
 }
 
-export default function HomeTimesDrawer({ 
-  bookingLinks, 
+export default function HomeTimesDrawer({
+  bookingLinks,
   upcomingTimes = [],
   city,
   classNameText,
@@ -77,7 +77,7 @@ export default function HomeTimesDrawer({
                 city={city}
                 classNameText={classNameText}
                 classId={classId}
-                className="group flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 transition-all hover:border-white/30 hover:bg-white/15 hover:shadow-lg hover:shadow-white/5"
+                className="group flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 transition-all hover:border-border hover:bg-white/15 hover:shadow-lg hover:shadow-white/5"
                 ariaLabel="Book via Groupon (RezClick)"
               >
                 <div className="relative h-7 w-7">
@@ -106,7 +106,7 @@ export default function HomeTimesDrawer({
                 city={city}
                 classNameText={classNameText}
                 classId={classId}
-                className="group flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 transition-all hover:border-white/30 hover:bg-white/15 hover:shadow-lg hover:shadow-white/5"
+                className="group flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 transition-all hover:border-border hover:bg-white/15 hover:shadow-lg hover:shadow-white/5"
                 ariaLabel="Book via Eventbrite"
               >
                 <div className="relative h-7 w-7">
@@ -135,7 +135,7 @@ export default function HomeTimesDrawer({
                 city={city}
                 classNameText={classNameText}
                 classId={classId}
-                className="group flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 transition-all hover:border-white/30 hover:bg-white/15 hover:shadow-lg hover:shadow-white/5"
+                className="group flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 transition-all hover:border-border hover:bg-white/15 hover:shadow-lg hover:shadow-white/5"
                 ariaLabel="Book remaining seats via Acuity"
               >
                 <div className="relative h-7 w-7">
@@ -168,7 +168,7 @@ export default function HomeTimesDrawer({
             {upcomingTimes.map((time, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between gap-3 rounded border border-white/5 bg-surface-secondary px-3 py-2 text-sm"
+                className="flex items-center justify-between gap-3 rounded border border-border bg-surface-secondary px-3 py-2 text-sm"
               >
                 <span className="text-primary/70">{time.label}</span>
                 <BookingLink
@@ -184,7 +184,7 @@ export default function HomeTimesDrawer({
             ))}
           </div>
         ) : (
-          <div className="rounded border border-white/5 bg-surface-secondary px-4 py-3 text-center text-sm text-primary/60">
+          <div className="rounded border border-border bg-surface-secondary px-4 py-3 text-center text-sm text-primary/60">
             Times coming soon — choose a booking option above
           </div>
         )}

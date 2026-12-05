@@ -29,9 +29,9 @@ export interface BookingLinkProps {
 
 /**
  * BookingLink - Tracks all booking clicks as GA4 begin_checkout events
- * 
+ *
  * Week 2: Enhanced with CTA taxonomy (location, text, type)
- * 
+ *
  * Usage:
  * <BookingLink
  *   href="https://rezclick.com/..."

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * WEEK 2: CRO IMPROVEMENTS
- * 
+ *
  * UrgencyMessage and SocialProof components
  * Feature-flagged by environment variables (default OFF)
  * All messaging must be honest and transparent
@@ -34,23 +34,23 @@ export function UrgencyMessage({ message = "Limited spots available", className 
   if (!isEnabled) return null;
 
   return (
-    <div 
+    <div
       className={`inline-flex items-center gap-2 rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-800 ${className}`}
       role="status"
       aria-live="polite"
     >
-      <svg 
-        className="h-4 w-4" 
-        fill="none" 
-        stroke="currentColor" 
+      <svg
+        className="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
         viewBox="0 0 24 24"
         aria-hidden="true"
       >
-        <path 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          strokeWidth={2} 
-          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" 
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
         />
       </svg>
       <span>{message}</span>
@@ -70,13 +70,13 @@ interface SocialProofProps {
 /**
  * Social proof component
  * Controlled by NEXT_PUBLIC_CRO_SOCIAL_PROOF (1 = enabled, 0 = disabled)
- * 
+ *
  * IMPORTANT: Only display truthful data from actual booking activity
  */
-export function SocialProof({ 
-  count = "8 people", 
+export function SocialProof({
+  count = "8 people",
   timeframe = "in the last 24 hours",
-  className = "" 
+  className = ""
 }: SocialProofProps) {
   const [isEnabled, setIsEnabled] = useState(false);
 
@@ -90,25 +90,25 @@ export function SocialProof({
   if (!isEnabled) return null;
 
   return (
-    <div 
-      className={`inline-flex items-center gap-2 text-sm text-gray-600 ${className}`}
+    <div
+      className={`inline-flex items-center gap-2 text-sm text-accent ${className}`}
       role="status"
       aria-live="polite"
     >
-      <svg 
-        className="h-4 w-4 text-green-600" 
-        fill="currentColor" 
+      <svg
+        className="h-4 w-4 text-green-600"
+        fill="currentColor"
         viewBox="0 0 20 20"
         aria-hidden="true"
       >
-        <path 
-          fillRule="evenodd" 
-          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" 
-          clipRule="evenodd" 
+        <path
+          fillRule="evenodd"
+          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+          clipRule="evenodd"
         />
       </svg>
       <span>
-        <strong className="font-semibold text-gray-900">{count}</strong> booked {timeframe}
+        <strong className="font-semibold text-accent">{count}</strong> booked {timeframe}
       </span>
     </div>
   );
@@ -125,11 +125,11 @@ interface CROStackProps {
   className?: string;
 }
 
-export function CROStack({ 
+export function CROStack({
   urgencyMessage,
   socialProofCount,
   socialProofTimeframe,
-  className = "" 
+  className = ""
 }: CROStackProps) {
   return (
     <div className={`flex flex-col gap-2 ${className}`}>

@@ -38,11 +38,11 @@ export default function TeachApplicationForm() {
   return (
     <GlassCard className="p-8">
       <form data-clarity-mask="true"
-        name="instructor-application" 
-        method="POST" 
-        data-netlify="true" 
+        name="instructor-application"
+        method="POST"
+        data-netlify="true"
         data-netlify-honeypot="bot-field"
-        onSubmit={handleSubmit} 
+        onSubmit={handleSubmit}
         className="space-y-6"
       >
         <input type="hidden" name="form-name" value="instructor-application" />
@@ -59,7 +59,7 @@ export default function TeachApplicationForm() {
               name="firstName"
               required
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -72,7 +72,7 @@ export default function TeachApplicationForm() {
               name="lastName"
               required
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -88,7 +88,7 @@ export default function TeachApplicationForm() {
               name="email"
               required
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -101,7 +101,7 @@ export default function TeachApplicationForm() {
               name="phone"
               required
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export default function TeachApplicationForm() {
               required
               disabled={isSubmitting}
               placeholder="e.g., Portland"
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
           <div>
@@ -133,7 +133,7 @@ export default function TeachApplicationForm() {
               required
               disabled={isSubmitting}
               placeholder="e.g., Oregon"
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -148,7 +148,7 @@ export default function TeachApplicationForm() {
             name="space"
             required
             disabled={isSubmitting}
-            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed [&>option]:bg-surface [&>option]:text-primary"
+            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed [&>option]:bg-surface [&>option]:text-primary"
           >
             <option value="">Select one</option>
             <option value="yes-home">Yes - Home Studio</option>
@@ -169,7 +169,7 @@ export default function TeachApplicationForm() {
               name="kiln"
               required
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed [&>option]:bg-surface [&>option]:text-primary"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed [&>option]:bg-surface [&>option]:text-primary"
             >
               <option value="">Select one</option>
               <option value="yes">Yes - I own a kiln</option>
@@ -187,7 +187,7 @@ export default function TeachApplicationForm() {
               name="wheels"
               required
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed [&>option]:bg-surface [&>option]:text-primary"
+              className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed [&>option]:bg-surface [&>option]:text-primary"
             >
               <option value="">Select one</option>
               <option value="yes">Yes - I have wheels</option>
@@ -199,10 +199,10 @@ export default function TeachApplicationForm() {
         </div>
 
         {/* Video Submission Info */}
-        <div className="rounded-lg border border-purple-400/30 bg-btn/5 p-4">
-          <h3 className="mb-2 text-sm font-semibold text-purple-300">📹 Video Submission Required</h3>
+        <div className="rounded-lg border border-border bg-btn/5 p-4">
+          <h3 className="mb-2 text-sm font-semibold text-accent">📹 Video Submission Required</h3>
           <p className="mb-3 text-sm text-primary/70">
-            After submitting this form, please email two videos to <strong className="text-purple-300">support@colorcocktailfactory.com</strong>:
+            After submitting this form, please email two videos to <strong className="text-accent">support@colorcocktailfactory.com</strong>:
           </p>
           <ul className="space-y-1 text-sm text-primary/60">
             <li>• Walkthrough video of your teaching space</li>
@@ -222,7 +222,7 @@ export default function TeachApplicationForm() {
             required
             disabled={isSubmitting}
             placeholder="We require 2+ years of pottery experience. Tell us about your wheel throwing background, training, and what you love to make. How long have you been throwing?"
-            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -238,7 +238,7 @@ export default function TeachApplicationForm() {
             required
             disabled={isSubmitting}
             placeholder="Teaching experience is required. Tell us about pottery classes, workshops, or other teaching/facilitation you've done. How do you engage beginners and create a fun learning environment?"
-            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -254,7 +254,7 @@ export default function TeachApplicationForm() {
             required
             disabled={isSubmitting}
             placeholder="Which days/times work best? E.g., 'Tuesday and Thursday evenings' or 'Weekends anytime'"
-            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -270,7 +270,7 @@ export default function TeachApplicationForm() {
             required
             disabled={isSubmitting}
             placeholder="What excites you about teaching wheel throwing date nights from your space? Why does this partnership model appeal to you?"
-            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -285,7 +285,7 @@ export default function TeachApplicationForm() {
             name="portfolio"
             disabled={isSubmitting}
             placeholder="https://yourwebsite.com or link to Instagram/portfolio"
-            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-border bg-surface-secondary px-4 py-3 text-primary placeholder-white/40 transition focus:border-border focus:outline-none focus:ring-2 focus:ring-purple-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <p className="mt-2 text-xs text-primary/50">
             Optional but helpful. Share examples of your work or a resume if available.
@@ -302,7 +302,7 @@ export default function TeachApplicationForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-full bg-gradient-to-r from-pink-500/80 via-purple-500/80 to-indigo-500/80 px-8 py-4 text-base font-semibold text-primary shadow-lg shadow-purple-500/30 transition hover:shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-full px-8 py-4 text-base font-semibold text-primary shadow-lg shadow-soft transition hover:shadow-soft disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? "Submitting Application..." : "Submit Application"}
           </button>

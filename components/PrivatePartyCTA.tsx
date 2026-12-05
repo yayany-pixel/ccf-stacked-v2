@@ -1,4 +1,5 @@
 "use client";
+import StudioSymbol from "@/components/StudioSymbol";
 
 import { trackEvent } from "@/lib/analytics";
 import Link from "next/link";
@@ -45,10 +46,10 @@ export default function PrivatePartyCTA({ variant = "header", className = "" }: 
         href={destination}
         onClick={handleClick}
         data-analytics-private-party="true"
-        className={`inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-btn/10 px-4 py-2 text-sm font-semibold text-purple-300 transition hover:bg-btn/20 ${className}`}
+        className={`inline-flex items-center gap-2 rounded-full border border-border bg-btn/10 px-4 py-2 text-sm font-semibold text-accent transition hover:bg-btn/20 ${className}`}
         aria-label="Request a private party"
       >
-        <span className="hidden sm:inline">🎉</span>
+        <span className="hidden sm:inline"><StudioSymbol symbol="🎉" /></span>
         <span>Private Party</span>
       </Link>
     );
@@ -62,10 +63,10 @@ export default function PrivatePartyCTA({ variant = "header", className = "" }: 
           href={destination}
           onClick={handleClick}
         data-analytics-private-party="true"
-          className="inline-flex items-center gap-3 rounded-2xl border border-purple-400/30 bg-gradient-to-r from-purple-500/20 to-pink-500/20 px-8 py-4 text-lg font-bold transition hover:scale-105 hover:border-purple-400/50"
+          className="inline-flex items-center gap-3 rounded-2xl border border-border px-8 py-4 text-lg font-bold transition hover:scale-105 hover:border-border"
           aria-label="Plan Your Private Event"
         >
-          <span className="text-2xl">🎉</span>
+          <span className="text-2xl"><StudioSymbol symbol="🎉" /></span>
           <span>Plan Your Private Event →</span>
         </Link>
         <p className="mt-3 text-sm text-primary/60">
@@ -86,10 +87,10 @@ export default function PrivatePartyCTA({ variant = "header", className = "" }: 
           href={destination}
           onClick={handleClick}
         data-analytics-private-party="true"
-          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-purple-400/50 bg-gradient-to-br from-purple-600 to-pink-600 text-2xl shadow-2xl transition hover:scale-110 sm:h-auto sm:w-auto sm:gap-2 sm:px-6 sm:py-3"
+          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-border text-2xl shadow-2xl transition hover:scale-110 sm:h-auto sm:w-auto sm:gap-2 sm:px-6 sm:py-3"
           aria-label="Request a private party"
         >
-          <span>🎉</span>
+          <span><StudioSymbol symbol="🎉" /></span>
           <span className="hidden text-sm font-bold sm:inline">Private Party</span>
         </Link>
       </div>

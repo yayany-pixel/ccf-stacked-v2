@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import localFont from "next/font/local";
+const ceramic = localFont({ src: "../public/fonts/cormorant-garamond-latin.woff2", display: "swap", variable: "--font-ceramic", weight: "300 700" });
 import { generateOrganizationSchema } from "@/lib/enhancedStructuredData";
 import BookingAnalytics from "@/components/BookingAnalytics";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
@@ -51,8 +53,8 @@ export const metadata: Metadata = {
     description: "Premium pottery, glass art & creative workshops in Chicago and Eugene",
     images: ["/og-image.jpg"]
   },
-  robots: { 
-    index: true, 
+  robots: {
+    index: true,
     follow: true,
     googleBot: {
       index: true,
@@ -67,32 +69,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const orgSchema = generateOrganizationSchema();
   const isPreview = process.env.CONTEXT === "deploy-preview" || process.env.CONTEXT === "branch-deploy";
-  
+
   return (
-    <html lang="en">
+    <html lang="en" data-theme="cobalt-clay" className={ceramic.variable}>
       <head>
-        <meta name="theme-color" content="#1a1a2e" />
+        <meta name="theme-color" content="#254c88" />
         <meta name="facebook-domain-verification" content="mebaogz44r6k4onum9zlhduwf5r41e" />
         <link rel="icon" href="/favicon.ico?v=20261006" sizes="16x16 32x32 48x48" />
         <link rel="icon" href="/favicon.png?v=20261006" type="image/png" sizes="64x64" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006" sizes="180x180" />
         <link rel="describedby" href="/llms.txt" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = 'earthy';
-                  var match = document.cookie.match(/(^| )theme=([^;]+)/);
-                  if (match) theme = match[2];
-                  var params = new URLSearchParams(window.location.search);
-                  if (params.has('theme')) theme = params.get('theme');
-                  document.documentElement.setAttribute('data-theme', theme);
-                } catch(e) {}
-              })();
-            `
-          }}
-        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -121,8 +107,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MetaPixel />
         <OpenAIPixel /></>}
         {/* Skip to main content link for keyboard navigation */}
-        <a 
-          href="#main-content" 
+        <a
+          href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-black focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
         >
           Skip to main content

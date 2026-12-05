@@ -33,9 +33,9 @@ export default function RelatedArticles({
             <Link
               key={p.slug}
               href={`/blog/${p.slug}`}
-              className="block rounded-xl border border-border bg-surface-secondary p-4 transition hover:border-white/25 hover:bg-surface-secondary"
+              className="block rounded-xl border border-border bg-surface-secondary p-4 transition hover:border-border hover:bg-surface-secondary"
             >
-              <div className="text-xs font-semibold uppercase tracking-wide text-purple-300">
+              <div className="text-xs font-semibold uppercase tracking-wide text-accent">
                 {p.category}
               </div>
               <div className="mt-1 font-semibold text-primary">{p.title}</div>

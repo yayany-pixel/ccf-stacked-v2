@@ -12,8 +12,8 @@ export default function TeachRoles({ preview = false }: TeachRolesProps) {
       title: "Wheel Throwing Instructor Partner",
       mediums: ["Wheel Throwing", "Date Night Classes"],
       requirements: [
-        "2+ years pottery wheel experience", 
-        "Teaching or strong facilitation experience", 
+        "2+ years pottery wheel experience",
+        "Teaching or strong facilitation experience",
         "Must own a kiln for bisque + glaze firing",
         "Professional teaching space (home studio or dedicated area)",
         "Own wheel(s) OR purchase from CCF ($750/wheel, free shipping)",
@@ -50,9 +50,9 @@ export default function TeachRoles({ preview = false }: TeachRolesProps) {
               <div className="mb-4 flex items-start justify-between">
                 <h3 className="text-lg font-semibold leading-tight">{role.title}</h3>
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  role.demand === "High" ? "bg-btn/20 text-pink-300" :
-                  role.demand === "Always Hiring" ? "bg-btn/20 text-purple-300" :
-                  "bg-cyan-500/20 text-cyan-300"
+                  role.demand === "High" ? "bg-btn/20 text-accent" :
+                  role.demand === "Always Hiring" ? "bg-btn/20 text-accent" :
+                  "bg-surface-secondary text-accent"
                 }`}>
                   {role.demand}
                 </span>
@@ -94,7 +94,7 @@ export default function TeachRoles({ preview = false }: TeachRolesProps) {
           <div className="mt-8 text-center">
             <Link
               href="/teach/roles"
-              className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-purple-300"
+              className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent"
             >
               View all positions →
             </Link>

@@ -421,3 +421,14 @@
 @media (prefers-reduced-motion: reduce) {
   .home *, .home *::before, .home *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Native horizontal class shelf; its width stays inside the page container. */
+.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 54px) / 4); gap: 18px; align-items: start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; padding: 5px 2px 18px; max-width: 100%; scrollbar-color: #859cbb #edf2f7; scrollbar-width: thin; }
+.shelf > article { scroll-snap-align: start; }
+.shelfControls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.shelfControls p { font-size: 12px; color: var(--muted); }
+.shelfControls > div { display: flex; gap: 8px; flex-shrink: 0; }
+.shelfControls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #859cbb; border-radius: 50%; color: var(--blue); background: var(--white); }
+.shelfControls button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 999px) { .shelf { grid-auto-columns: calc((100% - 20px) / 2); gap: 20px; } }
+@media (max-width: 639px) { .shelf { grid-auto-columns: 89%; gap: 14px; } .shelfControls p { font-size: 11px; max-width: 230px; } }

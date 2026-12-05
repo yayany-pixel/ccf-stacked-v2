@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   if (params.slug.startsWith("eventbrite-")) return { title: "Find Current Class Dates", robots: { index: false, follow: true } };
   const event = await getEventBySlug(params.slug);
-  
+
   if (!event) {
     const match = params.slug.match(/^acuity-(\d+)-/);
     const item = match ? await getClassById(match[1]) : null;
@@ -87,7 +87,7 @@ function generateEventSchema(event: NormalizedEvent) {
 function formatEventDateRange(startDate: string, endDate: string, city: string): string {
   const start = new Date(startDate);
   const end = new Date(endDate);
-  
+
   if (city.toLowerCase() === "virtual" || city.toLowerCase() === "online") {
     const centralDate = start.toLocaleDateString('en-US', {
       timeZone: 'America/Chicago',
@@ -110,14 +110,14 @@ function formatEventDateRange(startDate: string, endDate: string, city: string):
     month: 'long',
     day: 'numeric'
   };
-  
+
   const timeOptions: Intl.DateTimeFormatOptions = {
     timeZone: eventTimeZone(city),
     hour: 'numeric',
     minute: '2-digit',
     timeZoneName: 'short'
   };
-  
+
   return `${start.toLocaleDateString('en-US', dateOptions)} from ${start.toLocaleTimeString('en-US', timeOptions)} to ${end.toLocaleTimeString('en-US', timeOptions)}`;
 }
 
@@ -137,7 +137,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
   const eventSchema = generateEventSchema(event);
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <MetaActivityView id={event.slug} name={event.title} city={event.city === "Virtual" ? "online" : event.city.toLowerCase()} url={event.bookingUrl} price={event.currency === "USD" ? event.price ?? undefined : undefined} />
       {/* JSON-LD Structured Data */}
       <script
@@ -148,9 +148,9 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         {/* Back Link */}
         <Reveal variant="fade-up">
-          <Link 
+          <Link
             href="/events"
-            className="mb-6 inline-flex items-center gap-2 text-sm text-accent hover:text-purple-300"
+            className="mb-6 inline-flex items-center gap-2 text-sm text-accent hover:text-accent"
           >
             ← Back to all events
           </Link>
@@ -162,8 +162,8 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
             {/* Event Image */}
             {event.imageUrl && (
               <div className="h-64 overflow-hidden sm:h-96 relative">
-                <NextImage 
-                  src={event.imageUrl} 
+                <NextImage
+                  src={event.imageUrl}
                   alt={event.title}
                   fill
                   sizes="100vw"
@@ -176,10 +176,10 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
             <div className="p-8">
               {/* Badges */}
               <div className="mb-4 flex flex-wrap gap-2">
-                <span className="rounded-full bg-btn/20 px-4 py-1.5 text-sm font-semibold text-purple-300">
+                <span className="rounded-full bg-btn/20 px-4 py-1.5 text-sm font-semibold text-accent">
                   {event.category}
                 </span>
-                <span className="rounded-full bg-cyan-500/20 px-4 py-1.5 text-sm font-semibold text-cyan-300">
+                <span className="rounded-full bg-surface-secondary px-4 py-1.5 text-sm font-semibold text-accent">
                   {event.city}
                 </span>
                 {event.price === 0 && (
@@ -190,7 +190,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
               </div>
 
               {/* Title */}
-              <h1 className="mb-4 bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text font-serif text-3xl font-bold text-transparent sm:text-4xl">
+              <h1 className="mb-4 font-serif text-3xl font-bold text-accent sm:text-4xl">
                 {event.title}
               </h1>
 
@@ -244,11 +244,11 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
                   city={event.city}
                   classNameText={event.title}
                   classId={event.slug}
-                  className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 flex-1 border-0 bg-gradient-to-r from-pink-500/80 via-purple-500/80 to-indigo-500/80 text-primary shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50"
+                  className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 flex-1 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                 >
                   Book This Event →
                 </BookingLink>
-                <ButtonPill 
+                <ButtonPill
                   href={event.city === "Virtual" ? "/events?city=Virtual" : `/${event.city.toLowerCase()}`}
                   variant="secondary"
                 >
@@ -270,9 +270,9 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
             <p className="mb-4 text-primary/60">
               Questions about this event?
             </p>
-            <Link 
+            <Link
               href="/private-events"
-              className="text-accent hover:text-purple-300 underline"
+              className="text-accent hover:text-accent underline"
             >
               Contact us about private events
             </Link>

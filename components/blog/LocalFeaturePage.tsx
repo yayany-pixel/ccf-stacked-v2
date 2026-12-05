@@ -12,9 +12,9 @@ type Props = { post: BlogPost; feature: LocalFeature };
 function ResourceLink({ url, children }: { url: string; children: ReactNode }) {
   if (url.startsWith("https://colorcocktailfactory.com/")) {
     const internal = url.replace("https://colorcocktailfactory.com", "");
-    return <Link href={internal} className="font-semibold text-purple-200 underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{children}</Link>;
+    return <Link href={internal} className="font-semibold text-accent underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{children}</Link>;
   }
-  return <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-200 underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{children} ↗</a>;
+  return <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline decoration-purple-300/40 underline-offset-4 hover:text-primary">{children} ↗</a>;
 }
 
 export default function LocalFeaturePage({ post, feature }: Props) {
@@ -29,7 +29,7 @@ export default function LocalFeaturePage({ post, feature }: Props) {
   });
   const cityLabel = feature.city === "chicago" ? "Chicago" : feature.city === "eugene" ? "Eugene" : "Chicago & Eugene";
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/30 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-6 sm:pt-16">
         <nav aria-label="Breadcrumb" className="text-sm text-primary/60">
           <Link href="/" className="hover:text-primary">Home</Link>
@@ -41,7 +41,7 @@ export default function LocalFeaturePage({ post, feature }: Props) {
 
         <header className="mt-10 max-w-5xl border-b border-border pb-10">
           <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-primary/60">
-            <span className="rounded-full border border-purple-400/30 bg-purple-400/10 px-3 py-1 font-semibold text-purple-200">{feature.category}</span>
+            <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 font-semibold text-accent">{feature.category}</span>
             <span>{cityLabel}</span>
             <time dateTime={post.publishedAt}>{published}</time>
             <span>{post.readTime}</span>
@@ -67,7 +67,7 @@ export default function LocalFeaturePage({ post, feature }: Props) {
                     {section.ideas.map((idea,i) => (
                       <li key={idea.title} className="rounded-2xl border border-border bg-surface-secondary p-5 sm:p-6">
                         <div className="flex items-start gap-3">
-                          <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-btn/20 text-sm font-bold text-purple-200">{i+1}</span>
+                          <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-btn/20 text-sm font-bold text-accent">{i+1}</span>
                           <div>
                             <h3 className="font-serif text-lg font-bold leading-snug text-primary">{idea.title}</h3>
                             <p className="mt-2 text-sm leading-7 text-primary/80">{idea.detail}</p>
@@ -81,7 +81,7 @@ export default function LocalFeaturePage({ post, feature }: Props) {
               </section>
             ))}
 
-            <section className="mt-11 rounded-3xl border border-purple-400/20 bg-btn/10 p-6 sm:p-8" aria-labelledby="local-feature-tips">
+            <section className="mt-11 rounded-3xl border border-border bg-btn/10 p-6 sm:p-8" aria-labelledby="local-feature-tips">
               <h2 id="local-feature-tips" className="font-serif text-2xl font-bold text-primary">Three things to remember</h2>
               <ul className="mt-5 list-disc space-y-3 pl-5 text-primary/80">
                 {feature.tips.map(tip => <li key={tip}>{tip}</li>)}
@@ -110,7 +110,7 @@ export default function LocalFeaturePage({ post, feature }: Props) {
               </section>
             )}
 
-            <section className="mt-12 rounded-3xl border border-pink-400/20 bg-gradient-to-r from-pink-900/40 to-purple-900/40 p-7 sm:p-9">
+            <section className="mt-12 rounded-3xl border border-border p-7 sm:p-9">
               <h2 className="font-serif text-2xl font-bold text-primary">Make the outing creative</h2>
               <p className="mt-3 text-primary/80">
                 Color Cocktail Factory offers hands-on workshops in Chicago and Eugene, with different schedules and projects at each studio.
@@ -119,13 +119,13 @@ export default function LocalFeaturePage({ post, feature }: Props) {
               </p>
               <Link href="/activities" className="mt-5 inline-flex rounded-full bg-btn px-6 py-3 text-sm font-semibold text-primary hover:bg-btn">Explore workshops →</Link>
               {feature.relatedActivitySlugs.includes("private-parties") && (
-                <Link href="/private-events" className="ml-3 mt-5 inline-flex rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-primary hover:bg-surface-secondary">Request a group event →</Link>
+                <Link href="/private-events" className="ml-3 mt-5 inline-flex rounded-full border border-border px-6 py-3 text-sm font-semibold text-primary hover:bg-surface-secondary">Request a group event →</Link>
               )}
             </section>
           </article>
 
           <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Related CCF creative experiences">
-            <div className="rounded-2xl border border-white/15 bg-surface-secondary p-6">
+            <div className="rounded-2xl border border-border bg-surface-secondary p-6">
               <h2 className="font-serif text-xl font-bold text-primary">Related workshops</h2>
               <p className="mt-2 text-sm leading-6 text-primary/65">Learn more and check the correct studio's current dates.</p>
               <div className="mt-4 space-y-3">
@@ -133,10 +133,10 @@ export default function LocalFeaturePage({ post, feature }: Props) {
                   <Link
                     key={activity.slug}
                     href={`/activities/${activity.slug}${feature.city ? `?city=${feature.city}` : ""}`}
-                    className="block rounded-xl border border-white/15 p-3 text-sm font-semibold text-purple-100 transition hover:border-purple-300/40 hover:bg-surface-secondary"
+                    className="block rounded-xl border border-border p-3 text-sm font-semibold text-accent transition hover:border-border hover:bg-surface-secondary"
                   >{activity.title} →</Link>
                 ))}
-                <Link href="/gift-cards" className="block rounded-xl border border-white/15 p-3 text-sm font-semibold text-purple-100 transition hover:border-purple-300/40 hover:bg-surface-secondary">Creative gift cards →</Link>
+                <Link href="/gift-cards" className="block rounded-xl border border-border p-3 text-sm font-semibold text-accent transition hover:border-border hover:bg-surface-secondary">Creative gift cards →</Link>
               </div>
             </div>
             <div className="rounded-2xl border border-border bg-surface-secondary p-5 text-sm leading-6 text-primary/70">

@@ -63,23 +63,23 @@ html { scroll-behavior: smooth; }
 
 /* The homepage's porcelain palette also carries through its cookie controls. */
 body:has(.cobalt-home) { background: #fcfbf7; }
-body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) {
+body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) {
   background: #fffefa;
   color: #243b5c;
   border-color: #d9dfe4;
   box-shadow: 0 8px 32px #1834591c;
 }
-body:has(.cobalt-home) [aria-labelledby="privacy-banner-title"] { width: min(360px, calc(100vw - 32px)); font-size: 12px; }
-body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button {
+body [aria-labelledby="privacy-banner-title"] { width: min(360px, calc(100vw - 32px)); font-size: 12px; }
+body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button {
   color: #254c88;
   border-color: #9bb0cb;
   background: #fffefa;
   font-size: 12px;
 }
-body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:hover { background: #edf2f7; }
-body:has(.cobalt-home) :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:focus-visible { outline-color: #254c88; }
+body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:hover { background: #edf2f7; }
+body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:focus-visible { outline-color: #254c88; }
 @media (max-width: 480px) {
-  body:has(.cobalt-home) [aria-labelledby="privacy-banner-title"] { width: calc(100vw - 24px); }
+  body [aria-labelledby="privacy-banner-title"] { width: calc(100vw - 24px); }
 }
 
 body { 
@@ -570,3 +570,31 @@ video { object-fit: cover; }
     background-position: 100% 50%; 
   }
 }
+
+/* Cobalt & Clay is the shared production theme, including legacy templates. */
+:root, [data-theme="cobalt-clay"] {
+  color-scheme: light;
+  --theme-bg: #fcfbf7; --theme-surface: #fffefa; --theme-surface-secondary: #edf2f7;
+  --theme-text: #243b5c; --theme-text-secondary: #53657b;
+  --theme-btn: #254c88; --theme-btn-text: #ffffff; --theme-accent: #254c88;
+  --theme-border: #d9dfe4; --theme-badge-bg: #edf2f7; --theme-badge-text: #254c88;
+  --theme-shadow: 0 4px 20px #1834590c; --theme-glow: none;
+  --color-mud: 216 56% 34%; --color-glass: 216 56% 34%; --color-roots: 216 56% 34%;
+  --color-crush: 216 56% 34%; --color-paper: 216 56% 34%; --color-romance: 216 56% 34%;
+  --color-family: 216 56% 34%; --color-private: 216 56% 34%;
+}
+body { cursor: auto; }
+a, button { cursor: pointer; }
+h1, h2, h3, .font-serif { font-family: var(--font-ceramic), Georgia, serif; }
+.shadow-glass { box-shadow: var(--theme-shadow); }
+.sparkle-noise::before, .ccf-grain, .ccf-snow, .ccf-flicker { display: none; }
+:focus-visible { outline: 3px solid #6c8fbe; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.studio-symbol { display: inline-flex; vertical-align: middle; color: #254c88; }
+.studio-symbol svg { width: 1.5em; height: 1.5em; }
+.shimmer-text { background: none !important; -webkit-text-fill-color: #254c88 !important; animation: none !important; }
+.badge-glow, .shimmer-ring { animation: none !important; }
+
+.btn-interactive.border-0, .bg-btn { background: #254c88; color: #fff; }
+.btn-interactive.border-0:hover { background: #183459; }

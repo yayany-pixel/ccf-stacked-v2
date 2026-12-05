@@ -91,7 +91,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
   const listedEvents = pageEvents.map(event => formatListedEvent(event, now));
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       {/* JSON-LD Structured Data */}
       {!error && events && events.length > 0 && eventSchemas.map((schema, index) => (
         <script
@@ -105,7 +105,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <Reveal variant="fade-up">
           <div className="mb-12 text-center">
-            <h1 className="mb-4 bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text font-serif text-4xl font-bold text-transparent sm:text-5xl">
+            <h1 className="mb-4 font-serif text-4xl font-bold text-accent sm:text-5xl">
               Upcoming Events
             </h1>
             <p className="mx-auto max-w-2xl text-lg text-primary/70">
@@ -128,7 +128,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
               </p>
               <Link
                 href="https://colorcocktailfactory.as.me/"
-                className="mt-6 inline-block rounded-full border border-white/15 bg-surface-secondary px-6 py-2 text-sm font-semibold transition hover:bg-surface-secondary"
+                className="mt-6 inline-block rounded-full border border-border bg-surface-secondary px-6 py-2 text-sm font-semibold transition hover:bg-surface-secondary"
               >
                 View Dates in Acuity
               </Link>
@@ -142,7 +142,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
             <GlassCard className="p-12 text-center">
               <p className="text-primary/70">
                 No upcoming events scheduled at this time. Check back soon or{" "}
-                <Link href="/chicago" className="text-accent underline hover:text-purple-300">
+                <Link href="/chicago" className="text-accent underline hover:text-accent">
                   browse our regular classes
                 </Link>
                 .

@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react";
 import NextImage from "next/image";
 
-export default function BackgroundSlideshow({ 
+export default function BackgroundSlideshow({
   images,
-  overlayClass 
-}: { 
+  overlayClass
+}: {
   images: string[];
   overlayClass: string;
 }) {
@@ -44,26 +44,26 @@ export default function BackgroundSlideshow({
           />
         </div>
       ))}
-      
+
       {/* Dark overlay for readability */}
       <div className="absolute inset-0 bg-background/40" style={{ zIndex: 2 }} />
-      
+
       {/* Color gradient overlay */}
       <div className={`absolute inset-0 ${overlayClass}`} style={{ zIndex: 3 }} />
-      
+
       {/* Grain texture */}
       <div className="ccf-grain absolute inset-0" style={{ zIndex: 4 }} />
-      
+
       {/* Top gradient fade */}
-      <div 
-        className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/25 to-transparent" 
-        style={{ zIndex: 5 }} 
+      <div
+        className="absolute inset-x-0 top-0 h-16 to-transparent"
+        style={{ zIndex: 5 }}
       />
-      
+
       {/* Bottom gradient fade */}
-      <div 
-        className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/30 to-transparent" 
-        style={{ zIndex: 5 }} 
+      <div
+        className="absolute inset-x-0 bottom-0 h-20 to-transparent"
+        style={{ zIndex: 5 }}
       />
     </div>
   );

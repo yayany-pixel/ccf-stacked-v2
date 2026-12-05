@@ -42,7 +42,7 @@ export default function MobileMenu({ items }: { items: NavItem[] }) {
           />
 
           {/* Menu Panel */}
-          <div className="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-gradient-to-br from-slate-900 via-purple-900/80 to-slate-900 shadow-2xl lg:hidden">
+          <div className="fixed inset-y-0 right-0 z-50 w-full max-w-sm shadow-2xl lg:hidden">
             <div className="flex h-full flex-col">
               {/* Header */}
               <div className="flex items-center justify-between border-b border-border p-6">
@@ -65,7 +65,7 @@ export default function MobileMenu({ items }: { items: NavItem[] }) {
                   {items.map((item) => {
                     const href = item.href || `#${item.id}`;
                     const isHash = href.startsWith('#');
-                    
+
                     return (
                       <li key={item.id}>
                         {isHash ? (
@@ -104,7 +104,7 @@ export default function MobileMenu({ items }: { items: NavItem[] }) {
                 <Link
                   href="/gift-cards"
                   onClick={closeMenu}
-                  className="block rounded-xl border border-pink-400/40 bg-gradient-to-r from-pink-500/30 to-purple-500/30 px-6 py-3 text-center font-semibold shadow-lg shadow-pink-500/20 transition-all hover:border-pink-400/60 hover:shadow-pink-500/30"
+                  className="block rounded-xl border border-border px-6 py-3 text-center font-semibold shadow-lg shadow-soft transition-all hover:border-border hover:shadow-soft"
                 >
                   🎁 Gift Cards
                 </Link>

@@ -75,7 +75,7 @@ export default function StandardsPage() {
   return (
     <div className="relative">
       <div className="mx-auto max-w-4xl px-4 py-12">
-        <h1 className="mb-4 bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+        <h1 className="mb-4 text-4xl font-bold text-accent md:text-5xl">
           Teaching Standards
         </h1>
         <p className="mb-12 text-lg text-primary/70">
@@ -92,7 +92,7 @@ export default function StandardsPage() {
           {coreValues.map((value, index) => (
             <Reveal key={value.title} delay={index * 0.1}>
               <GlassCard className="p-6">
-                <h3 className="mb-3 text-lg font-semibold text-pink-300">{value.title}</h3>
+                <h3 className="mb-3 text-lg font-semibold text-accent">{value.title}</h3>
                 <p className="text-sm text-primary/70">{value.description}</p>
               </GlassCard>
             </Reveal>
@@ -109,11 +109,11 @@ export default function StandardsPage() {
           {classExpectations.map((section, index) => (
             <Reveal key={section.category} delay={index * 0.1}>
               <GlassCard className="p-6">
-                <h3 className="mb-4 text-lg font-semibold text-purple-300">{section.category}</h3>
+                <h3 className="mb-4 text-lg font-semibold text-accent">{section.category}</h3>
                 <ul className="space-y-2">
                   {section.items.map((item, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-primary/70">
-                      <span className="mt-1 text-xs text-cyan-400">•</span>
+                      <span className="mt-1 text-xs text-accent">•</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -149,10 +149,10 @@ export default function StandardsPage() {
       {/* Continuous Improvement */}
       <section className="mx-auto max-w-4xl px-4 py-12">
         <Reveal>
-          <GlassCard className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 p-8">
+          <GlassCard className="p-8">
             <h2 className="mb-4 text-2xl font-bold">Continuous Improvement</h2>
             <p className="mb-4 text-primary/80">
-              We collect feedback after every class and hold monthly instructor roundtables. 
+              We collect feedback after every class and hold monthly instructor roundtables.
               Your input shapes our curriculum, and we invest in your growth as an educator.
             </p>
             <p className="text-sm text-primary/60">

@@ -36,8 +36,8 @@ export default function InquiryCard({
   });
 
   return (
-    <div className="mt-3 rounded-2xl border border-purple-400/30 bg-btn/10 p-3 shadow-glass backdrop-blur-xl">
-      <div className="text-xs font-semibold uppercase tracking-wide text-purple-200">
+    <div className="mt-3 rounded-2xl border border-border bg-btn/10 p-3 shadow-glass backdrop-blur-xl">
+      <div className="text-xs font-semibold uppercase tracking-wide text-accent">
         Private party inquiry
       </div>
       <dl className="mt-2 space-y-1 text-xs">
@@ -59,12 +59,12 @@ export default function InquiryCard({
             type="button"
             onClick={onSubmit}
             disabled={state === "sending"}
-            className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-2 text-sm font-semibold text-primary transition hover:brightness-110 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="mt-3 inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-primary transition hover:brightness-110 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             {state === "sending" ? "Sending…" : state === "failed" ? "Try sending again" : "Send to the team"}
           </button>
           {state === "failed" && message ? (
-            <p className="mt-2 text-xs text-amber-300" role="status">
+            <p className="mt-2 text-xs text-accent" role="status">
               {message}
             </p>
           ) : (

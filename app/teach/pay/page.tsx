@@ -52,7 +52,7 @@ export default function PayPage() {
   return (
     <div className="relative">
       <div className="mx-auto max-w-4xl px-4 py-12">
-        <h1 className="mb-4 bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+        <h1 className="mb-4 text-4xl font-bold text-accent md:text-5xl">
           Partnership Model
         </h1>
         <p className="mb-12 text-lg text-primary/70">
@@ -69,7 +69,7 @@ export default function PayPage() {
           {revenueStructure.map((item, index) => (
             <Reveal key={item.title} delay={index * 0.1}>
               <GlassCard className="p-6">
-                <div className="mb-3 rounded-full bg-btn/20 px-3 py-1 text-center text-xs font-semibold text-purple-300">
+                <div className="mb-3 rounded-full bg-btn/20 px-3 py-1 text-center text-xs font-semibold text-accent">
                   {item.highlight}
                 </div>
                 <h3 className="mb-2 text-lg font-semibold">{item.title}</h3>
@@ -88,7 +88,7 @@ export default function PayPage() {
         <div className="grid gap-8 md:grid-cols-2">
           <Reveal delay={0.1}>
             <GlassCard className="p-8">
-              <h3 className="mb-6 text-xl font-bold text-purple-300">CCF Provides</h3>
+              <h3 className="mb-6 text-xl font-bold text-accent">CCF Provides</h3>
               <ul className="space-y-3">
                 {whatCCFProvides.map((item, index) => (
                   <li key={index} className="flex items-start gap-3">
@@ -101,11 +101,11 @@ export default function PayPage() {
           </Reveal>
           <Reveal delay={0.2}>
             <GlassCard className="p-8">
-              <h3 className="mb-6 text-xl font-bold text-cyan-300">You Provide</h3>
+              <h3 className="mb-6 text-xl font-bold text-accent">You Provide</h3>
               <ul className="space-y-3">
                 {whatYouProvide.map((item, index) => (
                   <li key={index} className="flex items-start gap-3">
-                    <span className="mt-1 text-cyan-400">✓</span>
+                    <span className="mt-1 text-accent">✓</span>
                     <span className="text-primary/80">{item}</span>
                   </li>
                 ))}
@@ -118,7 +118,7 @@ export default function PayPage() {
       {/* Equipment Purchase Option */}
       <section className="mx-auto max-w-4xl px-4 py-12">
         <Reveal>
-          <GlassCard className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 p-8">
+          <GlassCard className="p-8">
             <h2 className="mb-4 text-2xl font-bold">Portable Wheel Purchase</h2>
             <p className="mb-4 text-primary/80">
               Need wheels to get started? Purchase portable standing wheels directly from us.
@@ -146,7 +146,7 @@ export default function PayPage() {
           <GlassCard className="p-8">
             <h2 className="mb-4 text-2xl font-bold">Finishing Fees (Yours to Keep)</h2>
             <p className="mb-6 text-primary/80">
-              After the wheel-throwing class, students need their pieces fired and glazed. 
+              After the wheel-throwing class, students need their pieces fired and glazed.
               You charge them directly for this service:
             </p>
             <div className="grid gap-4 md:grid-cols-2">

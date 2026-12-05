@@ -35,8 +35,8 @@ export default function CitySelectorCTA() {
               onClick={() => setSelectedCity("chicago")}
               className={`rounded-full border-2 px-6 py-3 font-semibold transition-all ${
                 selectedCity === "chicago"
-                  ? "border-purple-400 bg-btn/20 text-purple-200 shadow-lg shadow-purple-500/30"
-                  : "border-border bg-surface-secondary text-primary/80 hover:border-white/40 hover:bg-surface-secondary"
+                  ? "border-border bg-btn/20 text-accent shadow-lg shadow-soft"
+                  : "border-border bg-surface-secondary text-primary/80 hover:border-border hover:bg-surface-secondary"
               }`}
             >
               Chicago, IL
@@ -45,8 +45,8 @@ export default function CitySelectorCTA() {
               onClick={() => setSelectedCity("eugene")}
               className={`rounded-full border-2 px-6 py-3 font-semibold transition-all ${
                 selectedCity === "eugene"
-                  ? "border-cyan-400 bg-cyan-500/20 text-cyan-200 shadow-lg shadow-cyan-500/30"
-                  : "border-border bg-surface-secondary text-primary/80 hover:border-white/40 hover:bg-surface-secondary"
+                  ? "border-border bg-surface-secondary text-accent shadow-lg shadow-soft"
+                  : "border-border bg-surface-secondary text-primary/80 hover:border-border hover:bg-surface-secondary"
               }`}
             >
               Eugene, OR
@@ -56,21 +56,21 @@ export default function CitySelectorCTA() {
           {links && (
             <div className="mt-6 space-y-3">
               <div className="grid gap-3 sm:grid-cols-3">
-                <ButtonPill 
+                <ButtonPill
                   href={links.pottery}
                   variant="romanceCta"
                   className="w-full text-center"
                 >
                   Book Pottery
                 </ButtonPill>
-                <ButtonPill 
+                <ButtonPill
                   href={links.mosaic}
                   variant="romanceCta"
                   className="w-full text-center"
                 >
                   Book Mosaic
                 </ButtonPill>
-                <ButtonPill 
+                <ButtonPill
                   href={links.bonsai}
                   variant="romanceCta"
                   className="w-full text-center"
@@ -79,9 +79,9 @@ export default function CitySelectorCTA() {
                 </ButtonPill>
               </div>
               <div className="text-center">
-                <Link 
+                <Link
                   href={links.cityPage}
-                  className="text-sm text-purple-300 hover:text-purple-200 hover:underline"
+                  className="text-sm text-accent hover:text-accent hover:underline"
                 >
                   View all {selectedCity === "chicago" ? "Chicago" : "Eugene"} classes →
                 </Link>

@@ -269,7 +269,8 @@ export default function CeramicIllustration({
       role={decorative ? undefined : "img"}
       focusable="false"
     >
-      <Drawing />
+      <g opacity=".95"><Drawing /></g>
+      <g strokeWidth=".55" opacity=".42" transform="translate(.65 -.45)"><Drawing /></g>
     </svg>
   );
 }

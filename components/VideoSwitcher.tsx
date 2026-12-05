@@ -11,15 +11,15 @@ interface Video {
 }
 
 const videos: Video[] = [
-  { 
-    id: "5w_Di8PsIks", 
-    label: "Studio Short", 
+  {
+    id: "5w_Di8PsIks",
+    label: "Studio Short",
     ratio: "9/16",
     title: "Color Cocktail Factory Studio Short"
   },
-  { 
-    id: "Mfs8xj765VI", 
-    label: "Full Video", 
+  {
+    id: "Mfs8xj765VI",
+    label: "Full Video",
     ratio: "16/9",
     title: "Color Cocktail Factory Full Video",
     duration: 45 // Stop at 45 seconds
@@ -36,19 +36,19 @@ export default function VideoSwitcher() {
 
   const getEmbedUrl = (video: Video) => {
     let url = `https://www.youtube.com/embed/${video.id}?rel=0&modestbranding=1&playsinline=1`;
-    
+
     // If duration is specified, add the end parameter to cut the video short
     if (video.duration) {
       url += `&end=${video.duration}`;
     }
-    
+
     return url;
   };
 
   return (
     <div className="mx-auto max-w-3xl px-6">
       {/* Video Container with Overlay Next Button */}
-      <div 
+      <div
         className="group relative mx-auto overflow-hidden rounded-2xl shadow-2xl transition-all duration-500 ease-in-out"
         style={{
           aspectRatio: activeVideo.ratio,
@@ -65,11 +65,11 @@ export default function VideoSwitcher() {
           loading="lazy"
           className="absolute inset-0 h-full w-full border-0"
         />
-        
+
         {/* Next Button Overlay - appears on hover */}
         <button
           onClick={goToNext}
-          className="absolute bottom-4 right-4 z-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-5 py-2.5 font-semibold text-primary shadow-xl opacity-0 transition-all duration-300 hover:scale-110 hover:shadow-2xl group-hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-slate-900"
+          className="absolute bottom-4 right-4 z-10 rounded-full px-5 py-2.5 font-semibold text-primary shadow-xl opacity-0 transition-all duration-300 hover:scale-110 hover:shadow-2xl group-hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-slate-900"
           aria-label="Next video"
         >
           Next →

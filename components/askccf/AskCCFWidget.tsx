@@ -365,7 +365,7 @@ export default function AskCCFWidget() {
       aria-label={open ? "Close studio help" : "Open studio help, the CCF AI assistant"}
       className={pathname === "/"
         ? "inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-stone-800 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2"
-        : "fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-gradient-to-br from-purple-600 to-cyan-600 px-4 py-3 text-sm font-semibold text-primary shadow-2xl backdrop-blur-xl transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-6"}
+        : "fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex items-center gap-2 rounded-full border border-border    px-4 py-3 text-sm font-semibold text-primary shadow-2xl backdrop-blur-xl transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-6"}
     >
       <span aria-hidden="true">💬</span>
       <span>{open ? "Close" : "Need a hand?"}</span>
@@ -383,7 +383,7 @@ export default function AskCCFWidget() {
           role="dialog"
           aria-label="Studio help — CCF AI assistant"
           style={mobileViewport ?? undefined}
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[85vh] flex-col supports-[height:1dvh]:h-[85dvh] rounded-t-3xl border border-border bg-[#12101f]/95 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-24 sm:left-6 sm:h-[32rem] sm:max-h-[calc(100dvh-7rem)] sm:w-[24rem] sm:rounded-3xl"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[85vh] flex-col supports-[height:1dvh]:h-[85dvh] rounded-t-3xl border border-border bg-surface shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-24 sm:left-6 sm:h-[32rem] sm:max-h-[calc(100dvh-7rem)] sm:w-[24rem] sm:rounded-3xl"
         >
           <header className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
             <div>
@@ -394,7 +394,7 @@ export default function AskCCFWidget() {
               <button
                 type="button"
                 onClick={startNewConversation}
-                className="min-h-11 rounded-full border border-white/15 px-3 py-2 text-xs text-primary/80 transition hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="min-h-11 rounded-full border border-border px-3 py-2 text-xs text-primary/80 transition hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 Start over
               </button>
@@ -402,7 +402,7 @@ export default function AskCCFWidget() {
                 type="button"
                 onClick={closePanel}
                 aria-label="Close studio help"
-                className="min-h-11 min-w-11 rounded-full border border-white/15 px-3 py-2 text-xs text-primary/80 transition hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="min-h-11 min-w-11 rounded-full border border-border px-3 py-2 text-xs text-primary/80 transition hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 ✕
               </button>
@@ -419,7 +419,7 @@ export default function AskCCFWidget() {
                     <button
                       type="button"
                       onClick={() => send(suggestion.message)}
-                      className="rounded-full border border-white/15 bg-surface-secondary px-3 py-1.5 text-xs text-primary/80 transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs text-primary/80 transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       {suggestion.label}
                     </button>
@@ -466,14 +466,14 @@ export default function AskCCFWidget() {
                         <button
                           type="button"
                           onClick={() => send(lastUserMessage.current || lastCustomerMessage())}
-                          className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-primary/80 transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="rounded-full border border-border px-3 py-1.5 text-xs text-primary/80 transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           Try again
                         </button>
                       ) : null}
                       <a
                         href={`mailto:${STAFF_EMAIL}`}
-                        className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-primary/80 underline-offset-2 transition hover:bg-white/15 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="rounded-full border border-border px-3 py-1.5 text-xs text-primary/80 underline-offset-2 transition hover:bg-white/15 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         Email the studio
                       </a>
@@ -519,12 +519,12 @@ export default function AskCCFWidget() {
                   }
                 }}
                 placeholder="Type your question…"
-                className="max-h-24 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-white/15 bg-surface-secondary px-3 py-2 text-base text-primary placeholder:text-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                className="max-h-24 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-border bg-surface-secondary px-3 py-2 text-base text-primary placeholder:text-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
               />
               <button
                 type="submit"
                 disabled={!sessionId || sending || input.trim().length === 0}
-                className="min-h-11 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-2 text-sm font-semibold text-primary transition hover:brightness-110 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="min-h-11 rounded-full px-4 py-2 text-sm font-semibold text-primary transition hover:brightness-110 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 Send
               </button>

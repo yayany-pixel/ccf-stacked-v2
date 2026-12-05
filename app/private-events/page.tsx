@@ -1,3 +1,4 @@
+import StudioSymbol from "@/components/StudioSymbol";
 import type { Metadata } from "next";
 import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
@@ -299,8 +300,8 @@ export default function PrivateEventsPage({
           <Link href="/kids#birthdays" className="inline-block rounded-2xl bg-amber-50 px-6 py-4 font-semibold text-stone-900">Planning a child’s birthday? Explore kids pottery parties in Chicago &amp; Eugene →</Link>
         </aside>
         {/* Hero + Form */}
-        <section className="gradient-breathing relative overflow-hidden bg-gradient-to-br from-indigo-900/40 via-purple-900/50 to-pink-900/40">
-          <div className="sparkle-noise absolute inset-0  opacity-20" />
+        <section className="gradient-breathing relative overflow-hidden">
+          <div className="sparkle-noise absolute inset-0 opacity-20" />
 
           <div className="relative z-10 mx-auto max-w-4xl px-6 py-16 sm:py-24">
             {/* Heading */}
@@ -341,27 +342,27 @@ export default function PrivateEventsPage({
             </Reveal>
 
             <div className="mt-6 text-center text-sm text-primary/50">
-              <p>Prefer to call? <a href="tel:+13128819929" className="font-semibold text-purple-300 hover:text-purple-200">312-881-9929</a>
+              <p>Prefer to call? <a href="tel:+13128819929" className="font-semibold text-accent hover:text-accent">312-881-9929</a>
               {" · "}
-              <a href="mailto:support@colorcocktailfactory.com" className="font-semibold text-purple-300 hover:text-purple-200">support@colorcocktailfactory.com</a></p>
+              <a href="mailto:support@colorcocktailfactory.com" className="font-semibold text-accent hover:text-accent">support@colorcocktailfactory.com</a></p>
             </div>
           </div>
         </section>
 
         {/* Social Proof Section */}
-        <section className="border-y border-border bg-gradient-to-br from-purple-900/20 to-pink-900/20 py-12">
+        <section className="border-y border-border py-12">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid gap-8 md:grid-cols-3">
               <div className="text-center">
-                <div className="text-4xl font-bold text-purple-300">{CHICAGO_MILESTONES.customers}</div>
+                <div className="text-4xl font-bold text-accent">{CHICAGO_MILESTONES.customers}</div>
                 <div className="mt-2 text-sm text-primary/70">Customers Served in Chicago</div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-bold text-pink-300">{CHICAGO_MILESTONES.rating}★</div>
+                <div className="text-4xl font-bold text-accent">{CHICAGO_MILESTONES.rating}★</div>
                 <div className="mt-2 text-sm text-primary/70">Chicago Average Rating</div>
               </div>
               <div className="text-center">
-                <div className="text-4xl font-bold text-cyan-300">{CHICAGO_MILESTONES.since}</div>
+                <div className="text-4xl font-bold text-accent">{CHICAGO_MILESTONES.since}</div>
                 <div className="mt-2 text-sm text-primary/70">Serving Chicago Since</div>
               </div>
             </div>
@@ -382,7 +383,7 @@ export default function PrivateEventsPage({
               {eventTypes.map((event, idx) => (
                 <Reveal key={event.title} delay={idx * 50} variant="fade-up">
                   <GlassCard className="p-6 text-center">
-                    <div className="text-5xl">{event.icon}</div>
+                    <div className="text-5xl"><StudioSymbol symbol={event.icon} /></div>
                     <h3 className="mt-4 font-serif text-xl font-semibold">{event.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-primary/70">{event.description}</p>
                   </GlassCard>
@@ -393,7 +394,7 @@ export default function PrivateEventsPage({
         </section>
 
         {/* Experiences Menu */}
-        <section id="experiences" className="border-y border-border bg-gradient-to-br from-slate-900/60 to-purple-900/30 py-20">
+        <section id="experiences" className="border-y border-border py-20">
           <div className="mx-auto max-w-7xl px-6">
             <div className="mb-12 text-center">
               <h2 className="font-serif text-4xl font-bold">Choose Your Experience</h2>
@@ -408,11 +409,11 @@ export default function PrivateEventsPage({
                   <GlassCard className="flex h-full flex-col p-6">
                     <div className="flex items-start justify-between">
                       <h3 className="font-serif text-xl font-semibold">{exp.title}</h3>
-                      <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-purple-200">
+                      <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
                         {exp.price}
                       </span>
                     </div>
-                    
+
                     <p className="mt-3 flex-1 text-sm leading-relaxed text-primary/75">
                       {exp.description}
                     </p>
@@ -432,9 +433,9 @@ export default function PrivateEventsPage({
                       </div>
                     </div>
 
-                    <Link 
+                    <Link
                       href={exp.link}
-                      className="mt-4 inline-block text-sm font-semibold text-purple-300 hover:text-purple-200"
+                      className="mt-4 inline-block text-sm font-semibold text-accent hover:text-accent"
                     >
                       Learn more about {exp.title} →
                     </Link>
@@ -458,7 +459,7 @@ export default function PrivateEventsPage({
             <GlassCard className="p-8">
               <div className="grid gap-8 md:grid-cols-2">
                 <div>
-                  <h3 className="text-xl font-semibold text-purple-200">What's Included</h3>
+                  <h3 className="text-xl font-semibold text-accent">What's Included</h3>
                   <ul className="mt-4 space-y-3 text-sm text-primary/75">
                     <li className="flex items-start gap-2">
                       <span className="text-green-400">✓</span>
@@ -488,16 +489,16 @@ export default function PrivateEventsPage({
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-semibold text-pink-200">Adult groups of 10 or 20</h3>
+                  <h3 className="text-xl font-semibold text-accent">Adult groups of 10 or 20</h3>
                   <p className="mt-4 text-sm leading-relaxed text-primary/75">Compare exact totals for every activity, with separate pottery prices before and after firing and glazing.</p>
                   <p className="mt-3 text-sm text-primary/75">Nude Painting: $1,200 for 10 adults or $2,000 for 20 adults.</p>
-                  <Link href="/group-pricing" className="mt-5 inline-block rounded-full bg-purple-200 px-5 py-3 font-semibold text-slate-950">View all adult group prices →</Link>
+                  <Link href="/group-pricing" className="mt-5 inline-block rounded-full bg-surface-secondary px-5 py-3 font-semibold text-accent">View all adult group prices →</Link>
                 </div>
               </div>
 
-              <div className="mt-8 rounded-lg border border-purple-500/30 bg-btn/10 p-4 text-center">
+              <div className="mt-8 rounded-lg border border-border bg-btn/10 p-4 text-center">
                 <p className="text-sm text-primary/80">
-                  💡 <strong>Pro Tip:</strong> Mix and match activities for variety! We can create custom packages 
+                  💡 <strong>Pro Tip:</strong> Mix and match activities for variety! We can create custom packages
                   combining 2-3 experiences to fit your budget and keep everyone engaged.
                 </p>
               </div>
@@ -524,7 +525,7 @@ export default function PrivateEventsPage({
         </section>
 
         {/* How It Works */}
-        <section className="border-y border-border bg-gradient-to-br from-pink-900/20 to-purple-900/30 py-20">
+        <section className="border-y border-border py-20">
           <div className="mx-auto max-w-5xl px-6">
             <div className="mb-12 text-center">
               <h2 className="font-serif text-4xl font-bold">How It Works</h2>
@@ -558,7 +559,7 @@ export default function PrivateEventsPage({
               ].map((item, idx) => (
                 <Reveal key={item.step} delay={idx * 100} variant="fade-up">
                   <GlassCard className="p-6 text-center">
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30">
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full">
                       <span className="font-serif text-3xl font-bold text-primary">{item.step}</span>
                     </div>
                     <h3 className="mt-4 font-semibold">{item.title}</h3>
@@ -586,7 +587,7 @@ export default function PrivateEventsPage({
                   <GlassCard className="p-8">
                     <h3 className="font-serif text-2xl font-semibold">{city.label}, {city.param === 'chicago' ? 'Illinois' : 'Oregon'}</h3>
                     <p className="mt-2 text-sm text-primary/70">{city.address}</p>
-                    
+
                     <div className="mt-6 space-y-2 text-sm text-primary/75">
                       <p><strong>Perfect for:</strong> {city.param === 'chicago' ? 'Pilsen, West Loop, South Loop, and greater Chicago area groups' : 'Downtown Eugene, Whiteaker, and greater Eugene area groups'}</p>
                       <p><strong>Capacity:</strong> Up to 50 guests</p>
@@ -594,9 +595,9 @@ export default function PrivateEventsPage({
                     </div>
 
                     <div className="mt-6">
-                      <Link 
+                      <Link
                         href={`/${city.param}`}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-purple-300 hover:text-purple-200"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent"
                       >
                         Explore {city.label} location →
                       </Link>
@@ -609,7 +610,7 @@ export default function PrivateEventsPage({
         </section>
 
         {/* FAQs */}
-        <section className="border-y border-border bg-gradient-to-br from-slate-900/60 to-indigo-900/30 py-20">
+        <section className="border-y border-border py-20">
           <div className="mx-auto max-w-4xl px-6">
             <div className="mb-12 text-center">
               <h2 className="font-serif text-4xl font-bold">Frequently Asked Questions</h2>
@@ -619,7 +620,7 @@ export default function PrivateEventsPage({
               {faqSchema.mainEntity.map((faq, idx) => (
                 <Reveal key={idx} delay={idx * 30} variant="fade-up">
                   <GlassCard className="p-6">
-                    <h3 className="font-semibold text-purple-200">{faq.name}</h3>
+                    <h3 className="font-semibold text-accent">{faq.name}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-primary/75">{faq.acceptedAnswer.text}</p>
                   </GlassCard>
                 </Reveal>
@@ -638,17 +639,17 @@ export default function PrivateEventsPage({
             <div className="grid gap-4 sm:grid-cols-2">
               <Link
                 href="/blog/chicago-date-night-ideas"
-                className="block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-white/25 hover:bg-surface-secondary"
+                className="block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary"
               >
-                <div className="text-xs font-semibold uppercase tracking-wide text-purple-300">Chicago</div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-accent">Chicago</div>
                 <div className="mt-1 font-semibold text-primary">10 Unique Date Night Ideas in Chicago</div>
                 <p className="mt-1 text-sm text-primary/70">Beyond dinner and a movie — creative workshops that make great group events too.</p>
               </Link>
               <Link
                 href="/blog/eugene-date-night-ideas"
-                className="block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-white/25 hover:bg-surface-secondary"
+                className="block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary"
               >
-                <div className="text-xs font-semibold uppercase tracking-wide text-purple-300">Eugene</div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-accent">Eugene</div>
                 <div className="mt-1 font-semibold text-primary">10 Romantic Date Night Ideas in Eugene, Oregon</div>
                 <p className="mt-1 text-sm text-primary/70">Hands-on creative experiences perfect for couples and small groups.</p>
               </Link>
@@ -657,7 +658,7 @@ export default function PrivateEventsPage({
         </section>
 
         {/* Final CTA */}
-        <section className="gradient-breathing border-t border-border bg-gradient-to-br from-purple-900/40 to-pink-900/40 py-16">
+        <section className="gradient-breathing border-t border-border py-16">
           <div className="mx-auto max-w-3xl px-6 text-center">
             <h2 className="font-serif text-3xl font-bold">Ready to Create Something Unforgettable?</h2>
             <p className="mt-4 text-lg text-primary/80">

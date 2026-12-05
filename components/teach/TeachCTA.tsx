@@ -5,8 +5,8 @@ export default function TeachCTA() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-16">
       <Reveal>
-        <div className="rounded-3xl bg-gradient-to-br from-purple-500/20 via-pink-500/20 to-cyan-500/20 p-12 text-center backdrop-blur-sm">
-          <h2 className="mb-4 bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-3xl font-bold text-transparent md:text-4xl">
+        <div className="rounded-3xl p-12 text-center backdrop-blur-sm">
+          <h2 className="mb-4 text-3xl font-bold text-accent md:text-4xl">
             Ready to Join Our Team?
           </h2>
           <p className="mx-auto mb-8 max-w-2xl text-lg text-primary/70">
@@ -21,7 +21,7 @@ export default function TeachCTA() {
             </ButtonPill>
           </div>
           <p className="mt-6 text-sm text-primary/50">
-            Questions? Email us at <a href="mailto:teach@colorcocktailfactory.com" className="text-accent hover:text-purple-300">teach@colorcocktailfactory.com</a>
+            Questions? Email us at <a href="mailto:teach@colorcocktailfactory.com" className="text-accent hover:text-accent">teach@colorcocktailfactory.com</a>
           </p>
         </div>
       </Reveal>

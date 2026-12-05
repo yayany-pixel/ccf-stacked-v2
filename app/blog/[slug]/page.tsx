@@ -1,3 +1,4 @@
+import StudioSymbol from "@/components/StudioSymbol";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -137,12 +138,12 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   // Pottery 101 content
   if (slug === "pottery-101-beginners-guide") {
     return (
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/40 to-slate-900">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
-        
+
         <div className="relative mx-auto max-w-4xl px-6 py-20">
           <Reveal variant="fade-up">
-            <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-purple-300 hover:text-purple-200">
+            <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-accent hover:text-accent">
               ← Back to Blog
             </Link>
           </Reveal>
@@ -150,16 +151,16 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
           <Reveal delay={100} variant="fade-up">
             <div className="mt-6">
               <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-primary/60">
-                <span className="rounded-full bg-btn/20 px-3 py-1 text-purple-200">{post.category}</span>
+                <span className="rounded-full bg-btn/20 px-3 py-1 text-accent">{post.category}</span>
                 <span>{new Date(post.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
                 <span>•</span>
                 <span>{post.readTime}</span>
               </div>
-              
+
               <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl">
                 {post.title}
               </h1>
-              
+
               <p className="mt-4 text-xl text-primary/75">
                 {post.description}
               </p>
@@ -182,21 +183,21 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   <h2 className="font-serif text-2xl font-bold">Essential Pottery Techniques</h2>
                   <div className="mt-6 space-y-6">
                     <div>
-                      <h3 className="text-xl font-semibold text-purple-200">1. Wheel Throwing</h3>
+                      <h3 className="text-xl font-semibold text-accent">1. Wheel Throwing</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        The most iconic pottery technique! You center clay on a spinning wheel and use your hands to shape it into bowls, cups, vases, and more. It takes practice but is incredibly rewarding. Our <Link href="/chicago/date-night-wheel" className="text-purple-300 underline">Date Night Pottery classes</Link> are perfect for beginners.
+                        The most iconic pottery technique! You center clay on a spinning wheel and use your hands to shape it into bowls, cups, vases, and more. It takes practice but is incredibly rewarding. Our <Link href="/chicago/date-night-wheel" className="text-accent underline">Date Night Pottery classes</Link> are perfect for beginners.
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-semibold text-cyan-200">2. Handbuilding</h3>
+                      <h3 className="text-xl font-semibold text-accent">2. Handbuilding</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        No wheel required! Handbuilding uses techniques like pinching, coiling, and slab construction. It's great for creating unique shapes and sculptural pieces. Check out our <Link href="/chicago/handbuilding" className="text-cyan-300 underline">Handbuilding Pottery classes</Link>.
+                        No wheel required! Handbuilding uses techniques like pinching, coiling, and slab construction. It's great for creating unique shapes and sculptural pieces. Check out our <Link href="/chicago/handbuilding" className="text-accent underline">Handbuilding Pottery classes</Link>.
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-semibold text-pink-200">3. Glazing & Firing</h3>
+                      <h3 className="text-xl font-semibold text-accent">3. Glazing & Firing</h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
                         After shaping your piece, it needs to dry, get fired in a kiln (bisque firing), then glazed and fired again. The glaze transforms into a glass-like coating, adding color and making your piece waterproof.
                       </p>
@@ -224,13 +225,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                       The best way to learn pottery is hands-on with expert guidance. You don't need to buy any equipment - our studios provide everything!
                     </p>
                     <p>
-                      <strong className="text-primary">For Absolute Beginners:</strong> Start with our <Link href="/chicago/beginner-wheel" className="text-purple-300 underline">Beginner Wheel Throwing class</Link>. You'll learn centering, pulling walls, and basic shaping.
+                      <strong className="text-primary">For Absolute Beginners:</strong> Start with our <Link href="/chicago/beginner-wheel" className="text-accent underline">Beginner Wheel Throwing class</Link>. You'll learn centering, pulling walls, and basic shaping.
                     </p>
                     <p>
-                      <strong className="text-primary">For Couples:</strong> Our <Link href="/chicago/date-night-wheel" className="text-purple-300 underline">Date Night Pottery</Link> is the perfect introduction - fun, romantic, and no pressure!
+                      <strong className="text-primary">For Couples:</strong> Our <Link href="/chicago/date-night-wheel" className="text-accent underline">Date Night Pottery</Link> is the perfect introduction - fun, romantic, and no pressure!
                     </p>
                     <p>
-                      <strong className="text-primary">For Groups:</strong> Book a <Link href="/chicago/private-parties" className="text-cyan-300 underline">private pottery party</Link> for birthdays, team building, or celebrations.
+                      <strong className="text-primary">For Groups:</strong> Book a <Link href="/chicago/private-parties" className="text-accent underline">private pottery party</Link> for birthdays, team building, or celebrations.
                     </p>
                   </div>
                 </div>
@@ -249,7 +250,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-purple-500/20 to-pink-500/20">
+              <GlassCard className="">
                 <div className="p-8 text-center">
                   <h2 className="font-serif text-2xl font-bold">Ready to Try Pottery?</h2>
                   <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-primary/85">
@@ -275,12 +276,12 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   // Date Night Ideas content
   if (slug === "chicago-date-night-ideas") {
     return (
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-pink-900/40 to-slate-900">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
-        
+
         <div className="relative mx-auto max-w-4xl px-6 py-20">
           <Reveal variant="fade-up">
-            <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-pink-300 hover:text-pink-200">
+            <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-accent hover:text-accent">
               ← Back to Blog
             </Link>
           </Reveal>
@@ -288,16 +289,16 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
           <Reveal delay={100} variant="fade-up">
             <div className="mt-6">
               <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-primary/60">
-                <span className="rounded-full bg-btn/20 px-3 py-1 text-pink-200">{post.category}</span>
+                <span className="rounded-full bg-btn/20 px-3 py-1 text-accent">{post.category}</span>
                 <span>{new Date(post.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
                 <span>•</span>
                 <span>{post.readTime}</span>
               </div>
-              
+
               <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl">
                 {post.title}
               </h1>
-              
+
               <p className="mt-4 text-xl text-primary/75">
                 {post.description}
               </p>
@@ -317,13 +318,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <div className="flex items-start gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-purple-300">1</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-accent">1</span>
                     <div>
                       <h2 className="text-xl font-bold">Pottery Wheel Date Night</h2>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        Channel your inner Ghost movie moment! Our <Link href="/chicago/date-night-wheel" className="text-purple-300 underline">Date Night Pottery class</Link> in Pilsen is romantic, hands-on, and seriously fun. You'll make bowls or cups on the pottery wheel and take home your creations. BYOB welcome!
+                        Channel your inner Ghost movie moment! Our <Link href="/chicago/date-night-wheel" className="text-accent underline">Date Night Pottery class</Link> in Pilsen is romantic, hands-on, and seriously fun. You'll make bowls or cups on the pottery wheel and take home your creations. BYOB welcome!
                       </p>
-                      <p className="mt-2 text-sm text-purple-300">📍 Pilsen, Chicago • $75/couple</p>
+                      <p className="mt-2 text-sm text-accent">📍 Pilsen, Chicago • $75/couple</p>
                     </div>
                   </div>
                 </div>
@@ -332,13 +333,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <div className="flex items-start gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 font-serif text-2xl font-bold text-cyan-300">2</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-secondary font-serif text-2xl font-bold text-accent">2</span>
                     <div>
                       <h2 className="text-xl font-bold">Turkish Lamp Making</h2>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        Create a stunning mosaic lamp together that'll light up your home for years. Our <Link href="/chicago/turkish-lamp" className="text-cyan-300 underline">Turkish Lamp workshop</Link> teaches you ancient mosaic techniques. The perfect unique gift you made together!
+                        Create a stunning mosaic lamp together that'll light up your home for years. Our <Link href="/chicago/turkish-lamp" className="text-accent underline">Turkish Lamp workshop</Link> teaches you ancient mosaic techniques. The perfect unique gift you made together!
                       </p>
-                      <p className="mt-2 text-sm text-cyan-300">📍 Pilsen, Chicago • $120/couple</p>
+                      <p className="mt-2 text-sm text-accent">📍 Pilsen, Chicago • $120/couple</p>
                     </div>
                   </div>
                 </div>
@@ -347,13 +348,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <div className="flex items-start gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-pink-300">3</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-accent">3</span>
                     <div>
                       <h2 className="text-xl font-bold">Glass Fusion Art</h2>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        Design and create beautiful fused glass coasters, jewelry dishes, or suncatchers. Our <Link href="/chicago/glass-fusion" className="text-pink-300 underline">Glass Fusion class</Link> is beginner-friendly and you'll love seeing your design come to life!
+                        Design and create beautiful fused glass coasters, jewelry dishes, or suncatchers. Our <Link href="/chicago/glass-fusion" className="text-accent underline">Glass Fusion class</Link> is beginner-friendly and you'll love seeing your design come to life!
                       </p>
-                      <p className="mt-2 text-sm text-pink-300">📍 Pilsen, Chicago • $85/couple</p>
+                      <p className="mt-2 text-sm text-accent">📍 Pilsen, Chicago • $85/couple</p>
                     </div>
                   </div>
                 </div>
@@ -410,13 +411,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-primary">10. Private Workshop</h3>
-                      <p className="mt-1">Want the whole studio to yourselves? Book a <Link href="/chicago/private-parties" className="text-purple-300 underline">private pottery party</Link> for an intimate, customized experience.</p>
+                      <p className="mt-1">Want the whole studio to yourselves? Book a <Link href="/chicago/private-parties" className="text-accent underline">private pottery party</Link> for an intimate, customized experience.</p>
                     </div>
                   </div>
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-pink-500/20 to-purple-500/20">
+              <GlassCard className="">
                 <div className="p-8 text-center">
                   <h2 className="font-serif text-2xl font-bold">Why Creative Date Nights Work</h2>
                   <div className="mx-auto mt-4 max-w-2xl space-y-3 text-left leading-relaxed text-primary/85">
@@ -429,7 +430,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-purple-500/20 to-pink-500/20">
+              <GlassCard className="">
                 <div className="p-8 text-center">
                   <h2 className="font-serif text-2xl font-bold">Book Your Creative Date Night</h2>
                   <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-primary/85">
@@ -455,9 +456,9 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   // Eugene Date Night Ideas content
   if (slug === "eugene-date-night-ideas") {
     return (
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-green-900/40 to-slate-900">
+      <main id="main-content" tabIndex={-1} className="min-h-screen via-green-900/40">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
-        
+
         <div className="relative mx-auto max-w-4xl px-6 py-20">
           <Reveal variant="fade-up">
             <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-green-300 hover:text-green-200">
@@ -473,11 +474,11 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 <span>•</span>
                 <span>{post.readTime}</span>
               </div>
-              
+
               <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl">
                 {post.title}
               </h1>
-              
+
               <p className="mt-4 text-xl text-primary/75">
                 {post.description}
               </p>
@@ -497,13 +498,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <div className="flex items-start gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-purple-300">1</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-accent">1</span>
                     <div>
                       <h2 className="text-xl font-bold">Pottery Wheel Date Night</h2>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        Get romantic at the pottery wheel! Our <Link href="/eugene/date-night-wheel" className="text-purple-300 underline">Date Night Pottery class</Link> in downtown Eugene is the perfect blend of creativity and connection. Make bowls, cups, or vases together and take home your handmade creations. BYOB welcome!
+                        Get romantic at the pottery wheel! Our <Link href="/eugene/date-night-wheel" className="text-accent underline">Date Night Pottery class</Link> in downtown Eugene is the perfect blend of creativity and connection. Make bowls, cups, or vases together and take home your handmade creations. BYOB welcome!
                       </p>
-                      <p className="mt-2 text-sm text-purple-300">📍 Downtown Eugene • $75/couple</p>
+                      <p className="mt-2 text-sm text-accent">📍 Downtown Eugene • $75/couple</p>
                     </div>
                   </div>
                 </div>
@@ -512,13 +513,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <div className="flex items-start gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 font-serif text-2xl font-bold text-cyan-300">2</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-secondary font-serif text-2xl font-bold text-accent">2</span>
                     <div>
                       <h2 className="text-xl font-bold">Turkish Lamp Making</h2>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        Create a mesmerizing mosaic lamp that'll light up your space for years to come. Our <Link href="/eugene/turkish-lamp" className="text-cyan-300 underline">Turkish Lamp workshop</Link> teaches traditional techniques in a modern, relaxed setting. A truly unique gift you crafted together!
+                        Create a mesmerizing mosaic lamp that'll light up your space for years to come. Our <Link href="/eugene/turkish-lamp" className="text-accent underline">Turkish Lamp workshop</Link> teaches traditional techniques in a modern, relaxed setting. A truly unique gift you crafted together!
                       </p>
-                      <p className="mt-2 text-sm text-cyan-300">📍 Downtown Eugene • $120/couple</p>
+                      <p className="mt-2 text-sm text-accent">📍 Downtown Eugene • $120/couple</p>
                     </div>
                   </div>
                 </div>
@@ -527,13 +528,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <div className="flex items-start gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-pink-300">3</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-btn/20 font-serif text-2xl font-bold text-accent">3</span>
                     <div>
                       <h2 className="text-xl font-bold">Glass Fusion Art</h2>
                       <p className="mt-2 leading-relaxed text-primary/75">
-                        Design stunning fused glass art pieces - from coasters to jewelry dishes to suncatchers. Our <Link href="/eugene/glass-fusion" className="text-pink-300 underline">Glass Fusion class</Link> is beginner-friendly and absolutely mesmerizing to create!
+                        Design stunning fused glass art pieces - from coasters to jewelry dishes to suncatchers. Our <Link href="/eugene/glass-fusion" className="text-accent underline">Glass Fusion class</Link> is beginner-friendly and absolutely mesmerizing to create!
                       </p>
-                      <p className="mt-2 text-sm text-pink-300">📍 Downtown Eugene • $85/couple</p>
+                      <p className="mt-2 text-sm text-accent">📍 Downtown Eugene • $85/couple</p>
                     </div>
                   </div>
                 </div>
@@ -590,13 +591,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-primary">10. Private Workshop Experience</h3>
-                      <p className="mt-1">Want the whole studio to yourselves? Book a <Link href="/eugene/private-parties" className="text-purple-300 underline">private creative session</Link> for an intimate, customized date night.</p>
+                      <p className="mt-1">Want the whole studio to yourselves? Book a <Link href="/eugene/private-parties" className="text-accent underline">private creative session</Link> for an intimate, customized date night.</p>
                     </div>
                   </div>
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-green-500/20 to-purple-500/20">
+              <GlassCard className="from-green-500/20">
                 <div className="p-8 text-center">
                   <h2 className="font-serif text-2xl font-bold">Why Eugene Couples Love Creative Dates</h2>
                   <div className="mx-auto mt-4 max-w-2xl space-y-3 text-left leading-relaxed text-primary/85">
@@ -610,7 +611,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-purple-500/20 to-green-500/20">
+              <GlassCard className="to-green-500/20">
                 <div className="p-8 text-center">
                   <h2 className="font-serif text-2xl font-bold">Book Your Eugene Date Night</h2>
                   <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-primary/85">
@@ -636,9 +637,9 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   // Pilsen Student Guide
   if (slug === "pilsen-student-guide") {
     return (
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-orange-900/30 to-slate-900">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
-        
+
         <div className="relative mx-auto max-w-4xl px-6 py-20">
           <Reveal variant="fade-up">
             <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-orange-300 hover:text-orange-200">
@@ -654,11 +655,11 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 <span>•</span>
                 <span>{post.readTime}</span>
               </div>
-              
+
               <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl">
                 {post.title}
               </h1>
-              
+
               <p className="mt-4 text-xl text-primary/75">
                 {post.description}
               </p>
@@ -678,11 +679,11 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <h2 className="font-serif text-3xl font-bold text-orange-200">Morning & Daytime Hangouts</h2>
-                  
+
                   <div className="mt-6 space-y-6">
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Coffee & Breakfast</h3>
-                      
+
                       <div className="mt-4 space-y-4 border-l-2 border-orange-500/30 pl-4">
                         <div>
                           <h4 className="font-semibold text-orange-200">Café Jumping Bean (1439 W. 18th St.)</h4>
@@ -729,7 +730,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Parks & Outdoor Breaks</h3>
-                      
+
                       <div className="mt-4 space-y-4 border-l-2 border-green-500/30 pl-4">
                         <div>
                           <h4 className="font-semibold text-green-200">Harrison Park (18 acres)</h4>
@@ -752,36 +753,36 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
               <GlassCard>
                 <div className="p-8">
-                  <h2 className="font-serif text-3xl font-bold text-cyan-200">Mid-Day Exploration & Lunch</h2>
-                  
+                  <h2 className="font-serif text-3xl font-bold text-accent">Mid-Day Exploration & Lunch</h2>
+
                   <div className="mt-6 space-y-6">
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Bookstores & Shops</h3>
-                      
-                      <div className="mt-4 space-y-4 border-l-2 border-cyan-500/30 pl-4">
+
+                      <div className="mt-4 space-y-4 border-l-2 border-border pl-4">
                         <div>
-                          <h4 className="font-semibold text-cyan-200">Pilsen Community Books (1102 W. 18th St.)</h4>
+                          <h4 className="font-semibold text-accent">Pilsen Community Books (1102 W. 18th St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Founded in 2016, this independent bookstore became Chicago's only employee-owned shop in 2020. The worker-owners host film screenings, fundraisers, and community events, modeling a business where profits are shared. Browse radical literature, children's books, and new releases while supporting cooperative ownership.
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-cyan-200">Mestiza Shop</h4>
+                          <h4 className="font-semibold text-accent">Mestiza Shop</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Gift shop selling goods made by Latinx artisans—handmade jewelry, apparel, and art. Perfect for finding unique gifts or supporting local makers.
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-cyan-200">Semillas Plant Studio</h4>
+                          <h4 className="font-semibold text-accent">Semillas Plant Studio</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Plant store with handcrafted items. Add a green break between classes!
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-cyan-200">Pilsen Vintage</h4>
+                          <h4 className="font-semibold text-accent">Pilsen Vintage</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Retro clothing and décor for the vintage enthusiast.
                           </p>
@@ -791,24 +792,24 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Cultural Venues & Museums</h3>
-                      
-                      <div className="mt-4 space-y-4 border-l-2 border-purple-500/30 pl-4">
+
+                      <div className="mt-4 space-y-4 border-l-2 border-border pl-4">
                         <div>
-                          <h4 className="font-semibold text-purple-200">National Museum of Mexican Art (1852 W. 19th St.)</h4>
+                          <h4 className="font-semibold text-accent">National Museum of Mexican Art (1852 W. 19th St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             <strong>Free admission!</strong> Considered one of Chicago's top cultural institutions, the museum holds more than 10,000 works in its permanent collection spanning thousands of years—textiles, folk art, prints, and photographs. The museum hosts rotating exhibits like Day of the Dead and Christmas markets and offers educational programs for families and teachers. Don't miss the Día de Muertos exhibition each fall.
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-purple-200">Pilsen Arts & Community House (PACH)</h4>
+                          <h4 className="font-semibold text-accent">Pilsen Arts & Community House (PACH)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             A nonprofit offering exhibition space, art instruction, and mentorship. PACH hosts weekly co-working sessions, open-studio nights, wellness classes, book clubs, and monthly open-mic events. Check their calendar for events!
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-purple-200">Chicago Arts District (East Pilsen)</h4>
+                          <h4 className="font-semibold text-accent">Chicago Arts District (East Pilsen)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Over 30 galleries along 18th and South Halsted streets. <strong>Second Fridays Art Walk:</strong> On the second Friday of each month, studios and galleries open their doors for free. Walk several blocks of studios, galleries, and lofts to meet artists and see diverse work. The Chicago Art Department (11,000 sq ft) is an anchor venue.
                           </p>
@@ -818,7 +819,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-purple-200">Tonantzin Gallery Shop (1508 W. 18th St.)</h4>
+                          <h4 className="font-semibold text-accent">Tonantzin Gallery Shop (1508 W. 18th St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Part gallery, part gift shop celebrating Mexican artisan culture—paintings, jewelry, and books.
                           </p>
@@ -828,45 +829,45 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Lunch & Afternoon Treats</h3>
-                      
-                      <div className="mt-4 space-y-4 border-l-2 border-pink-500/30 pl-4">
+
+                      <div className="mt-4 space-y-4 border-l-2 border-border pl-4">
                         <div>
-                          <h4 className="font-semibold text-pink-200">Carnitas Uruapan (1725 W. 18th St.) ⭐</h4>
+                          <h4 className="font-semibold text-accent">Carnitas Uruapan (1725 W. 18th St.) ⭐</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Founded in 1975 by Inocencio Carbajal ("El Guero"), this family-owned restaurant specializes in authentic Michoacán-style carnitas. The meat is slow-cooked in its own fat and sold by the pound. Lines often extend out the door because the crispy pork and tortillas are legendary. <strong>Perfect for a hearty lunch!</strong>
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-pink-200">5 Rabanitos Restaurante & Taquería (1758 W. 18th St.)</h4>
+                          <h4 className="font-semibold text-accent">5 Rabanitos Restaurante & Taquería (1758 W. 18th St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Chef Alfonso Sotelo's restaurant serves a large menu of Mexican staples including tacos and slow-cooked meats. A favorite for lunch or dinner.
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-pink-200">Yvolina's Tamales (814 W. 18th St.)</h4>
+                          <h4 className="font-semibold text-accent">Yvolina's Tamales (814 W. 18th St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Known for vegan and non-traditional tamales steamed in banana leaves. The masa uses olive oil instead of lard; fillings range from quinoa and lentils to kale with mole. A lighter lunch option!
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-pink-200">Carnitas Don Pedro (1113 W. 18th St.)</h4>
+                          <h4 className="font-semibold text-accent">Carnitas Don Pedro (1113 W. 18th St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Another Pilsen carnitas staple. Cooked in rendered pork fat until juicy and crisp. Lines are long on weekends; take-out is recommended.
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-pink-200">Kristoffer's Café & Bakery (1733 W. 18th St.)</h4>
+                          <h4 className="font-semibold text-accent">Kristoffer's Café & Bakery (1733 W. 18th St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Family-run café famous for its tres leches cake, served in flavors like coconut, Kahlúa, and classic chocolate. The menu also includes sandwiches, salads, Mexican breakfast dishes, horchata lattes, and Mexican hot chocolate. <strong>Don't skip the tres leches!</strong>
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-pink-200">Nevería El Sabor de México & La Michoacana Premium</h4>
+                          <h4 className="font-semibold text-accent">Nevería El Sabor de México & La Michoacana Premium</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Ice cream parlors offering paletas (Mexican popsicles) and fruit-based treats. Perfect for cooling off after exploring murals!
                           </p>
@@ -877,7 +878,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-orange-500/10 to-red-500/10">
+              <GlassCard className="to-red-500/10">
                 <div className="p-8">
                   <h2 className="font-serif text-3xl font-bold text-orange-200">Street Art & Murals 🎨</h2>
                   <p className="mt-4 leading-relaxed text-primary/75">
@@ -899,15 +900,15 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-purple-500/20 bg-btn/5 p-4">
-                      <h3 className="font-semibold text-purple-200">Declaration of Immigration (18th & Blue Island)</h3>
+                    <div className="rounded-lg border border-border bg-btn/5 p-4">
+                      <h3 className="font-semibold text-accent">Declaration of Immigration (18th & Blue Island)</h3>
                       <p className="mt-2 text-sm leading-relaxed text-primary/75">
                         An overtly political 30-foot-wide mural created in 2009 by Salvador Jimenez-Flores and students from the National Museum of Mexican Art. The piece addresses immigration and human rights.
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-4">
-                      <h3 className="font-semibold text-cyan-200">Pink Line Station Murals</h3>
+                    <div className="rounded-lg border border-border bg-surface-secondary p-4">
+                      <h3 className="font-semibold text-accent">Pink Line Station Murals</h3>
                       <p className="mt-2 text-sm leading-relaxed text-primary/75">
                         The 18th Street Pink Line station steps are painted in a colorful patchwork. Nearby you'll find "Quetzalcoatl and the Stork" (16th & Halsted) depicting mythic figures from Mexican and Polish cultures, and Hector Duarte's "Ice Cream Dream" at Western Avenue Pink Line station featuring Pilsen landmarks.
                       </p>
@@ -924,22 +925,22 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
               <GlassCard>
                 <div className="p-8">
-                  <h2 className="font-serif text-3xl font-bold text-purple-200">Dinner, Evening & Nightlife</h2>
-                  
+                  <h2 className="font-serif text-3xl font-bold text-accent">Dinner, Evening & Nightlife</h2>
+
                   <div className="mt-6 space-y-6">
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Dinner & Drinks</h3>
-                      
-                      <div className="mt-4 space-y-4 border-l-2 border-purple-500/30 pl-4">
+
+                      <div className="mt-4 space-y-4 border-l-2 border-border pl-4">
                         <div>
-                          <h4 className="font-semibold text-purple-200">La Luna (1726 S. Racine Ave.)</h4>
+                          <h4 className="font-semibold text-accent">La Luna (1726 S. Racine Ave.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Restaurant and mezcal bar with an artsy interior, living walls, and an open kitchen. A bifold garage door opens onto 18th Street, blending indoor and outdoor seating. The bar serves creative cocktails and traditional Mexican dishes—a great start to an evening out.
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-purple-200">Pilsen Yards & The Alderman (1163 W. 18th St.) ⭐</h4>
+                          <h4 className="font-semibold text-accent">Pilsen Yards & The Alderman (1163 W. 18th St.) ⭐</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             A bar-centric hangout with an open-air patio, radiant-heated floors, and overhead heaters for year-round comfort. Executive chef Juan Gutierrez serves Latin street food (tacos, ceviches, carne asada) with a mezcal-, tequila-, and whiskey-focused bar program. Inside the same space is <strong>The Alderman</strong>, an award-winning 16-seat speakeasy decorated with velvet banquettes and offering a rotating seasonal cocktail list.
                           </p>
@@ -949,17 +950,17 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Craft Beer & Breweries</h3>
-                      
+
                       <div className="mt-4 space-y-4 border-l-2 border-amber-500/30 pl-4">
                         <div>
-                          <h4 className="font-semibold text-amber-200">Monochrome Brewing (2101 S. Carpenter St.)</h4>
+                          <h4 className="font-semibold text-accent">Monochrome Brewing (2101 S. Carpenter St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Latinx-owned brewery that took over the Lo Rez space in 2024. Warehouse-style taproom, dog-friendly, BYO snacks. Known for sessionable beers and community vibes.
                           </p>
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-amber-200">Alulu Brewery & Pub (2011 S. Laflin St.)</h4>
+                          <h4 className="font-semibold text-accent">Alulu Brewery & Pub (2011 S. Laflin St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Craft brewery with a broad range of beer styles and pub fare. Praised for unique brews and friendly staff.
                           </p>
@@ -969,10 +970,10 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Live Music & Entertainment</h3>
-                      
-                      <div className="mt-4 space-y-4 border-l-2 border-pink-500/30 pl-4">
+
+                      <div className="mt-4 space-y-4 border-l-2 border-border pl-4">
                         <div>
-                          <h4 className="font-semibold text-pink-200">Thalia Hall (1807 S. Allport St.) 🎵</h4>
+                          <h4 className="font-semibold text-accent">Thalia Hall (1807 S. Allport St.) 🎵</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             Historic music and community hall built in 1892 by John Dusek as a multi-purpose property for the immigrant community. After decades of closure, the hall was restored in 2013 and now hosts concerts and cultural events. The property also houses:
                           </p>
@@ -984,7 +985,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                         </div>
 
                         <div>
-                          <h4 className="font-semibold text-pink-200">Other Nightlife Spots</h4>
+                          <h4 className="font-semibold text-accent">Other Nightlife Spots</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">
                             <strong>La Vaca & Del Toro:</strong> Margaritas and Latin-inspired drinks along 18th Street<br/>
                             <strong>Simone's Bar:</strong> Funky bar with recycled décor, 21+ atmosphere
@@ -996,7 +997,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-green-500/10 to-cyan-500/10">
+              <GlassCard className="from-green-500/10">
                 <div className="p-8">
                   <h2 className="font-serif text-3xl font-bold text-green-200">Student-Friendly Itinerary</h2>
                   <p className="mt-4 text-sm italic text-primary/75">
@@ -1011,22 +1012,22 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-purple-500/20 bg-btn/5 p-4">
-                      <h3 className="font-semibold text-purple-200">🎨 Midday (12pm-3pm)</h3>
+                    <div className="rounded-lg border border-border bg-btn/5 p-4">
+                      <h3 className="font-semibold text-accent">🎨 Midday (12pm-3pm)</h3>
                       <p className="mt-2 text-sm leading-relaxed text-primary/75">
-                        Visit the <strong>National Museum of Mexican Art</strong> (free!) and check out local galleries. Take your <Link href="/chicago/date-night-wheel" className="text-purple-300 underline">pottery class at CCF</Link>! Grab lunch at <strong>Carnitas Uruapan</strong> or <strong>Yvolina's Tamales</strong>.
+                        Visit the <strong>National Museum of Mexican Art</strong> (free!) and check out local galleries. Take your <Link href="/chicago/date-night-wheel" className="text-accent underline">pottery class at CCF</Link>! Grab lunch at <strong>Carnitas Uruapan</strong> or <strong>Yvolina's Tamales</strong>.
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-4">
-                      <h3 className="font-semibold text-cyan-200">🌳 Afternoon (3pm-6pm)</h3>
+                    <div className="rounded-lg border border-border bg-surface-secondary p-4">
+                      <h3 className="font-semibold text-accent">🌳 Afternoon (3pm-6pm)</h3>
                       <p className="mt-2 text-sm leading-relaxed text-primary/75">
                         Treat yourself to <strong>Kristoffer's tres leches cake</strong>. Spend a study break in <strong>Harrison Park</strong> or walk the <strong>16th Street mural corridor</strong> for Instagram photos.
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-pink-500/20 bg-btn/5 p-4">
-                      <h3 className="font-semibold text-pink-200">🍻 Evening (6pm-late)</h3>
+                    <div className="rounded-lg border border-border bg-btn/5 p-4">
+                      <h3 className="font-semibold text-accent">🍻 Evening (6pm-late)</h3>
                       <p className="mt-2 text-sm leading-relaxed text-primary/75">
                         Dinner and drinks at <strong>La Luna</strong>, <strong>Pilsen Yards</strong>, or <strong>5 Rabanitos</strong>. Catch a show at <strong>Thalia Hall</strong> or explore the speakeasy scene at <strong>The Alderman</strong> and <strong>Punch House</strong>. End with craft beer at <strong>Monochrome Brewing</strong> and a paleta from <strong>La Michocana Premium</strong>.
                       </p>
@@ -1035,13 +1036,13 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-orange-500/10 to-purple-500/10">
+              <GlassCard className="">
                 <div className="p-8">
                   <h2 className="font-serif text-3xl font-bold">Seasonal Events in Pilsen</h2>
-                  
+
                   <div className="mt-6 space-y-3">
                     <div className="flex items-start gap-3">
-                      <span className="text-2xl">🎨</span>
+                      <span className="text-2xl"><StudioSymbol symbol="🎨" /></span>
                       <div>
                         <h3 className="font-semibold text-primary">Second Fridays Art Walk</h3>
                         <p className="text-sm text-primary/75">Monthly gallery openings along South Halsted (Chicago Arts District)</p>
@@ -1083,11 +1084,11 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-purple-500/20 to-pink-500/20">
+              <GlassCard className="">
                 <div className="p-8 text-center">
                   <h2 className="font-serif text-3xl font-bold">Take a Creative Class in Pilsen</h2>
                   <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-primary/85">
-                    After exploring the neighborhood's murals and street art, why not create your own? <Link href="/chicago" className="text-purple-300 underline">Color Cocktail Factory</Link> is located right in Pilsen and offers pottery, mosaics, glass fusion, and more. Perfect for date nights, friend gatherings, or solo creative time.
+                    After exploring the neighborhood's murals and street art, why not create your own? <Link href="/chicago" className="text-accent underline">Color Cocktail Factory</Link> is located right in Pilsen and offers pottery, mosaics, glass fusion, and more. Perfect for date nights, friend gatherings, or solo creative time.
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
                     <ButtonPill href="/chicago/date-night-wheel" variant="primary">
@@ -1103,7 +1104,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
               <GlassCard>
                 <div className="p-8">
                   <h2 className="font-serif text-3xl font-bold">Why Students Love Pilsen</h2>
-                  
+
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <div className="rounded-lg border border-border bg-surface-secondary p-4">
                       <h3 className="font-semibold text-orange-200">💰 Affordable</h3>
@@ -1111,17 +1112,17 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
 
                     <div className="rounded-lg border border-border bg-surface-secondary p-4">
-                      <h3 className="font-semibold text-purple-200">🎨 Artistic</h3>
+                      <h3 className="font-semibold text-accent">🎨 Artistic</h3>
                       <p className="mt-2 text-sm text-primary/75">World-class murals, galleries, and creative community</p>
                     </div>
 
                     <div className="rounded-lg border border-border bg-surface-secondary p-4">
-                      <h3 className="font-semibold text-pink-200">🌮 Authentic</h3>
+                      <h3 className="font-semibold text-accent">🌮 Authentic</h3>
                       <p className="mt-2 text-sm text-primary/75">Family-owned Mexican restaurants with decades of history</p>
                     </div>
 
                     <div className="rounded-lg border border-border bg-surface-secondary p-4">
-                      <h3 className="font-semibold text-cyan-200">🚇 Accessible</h3>
+                      <h3 className="font-semibold text-accent">🚇 Accessible</h3>
                       <p className="mt-2 text-sm text-primary/75">Pink Line L train connects Pilsen to the Loop in 15 minutes</p>
                     </div>
 
@@ -1131,14 +1132,14 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
 
                     <div className="rounded-lg border border-border bg-surface-secondary p-4">
-                      <h3 className="font-semibold text-amber-200">🎵 Vibrant</h3>
+                      <h3 className="font-semibold text-accent">🎵 Vibrant</h3>
                       <p className="mt-2 text-sm text-primary/75">Live music, breweries, speakeasies, and cultural events year-round</p>
                     </div>
                   </div>
                 </div>
               </GlassCard>
 
-              <div className="rounded-lg border border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-red-500/10 p-6 text-center">
+              <div className="rounded-lg border border-orange-500/30 to-red-500/10 p-6 text-center">
                 <p className="text-sm leading-relaxed text-primary/85">
                   <strong>Pilsen's blend of art, culture, and long-established eateries makes it one of Chicago's most vibrant neighborhoods for students.</strong> Whether you have a morning break between classes or a free evening to explore, you can savor traditional Mexican cuisine, discover local literature, take in murals that tell stories of heritage and immigration, and enjoy live music or craft beers in historic venues. The neighborhood's strong community spirit and affordability make it an ideal destination for learners looking to expand their horizons outside the classroom.
                 </p>
@@ -1157,7 +1158,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   if (slug === "pottery-classes-chicago-guide") {
     const author = getAuthorBySlug(post.authorSlug);
     return (
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/40 to-slate-900">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
 
         <div className="relative mx-auto max-w-4xl px-6 py-20">
@@ -1174,7 +1175,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
           <Reveal delay={100} variant="fade-up">
             <div className="mt-6">
               <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-primary/60">
-                <span className="rounded-full bg-btn/20 px-3 py-1 text-purple-200">
+                <span className="rounded-full bg-btn/20 px-3 py-1 text-accent">
                   {post.category}
                 </span>
                 <span>
@@ -1284,7 +1285,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                       specific object without racing the wheel, start with{" "}
                       <Link
                         href="/chicago/handbuilding"
-                        className="text-purple-300 underline"
+                        className="text-accent underline"
                       >
                         handbuilding
                       </Link>
@@ -1408,7 +1409,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   </h2>
                   <div className="mt-6 space-y-6">
                     <div>
-                      <h3 className="text-xl font-semibold text-purple-200">
+                      <h3 className="text-xl font-semibold text-accent">
                         Date Night Wheel
                       </h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
@@ -1417,7 +1418,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                         committing to a full course.{" "}
                         <Link
                           href="/chicago/date-night-wheel"
-                          className="text-purple-300 underline"
+                          className="text-accent underline"
                         >
                           See Date Night Wheel details
                         </Link>
@@ -1425,7 +1426,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                       </p>
                     </div>
                     <div>
-                      <h3 className="text-xl font-semibold text-cyan-200">
+                      <h3 className="text-xl font-semibold text-accent">
                         Beginner Wheel Throwing
                       </h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
@@ -1434,7 +1435,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                         work.{" "}
                         <Link
                           href="/chicago/beginner-wheel"
-                          className="text-cyan-300 underline"
+                          className="text-accent underline"
                         >
                           See Beginner Wheel details
                         </Link>
@@ -1442,7 +1443,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                       </p>
                     </div>
                     <div>
-                      <h3 className="text-xl font-semibold text-pink-200">
+                      <h3 className="text-xl font-semibold text-accent">
                         Handbuilding
                       </h3>
                       <p className="mt-2 leading-relaxed text-primary/75">
@@ -1450,7 +1451,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                         techniques. No wheel involved.{" "}
                         <Link
                           href="/chicago/handbuilding"
-                          className="text-pink-300 underline"
+                          className="text-accent underline"
                         >
                           See Handbuilding details
                         </Link>
@@ -1495,7 +1496,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     We put together a{" "}
                     <Link
                       href="/blog/pilsen-student-guide"
-                      className="text-purple-300 underline"
+                      className="text-accent underline"
                     >
                       Pilsen guide
                     </Link>{" "}
@@ -1534,7 +1535,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   if (slug === "chicago-pottery-classes-beginners-guide") {
     const author = getAuthorBySlug(post.authorSlug);
     return (
-      <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/40 to-slate-900">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         <div className="sparkle-noise absolute inset-0 opacity-20" />
 
         <div className="relative mx-auto max-w-4xl px-6 py-20">
@@ -1551,7 +1552,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
           <Reveal delay={100} variant="fade-up">
             <div className="mt-6">
               <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-primary/60">
-                <span className="rounded-full bg-btn/20 px-3 py-1 text-purple-200">
+                <span className="rounded-full bg-btn/20 px-3 py-1 text-accent">
                   {post.category}
                 </span>
                 <span>
@@ -1624,7 +1625,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   <div className="mt-6 overflow-x-auto">
                     <table className="w-full min-w-[560px] border-collapse text-left text-sm">
                       <thead>
-                        <tr className="border-b border-white/15 text-primary/70">
+                        <tr className="border-b border-border text-primary/70">
                           <th className="py-2 pr-4 font-semibold">Class format</th>
                           <th className="py-2 pr-4 font-semibold">Best for</th>
                           <th className="py-2 pr-4 font-semibold">What you&apos;ll do</th>
@@ -1696,7 +1697,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   </p>
                   <p className="mt-4 leading-relaxed">
                     At Color Cocktail Factory, the{" "}
-                    <Link href="/chicago/beginner-wheel" className="text-purple-300 underline">
+                    <Link href="/chicago/beginner-wheel" className="text-accent underline">
                       beginner wheel throwing class
                     </Link>{" "}
                     is designed for people with no previous experience. The
@@ -1704,7 +1705,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     basic shaping with hands-on instruction.
                   </p>
 
-                  <h3 className="mt-6 text-xl font-semibold text-purple-200">
+                  <h3 className="mt-6 text-xl font-semibold text-accent">
                     Choose beginner wheel throwing when:
                   </h3>
                   <ul className="mt-3 list-disc space-y-2 pl-6 leading-relaxed text-primary/80">
@@ -1742,7 +1743,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   </p>
                   <p className="mt-4 leading-relaxed">
                     At Color Cocktail Factory&apos;s{" "}
-                    <Link href="/chicago/date-night-wheel" className="text-purple-300 underline">
+                    <Link href="/chicago/date-night-wheel" className="text-accent underline">
                       Date Night on the Wheel
                     </Link>
                     , two people share the wheel experience and receive
@@ -1751,7 +1752,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     or pretending they once took ceramics in college.
                   </p>
 
-                  <h3 className="mt-6 text-xl font-semibold text-pink-200">
+                  <h3 className="mt-6 text-xl font-semibold text-accent">
                     Choose date night pottery when:
                   </h3>
                   <ul className="mt-3 list-disc space-y-2 pl-6 leading-relaxed text-primary/80">
@@ -1796,14 +1797,14 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   </p>
                   <p className="mt-4 leading-relaxed">
                     Color Cocktail Factory&apos;s{" "}
-                    <Link href="/chicago/handbuilding" className="text-purple-300 underline">
+                    <Link href="/chicago/handbuilding" className="text-accent underline">
                       handbuilding pottery classes
                     </Link>{" "}
                     introduce slab and pinch techniques and may include bowls,
                     planters, vases, or rotating themed projects.
                   </p>
 
-                  <h3 className="mt-6 text-xl font-semibold text-cyan-200">
+                  <h3 className="mt-6 text-xl font-semibold text-accent">
                     Choose handbuilding when:
                   </h3>
                   <ul className="mt-3 list-disc space-y-2 pl-6 leading-relaxed text-primary/80">
@@ -1845,7 +1846,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     <div className="rounded-xl border border-border bg-surface-secondary p-5">
-                      <h3 className="font-semibold text-purple-200">
+                      <h3 className="font-semibold text-accent">
                         Choose a one-time class when you want:
                       </h3>
                       <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-primary/80">
@@ -1856,7 +1857,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                       </ul>
                     </div>
                     <div className="rounded-xl border border-border bg-surface-secondary p-5">
-                      <h3 className="font-semibold text-cyan-200">
+                      <h3 className="font-semibold text-accent">
                         Choose a multi-week course when you want:
                       </h3>
                       <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-primary/80">
@@ -1980,7 +1981,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     pottery pages list same-day decorative pickup or
                     optional bisque firing ($10) and glazing (from $20). Check
                     the live{" "}
-                    <Link href="/activities/date-night-wheel" className="text-purple-300 underline">
+                    <Link href="/activities/date-night-wheel" className="text-accent underline">
                       class page
                     </Link>{" "}
                     when booking, because finishing choices, prices, and pickup
@@ -2065,7 +2066,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   <div className="mt-6 overflow-x-auto">
                     <table className="w-full min-w-[480px] border-collapse text-left text-sm">
                       <thead>
-                        <tr className="border-b border-white/15 text-primary/70">
+                        <tr className="border-b border-border text-primary/70">
                           <th className="py-2 pr-4 font-semibold">Cost factor</th>
                           <th className="py-2 font-semibold">Question to ask</th>
                         </tr>
@@ -2122,7 +2123,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
 
                   <div className="mt-6 space-y-5 leading-relaxed">
                     <div>
-                      <h3 className="text-xl font-semibold text-purple-200">
+                      <h3 className="text-xl font-semibold text-accent">
                         Going alone
                       </h3>
                       <p className="mt-2 text-primary/80">
@@ -2135,7 +2136,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-semibold text-pink-200">
+                      <h3 className="text-xl font-semibold text-accent">
                         First date
                       </h3>
                       <p className="mt-2 text-primary/80">
@@ -2148,7 +2149,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-semibold text-cyan-200">
+                      <h3 className="text-xl font-semibold text-accent">
                         Anniversary or birthday date
                       </h3>
                       <p className="mt-2 text-primary/80">
@@ -2189,7 +2190,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-semibold text-purple-200">
+                      <h3 className="text-xl font-semibold text-accent">
                         Serious skill development
                       </h3>
                       <p className="mt-2 text-primary/80">
@@ -2218,7 +2219,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     You can visit neighborhood murals, get coffee, have dinner,
                     or explore local galleries before or after class. For a
                     longer itinerary, read our{" "}
-                    <Link href="/blog/pilsen-student-guide" className="text-purple-300 underline">
+                    <Link href="/blog/pilsen-student-guide" className="text-accent underline">
                       guide to exploring Pilsen before and after your class
                     </Link>
                     .
@@ -2328,7 +2329,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                 </div>
               </GlassCard>
 
-              <GlassCard className="bg-gradient-to-br from-purple-500/20 to-pink-500/20">
+              <GlassCard className="">
                 <div className="p-8">
                   <h2 className="font-serif text-2xl font-bold">
                     Ready to Try Pottery in Chicago?
@@ -2339,22 +2340,22 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                   </p>
                   <ul className="mt-4 space-y-3">
                     <li>
-                      <Link href="/chicago/beginner-wheel" className="text-purple-200 underline hover:text-primary">
+                      <Link href="/chicago/beginner-wheel" className="text-accent underline hover:text-primary">
                         Learn wheel throwing for the first time →
                       </Link>
                     </li>
                     <li>
-                      <Link href="/chicago/date-night-wheel" className="text-purple-200 underline hover:text-primary">
+                      <Link href="/chicago/date-night-wheel" className="text-accent underline hover:text-primary">
                         Plan a pottery date night →
                       </Link>
                     </li>
                     <li>
-                      <Link href="/chicago/handbuilding" className="text-purple-200 underline hover:text-primary">
+                      <Link href="/chicago/handbuilding" className="text-accent underline hover:text-primary">
                         Try handbuilding pottery →
                       </Link>
                     </li>
                     <li>
-                      <Link href="/chicago" className="text-purple-200 underline hover:text-primary">
+                      <Link href="/chicago" className="text-accent underline hover:text-primary">
                         Browse all Chicago classes and workshops →
                       </Link>
                     </li>

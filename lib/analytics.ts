@@ -121,7 +121,7 @@ export function isGtagAvailable() {
 }
 export function getActiveExperiment() {
   if (typeof document !== "undefined") {
-    const theme = document.documentElement.getAttribute("data-theme");
+    const theme = document.documentElement?.getAttribute("data-theme");
     if (theme === "earthy" || theme === "cyberpunk") {
       return { test_name: "site_theme_v1", variant: theme };
     }

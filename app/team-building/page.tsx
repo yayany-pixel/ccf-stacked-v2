@@ -1,3 +1,4 @@
+import StudioSymbol from "@/components/StudioSymbol";
 import type { Metadata } from "next";
 import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function TeamBuildingPage() {
   // Filter relevant workshops for team building
-  const teamWorkshops = sections.filter(s => 
+  const teamWorkshops = sections.filter(s =>
     ["beginner-wheel", "date-night-wheel", "handbuilding", "turkish", "mosaic", "glass-fusion", "bonsai", "terrarium", "candle"].includes(s.id)
   );
 
@@ -91,7 +92,7 @@ export default function TeamBuildingPage() {
   const breadcrumbSchema = audiencePageBreadcrumbs("Team Building", "team-building");
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900/40 to-slate-900">
+    <main id="main-content" tabIndex={-1} className="min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
@@ -100,9 +101,9 @@ export default function TeamBuildingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      
+
       <div className="sparkle-noise absolute inset-0 opacity-20" />
-      
+
       {/* Hero */}
       <section className="relative overflow-hidden py-24">
         <div className="mx-auto max-w-7xl px-6">
@@ -121,7 +122,7 @@ export default function TeamBuildingPage() {
               {/* Key Benefits */}
               <div className="mx-auto mt-8 grid max-w-3xl gap-4 text-left sm:grid-cols-3">
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl">✨</span>
+                  <span className="text-2xl"><StudioSymbol symbol="✨" /></span>
                   <div>
                     <div className="font-semibold">No Experience Needed</div>
                     <div className="text-sm text-primary/70">Expert instructors guide every step</div>
@@ -171,21 +172,21 @@ export default function TeamBuildingPage() {
               <Reveal key={workshop.slug} delay={idx * 50}>
                 <GlassCard interactive className="h-full">
                   <div className="p-6">
-                    <div className="mb-3 text-4xl">{emojiMap[workshop.id] || '🎨'}</div>
+                    <div className="mb-3 text-4xl"><StudioSymbol symbol={emojiMap[workshop.id] || "🎨"} /></div>
                     <h3 className="text-xl font-bold">{workshop.navLabel}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-primary/70">
                       {workshop.heroDescription}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Link 
+                      <Link
                         href={`/chicago/${workshop.slug}`}
-                        className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-purple-300 hover:bg-btn/30"
+                        className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-accent hover:bg-btn/30"
                       >
                         Chicago
                       </Link>
-                      <Link 
+                      <Link
                         href={`/eugene/${workshop.slug}`}
-                        className="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30"
+                        className="rounded-full bg-surface-secondary px-3 py-1 text-xs font-semibold text-accent hover:bg-surface-secondary"
                       >
                         Eugene
                       </Link>
@@ -205,7 +206,7 @@ export default function TeamBuildingPage() {
       </section>
 
       {/* How It Works */}
-      <section className="relative border-y border-border bg-gradient-to-br from-indigo-900/20 to-purple-900/20 px-6 py-20">
+      <section className="relative border-y border-border px-6 py-20">
         <div className="mx-auto max-w-5xl">
           <Reveal>
             <h2 className="mb-12 text-center font-serif text-4xl font-bold">How It Works</h2>
@@ -220,7 +221,7 @@ export default function TeamBuildingPage() {
             ].map((item, idx) => (
               <Reveal key={idx} delay={idx * 100}>
                 <div className="text-center">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 font-serif text-2xl font-bold">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full font-serif text-2xl font-bold">
                     {item.step}
                   </div>
                   <h3 className="font-bold">{item.title}</h3>
@@ -243,7 +244,7 @@ export default function TeamBuildingPage() {
             <Reveal delay={100}>
               <GlassCard>
                 <div className="p-8">
-                  <h3 className="text-xl font-bold text-purple-200">Small Teams (8-15)</h3>
+                  <h3 className="text-xl font-bold text-accent">Small Teams (8-15)</h3>
                   <p className="mt-2 text-sm text-primary/70">
                     Perfect for departments or close-knit groups
                   </p>
@@ -274,7 +275,7 @@ export default function TeamBuildingPage() {
             <Reveal delay={200}>
               <GlassCard>
                 <div className="p-8">
-                  <h3 className="text-xl font-bold text-cyan-200">Large Teams (16-50+)</h3>
+                  <h3 className="text-xl font-bold text-accent">Large Teams (16-50+)</h3>
                   <p className="mt-2 text-sm text-primary/70">
                     Great for company-wide events or retreats
                   </p>
@@ -312,7 +313,7 @@ export default function TeamBuildingPage() {
       </section>
 
       {/* What's Included */}
-      <section className="relative border-y border-border bg-gradient-to-br from-purple-900/20 to-pink-900/20 px-6 py-20">
+      <section className="relative border-y border-border px-6 py-20">
         <div className="mx-auto max-w-4xl">
           <Reveal>
             <h2 className="mb-8 text-center font-serif text-4xl font-bold">What's Included</h2>
@@ -329,7 +330,7 @@ export default function TeamBuildingPage() {
             ].map((item, idx) => (
               <Reveal key={idx} delay={idx * 50}>
                 <div className="flex items-start gap-4">
-                  <div className="text-4xl">{item.icon}</div>
+                  <div className="text-4xl"><StudioSymbol symbol={item.icon} /></div>
                   <div>
                     <h3 className="font-bold">{item.title}</h3>
                     <p className="mt-1 text-sm text-primary/70">{item.desc}</p>
@@ -398,7 +399,7 @@ export default function TeamBuildingPage() {
                   </ButtonPill>
                 </div>
                 <p className="mt-6 text-sm text-primary/60">
-                  Questions? Email us at <a href="mailto:support@colorcocktailfactory.com" className="text-purple-300 underline">support@colorcocktailfactory.com</a>
+                  Questions? Email us at <a href="mailto:support@colorcocktailfactory.com" className="text-accent underline">support@colorcocktailfactory.com</a>
                 </p>
               </div>
             </GlassCard>

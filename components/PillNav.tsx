@@ -26,19 +26,19 @@ export default function PillNav({ items }: { items: NavItem[] }) {
               onMouseLeave={() => setOpenDropdown(null)}
             >
               <button
-                className="whitespace-nowrap rounded-full border border-white/15 bg-surface-secondary px-3 py-2 text-xs font-semibold text-primary/75 hover:bg-surface-secondary hover:text-primary flex items-center gap-1"
+                className="whitespace-nowrap rounded-full border border-border bg-surface-secondary px-3 py-2 text-xs font-semibold text-primary/75 hover:bg-surface-secondary hover:text-primary flex items-center gap-1"
               >
                 {it.label}
                 <span className="text-[10px]">▼</span>
               </button>
-              
+
               {openDropdown === it.id && (
-                <div className="absolute top-full left-0 mt-1 min-w-[200px] rounded-lg border border-white/15 bg-white/95 backdrop-blur-xl shadow-xl py-1 z-50">
+                <div className="absolute top-full left-0 mt-1 min-w-[200px] rounded-lg border border-border bg-white/95 backdrop-blur-xl shadow-xl py-1 z-50">
                   {it.dropdown.map((dropItem) => (
                     <Link
                       key={dropItem.href}
                       href={dropItem.href}
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-purple-50 hover:text-purple-600 font-medium"
+                      className="block px-4 py-2 text-sm text-accent hover:bg-surface-secondary hover:text-accent font-medium"
                     >
                       {dropItem.label}
                     </Link>
@@ -54,7 +54,7 @@ export default function PillNav({ items }: { items: NavItem[] }) {
           <Link
             key={it.id}
             href={it.href || `#${it.id}`}
-            className="whitespace-nowrap rounded-full border border-white/15 bg-surface-secondary px-3 py-2 text-xs font-semibold text-primary/75 hover:bg-surface-secondary hover:text-primary"
+            className="whitespace-nowrap rounded-full border border-border bg-surface-secondary px-3 py-2 text-xs font-semibold text-primary/75 hover:bg-surface-secondary hover:text-primary"
           >
             {it.label}
           </Link>
