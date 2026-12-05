@@ -175,11 +175,7 @@
 .kidsLink p { display: flex; align-items: baseline; gap: 16px; font-family: var(--font-ceramic),Georgia,serif; font-size: 23px; font-weight: 600; }
 .kidsLink p span { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size: 11px; color: var(--muted); font-weight: 400; }
 .kidsLink > a { display: flex; align-items: center; gap: 12px; margin-left: auto; font-size: 11px; font-weight: 600; color: var(--blue); padding-block: 8px; }
-.studios { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 50px; margin: 48px 0 44px; padding: 0 10px; }
-.studios .eyebrow { font-size: 8px; margin-bottom: 13px; }
-.studios h2 { font-size: 38px; }
-.studios h2 em { color: #54749d; }
-.studioSprig { width: 96px; height: 55px; color: var(--blue); transform: rotate(65deg); margin-top: 8px; }
+.studios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 50px; margin: 48px 0 44px; padding: 0 10px; }
 .studios article { padding-left: 26px; border-left: 1px solid var(--line); }
 .studios article > svg { color: #5c7ba4; margin-bottom: 12px; }
 .studios h3 { font-size: 32px; }
@@ -264,7 +260,6 @@
   .invitation h2 { font-size: 34px; }
   .invitation > svg { width: 68px; height: 68px; }
   .studios { gap: 25px; }
-  .studios h2 { font-size: 34px; }
   .footerDrawing { display: none; }
   .footer nav { max-width: 320px; }
 }
@@ -347,10 +342,6 @@
   .kidsLink p { font-size: 21px; }
   .kidsLink > a { max-width: 145px; font-size: 10px; gap: 8px; }
   .studios { gap: 22px; margin-block: 32px; padding-inline: 0; grid-template-columns: 1fr 1fr; }
-  .studios > div { grid-column: 1 / -1; text-align: center; }
-  .studios h2 br { display: none; }
-  .studios h2 em { margin-left: 5px; }
-  .studioSprig { display: none; }
   .studios article { padding-left: 17px; }
   .studios article > svg { margin-bottom: 10px; }
   .studios article > p { font-size: 11px; }
@@ -393,9 +384,6 @@
   .kidsLink { flex-wrap: wrap; column-gap: 13px; row-gap: 0; padding: 14px 18px; }
   .kidsLink p { flex: 1; font-size: 24px; }
   .kidsLink > a { margin-left: 53px; max-width: none; font-size: 11px; }
-  .studios h2 { font-size: 31px; }
-  .studios h2 br { display: initial; }
-  .studios h2 em { margin-left: 0; }
   .studios h3 { font-size: 31px; }
   .studios .textLink { font-size: 11px; gap: 8px; }
 }
