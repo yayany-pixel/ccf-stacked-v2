@@ -951,7 +951,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
                     <div>
                       <h3 className="text-2xl font-semibold text-primary">Craft Beer & Breweries</h3>
 
-                      <div className="mt-4 space-y-4 border-l-2 border-amber-500/30 pl-4">
+                      <div className="mt-4 space-y-4 border-l-2 border-border pl-4">
                         <div>
                           <h4 className="font-semibold text-accent">Monochrome Brewing (2101 S. Carpenter St.)</h4>
                           <p className="mt-2 text-sm leading-relaxed text-primary/75">

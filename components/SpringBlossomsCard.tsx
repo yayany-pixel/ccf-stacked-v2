@@ -14,11 +14,11 @@ const registration = "https://colorcocktailfactory.as.me/?appointmentType=101142
 export default function SpringBlossomsCard() {
   const upcoming = sessions.filter(time => Date.parse(time) > Date.now());
   if (!upcoming.length) return null;
-  return <article id="spring-blossoms" className="my-6 scroll-mt-28 rounded-2xl border border-border bg-rose-50 p-5 text-accent sm:p-7">
+  return <article id="spring-blossoms" className="my-6 scroll-mt-28 rounded-2xl border border-border bg-surface-secondary p-5 text-accent sm:p-7">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
       <WorkshopCardPhoto photo={SPRING_BLOSSOMS_PHOTO} className="aspect-[4/3] w-full rounded-xl sm:w-40 sm:shrink-0" sizes="(min-width: 640px) 160px, 88vw" />
       <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-rose-800">Pilsen studio · BYOB Sip &amp; Paint</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-accent">Pilsen studio · BYOB Sip &amp; Paint</p>
         <h3 className="mt-2 font-serif text-3xl">Spring Blossoms</h3>
         <p className="mt-2">Paint a canvas of spring blossoms in your own colors with a studio artist.</p>
       </div>
@@ -26,8 +26,8 @@ export default function SpringBlossomsCard() {
     <p className="mt-4 font-semibold">Saturdays · 10:30 a.m.–1 p.m. · $39 per person</p>
     <p className="mt-1 text-sm">1142 W. 18th Street, Chicago</p>
     <ul aria-label="2027 class dates" className="my-4 flex flex-wrap gap-2">
-      {upcoming.map(time => <li key={time}><a className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-white px-3 font-semibold text-rose-900 hover:underline" href={registration + "&datetime=" + encodeURIComponent(time)} aria-label={"Register for Spring Blossoms, " + dateLabel.format(new Date(time)) + ", 2027"}><time dateTime={time}>{dateLabel.format(new Date(time))}</time></a></li>)}
+      {upcoming.map(time => <li key={time}><a className="inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-3 font-semibold text-accent hover:underline" href={registration + "&datetime=" + encodeURIComponent(time)} aria-label={"Register for Spring Blossoms, " + dateLabel.format(new Date(time)) + ", 2027"}><time dateTime={time}>{dateLabel.format(new Date(time))}</time></a></li>)}
     </ul>
-    <a className="inline-flex min-h-11 items-center justify-center rounded-full bg-rose-900 px-5 py-2 font-semibold text-white hover:bg-rose-800" href={registration}>Register for Spring Blossoms →</a>
+    <a className="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-secondary px-5 py-2 font-semibold text-white hover:bg-surface-secondary" href={registration}>Register for Spring Blossoms →</a>
   </article>;
 }

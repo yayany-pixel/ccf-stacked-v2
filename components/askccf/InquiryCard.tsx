@@ -50,7 +50,7 @@ export default function InquiryCard({
       </dl>
 
       {state === "sent" || state === "duplicate" ? (
-        <p className="mt-3 text-xs text-emerald-300" role="status">
+        <p className="mt-3 text-xs text-emerald-800" role="status">
           {message ?? "Sent — the team has your details."}
         </p>
       ) : (

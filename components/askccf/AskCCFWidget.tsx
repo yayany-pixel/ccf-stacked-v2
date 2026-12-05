@@ -364,7 +364,7 @@ export default function AskCCFWidget() {
       aria-controls="ask-ccf-panel"
       aria-label={open ? "Close studio help" : "Open studio help, the CCF AI assistant"}
       className={pathname === "/"
-        ? "inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-stone-800 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2"
+        ? "inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-accent hover:bg-stone-100 focus-visible:outline focus-visible:outline-2"
         : "fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex items-center gap-2 rounded-full border border-border    px-4 py-3 text-sm font-semibold text-primary shadow-2xl backdrop-blur-xl transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-6"}
     >
       <span aria-hidden="true">💬</span>

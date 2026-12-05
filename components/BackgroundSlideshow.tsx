@@ -49,7 +49,7 @@ export default function BackgroundSlideshow({
       <div className="absolute inset-0 bg-background/40" style={{ zIndex: 2 }} />
 
       {/* Color gradient overlay */}
-      <div className={`absolute inset-0 ${overlayClass}`} style={{ zIndex: 3 }} />
+      <div className={`absolute inset-0 bg-background/70`} style={{ zIndex: 3 }} />
 
       {/* Grain texture */}
       <div className="ccf-grain absolute inset-0" style={{ zIndex: 4 }} />

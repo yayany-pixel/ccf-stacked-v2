@@ -297,7 +297,7 @@ export default function PrivateEventsPage({
 
       <main id="main-content" tabIndex={-1} className="min-h-screen">
         <aside className="mx-auto max-w-6xl px-6 pt-24 text-center">
-          <Link href="/kids#birthdays" className="inline-block rounded-2xl bg-amber-50 px-6 py-4 font-semibold text-stone-900">Planning a child’s birthday? Explore kids pottery parties in Chicago &amp; Eugene →</Link>
+          <Link href="/kids#birthdays" className="inline-block rounded-2xl bg-surface-secondary px-6 py-4 font-semibold text-accent">Planning a child’s birthday? Explore kids pottery parties in Chicago &amp; Eugene →</Link>
         </aside>
         {/* Hero + Form */}
         <section className="gradient-breathing relative overflow-hidden">

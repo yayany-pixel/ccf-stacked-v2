@@ -311,7 +311,7 @@ export default function LocationModal({
                       Eugene, Oregon
                     </span>
                     {preferredCity === "eugene" && (
-                      <span className="ml-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      <span className="ml-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                         Suggested
                       </span>
                     )}
@@ -492,7 +492,7 @@ export default function LocationModal({
 
         {/* Safe fallback if neither is available */}
         {!hasVariants && !hasChicago && !hasEugene && !isOnline && (
-          <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-center">
+          <div className="mt-6 rounded-2xl border border-border bg-surface-secondary p-5 text-center">
             <p className="text-sm font-semibold text-accent">
               Booking is not currently available for this workshop.
             </p>

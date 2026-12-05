@@ -98,7 +98,7 @@ export default function CollectionsIndexPage() {
         </div>
 
         {/* Fee-Free Direct Booking Notice */}
-        <div className="mt-16 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-8 text-center sm:p-10">
+        <div className="mt-16 rounded-2xl border border-border bg-surface-secondary p-8 text-center sm:p-10">
           <h3 className="font-serif text-2xl font-bold text-accent">
             💡 Book Direct & Save On Third-Party Fees
           </h3>
@@ -118,7 +118,7 @@ export default function CollectionsIndexPage() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/events"
-              className="rounded-full bg-amber-500 px-6 py-2.5 text-sm font-semibold text-accent transition hover:bg-amber-400"
+              className="rounded-full bg-surface-secondary px-6 py-2.5 text-sm font-semibold text-accent transition hover:bg-surface-secondary"
             >
               View Full Live Calendar
             </Link>

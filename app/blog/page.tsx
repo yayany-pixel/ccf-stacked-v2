@@ -135,7 +135,7 @@ export default function BlogPage({ searchParams }: Props) {
                           {post.category}
                         </span>
                         {activity?.adultThemed ? (
-                          <span className="rounded-full border border-rose-400/30 px-3 py-1 font-semibold text-rose-200">
+                          <span className="rounded-full border border-border px-3 py-1 font-semibold text-accent">
                             {activity.ageRestriction || "Adults only"}
                           </span>
                         ) : null}

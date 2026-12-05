@@ -141,7 +141,7 @@ export default function NewsletterThanksPage() {
             {/* Candle Making */}
             <Link
               href="/chicago/candle-making"
-              className="group rounded-2xl border border-border bg-surface-secondary p-6 transition-all hover:border-yellow-400/40 hover:bg-surface-secondary"
+              className="group rounded-2xl border border-border bg-surface-secondary p-6 transition-all hover:border-border hover:bg-surface-secondary"
             >
               <div className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">
                 Candle Making

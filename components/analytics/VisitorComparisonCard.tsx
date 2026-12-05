@@ -154,8 +154,8 @@ export default function VisitorComparisonCard({ initialData }: VisitorComparison
               <span
                 className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-xs font-bold ${
                   isPositivePace
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                    : "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                    ? "bg-emerald-500/20 text-emerald-800 border border-emerald-500/30"
+                    : "bg-surface-secondary text-accent border border-border"
                 }`}
               >
                 {isPositivePace ? (

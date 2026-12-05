@@ -118,7 +118,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
 
       <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
         {/* Direct Acuity Booking Fee-Saver Notice */}
-        <div className="mb-14 rounded-2xl border border-amber-500/30 from-amber-500/10 via-amber-500/5 to-transparent p-6 sm:p-8">
+        <div className="mb-14 rounded-2xl border border-border from-amber-500/10 via-amber-500/5 to-transparent p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 text-accent font-semibold text-sm">
@@ -136,7 +136,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
               href="https://colorcocktailfactory.as.me/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-semibold text-accent transition hover:bg-amber-300 shrink-0"
+              className="inline-flex items-center gap-2 rounded-full bg-surface-secondary px-6 py-3 text-sm font-semibold text-accent transition hover:bg-surface-secondary shrink-0"
             >
               <span>Open Direct Scheduler</span>
               <span>→</span>
@@ -229,7 +229,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                         href={event.bookingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-full bg-surface-secondary px-4 py-1.5 text-xs font-semibold text-accent transition hover:bg-amber-400 hover:text-accent"
+                        className="rounded-full bg-surface-secondary px-4 py-1.5 text-xs font-semibold text-accent transition hover:bg-surface-secondary hover:text-accent"
                       >
                         Book Direct
                       </a>

@@ -87,7 +87,7 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
           <div className="flex flex-wrap items-center gap-3 text-sm text-primary/60">
             <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 font-semibold text-accent">{guide.category}</span>
             {activity?.adultThemed ? (
-              <span className="rounded-full border border-rose-400/30 px-3 py-1 text-rose-200">{activity.ageRestriction || "Adults only"}</span>
+              <span className="rounded-full border border-border px-3 py-1 text-accent">{activity.ageRestriction || "Adults only"}</span>
             ) : null}
             <time dateTime={post.publishedAt}>{publishedLabel}</time>
             <span aria-hidden="true">•</span>

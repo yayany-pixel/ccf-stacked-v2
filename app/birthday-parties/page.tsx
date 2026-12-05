@@ -305,7 +305,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
-      <aside className="bg-amber-100 px-6 py-5 text-center text-stone-900">Planning a child’s birthday? <Link href="/kids#birthdays" className="font-bold underline">Explore kids pottery birthday parties in Chicago and Eugene →</Link></aside>
+      <aside className="bg-surface-secondary px-6 py-5 text-center text-accent">Planning a child’s birthday? <Link href="/kids#birthdays" className="font-bold underline">Explore kids pottery birthday parties in Chicago and Eugene →</Link></aside>
       {/* Structured Data */}
       <script
         type="application/ld+json"
@@ -324,8 +324,8 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           100% { transform: rotate(360deg) scale(1);     opacity: 0.55; }
         }
         @keyframes badge-glow {
-          0%, 100% { box-shadow: 0 0 10px rgba(168,85,247,0.2); }
-          50%       { box-shadow: 0 0 24px rgba(168,85,247,0.5), 0 0 40px rgba(236,72,153,0.2); }
+          0%, 100% { box-shadow: 0 0 10px rgba(37,76,136,0.2); }
+          50%       { box-shadow: 0 0 24px rgba(37,76,136,0.5), 0 0 40px rgba(37,76,136,0.2); }
         }
         @keyframes shimmer-sweep {
           0%   { background-position: -200% center; }
@@ -334,7 +334,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
         .shimmer-ring { animation: shimmer-ring 10s linear infinite; }
         .badge-glow   { animation: badge-glow 3s ease-in-out infinite; }
         .shimmer-text {
-          background: linear-gradient(90deg, #c084fc 0%, #f9a8d4 30%, #ffffff 50%, #f9a8d4 70%, #c084fc 100%);
+          background: linear-gradient(90deg, #254c88 0%, #647185 30%, #ffffff 50%, #647185 70%, #254c88 100%);
           background-size: 200% auto;
           -webkit-background-clip: text;
           background-clip: text;
@@ -342,7 +342,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
           animation: shimmer-sweep 4s linear infinite;
         }
         .card-lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-        .card-lift:hover { transform: translateY(-5px); box-shadow: 0 24px 48px rgba(168,85,247,0.22); }
+        .card-lift:hover { transform: translateY(-5px); box-shadow: 0 24px 48px rgba(37,76,136,0.22); }
         .upgrade-chip { transition: transform 0.2s ease, background 0.2s ease; }
         .upgrade-chip:hover { transform: translateY(-2px); background: rgba(255,255,255,0.09); }
         details summary::-webkit-details-marker { display: none; }
@@ -422,7 +422,7 @@ export default function BirthdayPartiesPage({ searchParams }: BirthdayPageProps)
               </a>
               <a
                 href="tel:3128819929"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-6 py-4 text-sm font-semibold text-emerald-300 backdrop-blur-sm transition hover:bg-emerald-500/15"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-6 py-4 text-sm font-semibold text-emerald-800 backdrop-blur-sm transition hover:bg-emerald-500/15"
                 aria-label="Call us"
               >
                 📞 (312) 881-9929

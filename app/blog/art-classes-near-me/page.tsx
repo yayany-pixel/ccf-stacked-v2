@@ -355,7 +355,7 @@ export default function ArtClassesNearMePage() {
                     <p className="mt-4">
                       Pro tip: Summer schedules are typically posted in late April or May. Sign up early for popular camps and workshops—spots fill quickly!
                     </p>
-                    <div className="mt-6 rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4">
+                    <div className="mt-6 rounded-lg border border-border bg-surface-secondary p-4">
                       <p className="text-sm text-primary/80">
                         <strong>Planning ahead?</strong>{" "}
                         <Link href="/activities" className="text-accent hover:text-accent hover:underline">

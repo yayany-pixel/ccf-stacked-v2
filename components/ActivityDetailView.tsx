@@ -141,7 +141,7 @@ export default function ActivityDetailView({
       </nav>
 
       {/* Hero Section */}
-      <section className={`relative overflow-hidden ${activity.overlayClass} py-16 sm:py-24`}>
+      <section className={`relative overflow-hidden bg-surface-secondary py-16 sm:py-24`}>
         <div className="sparkle-noise absolute inset-0 opacity-20 pointer-events-none" />
         <div className="relative mx-auto max-w-7xl px-6">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
@@ -151,11 +151,11 @@ export default function ActivityDetailView({
                 <TagPill>{activity.categoryIcon} {activity.categoryLabel}</TagPill>
                 <TagPill>{isDateNight ? (preferredCity === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon") : activity.locationsOffered}</TagPill>
                 {!isDateNight && (displayPricing.isFlashSale || activity.slug === "cat-vase") ? (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-xs font-bold text-accent">
+                  <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
                     ⚡ {displayPricing.flashSaleLabel || "Flash Sale — $25"}
                   </span>
                 ) : !isDateNight && displayPricing.hasSaleBadge ? (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-xs font-bold text-accent">
+                  <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
                     ⚡ Limited-Time Sale
                   </span>
                 ) : null}
@@ -371,7 +371,7 @@ export default function ActivityDetailView({
                 {/* Practical Info Items */}
                 {activity.practicalInfo.map((info, idx) => (
                   <div key={idx} className="flex items-start gap-4 rounded-2xl border border-border bg-surface-secondary p-5">
-                    <div className="rounded-xl bg-amber-500/20 p-3 text-accent text-xl shrink-0">
+                    <div className="rounded-xl bg-surface-secondary p-3 text-accent text-xl shrink-0">
                       {info.label.toLowerCase().includes("byob") ? "🍷" : "📍"}
                     </div>
                     <div>
@@ -555,7 +555,7 @@ export default function ActivityDetailView({
                 </div>
                 {!isDateNight && displayPricing.hasSaleBadge && (
                   <div className="mt-2">
-                    <span className="inline-block rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-accent">
+                    <span className="inline-block rounded-full border border-border bg-surface-secondary px-2.5 py-0.5 text-[11px] font-bold text-accent">
                       ⚡ Limited-Time Sale
                     </span>
                   </div>
