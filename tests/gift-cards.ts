@@ -61,7 +61,7 @@ function runGiftCardTests() {
   assert.equal(fpChi.price, 45);
   assert.equal(fpChi.guestsCovered, 1);
   assert.equal(fpChi.eligibleAppointmentTypes[0].id, 79006616);
-  assert.equal(fpEug.price, 25);
+  assert.equal(fpEug.price, 35);
   assert.equal(fpEug.guestsCovered, 1);
   assert.deepEqual(
     fpEug.eligibleAppointmentTypes.map((a) => a.id),

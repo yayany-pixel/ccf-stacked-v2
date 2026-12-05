@@ -80,8 +80,10 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
     const consentChanged = () => {
       if (!currentPrivacyPreferences().analytics) seen.current.delete(key);
       const box = node.getBoundingClientRect();
+      const shelf = node.closest("#class-shelf")?.getBoundingClientRect();
       const height = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(box.top, 0));
-      if (box.height > 0 && height / box.height >= .25) record();
+      const width = Math.max(0, Math.min(box.right, innerWidth, shelf?.right ?? innerWidth) - Math.max(box.left, 0, shelf?.left ?? 0));
+      if (box.height > 0 && box.width > 0 && (height * width) / (box.height * box.width) >= .25) record();
     };
     observer.observe(node);
     window.addEventListener(PRIVACY_EVENT, consentChanged);
