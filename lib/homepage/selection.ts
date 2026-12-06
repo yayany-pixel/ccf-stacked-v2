@@ -1,5 +1,7 @@
 import type { HomepageFilter } from "./data";
 import type { HomepageActivity } from "./types";
+import { matchesClassFilter, matchesWorkshopDate } from "@/lib/workshopFilters";
+import { STUDIO_LOCATIONS } from "@/lib/locations";
 
 function searchableText(activity: HomepageActivity) {
   return `${activity.title} ${activity.description}`.toLowerCase();
@@ -7,7 +9,7 @@ function searchableText(activity: HomepageActivity) {
 
 function sessionsFor(activity: HomepageActivity, now: number) {
   return [...new Set([
-    ...(activity.upcomingSessions ?? []),
+    ...(activity.filterSessions ?? activity.upcomingSessions ?? []),
     ...(activity.nextAvailability ? [activity.nextAvailability] : []),
   ])].filter(session => Number.isFinite(Date.parse(session)) && Date.parse(session) > now)
     .sort((left, right) => Date.parse(left) - Date.parse(right));
@@ -38,6 +40,8 @@ export function narrowHomepageVariants(
   filter: HomepageFilter,
   queryWords: string[],
   now = Number.NEGATIVE_INFINITY,
+  dateWindow = "any",
+  budget = false,
 ): HomepageActivity | null {
   const variants = activity.bookingVariants;
   if (!variants?.length || variants.length < 2) return activity;
@@ -47,7 +51,9 @@ export function narrowHomepageVariants(
   // intent. Generic parent copy must not accidentally remove every option.
   const variantWords = words.filter(word => variants.some(variant => searchableText(variant).includes(word)));
   const selected = variants.filter(variant =>
-    (filter !== "Date night" || /date night/i.test(variant.title)) &&
+    matchesClassFilter(variant, filter) &&
+    (!budget || (variant.currentPrice !== null && variant.currentPrice < 40)) &&
+    (dateWindow === "any" || sessionsFor(variant, now).some(start => matchesWorkshopDate(start, dateWindow, now, STUDIO_LOCATIONS[variant.city === "eugene" ? "eugene" : "chicago"].timeZone))) &&
     variantWords.every(word => searchableText(variant).includes(word)),
   );
   if (!selected.length) return null;
@@ -67,6 +73,7 @@ export function narrowHomepageVariants(
       bookingVariants: undefined,
       analyticsContentId: String(variant.appointmentTypeId),
       upcomingSessions,
+      filterSessions: sessionsFor(variant, now),
       nextAvailability: upcomingSessions[0] ?? null,
       availabilityState: upcomingSessions.length ? "available" : variant.availabilityState === "empty-window" ? "empty-window" : "unavailable",
     };
@@ -96,6 +103,7 @@ export function narrowHomepageVariants(
     beginnerFriendly: selected.every(variant => variant.beginnerFriendly) || null,
     byob: selected.every(variant => variant.byob) || null,
     upcomingSessions,
+    filterSessions: [...new Set(selected.flatMap(variant => sessionsFor(variant, now)))],
     nextAvailability: upcomingSessions[0] ?? null,
     availabilityState: upcomingSessions.length ? "available" : selected.every(variant => variant.availabilityState === "empty-window") ? "empty-window" : "unavailable",
   };
