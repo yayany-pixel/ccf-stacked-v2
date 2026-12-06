@@ -14,6 +14,7 @@ import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
+import { isStudioByob } from "@/lib/workshopFilters";
 export type CatalogLocation = "chicago" | "eugene" | "online" | "unknown";
 
 export type PriceUnit = "per_couple" | "per_ticket";
@@ -325,7 +326,7 @@ export function normalize(type: AcuityType): CatalogClass {
       `https://colorcocktailfactory.as.me/?appointmentType=${type.id}`,
     pricing: derivePricing(type.name, description, type.price, type.id),
     pickupNotes: pickupNotesFrom(description),
-    byob: /byob|bring (a )?(bottle|your (own|favorite) drink)/i.test(description),
+    byob: isStudioByob({ title: type.name, category: type.category, appointmentTypeId: type.id, city: location }),
     isPrivateSession,
     kind: (type.type as CatalogClass["kind"]) ?? "class",
     enrollmentNotes: description.split(/\n|(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => /register by|late enroll|kit (?:delivery|arrival)|shipping deadline/i.test(s)).slice(0, 4),
@@ -340,12 +341,7 @@ export function normalize(type: AcuityType): CatalogClass {
 export async function getCatalog(): Promise<CatalogClass[]> {
   const typesRaw = (await acuityFetch("appointment-types", 300)) as AcuityType[];
   if (!Array.isArray(typesRaw)) throw new Error("acuity_unexpected_response");
-  const types = typesRaw.map(t => {
-    if (t.price === "25.00" && /wheel|on the wheel/i.test(t.name)) {
-      return { ...t, price: "35.00" };
-    }
-    return t;
-  });
+  const types = typesRaw;
   
 
   return types
