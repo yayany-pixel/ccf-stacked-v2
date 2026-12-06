@@ -12,6 +12,7 @@ import LocationModal from "@/components/LocationModal";
 
 import PotteryFinishingSection from "@/components/PotteryFinishingSection";
 import type { ActivityDetail } from "@/lib/activityRegistry";
+import { isKidsFamily, isStudioByob } from "@/lib/workshopFilters";
 import type { ActivityPricing } from "@/lib/pricing";
 import type { CityParam } from "@/lib/config";
 import { getClassGiftingContext } from "@/lib/gifts";
@@ -106,6 +107,9 @@ export default function ActivityDetailView({
   } : pricing;
 
   // Admission must agree with the selected booking product, not a static date-night label.
+  const familyClass = isKidsFamily({ title: activity.title, category: activity.category, appointmentTypeId: activity.destinations[preferredCity]?.appointmentTypeId });
+  const allowsByob = isStudioByob({ title: activity.title, category: activity.category, kidsFamily: familyClass, city: activity.locationsOffered === "Live online" ? "online" : preferredCity });
+  const practicalInfo = activity.practicalInfo.filter(info => !/byob|drink|alcohol/i.test(info.label));
   const admissionUnit = pricing.variants?.length ? null :
     (activity.slug === "glass-fusion" ? "per person" :
       isDateNight ? "for two" :
@@ -176,7 +180,7 @@ export default function ActivityDetailView({
                   </span>
                 )}
                 {activity.beginnerFriendly && <TagPill>{isDateNight ? "Beginner-friendly" : "✨ Beginner Friendly"}</TagPill>}
-                {isDateNight ? <TagPill>BYOB</TagPill> : admissionUnit === "for two" && <TagPill>💕 Ticket for Two</TagPill>}
+                {allowsByob ? <TagPill>BYOB · Alcohol 21+</TagPill> : familyClass ? <TagPill>Alcohol-free</TagPill> : null}
               </div>
 
               <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-primary sm:text-5xl lg:text-6xl leading-[1.1]">
@@ -379,8 +383,10 @@ export default function ActivityDetailView({
                   </div>
                 </div>
 
+                {/* Studio policy is independent of the workshop description. */}
+                <div className="rounded-2xl border border-border bg-surface-secondary p-5"><div className="text-xs font-semibold uppercase tracking-wider text-primary/50">Drinks</div><p className="mt-1 text-sm font-semibold">{allowsByob ? "BYOB — alcohol for guests 21+ only." : familyClass ? "Alcohol-free kids and family session." : "Live online — join from home."}</p></div>
                 {/* Practical Info Items */}
-                {activity.practicalInfo.map((info, idx) => (
+                {practicalInfo.map((info, idx) => (
                   <div key={idx} className="flex items-start gap-4 rounded-2xl border border-border bg-surface-secondary p-5">
                     <div className="rounded-xl bg-surface-secondary p-3 text-accent text-xl shrink-0">
                       {info.label.toLowerCase().includes("byob") ? "🍷" : "📍"}
@@ -428,8 +434,8 @@ export default function ActivityDetailView({
                     <summary className="cursor-pointer font-semibold">Timing, admission and studio details</summary>
                     <div className="mt-4 space-y-3 text-sm text-primary/75">
                       <p><strong>Duration:</strong> {activity.duration}</p>
-                      <p><strong>Admission:</strong> Admits 2 Guests</p>
-                      {activity.practicalInfo.map(info => <p key={info.label}><strong>{info.label}:</strong> {info.label === "Location" ? (preferredCity === "chicago" ? "Pilsen, Chicago — 1142 W. 18th St." : "Eugene, Oregon — 3295 Cross St.") : info.text}</p>)}
+                      <p><strong>Admission:</strong> {admissionText}</p><p><strong>Drinks:</strong> {allowsByob ? "BYOB — alcohol 21+ only." : "Alcohol-free"}</p>
+                      {practicalInfo.map(info => <p key={info.label}><strong>{info.label}:</strong> {info.label === "Location" ? (preferredCity === "chicago" ? "Pilsen, Chicago — 1142 W. 18th St." : "Eugene, Oregon — 3295 Cross St.") : info.text}</p>)}
                     </div>
                   </details>
                 </div>}
