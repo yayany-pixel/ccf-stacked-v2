@@ -12,7 +12,7 @@ import { CityHeaderSwitch } from "@/components/kids/KidsChrome";
 export default function Header({ city }: { city: City }) {
   // Navigation items for the header
   const navItems = [
-    { id: "kids", label: "Kids & Birthdays", href: "/kids" },
+    { id: "kids", label: "Kids & Families", href: "/kids" },
     { id: "blog", label: "Blog", href: "/blog" },
     { id: "pigment-lab", label: "Pigment Lab", href: `/${city.param}/paper-pigment` },
     { id: "activities", label: "All Classes", href: "/activities" },
