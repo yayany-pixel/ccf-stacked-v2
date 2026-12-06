@@ -32,6 +32,7 @@ assert.equal(byId.get(123456790)?.currentPrice, 49.5);
 assert.match(byId.get(123456790)?.image?.path ?? "", /appointmentType-thumb-123456790/);
 assert.equal(byId.get(79183146)?.priceUnit, "per person");
 assert.equal(byId.get(79183146)?.currentPrice, 55);
+assert.doesNotMatch(byId.get(79183146)?.listingDescription ?? "", /covers two/i);
 assert.equal(byId.get(94782668)?.title, "Wheel Throwing: New Cup Workshop");
 assert.equal(byId.get(94782668)?.currentPrice, 25);
 assert.equal(byId.get(101143700)?.kidsFamily, true);

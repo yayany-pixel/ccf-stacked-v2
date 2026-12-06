@@ -307,6 +307,12 @@ export function normalize(type: AcuityType): CatalogClass {
   const newDisclaimer = " Hands-on wheel experience: All clay and tools are included! Take home your air-dry creation the same day for decorative display, or opt for in-studio kiln firing & food-safe glazing during your visit.";
   description = description.replace(oldDisclaimerRegex, newDisclaimer);
 
+  // The studio confirmed Glass Fusion is individual admission. Never republish
+  // stale couple-ticket language from the original description on either surface.
+  if (type.id === 79183146) {
+    description = description.replace(/(?:one|1)\s+(?:ticket|registration)\s+(?:covers|includes|admits|is good for|is valid for)\s+(?:two|2|a couple)(?:\s+(?:people|guests|participants|seats))?\.?/gi, "One ticket admits one participant.")
+      .replace(/\b(?:one ticket per couple|two seats per ticket|ticket (?:is )?for two(?: people)?)\b/gi, "one ticket per participant");
+  }
   const isPrivateSession = (type.category ?? "").toLowerCase().includes("private session");
 
   return {

@@ -5,7 +5,7 @@ import ClassCarousel from "./homepage/ClassCarousel";
 import { useMemo } from "react";
 import { studioPickRank } from "@/lib/homepage/artwork";
 import { matchesClassFilter, matchesWorkshopDate, isAdultOnly } from "@/lib/workshopFilters";
-import type { HomepageActivity, HomepageData } from "@/lib/homepage/types";
+import type { HomepageData } from "@/lib/homepage/types";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import styles from "./HomePageClient.module.css";
 
@@ -21,7 +21,7 @@ export default function EventsCatalog({ data, city, category, when, budget, audi
       .filter(item => city === "all" || item.city === city.toLowerCase() || (city.toLowerCase() === "virtual" && item.city === "online"))
       .filter(item => matchesClassFilter(item, category) && (budget !== "1" || item.currentPrice !== null && item.currentPrice < 40)
         && (audience !== "adults" || isAdultOnly(item)) && (audience !== "online" || item.city === "online")
-        && (byob !== "1" || item.byob) && words.every(word => `${item.title} ${item.description} ${item.listingDescription ?? ""}`.toLowerCase().includes(word)))
+        && (byob !== "1" || item.byob) && words.every(word => `${item.title} ${item.acuityTitle} ${item.description} ${item.listingDescription ?? ""}`.toLowerCase().includes(word)))
       .map(item => {
         const zone = STUDIO_LOCATIONS[item.city === "eugene" ? "eugene" : "chicago"].timeZone;
         const upcomingSessions = (item.filterSessions ?? []).filter(time => matchesWorkshopDate(time, when || "any", now, zone)).slice(0,3);

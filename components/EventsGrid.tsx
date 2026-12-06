@@ -7,7 +7,8 @@ import { classImageLoader } from "@/lib/classImageLoader";
 import GlassCard from "@/components/ui/GlassCard";
 import ButtonPill from "@/components/ui/ButtonPill";
 import BookingLink from "@/components/BookingLink";
-import type { ListedEvent } from "@/lib/eventListing";
+import type { ListedEvent, EventFilters } from "@/lib/eventListing";
+import { DATE_FILTERS, AUDIENCE_FILTERS } from "@/lib/workshopFilters";
 import type { HomepageData } from "@/lib/homepage/types";
 import EventsCatalog from "@/components/EventsCatalog";
 
@@ -21,18 +22,19 @@ interface EventsGridProps {
   currentPage: number;
   pageSize: number;
   catalogData?: HomepageData;
+  filters?: EventFilters;
 }
 
 type ViewMode = "grid" | "timeline";
 
 export default function EventsGrid(props: EventsGridProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("timeline");
-  return <EventResults key={JSON.stringify([props.selectedCity, props.selectedCategory, props.currentPage])}
+  return <EventResults key={JSON.stringify([props.selectedCity, props.selectedCategory, props.currentPage, props.filters])}
     {...props} viewMode={viewMode} setViewMode={setViewMode} />;
 }
 
 function EventResults({ events: initialEvents, totalEvents, cityOptions, categoryOptions, selectedCity,
-  selectedCategory, currentPage, pageSize, catalogData, viewMode, setViewMode }: EventsGridProps & {
+  selectedCategory, currentPage, pageSize, catalogData, filters = {}, viewMode, setViewMode }: EventsGridProps & {
     viewMode: ViewMode; setViewMode: (mode: ViewMode) => void;
   }) {
   const query = useSearchParams();
@@ -54,6 +56,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
     setStatus("loading");
     try {
       const params = new URLSearchParams({ city: selectedCity, category: selectedCategory, after: last.startDate, id: last.id });
+      for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
       const response = await fetch(`/api/events/more?${params}`, { signal: controller.signal });
       if (!response.ok) throw new Error("Could not load events");
       const batch: { events: ListedEvent[]; hasMore: boolean; total: number } = await response.json();
@@ -71,7 +74,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
     } finally {
       request.current = null;
     }
-  }, [last, hasMore, selectedCity, selectedCategory]);
+  }, [last, hasMore, selectedCity, selectedCategory, filters]);
 
   useEffect(() => {
     if (!hasMore || status !== "idle") return;
@@ -144,6 +147,17 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
           </div>
         </div>
 
+        <form className="flex flex-wrap items-end gap-3" action="/events" method="get">
+          {selectedCity !== "all" && <input type="hidden" name="city" value={selectedCity} />}
+          {selectedCategory !== "all" && <input type="hidden" name="category" value={selectedCategory} />}
+          <label className="flex flex-col gap-1 text-sm font-medium">Find a class<input name="q" type="search" defaultValue={filters.q || ""} className="rounded-md border border-border bg-surface-secondary px-3 py-2" placeholder="Mug, mosaic, date night…" /></label>
+          <label className="flex flex-col gap-1 text-sm font-medium">When<select name="when" defaultValue={filters.when || "any"} className="rounded-md border border-border bg-surface-secondary px-3 py-2">{DATE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label className="flex flex-col gap-1 text-sm font-medium">Audience<select name="audience" defaultValue={filters.audience || "any"} className="rounded-md border border-border bg-surface-secondary px-3 py-2">{AUDIENCE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label className="flex items-center gap-2 py-2 text-sm"><input type="checkbox" name="byob" value="1" defaultChecked={filters.byob === "1"} />BYOB</label>
+          <label className="flex items-center gap-2 py-2 text-sm"><input type="checkbox" name="budget" value="1" defaultChecked={filters.budget === "1"} />Under $40</label>
+          <button type="submit" className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Apply filters</button>
+          <a href="/events" className="py-2 text-sm underline">Clear filters</a>
+        </form>
         {/* Filter Buttons */}
         <div className="space-y-3">
           {/* City Filter */}
@@ -188,7 +202,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
         </div>
       </div>
 
-      {catalogData && <EventsCatalog data={catalogData} city={selectedCity} category={selectedCategory} when={query.get("when") ?? undefined} budget={query.get("budget") ?? undefined} audience={query.get("audience") ?? undefined} byob={query.get("byob") ?? undefined} query={query.get("q") ?? undefined} />}
+      {catalogData && <EventsCatalog data={catalogData} city={selectedCity} category={selectedCategory} when={filters.when} budget={filters.budget} audience={filters.audience} byob={filters.byob} query={filters.q} />}
       <h2 className="mb-4 text-2xl font-semibold">Upcoming available sessions</h2>
       {/* Timeline View */}
       {viewMode === "timeline" && (

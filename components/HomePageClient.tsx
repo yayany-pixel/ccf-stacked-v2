@@ -194,7 +194,7 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
           {activity.bookingVariants && activity.bookingVariants.length > 1 && <div className={styles.variants}>{activity.bookingVariants.map(variant => {
             const url = variant.bookingUrl;
             if (!url) return null;
-            const name = variant.appointmentTypeId === 95416771 ? "Table lamp" : variant.appointmentTypeId === 79374537 ? "Hanging lamp" : variant.appointmentTypeId === 95894050 ? "Date night for two" : variant.title;
+            const name = variant.appointmentTypeId === 95416771 ? "Table lamp" : variant.appointmentTypeId === 79374537 ? "Hanging lamp" : variant.appointmentTypeId === 95894050 ? "Date night lamp" : variant.title;
             return <a key={variant.key} href={url} data-variant-booking="" data-analytics-booking="true" onClick={() => { const params = { ...tracking, class_name: variant.title, class_id: String(variant.appointmentTypeId), appointment_type_id: String(variant.appointmentTypeId), displayed_price: variant.currentPrice ?? undefined, click_target: "variant_booking", link_url: url }; trackCardSelect(params); trackBeginCheckout({ ...params, booking_provider: "acuity" }); }}>{name}<span>{priceLabel(variant)} <ArrowRight size={14} aria-hidden="true" /></span></a>;
           })}</div>}
         </div>
@@ -306,7 +306,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       .filter((activity): activity is HomepageActivity => activity !== null)
       .map(activity => futureActivity(activity, time, dateWindow));
     const matches = filterHomepageActivities(all, filter).filter(activity => {
-      const words = [activity.title, activity.description, ...(activity.bookingVariants ?? []).map(item => item.title)].join(" ").toLowerCase();
+      const words = [activity.title, activity.acuityTitle, activity.description, activity.listingDescription ?? "", ...(activity.bookingVariants ?? []).map(item => item.title)].join(" ").toLowerCase();
       if (!query.every(word => words.includes(word))) return false;
       if (budget && !(activity.currentPrice !== null && activity.currentPrice < 40)) return false;
       if (audience === "adults" && !isAdultOnly(activity)) return false;

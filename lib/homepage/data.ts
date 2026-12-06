@@ -57,7 +57,8 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
     else if (!locations.length && old?.city !== "unknown" && old?.city) city = old.city;
   }
   const override = old?.city === city ? old : undefined;
-  const sameListing = override?.acuityTitle === live.title;
+  const normalizedTitle = (value: string) => value.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+  const sameListing = Boolean(override && normalizedTitle(override.acuityTitle) === normalizedTitle(live.title));
   // A renamed/re-purposed Acuity listing retains its ID; stale marketing wording
   // and static detail routes must not override a changed product.
   const title = sameListing && override ? override.title : live.title;
@@ -69,7 +70,7 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
   const booking = new URL("https://colorcocktailfactory.as.me/");
   booking.searchParams.set("appointmentType", live.id);
   if ((city === "chicago" || city === "eugene") &&
-      ((live.calendarIds?.length ?? 0) > 1 || override?.bookingUrl?.includes("calendarID=") || (live.calendarIds?.length && !live.calendarIds.includes(STUDIO_CALENDARS[city])))) {
+      (override?.bookingUrl?.includes("calendarID=") || (live.calendarIds?.length ?? 0) > 1)) {
     booking.searchParams.set("calendarID", String(STUDIO_CALENDARS[city]));
   }
   return {
@@ -82,7 +83,7 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
     adultThemed: isAdultOnly({ title: live.title, category: live.category, adultThemed: sameListing ? override?.adultThemed : undefined }),
     minimumAge: sameListing ? override?.minimumAge : null,
     ageRestriction: sameListing ? override?.ageRestriction ?? null : null,
-    beginnerFriendly: null, byob: null, eligibility: "ready", reviewNote: null,
+    beginnerFriendly: sameListing ? override?.beginnerFriendly ?? null : null, byob: null, eligibility: "ready", reviewNote: null,
     verifiedAt: override?.verifiedAt ?? "",
   };
 }
@@ -147,7 +148,7 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
 
 export function activitiesForCity(activities: HomepageActivity[], city: HomepageCity): HomepageActivity[] {
   const visible = activities.filter(activity =>
-    (activity.city === city || activity.city === "online") &&
+    (activity.city === city || activity.city === "online" || activity.city === "unknown") &&
     activity.eligibility === "ready" && activity.image && activity.bookingUrl &&
     activity.offeringState !== "inactive",
   );
