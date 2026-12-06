@@ -128,6 +128,9 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const frameFirePhoto = activity.key === "chicago-date-night-on-fire" && imageFailure <= 1;
   const cropTerrariumPhoto = activity.key === "chicago-terrarium" && shownArtwork !== null;
   const imageSizes = "(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)";
+  const coverImageSizes = cropTerrariumPhoto
+    ? "(min-width: 1400px) 620px, (min-width: 1000px) 46vw, (min-width: 640px) 92vw, calc(200vw - 80px)"
+    : imageSizes;
   const session = formatNextSession(activity, new Date(now)).replace(/^Next: /, "");
   const [date, time] = session.split(" · ");
   const adult = activity.minimumAge === 21 || activity.adultThemed;
@@ -149,7 +152,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
           alt={shownAcuityPhoto ? `${activity.title} — ${STUDIO_LOCATIONS[city].label} Acuity booking photo` : shownArtwork?.alt ?? photo.alt}
           width={shownArtwork?.width ?? photo.width}
           height={shownArtwork?.height ?? photo.height}
-          sizes={imageSizes}
+          sizes={coverImageSizes}
           style={{ objectPosition: frameFirePhoto ? "50% 20%" : shownArtwork ? "50% 52%" : photo.focalPosition }}
           onError={() => setImageFailure(value => (artwork || acuityPhoto) && value === 0 ? 1 : 2)}
         />
