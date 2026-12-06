@@ -8,6 +8,7 @@ import Reveal from "@/components/motion/Reveal";
 import ButtonPill from "@/components/ui/ButtonPill";
 import { EVENT_PAGE_SIZE, filterListedEvents, formatListedEvent } from "@/lib/eventListing";
 import EventsGrid from "@/components/EventsGrid";
+import { CLASS_FILTERS } from "@/lib/workshopFilters";
 
 // Force dynamic rendering - don't pre-render at build time
 export const dynamic = 'force-dynamic';
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
  * With proper JSON-LD structured data for SEO
  * Automatically revalidates every 60 seconds
  */
-export default async function EventsPage({ searchParams }: { searchParams: { city?: string; category?: string; page?: string } }) {
+export default async function EventsPage({ searchParams }: { searchParams: { city?: string; category?: string; page?: string; when?: string; byob?: string; audience?: string; budget?: string; q?: string } }) {
   let events;
   let error: string | null = null;
 
@@ -50,10 +51,11 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
   }
 
   const cityOptions = Array.from(new Set((events ?? []).map(event => event.city))).sort();
-  const categoryOptions = Array.from(new Set((events ?? []).map(event => event.category))).sort();
-  const selectedCity = cityOptions.find(city => city === searchParams.city) ?? "all";
-  const selectedCategory = categoryOptions.find(category => category === searchParams.category) ?? "all";
-  const matchingEvents = filterListedEvents(events ?? [], selectedCity, selectedCategory);
+  const categoryOptions = CLASS_FILTERS.filter(category => category !== "All classes");
+  const selectedCity = cityOptions.find(city => city.toLowerCase() === searchParams.city?.toLowerCase()) ?? "all";
+  const selectedCategory = searchParams.category || "all";
+  const eventFilters = { when: searchParams.when || "any", byob: searchParams.byob || "0", audience: searchParams.audience || "any", budget: searchParams.budget || "0", q: searchParams.q || "" };
+  const matchingEvents = filterListedEvents(events ?? [], selectedCity, selectedCategory, eventFilters);
   const pageSize = EVENT_PAGE_SIZE;
   const pageCount = Math.max(1, Math.ceil(matchingEvents.length / pageSize));
   const requestedPage = Number.parseInt(searchParams.page ?? "1", 10) || 1;
@@ -115,7 +117,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
           </div>
         </Reveal>
 
-        {currentPage === 1 && /^(all|chicago)$/i.test(searchParams.city || "all") && /^(all|painting)$/i.test(searchParams.category || "all") && <SpringBlossomsCard />}
+        {currentPage === 1 && /^(all|chicago)$/i.test(searchParams.city || "all") && /^(all|painting)$/i.test(searchParams.category || "all") && eventFilters.when === "any" && eventFilters.audience === "any" && eventFilters.byob !== "1" && eventFilters.budget !== "1" && !eventFilters.q && <SpringBlossomsCard />}
 
         {/* Error State */}
         {error && (
@@ -153,7 +155,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
 
         {/* Events Grid with Filters */}
         {!error && events && events.length > 0 && (
-          <EventsGrid events={listedEvents} totalEvents={matchingEvents.length} cityOptions={cityOptions} categoryOptions={categoryOptions} selectedCity={selectedCity} selectedCategory={selectedCategory} currentPage={currentPage} pageSize={pageSize} />
+          <EventsGrid events={listedEvents} totalEvents={matchingEvents.length} cityOptions={cityOptions} categoryOptions={categoryOptions} selectedCity={selectedCity} selectedCategory={selectedCategory} filters={eventFilters} currentPage={currentPage} pageSize={pageSize} />
         )}
 
         {/* Call to Action */}
