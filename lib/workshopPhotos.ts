@@ -52,3 +52,22 @@ export const FIRST_POTTERY_PHOTOS: Record<CityParam, ApprovedPhoto> = {
     focalPosition: "50% 55%",
   },
 };
+
+// Exact booking image verified on the public Acuity appointment 97904101.
+// Keep the same source for both cards and the dedicated activity page.
+export const DATE_NIGHT_CHIX_PHOTO: ApprovedPhoto = {
+  filename: "appointmentType-thumb-97904101.jpeg",
+  driveFileId: "",
+  path: "https://cdn-s.acuityscheduling.com/appointmentType-thumb-97904101.jpeg?1788489657",
+  width: 1206,
+  height: 1201,
+  alt: "Two handbuilt clay hens beneath the painted words Date Night Chix",
+  focalPosition: "50% 50%",
+};
+
+export function dateNightChixPhoto(liveImage?: string | null): ApprovedPhoto {
+  // Only accept an Acuity CDN image belonging to this exact appointment.
+  const path = liveImage && /^https:\/\/cdn-s\.acuityscheduling\.com\/appointmentType-(?:thumb-)?97904101\.(?:jpe?g|png|webp)(?:\?[^\s]*)?$/i.test(liveImage)
+    ? liveImage : DATE_NIGHT_CHIX_PHOTO.path;
+  return { ...DATE_NIGHT_CHIX_PHOTO, path };
+}
