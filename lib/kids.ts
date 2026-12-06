@@ -2,20 +2,15 @@ import type { Metadata } from "next";
 import type { CityParam } from "./config";
 import { STUDIO_LOCATIONS } from "./locations";
 
-export const KIDS_PHOTO = "/images/reusable/ccf-pottery-wheel-clay-vase-hands.webp";
-export function kidsPagePhoto(city?: CityParam, birthday = false) {
-  if (city === "chicago" && !birthday) {
-    return {
-      url: "/images/classes/chicago-kids-wheel-throwing.webp",
-      width: 1774, height: 887, wide: true,
-      alt: "Four children shaping clay at individual pottery wheels in a wide view of the Pilsen studio",
-      caption: "Class illustration inspired by our Pilsen studio.",
-    };
-  }
+export const KIDS_PHOTO = "/images/classes/chicago-kids-wheel-hands.webp";
+export function kidsPagePhoto(_city?: CityParam, birthday = false) {
   return {
-    url: KIDS_PHOTO, width: 1536, height: 1024, wide: false,
-    alt: "Hands shaping a clay vase on a pottery wheel at Color Cocktail Factory",
-    caption: birthday ? "From our pottery studio." : "From our pottery studio. Projects and wheel setup vary by session.",
+    url: birthday ? "/images/classes/chicago-kids-bowl-on-bat.jpg" : KIDS_PHOTO,
+    width: 1536, height: 1024, wide: false,
+    alt: birthday
+      ? "A child holding a freshly thrown clay bowl on a pottery bat, with their face outside the frame"
+      : "A child’s clay-covered hands shaping a small bowl on a pottery wheel",
+    caption: birthday ? "Class illustration of a freshly thrown bowl." : "Class illustration of children’s wheel throwing.",
   };
 }
 export const KIDS_SCHEDULE = {

@@ -5133,10 +5133,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
     "image": {
-      "path": "/images/reusable/ccf-pottery-wheel-clay-vase-hands.webp",
+      "path": "/images/classes/chicago-kids-wheel-hands.webp",
       "width": 1536,
       "height": 1024,
-      "alt": "Hands shaping a clay vase on the pottery wheel, as shown in the kids pottery guide",
+      "alt": "A child’s clay-covered hands shaping a small bowl on a pottery wheel",
       "focalPosition": "50% 50%"
     },
     "whatYouMake": "Parent & Me Classes",
