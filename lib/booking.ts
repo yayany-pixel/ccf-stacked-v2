@@ -1,7 +1,65 @@
 import type { CatalogClass } from "@/lib/askccf/catalog";
 
 export const ACUITY_BOOKING_URL = "https://colorcocktailfactory.as.me/";
-export const ONLINE_CAULDRON_URL = `${ACUITY_BOOKING_URL}?appointmentType=98770334`;
+export const ACUITY_SCHEDULER_PATH = "schedule/a8dfb300/";
+export const STUDIO_BOOKING_CALENDARS = { chicago: 12216179, eugene: 13582962 } as const;
+export type BookingCity = "chicago" | "eugene" | "online" | "unknown";
+
+/** The account's current exact registration route, derived from a live ID. */
+export function appointmentBookingUrl(id: string | number, calendarId?: number): string {
+  if (!/^\d+$/.test(String(id)) || Number(id) <= 0) throw new Error("Invalid Acuity appointment ID");
+  if (calendarId !== undefined && (!Number.isSafeInteger(calendarId) || calendarId <= 0)) throw new Error("Invalid Acuity calendar ID");
+  return new URL(`${ACUITY_SCHEDULER_PATH}appointment/${id}${calendarId === undefined ? "" : `/calendar/${calendarId}`}`, ACUITY_BOOKING_URL).toString();
+}
+
+export function appointmentGroupBookingUrl(ids: readonly (number | string)[]): string {
+  const unique = [...new Set(ids.map(String))].filter(id => /^\d+$/.test(id) && Number(id) > 0);
+  if (!unique.length) throw new Error("No valid Acuity appointments");
+  if (unique.length === 1) return appointmentBookingUrl(unique[0]);
+  const url = new URL(ACUITY_SCHEDULER_PATH, ACUITY_BOOKING_URL);
+  for (const id of unique) url.searchParams.append("appointmentTypeIds[]", id);
+  return url.toString();
+}
+export const ONLINE_CAULDRON_URL = appointmentBookingUrl(98770334);
+
+type BookingProduct = Pick<CatalogClass, "id" | "location" | "calendarIds">;
+/** Never manufacture a studio assignment that contradicts Acuity. */
+export function catalogAppointmentBookingUrl(item: BookingProduct, city: BookingCity = item.location): string | null {
+  if (city === "unknown" || item.location !== city || !/^\d+$/.test(item.id) || Number(item.id) <= 0) return null;
+  if (city === "online") return appointmentBookingUrl(item.id);
+  const calendar = STUDIO_BOOKING_CALENDARS[city];
+  const assigned = (item.calendarIds ?? []).map(Number).filter(id => Number.isSafeInteger(id) && id > 0);
+  if (assigned.length && !assigned.includes(calendar)) return null;
+  return appointmentBookingUrl(item.id, assigned.includes(calendar) ? calendar : undefined);
+}
+
+export type AppointmentReference = { appointmentTypeId: number; city: BookingCity; verifiedTitle?: string };
+export function normalizedBookingTitle(title: string): string {
+  return title.toLowerCase().replace(/&(?:amp;)+/g, " and ").replace(/&/g, " and ")
+    .replace(/\b(?:chicago|eugene|pilsen)\b/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+/** An old ID can recover only via a unique, exact same-city title match. */
+export function resolveCatalogAppointment(catalog: CatalogClass[], reference: AppointmentReference): CatalogClass | null {
+  const title = reference.verifiedTitle ? normalizedBookingTitle(reference.verifiedTitle) : "";
+  const candidates = catalog.filter(item => !item.isPrivateSession &&
+    !/\bprivate\b/i.test(item.category) && item.location === reference.city &&
+    Boolean(catalogAppointmentBookingUrl(item, reference.city)) &&
+    (!title || normalizedBookingTitle(item.title) === title));
+  const exact = candidates.find(item => item.id === String(reference.appointmentTypeId));
+  if (exact) return exact;
+  return title && candidates.length === 1 ? candidates[0] : null;
+}
+
+export function bookingAppointmentIds(href: string): string[] {
+  try {
+    const url = new URL(href, ACUITY_BOOKING_URL);
+    if (url.protocol !== "https:" || url.hostname !== "colorcocktailfactory.as.me") return [];
+    const pathId = url.pathname.match(/\/appointment\/(\d+)(?:\/|$)/)?.[1];
+    const ids = [pathId, ...url.searchParams.getAll("appointmentType"), ...url.searchParams.getAll("appointmentType[]"), ...url.searchParams.getAll("appointmentTypeIds[]")];
+    return [...new Set(ids.filter((id): id is string => Boolean(id && /^\d+$/.test(id))))];
+  } catch { return []; }
+}
 
 export function cityBookingUrl(city: string): string {
   const category = city === "eugene" ? "Eugene Classes" : city === "online" ? "Online Class Series" : "Chicago Classes";
@@ -45,16 +103,16 @@ export function catalogBookingUrl(catalog: CatalogClass[], city: string, activit
   const pattern = key ? ACTIVITY_PATTERNS[key] : null;
   const matches = pattern ? catalog.filter((item) => item.location === city && pattern.test(item.title)) : [];
   if (!matches.length) return cityBookingUrl(city);
-  const url = new URL(ACUITY_BOOKING_URL);
-  for (const item of matches) url.searchParams.append(matches.length === 1 ? "appointmentType" : "appointmentType[]", item.id);
-  return url.toString();
+  const eligible = matches.filter(item => Boolean(catalogAppointmentBookingUrl(item)));
+  if (!eligible.length) return cityBookingUrl(city);
+  return eligible.length === 1 ? catalogAppointmentBookingUrl(eligible[0])! : appointmentGroupBookingUrl(eligible.map(item => item.id));
 }
 
 export function eventBookingUrl(typeId: string | number, startISO: string, calendarID: number): string {
   // The current Acuity scheduler drops legacy `datetime` query parameters on
   // redirect. Use its verified session URL so checkout retains the chosen time.
   const time = startISO.replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
-  const url = new URL(`schedule/a8dfb300/appointment/${typeId}/calendar/${calendarID}/datetime/${encodeURIComponent(time)}`, ACUITY_BOOKING_URL);
+  const url = new URL(`${ACUITY_SCHEDULER_PATH}appointment/${typeId}/calendar/${calendarID}/datetime/${encodeURIComponent(time)}`, ACUITY_BOOKING_URL);
   url.searchParams.set("appointmentTypeIds[]", String(typeId));
   url.searchParams.set("calendarIds", String(calendarID));
   return url.toString();

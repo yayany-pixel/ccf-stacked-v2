@@ -66,7 +66,7 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
   const events = new Map<string, NormalizedEvent>();
   for (const slot of slots ?? []) {
     const item = classes.get(Number(slot.appointmentTypeID));
-    if (!item || item.city === "unknown") continue;
+    if (!item || !item.bookingUrl || item.city === "unknown") continue;
     const time = workshopSlotTime(item, slot, now, daysAhead);
     if (!time) continue;
     const start = new Date(time);

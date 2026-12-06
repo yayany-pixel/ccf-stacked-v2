@@ -15,6 +15,7 @@ import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { isStudioByob } from "@/lib/workshopFilters";
+import { catalogAppointmentBookingUrl } from "@/lib/booking";
 export type CatalogLocation = "chicago" | "eugene" | "online" | "unknown";
 
 export type PriceUnit = "per_couple" | "per_ticket";
@@ -329,9 +330,7 @@ export function normalize(type: AcuityType): CatalogClass {
     durationMinutes: typeof type.duration === "number" ? type.duration : null,
     maxGroupSize: typeof type.classSize === "number" ? type.classSize : null,
     imageUrl: getClassPhotoUrl(type.id) ?? type.image ?? null,
-    bookingUrl:
-      type.schedulingUrl ??
-      `https://colorcocktailfactory.as.me/?appointmentType=${type.id}`,
+    bookingUrl: catalogAppointmentBookingUrl({ id: String(type.id), location, calendarIds: type.calendarIDs ?? [] }) ?? `/book/${location}/acuity-${type.id}`,
     pricing: derivePricing(type.name, description, type.price, type.id),
     pickupNotes: pickupNotesFrom(description),
     byob: isStudioByob({ title: type.name, category: type.category, appointmentTypeId: type.id, city: location }),

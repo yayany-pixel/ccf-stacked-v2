@@ -2,6 +2,7 @@ import type { HomepageFilter } from "./data";
 import type { HomepageActivity } from "./types";
 import { matchesClassFilter, matchesWorkshopDate } from "@/lib/workshopFilters";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
+import { appointmentGroupBookingUrl } from "@/lib/booking";
 
 function searchableText(activity: HomepageActivity) {
   return `${activity.title} ${activity.description}`.toLowerCase();
@@ -16,17 +17,8 @@ function sessionsFor(activity: HomepageActivity, now: number) {
 }
 
 function groupedBookingUrl(activity: HomepageActivity, variants: HomepageActivity[]) {
-  const source = activity.bookingUrl || variants.find(variant => variant.bookingUrl)?.bookingUrl;
-  if (!source) return null;
-  try {
-    const booking = new URL(source);
-    booking.searchParams.delete("appointmentType");
-    booking.searchParams.delete("appointmentType[]");
-    for (const variant of variants) booking.searchParams.append("appointmentType[]", String(variant.appointmentTypeId));
-    return booking.toString();
-  } catch {
-    return null;
-  }
+  const bookable = variants.filter(variant => variant.bookingUrl);
+  return bookable.length === 1 ? bookable[0].bookingUrl : bookable.length > 1 ? appointmentGroupBookingUrl(bookable.map(variant => variant.appointmentTypeId)) : null;
 }
 
 /**
