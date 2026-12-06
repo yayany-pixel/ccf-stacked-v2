@@ -15,6 +15,7 @@ import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivit
 import { studioPickRank, workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
 import { narrowHomepageVariants } from "@/lib/homepage/selection";
 import { homepageClockTime } from "@/lib/homepage/clock";
+import { DATE_FILTERS, matchesWorkshopDate, isAdultOnly } from "@/lib/workshopFilters";
 import type { HomepageActivity, HomepageCity, HomepageData } from "@/lib/homepage/types";
 import { trackEvent, trackBeginCheckout, trackCardView, trackCardSelect, trackCitySelection, metaContent } from "@/lib/analytics";
 import { trackMetaViewContent } from "@/lib/metaPixel";
@@ -33,13 +34,18 @@ const categories = [
   { label: "Candles", value: "Candles", icon: "candle" },
   { label: "Painting", value: "Painting", icon: "paint" },
   { label: "Plants", value: "Plants", icon: "plant" },
+  { label: "Soap & bath", value: "Soap & bath", icon: "studio" },
+  { label: "Kids & families", value: "Kids & families", icon: "kids" },
+  { label: "Class series", value: "Class series", icon: "calendar" },
+  { label: "Other crafts", value: "Other crafts", icon: "studio" },
 ] as const;
 
 function clearLiveDetails(activity: HomepageActivity): HomepageActivity {
-  return { ...activity, currentPrice: null, formerPrice: null, flashSale: false, flashSaleLabel: null, nextAvailability: null, upcomingSessions: [], availabilityState: "unavailable", bookingVariants: activity.bookingVariants?.map(clearLiveDetails) };
+  return { ...activity, currentPrice: null, formerPrice: null, flashSale: false, flashSaleLabel: null, nextAvailability: null, upcomingSessions: [], filterSessions: [], availabilityState: "unavailable", bookingVariants: activity.bookingVariants?.map(clearLiveDetails) };
 }
-function futureActivity(activity: HomepageActivity, now: number): HomepageActivity {
-  const upcomingSessions = (activity.upcomingSessions ?? []).filter(time => Number.isFinite(Date.parse(time)) && Date.parse(time) > now);
+function futureActivity(activity: HomepageActivity, now: number, dateWindow: string): HomepageActivity {
+  const zone = STUDIO_LOCATIONS[activity.city === "eugene" ? "eugene" : "chicago"].timeZone;
+  const upcomingSessions = (activity.filterSessions ?? activity.upcomingSessions ?? []).filter(time => matchesWorkshopDate(time, dateWindow, now, zone)).sort((a,b) => Date.parse(a) - Date.parse(b)).slice(0, 3);
   return { ...activity, upcomingSessions, nextAvailability: upcomingSessions[0] ?? null };
 }
 function detailHref(activity: HomepageActivity, city: HomepageCity) {
@@ -133,7 +139,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
     : imageSizes;
   const session = formatNextSession(activity, new Date(now)).replace(/^Next: /, "");
   const [date, time] = session.split(" · ");
-  const adult = activity.minimumAge === 21 || activity.adultThemed;
+  const adult = isAdultOnly(activity);
   const label = activity.flashSale && activity.flashSaleLabel ? activity.flashSaleLabel : adult ? "Ages 21+" : activity.beginnerFriendly ? "Beginners welcome" : workshopCategory(activity);
   const select = (target: string) => trackCardSelect({ ...tracking, click_target: target, link_url: href });
 
@@ -175,7 +181,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
       <h3><Link href={href} prefetch={false} onClick={() => select("title")}>{activity.title}</Link></h3>
       <p className={styles.cardDescription}>{activity.description}</p>
       <div className={styles.cardSchedule}><CalendarDays size={15} aria-hidden="true" /><p>{date}{time && <small>{time}</small>}</p>{activity.durationMinutes ? <span><Clock3 size={14} aria-hidden="true" />{durationLabel(activity.durationMinutes)}</span> : null}</div>
-      <div className={styles.priceRow}><p>{activity.formerPrice && activity.currentPrice !== null && activity.formerPrice.amount > activity.currentPrice ? <del>${activity.formerPrice.amount}</del> : null}<strong>{priceLabel(activity)}</strong></p>{activity.byob && !adult ? <span>BYOB · 21+</span> : adult ? <span>Adults only</span> : null}</div>
+      <div className={styles.priceRow}><p>{activity.formerPrice && activity.currentPrice !== null && activity.formerPrice.amount > activity.currentPrice ? <del>${activity.formerPrice.amount}</del> : null}<strong>{priceLabel(activity)}</strong></p>{activity.byob ? <span>{adult ? "Adults only · BYOB" : "BYOB · Alcohol 21+"}</span> : activity.kidsFamily ? <span>Alcohol-free</span> : null}</div>
       <details className={styles.classDetails}>
         <summary onClick={() => select("details")}>{activity.bookingVariants && activity.bookingVariants.length > 1 ? "Class details & lamp options" : "Class details"}<ChevronDown size={14} aria-hidden="true" /></summary>
         <div>
@@ -206,6 +212,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
   const [sortBy, setSortBy] = useState("featured");
   const [budget, setBudget] = useState(false);
   const [audience, setAudience] = useState("any");
+  const [byobOnly, setByobOnly] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [now, setNow] = useState<number | null>(null);
@@ -216,12 +223,12 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
   const studio = STUDIO_LOCATIONS[city];
   const heroPhoto = FIRST_POTTERY_PHOTOS[city];
 
-  const resetSelection = () => { setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setSortBy("featured");  clearFilterParameters(); };
+  const resetSelection = () => { setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setByobOnly(false); setSortBy("featured");  clearFilterParameters(); };
   const selectCity = useCallback((nextCity: HomepageCity, remember = true, source = "homepage_finder") => {
     const previousCity = cityRef.current;
     cityRef.current = nextCity;
     setCity(nextCity);
-    setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setSortBy("featured");
+    setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setByobOnly(false); setSortBy("featured");
     if (previousCity !== nextCity) trackCitySelection({ city: nextCity, previous_city: previousCity, placement: "homepage", selection_source: source });
     if (remember) {
       try { localStorage.setItem("preferredCity", nextCity); localStorage.setItem("ccf-city", nextCity); } catch { /* Private browsing still works. */ }
@@ -247,6 +254,8 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       if (params.get("occasion") === "date-night") setFilter("Date night");
       else if (category === "pottery") setFilter("Pottery");
       else if (category === "glass") setFilter("Glass & lamps");
+      else if (category === "kids" || category === "families") setFilter("Kids & families");
+      else if (category === "series") setFilter("Class series");
       else if (category === "under-40" || category === "lowest-prices") { setBudget(true); setSortBy("price"); }
       else if (["21-plus", "adults-only", "21-adults-only"].includes(category ?? "")) setAudience("adults");
     };
@@ -292,34 +301,34 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
     const time = currentTime;
     const query = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const all = activitiesForCity(data.activities, city)
-      .map(activity => narrowHomepageVariants(activity, filter, query, time))
+      .map(activity => narrowHomepageVariants(activity, filter, query, time, dateWindow, budget))
       .filter((activity): activity is HomepageActivity => activity !== null)
-      .map(activity => futureActivity(activity, time));
-    const hours = dateWindow === "48h" ? 48 : dateWindow === "7d" ? 168 : 0;
+      .map(activity => futureActivity(activity, time, dateWindow));
     const matches = filterHomepageActivities(all, filter).filter(activity => {
       const words = [activity.title, activity.description, ...(activity.bookingVariants ?? []).map(item => item.title)].join(" ").toLowerCase();
       if (!query.every(word => words.includes(word))) return false;
       if (budget && !(activity.currentPrice !== null && activity.currentPrice < 40)) return false;
-      if (audience === "adults" && !(activity.minimumAge === 21 || activity.adultThemed)) return false;
+      if (audience === "adults" && !isAdultOnly(activity)) return false;
+      if (byobOnly && !activity.byob) return false;
       if (audience === "online" && activity.mode !== "online") return false;
-      return !hours || (activity.upcomingSessions ?? []).some(session => Date.parse(session) <= time + hours * 3600000);
+      return dateWindow === "any" || (activity.upcomingSessions ?? []).length > 0;
     });
     if (sortBy === "price") matches.sort((a, b) => (a.currentPrice ?? Infinity) - (b.currentPrice ?? Infinity) || a.priority - b.priority);
     else if (sortBy === "soonest") matches.sort((a, b) => (a.nextAvailability ? Date.parse(a.nextAvailability) : Infinity) - (b.nextAvailability ? Date.parse(b.nextAvailability) : Infinity) || a.priority - b.priority);
     else matches.sort((a, b) => studioPickRank(a) - studioPickRank(b) || a.priority - b.priority);
     return matches;
-  }, [data, city, filter, search, budget, audience, dateWindow, sortBy, currentTime]);
+  }, [data, city, filter, search, budget, audience, byobOnly, dateWindow, sortBy, currentTime]);
   const visible = activities;
-  const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || audience !== "any";
+  const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || byobOnly || audience !== "any";
   const changeFilter = (value: HomepageFilter) => { setFilter(value);   clearFilterParameters(); trackEvent("homepage_filter_selected", { city, placement: "homepage", class_category: value }); };
 
 
   return <div className={`studio-home cobalt-home ${styles.home} ${editorial.variable}`} data-homepage-theme="cobalt-and-clay">
     <header className={styles.header}><div className={styles.headerInner}>
       <Link href="/" className={styles.brand} aria-label="Color Cocktail Factory home"><BrandLogo className={styles.brandMark} /><span>Color Cocktail Factory<small>ART STUDIO &amp; CREATIVE WORKSHOPS</small></span></Link>
-      <nav className={styles.desktopNav} aria-label="Main navigation"><a href="#workshops">Classes</a><Link href="/kids">Kids &amp; birthdays</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link></nav>
+      <nav className={styles.desktopNav} aria-label="Main navigation"><a href="#workshops">Classes</a><Link href="/kids">Kids &amp; families</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link></nav>
       <div className={styles.headerActions}><a href="#workshops" className={styles.headerBook}>Find a class <ArrowRight size={16} aria-hidden="true" /></a>
-        <details className={styles.menu}><summary aria-label="Open navigation menu"><Menu size={23} aria-hidden="true" /><span className="sr-only">Menu</span></summary><nav aria-label="More navigation" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}><a href="#workshops">Find a class</a><Link href="/kids">Kids &amp; birthdays</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><a href="#our-studios">Our studios</a><Link href="/blog">Studio journal</Link><Link href="/teach">Teach with us</Link><div id="home-help" /></nav></details>
+        <details className={styles.menu}><summary aria-label="Open navigation menu"><Menu size={23} aria-hidden="true" /><span className="sr-only">Menu</span></summary><nav aria-label="More navigation" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}><a href="#workshops">Find a class</a><Link href="/kids">Kids &amp; families</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><a href="#our-studios">Our studios</a><Link href="/blog">Studio journal</Link><Link href="/teach">Teach with us</Link><div id="home-help" /></nav></details>
       </div>
     </div></header>
     <main id="main-content" tabIndex={-1} className={styles.main}>
@@ -332,18 +341,18 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
         <div className={styles.finderHeading}><CeramicIllustration kind="sprig" /><h2 id="finder-title">Find your next creative class.</h2><span>MAKE A LITTLE TIME FOR YOU</span></div>
         <form className={styles.finderFields} role="search" aria-label="Find a creative class" onSubmit={event => { event.preventDefault(); document.getElementById("classes")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <label className={styles.selectField}><MapPin size={18} aria-hidden="true" /><span className="sr-only">Studio</span><select aria-label="Studio" value={city} onChange={event => selectCity(event.target.value as HomepageCity)}><option value="chicago">Chicago</option><option value="eugene">Eugene</option></select><ChevronDown size={15} aria-hidden="true" /></label>
-          <label className={styles.selectField}><CalendarDays size={18} aria-hidden="true" /><span className="sr-only">When</span><select aria-label="When" value={dateWindow} onChange={event => { setDateWindow(event.target.value);  }}><option value="any">Any date</option><option value="48h">Next 48 hours</option><option value="7d">Next 7 days</option></select><ChevronDown size={15} aria-hidden="true" /></label>
+          <label className={styles.selectField}><CalendarDays size={18} aria-hidden="true" /><span className="sr-only">When</span><select aria-label="When" value={dateWindow} onChange={event => { setDateWindow(event.target.value);  }}>{DATE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ChevronDown size={15} aria-hidden="true" /></label>
           <div className={styles.searchField}><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="class-search">Find a class</label><input id="class-search" type="search" placeholder="Mug, mosaic, date night…" value={search} onChange={event => { setSearch(event.target.value);  }} /><button type="submit">Find classes <ArrowRight size={15} aria-hidden="true" /></button></div>
         </form>
-        <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}</span></button>)}<Link href="/kids"><span className={styles.ceramicTile}><CeramicIllustration kind="kids" /></span><span>Kids &amp; birthdays</span></Link></div>
+        <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}</span></button>)}</div>
       </section>
 
       <section id="classes" className={styles.classes} aria-labelledby="classes-title">
         <div className={styles.resultsHeading}><div><p className={styles.eyebrow}>A SEAT AT THE STUDIO</p><h2 id="classes-title">{filter === "All workshops" ? "Discover" : filter} classes in {studio.label}</h2></div><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
-        <div className={styles.resultsToolbar}><p role="status">{activities.length} {activities.length === 1 ? "class" : "classes"}{filtered ? " found" : " to explore"}</p><div><button type="button" className={styles.smallFilter} aria-pressed={budget} onClick={() => { if (!budget) setSortBy("price"); setBudget(!budget);  clearFilterParameters(); }}>Under $40</button><select className={styles.audienceSelect} aria-label="More class filters" value={audience} onChange={event => { setAudience(event.target.value);  }}><option value="any">More filters</option><option value="adults">21+ adults only</option><option value="online">Live online</option></select>{filtered && <button type="button" className={styles.clearButton} onClick={resetSelection}>Clear <X size={13} aria-hidden="true" /></button>}</div></div>
-        {budget && <p className={styles.filterNote}>Prices are per ticket. Some tickets cover two people; check the card.</p>}
+        <div className={styles.resultsToolbar}><p role="status">{activities.length} {activities.length === 1 ? "class" : "classes"}{filtered ? " found" : " to explore"}</p><div><button type="button" className={styles.smallFilter} aria-pressed={budget} onClick={() => { if (!budget) setSortBy("price"); setBudget(!budget);  clearFilterParameters(); }}>Under $40</button><button type="button" className={styles.smallFilter} aria-pressed={byobOnly} onClick={() => setByobOnly(!byobOnly)}>BYOB</button><select className={styles.audienceSelect} aria-label="More class filters" value={audience} onChange={event => { setAudience(event.target.value);  }}><option value="any">More filters</option><option value="adults">21+ adults only</option><option value="online">Live online</option></select>{filtered && <button type="button" className={styles.clearButton} onClick={resetSelection}>Clear <X size={13} aria-hidden="true" /></button>}</div></div>
+        {budget && <p className={styles.filterNote}>Under $40 is based on the displayed booking price; check the admission details before booking.</p>}
         {(refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable") && <p className={styles.dataNote}>Some live details are taking a little longer. Open a class to check current prices and dates.</p>}
-        {activities.length ? <ClassCarousel count={activities.length} resetKey={`${city}:${filter}:${search}:${dateWindow}:${sortBy}:${budget}:${audience}`}>{visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} now={currentTime} />)}</ClassCarousel> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p><button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
+        {activities.length ? <ClassCarousel count={activities.length} resetKey={`${city}:${filter}:${search}:${dateWindow}:${sortBy}:${budget}:${audience}:${byobOnly}`}>{visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} now={currentTime} />)}</ClassCarousel> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p>{filter === "Class series" && <p><Link href="/pottery-membership">Explore our online pottery course and enrollment information</Link>.</p>}{filter === "Kids & families" && <p><Link href="/kids">Explore children’s workshops and family activities</Link>.</p>}<button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
         <p role="status" className="sr-only">{announcement}</p>
       </section>
 
