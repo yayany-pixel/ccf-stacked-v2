@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
+import { activitiesForCity, buildHomepageData, isPublicWorkshop } from "../lib/homepage/data";
+import { buildEventsFromCatalog } from "../lib/eventsAPI";
+const now = new Date("2026-12-06T18:00:00Z");
+const item = (id: number, name: string, more: Record<string, unknown> = {}) => normalize({ id, name, active:true, type:"class", category:"Chicago Classes", calendarIDs:[12216179], price:"35", duration:90, description:"Make something with clay.", ...more });
+const fresh = item(123456789, "Brand New Clay Project");
+const unscheduled = item(123456790, "Brand New Glass Class", { image:"https://cdn-s.acuityscheduling.com/appointmentType-thumb-123456790.jpg", price:"49.50" });
+const glass = item(79183146, "Glass Fusion - Chicago", { price:"55", description:"One ticket covers two people." });
+const privateClass = item(123456791, "Private Sessions", { category:"Private Sessions" });
+const privateEvent = item(123456792, "UIC Water Color Event");
+const flash = item(96113161, "FLASH SALE BEGINNERS WHEEL THROWING", {price:"15"});
+const renamed = item(94782668, "Wheel Throwing: New Cup Workshop", { price:"25" });
+const kids = item(101143700, "First Spin | Kids' Wheel Throwing (Chicago)", { price:"45" });
+const slots: PublicClassSlot[] = [
+  { appointmentTypeID:123456789, calendarID:12216179, time:"2026-12-07T18:00:00-0600", duration:90, slotsAvailable:5 },
+  { appointmentTypeID:123456789, calendarID:13582962, time:"2026-12-07T18:00:00-0800", duration:90, slotsAvailable:5 },
+  { appointmentTypeID:123456790, calendarID:12216179, time:"2026-12-08T18:00:00-0600", duration:90, slotsAvailable:0 },
+  { appointmentTypeID:79183146, calendarID:12216179, time:"2026-12-09T18:00:00-0600", duration:120, slotsAvailable:4 },
+];
+const catalog = [fresh, unscheduled, glass, privateClass, privateEvent, flash, renamed, kids, fresh];
+const home = buildHomepageData(catalog, slots, now);
+const cards = activitiesForCity(home.activities, "chicago");
+const byId = new Map(cards.map(card => [card.appointmentTypeId, card]));
+assert.equal(cards.length, 5);
+assert.equal(byId.get(123456789)?.image?.path, "/images/workshop-placeholder.svg");
+assert.equal(byId.get(123456789)?.bookingUrl, "https://colorcocktailfactory.as.me/?appointmentType=123456789");
+assert.equal(byId.get(123456789)?.detailUrl, null);
+assert.deepEqual(byId.get(123456789)?.upcomingSessions, ["2026-12-07T18:00:00-0600"]);
+assert.equal(byId.get(123456790)?.availabilityState, "empty-window");
+assert.equal(byId.get(123456790)?.currentPrice, 49.5);
+assert.match(byId.get(123456790)?.image?.path ?? "", /appointmentType-thumb-123456790/);
+assert.equal(byId.get(79183146)?.priceUnit, "per person");
+assert.equal(byId.get(79183146)?.currentPrice, 55);
+assert.doesNotMatch(byId.get(79183146)?.listingDescription ?? "", /covers two/i);
+assert.equal(byId.get(94782668)?.title, "Wheel Throwing: New Cup Workshop");
+assert.equal(byId.get(94782668)?.currentPrice, 25);
+assert.equal(byId.get(101143700)?.kidsFamily, true);
+assert.equal(byId.get(101143700)?.byob, false);
+assert.ok(!isPublicWorkshop(privateEvent, now.getTime()));
+assert.ok(!isPublicWorkshop(flash, now.getTime()));
+const events = buildEventsFromCatalog(catalog, slots, now);
+assert.deepEqual(events.data.activities, home.activities);
+assert.equal(events.events.length, 2);
+for (const event of events.events) {
+  const card = byId.get(event.appointmentTypeId!)!;
+  assert.equal(event.price, card.currentPrice);
+  assert.equal(event.ticketUnit, card.priceUnit);
+  assert.equal(event.category, card.category);
+  assert.equal(event.title, card.title);
+}
+const outage = buildHomepageData([fresh], null, now);
+assert.equal(outage.activities[0].availabilityState, "unavailable");
+assert.equal(buildHomepageData([], slots, now).activities.length, 0);
+console.log("Unified Acuity catalog regression checks passed.");

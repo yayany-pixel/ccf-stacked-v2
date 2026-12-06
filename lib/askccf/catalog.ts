@@ -115,8 +115,10 @@ const PRIVATE_EVENT_PATTERNS: RegExp[] = [
   /\b(annual|team ?building|outing)\b/i,
 ];
 
-function isOneOffPrivateEvent(name: string): boolean {
-  if (PRIVATE_EVENT_PATTERNS.some((re) => re.test(name))) return true;
+function isOneOffPrivateEvent(name: string, kind?: string): boolean {
+  if (PRIVATE_EVENT_PATTERNS.some((re) => re.test(name)) || /^UIC Water Colou?r Event$/i.test(name.trim())) return true;
+  // New public Acuity group classes need not contain an English craft keyword.
+  if (kind === "class" || kind === "series") return false;
   const lower = name.toLowerCase();
   // A real public class always names its craft somewhere in the title.
   return !CRAFT_KEYWORDS.some((k) => lower.includes(k));
@@ -305,6 +307,12 @@ export function normalize(type: AcuityType): CatalogClass {
   const newDisclaimer = " Hands-on wheel experience: All clay and tools are included! Take home your air-dry creation the same day for decorative display, or opt for in-studio kiln firing & food-safe glazing during your visit.";
   description = description.replace(oldDisclaimerRegex, newDisclaimer);
 
+  // The studio confirmed Glass Fusion is individual admission. Never republish
+  // stale couple-ticket language from the original description on either surface.
+  if (type.id === 79183146) {
+    description = description.replace(/(?:one|1)\s+(?:ticket|registration)\s+(?:covers|includes|admits|is good for|is valid for)\s+(?:two|2|a couple)(?:\s+(?:people|guests|participants|seats))?\.?/gi, "One ticket admits one participant.")
+      .replace(/\b(?:one ticket per couple|two seats per ticket|ticket (?:is )?for two(?: people)?)\b/gi, "one ticket per participant");
+  }
   const isPrivateSession = (type.category ?? "").toLowerCase().includes("private session");
 
   return {
@@ -348,7 +356,7 @@ export async function getCatalog(): Promise<CatalogClass[]> {
     .filter((t) => t.active)
     .filter((t) => !t.private)
     .filter((t) => !MANUALLY_HIDDEN_IDS.has(String(t.id)))
-    .filter((t) => !isOneOffPrivateEvent(t.name))
+    .filter((t) => !isOneOffPrivateEvent(t.name, t.type))
     .map(normalize);
 }
 

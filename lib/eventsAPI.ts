@@ -2,7 +2,10 @@
 import { getCatalog, getPublicClassSchedule } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { eventBookingUrl } from "@/lib/booking";
-import { fromZonedTime } from "date-fns-tz";
+import { buildHomepageData, workshopSlotTime, AVAILABILITY_WINDOW_DAYS } from "@/lib/homepage/data";
+import type { HomepageData } from "@/lib/homepage/types";
+import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
+import { workshopArtwork } from "@/lib/homepage/artwork";
 import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export type NormalizedEvent = {
@@ -56,76 +59,51 @@ export function eventCategory(title: string): string {
   return "Creative Workshops";
 }
 
-export async function getAllEvents(daysAhead = 60): Promise<NormalizedEvent[]> {
-  const [catalog, slots] = await Promise.all([getCatalog(), getPublicClassSchedule(daysAhead)]);
-  const classes = new Map(catalog.map(item => [item.id, item]));
+/** Both the class gallery and session calendar derive from one snapshot. */
+export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicClassSlot[] | null, now = new Date(), daysAhead = AVAILABILITY_WINDOW_DAYS): { data: HomepageData; events: NormalizedEvent[] } {
+  const data = buildHomepageData(catalog, slots, now, daysAhead);
+  const classes = new Map(data.activities.map(item => [item.appointmentTypeId, item]));
   const events = new Map<string, NormalizedEvent>();
-  const now = new Date();
-  const cutoff = now.getTime() + daysAhead * 86400000;
-  for (const slot of slots) {
-    const item = classes.get(String(slot.appointmentTypeID));
-    if (!item) continue;
-
-    // Determine location: item location explicitly detected by name/title takes precedence over misassigned calendar IDs
-    let locationKey: "chicago" | "eugene" | "online" | "unknown" = item.location;
-    if (locationKey === "unknown" && item.location !== "online") {
-      if (slot.calendarID === 13582962) {
-        locationKey = "eugene";
-      } else if (slot.calendarID === 12216179) {
-        locationKey = "chicago";
-      }
-    }
-    if (locationKey === "unknown") continue;
-
-    const tz = locationKey === "eugene" ? STUDIO_LOCATIONS.eugene.timeZone : STUDIO_LOCATIONS.chicago.timeZone;
-    let start: Date;
-    if (/[+-]\d{2}:?\d{2}$|Z$/i.test(slot.time)) {
-      start = new Date(slot.time);
-    } else {
-      start = fromZonedTime(slot.time, tz);
-    }
-
-    if (!Number.isFinite(start.getTime()) ||
-        start <= now || start.getTime() > cutoff || slot.slotsAvailable <= 0) continue;
-
-    const studio = locationKey === "online" ? null : STUDIO_LOCATIONS[locationKey];
+  for (const slot of slots ?? []) {
+    const item = classes.get(Number(slot.appointmentTypeID));
+    if (!item || item.city === "unknown") continue;
+    const time = workshopSlotTime(item, slot, now, daysAhead);
+    if (!time) continue;
+    const start = new Date(time);
+    const tz = item.city === "eugene" ? STUDIO_LOCATIONS.eugene.timeZone : STUDIO_LOCATIONS.chicago.timeZone;
+    const studio = item.city === "online" ? null : STUDIO_LOCATIONS[item.city];
     const city = studio?.label ?? "Virtual";
-    const slug = `acuity-${item.id}-${start.toISOString().slice(0, 10)}-${slot.time.replace(/\D/g, "").slice(8, 12)}`;
+    const slug = `acuity-${item.appointmentTypeId}-${start.toISOString().slice(0, 10)}-${slot.time.replace(/\D/g, "").slice(8, 12)}`;
     const id = `${slug}-${slot.calendarID}`;
-
-    let title = item.title;
-    if (city === "Eugene") {
-      title = title.replace(/\s*-\s*Chicago$/i, "").trim();
-    } else if (city === "Chicago") {
-      title = title.replace(/\s*-\s*Eugene$/i, "").trim();
-    }
-
-    const ticketUnit = unitFromCoverage(item.pricing.covers);
-    const formattedPrice = item.pricing.price !== null
-      ? formatWorkshopPrice(item.pricing.price, ticketUnit)
-      : null;
-
-    // One public event per class, location and actual start time.
-    const key = `${item.id}:${city}:${start.toISOString()}`;
+    const key = `${item.appointmentTypeId}:${city}:${start.toISOString()}`;
     events.set(key, {
-      id, slug, source: "acuity", title, description: item.description,
+      id, slug, source: "acuity", title: item.title, description: item.listingDescription || item.description,
       startDate: start.toISOString(),
       endDate: new Date(start.getTime() + (Number(slot.duration) || item.durationMinutes || 90) * 60000).toISOString(),
       city, timeZone: tz, venueName: studio ? `Color Cocktail Factory — ${city}` : "Live online workshop",
       streetAddress: studio?.streetAddress ?? "", addressLocality: studio?.addressLocality ?? "",
       addressRegion: studio?.addressRegion ?? "", postalCode: studio?.postalCode ?? "", addressCountry: studio?.addressCountry ?? "",
-      imageUrl: item.imageUrl || null, price: item.pricing.price,
-      ticketUnit, formattedPrice, currency: "USD",
-      bookingUrl: eventBookingUrl(item.id, slot.time, slot.calendarID),
-      category: eventCategory(title), appointmentTypeId: Number(item.id),
-      kidsFamily: isKidsFamily({ title, category: item.category, appointmentTypeId: item.id }),
-      isSeries: isClassSeries({ title, kind: item.kind }),
-      adultThemed: isAdultOnly({ title, category: item.category }),
-      byob: isStudioByob({ title, category: item.category, appointmentTypeId: item.id, city }),
+      imageUrl: workshopArtwork(item)?.path ?? item.image?.path ?? null, price: item.currentPrice,
+      ticketUnit: item.priceUnit, formattedPrice: item.currentPrice === null ? null : formatWorkshopPrice(item.currentPrice, item.priceUnit),
+      currency: "USD", bookingUrl: eventBookingUrl(item.appointmentTypeId, time, Number(slot.calendarID)),
+      category: item.category ?? eventCategory(item.title), appointmentTypeId: item.appointmentTypeId,
+      kidsFamily: item.kidsFamily, isSeries: item.isSeries, adultThemed: item.adultThemed, byob: Boolean(item.byob),
       status: "scheduled", lastUpdated: now.toISOString(),
     });
   }
-  return [...events.values()].sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate) || a.id.localeCompare(b.id, "en"));
+  return { data, events: [...events.values()].sort((a,b) => Date.parse(a.startDate) - Date.parse(b.startDate) || a.id.localeCompare(b.id, "en")) };
+}
+
+export async function getEventsSnapshot(daysAhead = AVAILABILITY_WINDOW_DAYS) {
+  const [catalog, schedule] = await Promise.allSettled([getCatalog(), getPublicClassSchedule(daysAhead)]);
+  if (catalog.status === "rejected") throw catalog.reason;
+  return buildEventsFromCatalog(catalog.value, schedule.status === "fulfilled" ? schedule.value : null, new Date(), daysAhead);
+}
+
+export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promise<NormalizedEvent[]> {
+  const snapshot = await getEventsSnapshot(daysAhead);
+  if (snapshot.data.availabilityState === "unavailable") throw new Error("Acuity schedule unavailable");
+  return snapshot.events;
 }
 
 export async function getEventBySlug(slug: string): Promise<NormalizedEvent | null> {

@@ -9,6 +9,8 @@ import ButtonPill from "@/components/ui/ButtonPill";
 import BookingLink from "@/components/BookingLink";
 import type { ListedEvent, EventFilters } from "@/lib/eventListing";
 import { DATE_FILTERS } from "@/lib/workshopFilters";
+import type { HomepageData } from "@/lib/homepage/types";
+import EventsCatalog from "@/components/EventsCatalog";
 
 interface EventsGridProps {
   events: ListedEvent[];
@@ -20,6 +22,7 @@ interface EventsGridProps {
   filters: EventFilters;
   currentPage: number;
   pageSize: number;
+  catalogData?: HomepageData;
 }
 
 type ViewMode = "grid" | "timeline";
@@ -31,7 +34,7 @@ export default function EventsGrid(props: EventsGridProps) {
 }
 
 function EventResults({ events: initialEvents, totalEvents, cityOptions, categoryOptions, selectedCity,
-  selectedCategory, filters, currentPage, pageSize, viewMode, setViewMode }: EventsGridProps & {
+  selectedCategory, filters, currentPage, pageSize, catalogData, viewMode, setViewMode }: EventsGridProps & {
     viewMode: ViewMode; setViewMode: (mode: ViewMode) => void;
   }) {
   const query = useSearchParams();
@@ -208,6 +211,8 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
         </div>
       </div>
 
+      {catalogData && <EventsCatalog data={catalogData} city={selectedCity} category={selectedCategory} when={filters.when} budget={filters.budget} audience={filters.audience} byob={filters.byob} query={filters.q} />}
+      <h2 className="mb-4 text-2xl font-semibold">Upcoming available sessions</h2>
       {/* Timeline View */}
       {viewMode === "timeline" && (
         <div className="space-y-8">

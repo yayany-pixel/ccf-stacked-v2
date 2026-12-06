@@ -11,8 +11,8 @@ export default function HomepageStructuredData({ data }: { data: HomepageData })
         ? { name: "Color Cocktail Factory - Chicago", address: { "@type": "PostalAddress", streetAddress: "1142 W. 18th Street", addressLocality: "Chicago", addressRegion: "IL", postalCode: "60608", addressCountry: "US" } }
         : { name: "Color Cocktail Factory - Eugene", address: { "@type": "PostalAddress", streetAddress: "3295 Cross Street", addressLocality: "Eugene", addressRegion: "OR", postalCode: "97402", addressCountry: "US" } };
 
-      const url = `https://colorcocktailfactory.com${activity.detailUrl || `/activities/${activity.key.replace(/^(chicago|eugene|online)-/, "")}`}`;
-      const price = activity.currentPrice ?? 35; // fallback
+      const url = activity.detailUrl ? new URL(activity.detailUrl, "https://colorcocktailfactory.com").href : activity.bookingUrl;
+      const price = activity.currentPrice;
 
       return {
         "@context": "https://schema.org",
@@ -21,12 +21,10 @@ export default function HomepageStructuredData({ data }: { data: HomepageData })
         description: activity.description,
         startDate: sessionTime,
         url,
-        image: activity.image?.path ? `https://colorcocktailfactory.com${activity.image.path}` : "https://colorcocktailfactory.com/og-image.jpg",
-        location: {
-          "@type": "Place",
-          ...cityData
-        },
-        offers: {
+        image: activity.image?.path ? new URL(activity.image.path, "https://colorcocktailfactory.com").href : "https://colorcocktailfactory.com/og-image.jpg",
+        location: activity.city === "online" ? { "@type": "VirtualLocation", url } : { "@type": "Place", ...cityData },
+        eventAttendanceMode: activity.city === "online" ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
+        offers: price === null ? undefined : {
           "@type": "Offer",
           url,
           price: price,
@@ -59,7 +57,7 @@ export default function HomepageStructuredData({ data }: { data: HomepageData })
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(events) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(events).replace(/</g, "\\u003c") }}
       />
     </>
   );

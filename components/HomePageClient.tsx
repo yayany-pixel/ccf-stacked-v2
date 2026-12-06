@@ -49,7 +49,8 @@ function futureActivity(activity: HomepageActivity, now: number, dateWindow: str
   return { ...activity, upcomingSessions, nextAvailability: upcomingSessions[0] ?? null };
 }
 function detailHref(activity: HomepageActivity, city: HomepageCity) {
-  const path = activity.detailUrl || `/activities/${activity.key.replace(/^(chicago|eugene|online)-/, "")}`;
+  const path = activity.detailUrl;
+  if (!path) return activity.bookingUrl || "https://colorcocktailfactory.as.me/";
   return city === "eugene" && activity.city === "eugene" ? `${path}?city=eugene` : path;
 }
 function durationLabel(minutes: number) {
@@ -63,7 +64,7 @@ function clearFilterParameters() {
   window.history.replaceState(window.history.state, "", url);
 }
 
-function ActivityCard({ activity, position, city, now }: { activity: HomepageActivity; position: number; city: HomepageCity; now: number }) {
+export function ActivityCard({ activity, position, city, now, placement = "Homepage" }: { activity: HomepageActivity; position: number; city: HomepageCity; now: number; placement?: "Homepage" | "Events" }) {
   const [imageFailure, setImageFailure] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [secondSelected, setSecondSelected] = useState(false);
@@ -88,7 +89,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const usesBorrowedStudioPhoto = activity.key === "chicago-terrarium";
   const usesMugBowlInspiration = activity.key === "chicago-mug-and-bowl" || activity.key === "eugene-mug-and-bowl";
   const secondaryLabel = usesMugBowlInspiration ? "Creative inspiration" : "Studio photo";
-  const secondaryPhoto = usesMugBowlInspiration ? {
+  const secondaryPhoto = activity.secondaryImage ?? (usesMugBowlInspiration ? {
     path: "/images/classes/mug-bowl-creative-inspiration.webp",
     alt: "Creative inspiration: an unfinished handbuilt clay mug with carved leaves and a bowl with scalloped carvings on a pottery worktable. AI-created image.",
     width: 1536, height: 1024, focalPosition: "50% 50%",
@@ -100,11 +101,11 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
     contain: true,
   } : !usesBorrowedStudioPhoto && shownArtwork && photo && shownArtwork.path !== photo.path ? {
     ...photo, contain: false,
-  } : null;
+  } : null);
   const canReveal = Boolean(secondaryPhoto && !secondFailed && imageFailure < 2);
   const showSecondary = canReveal && secondReady && (hovered || secondSelected);
   const href = detailHref(activity, city);
-  const tracking = { city, class_name: activity.title, class_id: activity.analyticsContentId ?? String(activity.appointmentTypeId), appointment_type_id: activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : String(activity.appointmentTypeId), class_category: workshopCategory(activity), card_position: position, item_list_name: `Homepage - ${STUDIO_LOCATIONS[city].label} Workshops`, displayed_price: activity.currentPrice ?? undefined, mode: activity.mode === "online" ? "online" : "in_studio", batch_number: Math.ceil(position / PAGE_SIZE) };
+  const tracking = { city, class_name: activity.title, class_id: activity.analyticsContentId ?? String(activity.appointmentTypeId), appointment_type_id: activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : String(activity.appointmentTypeId), class_category: workshopCategory(activity), card_position: position, item_list_name: `${placement} - ${activity.city === "unknown" ? "Location to be confirmed" : activity.mode === "online" ? "Online" : STUDIO_LOCATIONS[city].label} Workshops`, displayed_price: activity.currentPrice ?? undefined, mode: activity.mode === "online" ? "online" : "in_studio", batch_number: Math.ceil(position / PAGE_SIZE) };
 
   useEffect(() => {
     const node = ref.current;
@@ -137,7 +138,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const coverImageSizes = cropTerrariumPhoto
     ? "(min-width: 1400px) 620px, (min-width: 1000px) 46vw, (min-width: 640px) 92vw, calc(200vw - 80px)"
     : imageSizes;
-  const session = formatNextSession(activity, new Date(now)).replace(/^Next: /, "");
+  const session = activity.nextAvailability ? formatNextSession(activity, new Date(now)).replace(/^Next: /, "") : activity.availabilityState === "unavailable" ? "Check current dates in Acuity" : "No dates in the next 60 days";
   const [date, time] = session.split(" · ");
   const adult = isAdultOnly(activity);
   const label = activity.flashSale && activity.flashSaleLabel ? activity.flashSaleLabel : adult ? "Ages 21+" : activity.beginnerFriendly ? "Beginners welcome" : workshopCategory(activity);
@@ -177,7 +178,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
     </button>}
     </div>
     <div className={styles.cardBody}>
-      <p className={styles.cardCategory}>{workshopCategory(activity)}{activity.mode === "online" ? " · Join from home" : ""}</p>
+      <p className={styles.cardCategory}>{workshopCategory(activity)}{activity.mode === "online" ? " · Join from home" : activity.city === "unknown" ? " · Location to be confirmed" : placement === "Events" ? ` · ${STUDIO_LOCATIONS[city].label}` : ""}</p>
       <h3><Link href={href} prefetch={false} onClick={() => select("title")}>{activity.title}</Link></h3>
       <p className={styles.cardDescription}>{activity.description}</p>
       <div className={styles.cardSchedule}><CalendarDays size={15} aria-hidden="true" /><p>{date}{time && <small>{time}</small>}</p>{activity.durationMinutes ? <span><Clock3 size={14} aria-hidden="true" />{durationLabel(activity.durationMinutes)}</span> : null}</div>
@@ -193,12 +194,12 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
           {activity.bookingVariants && activity.bookingVariants.length > 1 && <div className={styles.variants}>{activity.bookingVariants.map(variant => {
             const url = variant.bookingUrl;
             if (!url) return null;
-            const name = variant.appointmentTypeId === 95416771 ? "Table lamp" : variant.appointmentTypeId === 79374537 ? "Hanging lamp" : variant.appointmentTypeId === 95894050 ? "Date night for two" : variant.title;
+            const name = variant.appointmentTypeId === 95416771 ? "Table lamp" : variant.appointmentTypeId === 79374537 ? "Hanging lamp" : variant.appointmentTypeId === 95894050 ? "Date night lamp" : variant.title;
             return <a key={variant.key} href={url} data-variant-booking="" data-analytics-booking="true" onClick={() => { const params = { ...tracking, class_name: variant.title, class_id: String(variant.appointmentTypeId), appointment_type_id: String(variant.appointmentTypeId), displayed_price: variant.currentPrice ?? undefined, click_target: "variant_booking", link_url: url }; trackCardSelect(params); trackBeginCheckout({ ...params, booking_provider: "acuity" }); }}>{name}<span>{priceLabel(variant)} <ArrowRight size={14} aria-hidden="true" /></span></a>;
           })}</div>}
         </div>
       </details>
-      <Link href={href} className={styles.cardButton} prefetch={false} aria-label={`View class and dates for ${activity.title}`} onClick={() => select("explore_class_dates")}>View class &amp; dates <ArrowRight size={16} aria-hidden="true" /></Link>
+      <Link href={href} className={styles.cardButton} prefetch={false} aria-label={`View class and dates for ${activity.title}`} onClick={() => { select("explore_class_dates"); if (!activity.detailUrl && activity.bookingUrl) trackBeginCheckout({ ...tracking, booking_provider: "acuity", link_url: href }); }}>View class &amp; dates <ArrowRight size={16} aria-hidden="true" /></Link>
     </div>
   </article>;
 }
@@ -305,7 +306,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       .filter((activity): activity is HomepageActivity => activity !== null)
       .map(activity => futureActivity(activity, time, dateWindow));
     const matches = filterHomepageActivities(all, filter).filter(activity => {
-      const words = [activity.title, activity.description, ...(activity.bookingVariants ?? []).map(item => item.title)].join(" ").toLowerCase();
+      const words = [activity.title, activity.acuityTitle, activity.description, activity.listingDescription ?? "", ...(activity.bookingVariants ?? []).map(item => item.title)].join(" ").toLowerCase();
       if (!query.every(word => words.includes(word))) return false;
       if (budget && !(activity.currentPrice !== null && activity.currentPrice < 40)) return false;
       if (audience === "adults" && !isAdultOnly(activity)) return false;
