@@ -3,6 +3,7 @@ import { getCatalog, getPublicClassSchedule } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { eventBookingUrl } from "@/lib/booking";
 import { fromZonedTime } from "date-fns-tz";
+import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export type NormalizedEvent = {
   id: string;
@@ -26,6 +27,11 @@ export type NormalizedEvent = {
   currency: string;
   bookingUrl: string;
   category: string;
+  appointmentTypeId?: number;
+  kidsFamily?: boolean;
+  isSeries?: boolean;
+  adultThemed?: boolean;
+  byob?: boolean;
   status: "scheduled" | "cancelled";
   lastUpdated: string;
   slug: string;
@@ -94,9 +100,9 @@ export async function getAllEvents(daysAhead = 60): Promise<NormalizedEvent[]> {
       title = title.replace(/\s*-\s*Eugene$/i, "").trim();
     }
 
-    const ticketUnit = item.pricing.covers === 2 ? "for two" : item.pricing.covers === 1 ? "per person" : "per ticket";
+    const ticketUnit = unitFromCoverage(item.pricing.covers);
     const formattedPrice = item.pricing.price !== null
-      ? `$${item.pricing.price.toFixed(2)} ${ticketUnit}`
+      ? formatWorkshopPrice(item.pricing.price, ticketUnit)
       : null;
 
     // One public event per class, location and actual start time.
@@ -111,7 +117,12 @@ export async function getAllEvents(daysAhead = 60): Promise<NormalizedEvent[]> {
       imageUrl: item.imageUrl || null, price: item.pricing.price,
       ticketUnit, formattedPrice, currency: "USD",
       bookingUrl: eventBookingUrl(item.id, slot.time, slot.calendarID),
-      category: eventCategory(title), status: "scheduled", lastUpdated: now.toISOString(),
+      category: eventCategory(title), appointmentTypeId: Number(item.id),
+      kidsFamily: isKidsFamily({ title, category: item.category, appointmentTypeId: item.id }),
+      isSeries: isClassSeries({ title, kind: item.kind }),
+      adultThemed: isAdultOnly({ title, category: item.category }),
+      byob: isStudioByob({ title, category: item.category, appointmentTypeId: item.id, city }),
+      status: "scheduled", lastUpdated: now.toISOString(),
     });
   }
   return [...events.values()].sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate) || a.id.localeCompare(b.id, "en"));
