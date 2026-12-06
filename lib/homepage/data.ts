@@ -3,6 +3,7 @@ import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { ACTIVITY_MANIFEST } from "./manifest";
 import type { HomepageActivity, HomepageCity, HomepageData } from "./types";
 import { getPromotionalOverride } from "@/lib/promotions";
+import { isKidsFamily, isClassSeries, isStudioByob, matchesClassFilter, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export const AVAILABILITY_WINDOW_DAYS = 30;
 
@@ -28,12 +29,10 @@ export function buildHomepageData(
     const rawPrice = matches ? live.pricing.price : null;
     const currentPrice = typeof rawPrice === "number" && Number.isFinite(rawPrice) && rawPrice >= 0
       ? rawPrice
-      : promo
-      ? promo.promoPrice
       : null;
     // A discount needs an active, verified promotion for this exact offering.
     // The current ticket price alone is not evidence of a higher former price.
-    const appliedPromo = promo && currentPrice === promo.promoPrice ? promo : null;
+    const appliedPromo = promo && currentPrice === promo.promoPrice && promo.priceUnit === unitFromCoverage(live?.pricing.covers) ? promo : null;
     const formerPrice = appliedPromo && appliedPromo.regularPrice > appliedPromo.promoPrice
       ? { amount: appliedPromo.regularPrice, evidence: "Original verified price" }
       : null;
@@ -43,9 +42,11 @@ export function buildHomepageData(
       listingDescription: matches ? live.description : null,
       pickupNotes: matches ? live.pickupNotes : [],
       upcomingSessions: matches ? [...new Set(upcoming.map(slot => slot.time))].slice(0, 3) : [],
+      filterSessions: matches ? [...new Set(upcoming.map(slot => slot.time))] : [],
+      isSeries: isClassSeries({ ...definition, kind: live?.kind }),
+      kidsFamily: isKidsFamily({ ...definition, category: live?.category }),
       currentPrice,
-      priceUnit: matches && live.pricing.covers === 2 ? "for two" :
-        matches && live.pricing.covers === 1 ? "per person" : "per ticket",
+      priceUnit: matches ? unitFromCoverage(live.pricing.covers) : "per ticket",
       priceEvidence: matches ? live.pricing.evidence : null,
       formerPrice,
       flashSale: appliedPromo?.flashSale ?? false,
@@ -54,7 +55,7 @@ export function buildHomepageData(
       availabilityState: !slots || !matches ? "unavailable" : upcoming.length ? "available" : "empty-window",
       offeringState: catalog === null ? "unverified" : matches ? "active" : "inactive",
       beginnerFriendly: matches ? /beginner|no (?:prior )?experience (?:is )?(?:needed|necessary|required)/i.test(live.title + " " + live.description) || null : null,
-      byob: matches ? live.byob || null : null,
+      byob: isStudioByob({ ...definition, category: live?.category }),
     };
   });
   return {
@@ -98,6 +99,7 @@ export function activitiesForCity(activities: HomepageActivity[], city: Homepage
       beginnerFriendly: lamps.every(lamp => lamp.beginnerFriendly) || null,
       byob: lamps.every(lamp => lamp.byob) || null,
       upcomingSessions: [...new Set(lamps.flatMap(lamp => lamp.upcomingSessions ?? []))].sort((a, b) => new Date(a).getTime() - new Date(b).getTime()).slice(0, 3),
+      filterSessions: [...new Set(lamps.flatMap(lamp => lamp.filterSessions ?? lamp.upcomingSessions ?? []))],
       analyticsContentId: lamps.length > 1 ? "activity:turkish-lamp" : String(primary.appointmentTypeId),
       currentPrice: minPrice,
       formerPrice: null,
@@ -131,8 +133,7 @@ export function priceLabel(activity: HomepageActivity): string {
     return "See price at checkout";
   }
   if (activity.currentPrice === null) return "See price at checkout";
-  const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(activity.currentPrice).replace(/\.00$/, "");
-  return `${amount} ${activity.priceUnit}`;
+  return formatWorkshopPrice(activity.currentPrice, activity.priceUnit);
 }
 
 export const HOMEPAGE_FILTERS = [
@@ -148,28 +149,16 @@ export const HOMEPAGE_FILTERS = [
   "Painting",
   "Plants",
   "Online",
+  "Kids & families",
+  "Class series",
+  "Soap & bath",
+  "Other crafts",
 ] as const;
 export type HomepageFilter = typeof HOMEPAGE_FILTERS[number];
 
 export function matchesHomepageFilter(activity: HomepageActivity, filter: HomepageFilter | string): boolean {
-  const title = [activity.title, ...(activity.bookingVariants ?? []).map(variant => variant.title)].join(" ");
-  switch (filter) {
-    case "Under $40":
-    case "Lowest prices":
-      return typeof activity.currentPrice === "number" && Number.isFinite(activity.currentPrice) && activity.currentPrice >= 0 && activity.currentPrice < 40;
-    case "21+ Adults Only":
-      return Boolean((activity.minimumAge && activity.minimumAge >= 21) || activity.adultThemed);
-    case "Date night": return /date night/i.test(title);
-    case "Pottery": return /pottery|ceramic|clay|wheel|handbuild|mug|vase/i.test(title);
-    case "Glass & lamps": return /glass|mosaic|lamp/i.test(title);
-    case "Wheel throwing": return /wheel|wheel.throwing/i.test(title);
-    case "Handbuilding": return /handbuild|hand.build|ceramic mug and a bowl|cat vase|clay pumpkin|cauldron|mushroom pottery|ghost pottery|ceramic bunny|ceramic chess/i.test(title) && !/wheel/i.test(title);
-    case "Candles": return /candle making/i.test(title);
-    case "Painting": return /painting|watercolor|paint your own pottery/i.test(title);
-    case "Plants": return /bonsai|terrarium/i.test(title);
-    case "Online": return activity.mode === "online";
-    default: return true;
-  }
+  if (filter === "Under $40" || filter === "Lowest prices") return typeof activity.currentPrice === "number" && Number.isFinite(activity.currentPrice) && activity.currentPrice >= 0 && activity.currentPrice < 40;
+  return matchesClassFilter(activity, filter) || Boolean(activity.bookingVariants?.some(v => matchesClassFilter(v, filter)));
 }
 
 export function filterHomepageActivities(activities: HomepageActivity[], filter: HomepageFilter | string): HomepageActivity[] {
