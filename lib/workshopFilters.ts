@@ -26,7 +26,7 @@ export function isClassSeries(w: Workshop): boolean {
 export function isStudioByob(w: Workshop): boolean {
   return !isKidsFamily(w) && w.mode !== "online" && !/^(?:virtual|online)$/i.test(w.city || "");
 }
-function craft(w: Workshop): string {
+export function workshopCraft(w: Workshop): string {
   const t = w.title.toLowerCase();
   // More specific media take precedence over generic project nouns.
   if (/turkish.*lamp|mosaic|glass fusion|fused glass|glass art/.test(t)) return "Glass & lamps";
@@ -47,7 +47,7 @@ export function matchesClassFilter(w: Workshop, filter: string): boolean {
   if (filter === "Date night") return /date[\s-]*night/i.test(w.title);
   if (filter === "21+ Adults Only") return isAdultOnly(w);
   if (filter === "Online") return w.mode === "online" || /^(?:online|virtual)$/i.test(w.city || "");
-  const c = craft(w);
+  const c = w.category && ["Glass & lamps", "Painting", "Plants", "Candles", "Handbuilding", "Soap & bath", "Wheel throwing", "Other crafts"].includes(w.category) ? w.category : workshopCraft(w);
   if (filter === "Pottery") return c === "Wheel throwing" || c === "Handbuilding" || /paint (?:your own )?pottery/i.test(w.title);
   // Old event URLs remain usable while the UI uses the shared labels.
   const aliases: Record<string, string> = { "Glass Art":"Glass & lamps", "Mosaics":"Glass & lamps", "Turkish Lamps":"Glass & lamps", "Candle Making":"Candles", "Bonsai":"Plants", "Terrariums":"Plants", "Watercolor":"Painting", "Pottery Painting":"Painting", "Wheel Throwing":"Wheel throwing", "Soap & Bath":"Soap & bath", "Creative Workshops":"Other crafts" };

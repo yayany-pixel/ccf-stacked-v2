@@ -38,6 +38,10 @@ export type ActivityDefinition = {
 };
 
 export type HomepageActivity = ActivityDefinition & {
+  /** Shared public-facing category derived from the live Acuity title. */
+  category?: string;
+  /** Optional second photo, configured by exact appointment ID. */
+  secondaryImage?: ApprovedPhoto & { contain?: boolean };
   /** Exact bookable variants represented by a consolidated homepage card. */
   bookingVariantIds?: number[];
   bookingVariants?: HomepageActivity[];

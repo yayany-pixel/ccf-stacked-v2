@@ -1,7 +1,7 @@
-import SpringBlossomsCard from "@/components/SpringBlossomsCard";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllEvents, eventLocationSchema } from "@/lib/eventsAPI";
+import { getEventsSnapshot, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
+import type { HomepageData } from "@/lib/homepage/types";
 import { ACUITY_EVENTS_HREF } from "@/lib/constants";
 import GlassCard from "@/components/ui/GlassCard";
 import Reveal from "@/components/motion/Reveal";
@@ -40,17 +40,21 @@ export const metadata: Metadata = {
  * Automatically revalidates every 60 seconds
  */
 export default async function EventsPage({ searchParams }: { searchParams: { city?: string; category?: string; page?: string; when?: string; byob?: string; audience?: string; budget?: string; q?: string } }) {
-  let events;
+  let events: NormalizedEvent[] = [];
+  let catalogData: HomepageData | undefined;
   let error: string | null = null;
 
   try {
-    events = await getAllEvents(60);
+    const snapshot = await getEventsSnapshot(60);
+    events = snapshot.events;
+    catalogData = snapshot.data;
+    if (catalogData.availabilityState === "unavailable") error = "The schedule is temporarily unavailable. Class prices remain available; check current dates in Acuity.";
   } catch (e) {
     error = "The schedule is temporarily unavailable. You can still view dates and book directly in Acuity.";
     console.error("Error fetching events:", e);
   }
 
-  const cityOptions = Array.from(new Set((events ?? []).map(event => event.city))).sort();
+  const cityOptions = ["Chicago", "Eugene", "Virtual"];
   const categoryOptions = CLASS_FILTERS.filter(category => category !== "All classes");
   const selectedCity = cityOptions.find(city => city.toLowerCase() === searchParams.city?.toLowerCase()) ?? "all";
   const selectedCategory = searchParams.category || "all";
@@ -117,7 +121,6 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
           </div>
         </Reveal>
 
-        {currentPage === 1 && /^(all|chicago)$/i.test(searchParams.city || "all") && /^(all|painting)$/i.test(searchParams.category || "all") && eventFilters.when === "any" && eventFilters.audience === "any" && eventFilters.byob !== "1" && eventFilters.budget !== "1" && !eventFilters.q && <SpringBlossomsCard />}
 
         {/* Error State */}
         {error && (
@@ -154,8 +157,8 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
         )}
 
         {/* Events Grid with Filters */}
-        {!error && events && events.length > 0 && (
-          <EventsGrid events={listedEvents} totalEvents={matchingEvents.length} cityOptions={cityOptions} categoryOptions={categoryOptions} selectedCity={selectedCity} selectedCategory={selectedCategory} filters={eventFilters} currentPage={currentPage} pageSize={pageSize} />
+        {catalogData && (
+          <EventsGrid catalogData={catalogData} events={listedEvents} totalEvents={matchingEvents.length} cityOptions={cityOptions} categoryOptions={categoryOptions} selectedCity={selectedCity} selectedCategory={selectedCategory} filters={eventFilters} currentPage={currentPage} pageSize={pageSize} />
         )}
 
         {/* Call to Action */}

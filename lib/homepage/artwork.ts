@@ -1,4 +1,5 @@
 import type { HomepageActivity } from "./types";
+import { workshopCraft } from "@/lib/workshopFilters";
 
 /** Homepage-specific imagery, separate from the workshop's main photograph. */
 export type WorkshopArtwork = {
@@ -77,14 +78,5 @@ export function studioPickRank(activity: HomepageActivity): number {
 }
 
 export function workshopCategory(activity: HomepageActivity): string {
-  if (activity.mode === "online") return "Live online";
-  if (/date night/i.test(activity.title)) return "Time for two";
-  if (/lamp|mosaic/i.test(activity.title)) return "Mosaics";
-  if (/glass/i.test(activity.title)) return "Glass art";
-  if (/bonsai|terrarium/i.test(activity.title)) return "A little green";
-  if (/candle making/i.test(activity.title)) return "Candle making";
-  if (/painting|watercolor|paint your/i.test(activity.title)) return "Paint & play";
-  if (/wheel/i.test(activity.title)) return "On the wheel";
-  if (/soap/i.test(activity.title)) return "Handmade essentials";
-  return "Handbuilding";
+  return activity.category ?? workshopCraft({ title: activity.acuityTitle || activity.title });
 }

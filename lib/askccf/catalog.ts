@@ -115,8 +115,10 @@ const PRIVATE_EVENT_PATTERNS: RegExp[] = [
   /\b(annual|team ?building|outing)\b/i,
 ];
 
-function isOneOffPrivateEvent(name: string): boolean {
-  if (PRIVATE_EVENT_PATTERNS.some((re) => re.test(name))) return true;
+function isOneOffPrivateEvent(name: string, kind?: string): boolean {
+  if (PRIVATE_EVENT_PATTERNS.some((re) => re.test(name)) || /^UIC Water Colou?r Event$/i.test(name.trim())) return true;
+  // New public Acuity group classes need not contain an English craft keyword.
+  if (kind === "class" || kind === "series") return false;
   const lower = name.toLowerCase();
   // A real public class always names its craft somewhere in the title.
   return !CRAFT_KEYWORDS.some((k) => lower.includes(k));
@@ -348,7 +350,7 @@ export async function getCatalog(): Promise<CatalogClass[]> {
     .filter((t) => t.active)
     .filter((t) => !t.private)
     .filter((t) => !MANUALLY_HIDDEN_IDS.has(String(t.id)))
-    .filter((t) => !isOneOffPrivateEvent(t.name))
+    .filter((t) => !isOneOffPrivateEvent(t.name, t.type))
     .map(normalize);
 }
 
