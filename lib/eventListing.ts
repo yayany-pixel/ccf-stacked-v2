@@ -2,12 +2,22 @@ import { differenceInCalendarDays } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import type { NormalizedEvent } from "@/lib/eventsAPI";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
+import { matchesClassFilter, matchesWorkshopDate, isStudioByob, isAdultOnly } from "@/lib/workshopFilters";
 
 export const EVENT_PAGE_SIZE = 48;
 
-export function filterListedEvents(events: NormalizedEvent[], city: string, category: string) {
+export type EventFilters = { when?: string; byob?: string; audience?: string; budget?: string; q?: string };
+export function filterListedEvents(events: NormalizedEvent[], city: string, category: string, filters: EventFilters = {}, now = Date.now()) {
+  const words = (filters.q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
   return events.filter(event =>
-    (city === "all" || event.city === city) && (category === "all" || event.category === category));
+    (city === "all" || event.city.toLowerCase() === city.toLowerCase()) &&
+    matchesClassFilter(event, category) &&
+    (!filters.when || filters.when === "any" || matchesWorkshopDate(event.startDate, filters.when, now, event.timeZone)) &&
+    (filters.byob !== "1" || (event.byob ?? isStudioByob(event))) &&
+    (filters.audience !== "adults" || isAdultOnly(event)) &&
+    (filters.audience !== "online" || event.city === "Virtual") &&
+    (filters.budget !== "1" || (event.price !== null && event.price >= 0 && event.price < 40)) &&
+    words.every(word => (event.title + " " + event.description).toLowerCase().includes(word)));
 }
 
 export type ListedEvent = NormalizedEvent & {
