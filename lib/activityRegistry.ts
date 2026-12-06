@@ -1406,16 +1406,16 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "heroTitle": "Glass Fusion",
     "heroDescription": "Layer, compose, and create a piece that gets kiln-fired into glossy, luminous glass art. Super premium feel — no glass experience required.",
     "shortDescription": "Arrange colorful glass into your own fused-glass artwork.",
-    "category": "romance-room",
-    "categoryLabel": "Romance Room",
-    "categoryIcon": "💕",
-    "categoryColorClass": "category-romance",
-    "overlayClass": "gradient-overlay-romance",
+    "category": "glass-room",
+    "categoryLabel": "Glass Room",
+    "categoryIcon": "✨",
+    "categoryColorClass": "category-glass",
+    "overlayClass": "gradient-overlay-glass",
     "isPottery": false,
-    "coversTwo": true,
-    "coversNote": "One ticket covers two people",
+    "coversTwo": false,
+    "coversNote": "One ticket admits one participant",
     "duration": "90–120 minutes",
-    "ticketUnit": "for two",
+    "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago only",
     "image": {
@@ -1454,6 +1454,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       }
     ],
     "faqs": [
+      {
+        "q": "How many people does one ticket admit?",
+        "a": "One ticket admits one participant. Each guest needs their own ticket."
+      },
       {
         "q": "Do we fire it in class?",
         "a": "Glass pieces are fired in our specialized glass kiln after your session and are typically ready for pickup in about two weeks."
@@ -1507,7 +1511,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
           12216179
         ],
         "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=79183146",
-        "priceUnit": "for two",
+        "priceUnit": "per person",
         "verifiedTitle": "Glass Fusion - Chicago"
       }
     }
