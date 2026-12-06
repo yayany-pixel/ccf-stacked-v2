@@ -198,7 +198,7 @@ export function derivePricing(name: string, description: string, price: string |
   const numeric = value != null && Number.isFinite(value) ? value : null;
   // Owner-confirmed admission for this exact appointment type; retain live Acuity price.
   if (String(appointmentTypeId) === "79183146") {
-    const money = numeric != null ? `${numeric.toFixed(2).replace(/\.00$/, "")}` : "price not published";
+    const money = numeric != null ? "$" + numeric.toFixed(2).replace(/\.00$/, "") : "price not published";
     return {
       price: numeric, currency: "USD", unit: "per_ticket", covers: 1,
       evidence: "One ticket admits one participant (studio-confirmed).",
