@@ -8,7 +8,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import ButtonPill from "@/components/ui/ButtonPill";
 import BookingLink from "@/components/BookingLink";
 import type { ListedEvent, EventFilters } from "@/lib/eventListing";
-import { DATE_FILTERS, AUDIENCE_FILTERS } from "@/lib/workshopFilters";
+import { DATE_FILTERS } from "@/lib/workshopFilters";
 import type { HomepageData } from "@/lib/homepage/types";
 import EventsCatalog from "@/components/EventsCatalog";
 
@@ -19,26 +19,27 @@ interface EventsGridProps {
   categoryOptions: string[];
   selectedCity: string;
   selectedCategory: string;
+  filters: EventFilters;
   currentPage: number;
   pageSize: number;
   catalogData?: HomepageData;
-  filters?: EventFilters;
 }
 
 type ViewMode = "grid" | "timeline";
 
 export default function EventsGrid(props: EventsGridProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("timeline");
-  return <EventResults key={JSON.stringify([props.selectedCity, props.selectedCategory, props.currentPage, props.filters])}
+  return <EventResults key={JSON.stringify([props.selectedCity, props.selectedCategory, props.filters, props.currentPage])}
     {...props} viewMode={viewMode} setViewMode={setViewMode} />;
 }
 
 function EventResults({ events: initialEvents, totalEvents, cityOptions, categoryOptions, selectedCity,
-  selectedCategory, currentPage, pageSize, catalogData, filters = {}, viewMode, setViewMode }: EventsGridProps & {
+  selectedCategory, filters, currentPage, pageSize, catalogData, viewMode, setViewMode }: EventsGridProps & {
     viewMode: ViewMode; setViewMode: (mode: ViewMode) => void;
   }) {
   const query = useSearchParams();
   const router = useRouter();
+  const [search, setSearch] = useState(filters.q || "");
   const [events, setEvents] = useState(initialEvents);
   const [total, setTotal] = useState(totalEvents);
   const [hasMore, setHasMore] = useState(currentPage * pageSize < totalEvents);
@@ -55,8 +56,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
     request.current = controller;
     setStatus("loading");
     try {
-      const params = new URLSearchParams({ city: selectedCity, category: selectedCategory, after: last.startDate, id: last.id });
-      for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
+      const params = new URLSearchParams({ city: selectedCity, category: selectedCategory, after: last.startDate, id: last.id, when: filters.when || "any", byob: filters.byob || "0", audience: filters.audience || "any", budget: filters.budget || "0", q: filters.q || "" });
       const response = await fetch(`/api/events/more?${params}`, { signal: controller.signal });
       if (!response.ok) throw new Error("Could not load events");
       const batch: { events: ListedEvent[]; hasMore: boolean; total: number } = await response.json();
@@ -97,7 +97,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
   const categories = ["all", ...categoryOptions];
   const updateFilter = (key: string, value: string) => {
     const next = new URLSearchParams(query.toString());
-    if (value === "all") next.delete(key); else next.set(key, value);
+    if (["all", "any", "0", ""].includes(value)) next.delete(key); else next.set(key, value);
     if (key !== "page") next.delete("page");
     router.push(`/events${next.size ? `?${next}` : ""}`, { scroll: false });
   };
@@ -147,17 +147,6 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
           </div>
         </div>
 
-        <form className="flex flex-wrap items-end gap-3" action="/events" method="get">
-          {selectedCity !== "all" && <input type="hidden" name="city" value={selectedCity} />}
-          {selectedCategory !== "all" && <input type="hidden" name="category" value={selectedCategory} />}
-          <label className="flex flex-col gap-1 text-sm font-medium">Find a class<input name="q" type="search" defaultValue={filters.q || ""} className="rounded-md border border-border bg-surface-secondary px-3 py-2" placeholder="Mug, mosaic, date night…" /></label>
-          <label className="flex flex-col gap-1 text-sm font-medium">When<select name="when" defaultValue={filters.when || "any"} className="rounded-md border border-border bg-surface-secondary px-3 py-2">{DATE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-          <label className="flex flex-col gap-1 text-sm font-medium">Audience<select name="audience" defaultValue={filters.audience || "any"} className="rounded-md border border-border bg-surface-secondary px-3 py-2">{AUDIENCE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-          <label className="flex items-center gap-2 py-2 text-sm"><input type="checkbox" name="byob" value="1" defaultChecked={filters.byob === "1"} />BYOB</label>
-          <label className="flex items-center gap-2 py-2 text-sm"><input type="checkbox" name="budget" value="1" defaultChecked={filters.budget === "1"} />Under $40</label>
-          <button type="submit" className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Apply filters</button>
-          <a href="/events" className="py-2 text-sm underline">Clear filters</a>
-        </form>
         {/* Filter Buttons */}
         <div className="space-y-3">
           {/* City Filter */}
@@ -180,6 +169,26 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
             </div>
           </div>
 
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-sm font-semibold">When
+              <select aria-label="When" value={filters.when || "any"} onChange={e => updateFilter("when", e.target.value)} className="mt-1 block rounded-xl border border-border bg-surface-secondary px-3 py-2">
+                {DATE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+            <button type="button" aria-pressed={filters.byob === "1"} onClick={() => updateFilter("byob", filters.byob === "1" ? "0" : "1")} className={"rounded-full border border-border px-4 py-2 text-sm font-semibold " + (filters.byob === "1" ? "bg-btn/30 text-accent" : "bg-surface-secondary")}>BYOB</button>
+            <button type="button" aria-pressed={filters.budget === "1"} onClick={() => updateFilter("budget", filters.budget === "1" ? "0" : "1")} className={"rounded-full border border-border px-4 py-2 text-sm font-semibold " + (filters.budget === "1" ? "bg-btn/30 text-accent" : "bg-surface-secondary")}>Under $40</button>
+            <label className="text-sm font-semibold">More filters
+              <select aria-label="More filters" value={filters.audience || "any"} onChange={e => updateFilter("audience", e.target.value)} className="mt-1 block rounded-xl border border-border bg-surface-secondary px-3 py-2">
+                <option value="any">All workshops</option><option value="adults">21+ adults only</option><option value="online">Live online</option>
+              </select>
+            </label>
+            <form className="flex gap-2" role="search" onSubmit={e => { e.preventDefault(); updateFilter("q", search.trim()); }}>
+              <input aria-label="Find a class" placeholder="Mug, mosaic, date night…" type="search" value={search} onChange={e => setSearch(e.target.value)} className="min-w-0 rounded-xl border border-border bg-surface-secondary px-3 py-2 text-sm"/>
+              <button type="submit" className="rounded-xl border border-border px-3 py-2 text-sm font-semibold">Search</button>
+            </form>
+            {(selectedCity !== "all" || selectedCategory !== "all" || (filters.when && filters.when !== "any") || filters.byob === "1" || filters.budget === "1" || (filters.audience && filters.audience !== "any") || filters.q) && <button type="button" onClick={() => router.push("/events", { scroll: false })} className="text-sm font-semibold underline">Clear filters</button>}
+          </div>
+          {filters.budget === "1" && <p className="text-sm text-primary/70">Under $40 is based on the displayed booking price; check admission details before booking.</p>}
           {/* Category Filter */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-primary/80">Category</label>
@@ -194,7 +203,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                       : "bg-surface-secondary text-primary/60 hover:bg-surface-secondary"
                   }`}
                 >
-                  {category === "all" ? "All Categories" : category}
+                  {category === "all" ? "All classes" : category}
                 </button>
               ))}
             </div>
@@ -246,7 +255,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                             {/* Category & City Badges */}
                             <div className="mb-2 flex flex-wrap items-center gap-2">
                               <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
-                                {event.category}
+                                {event.category}{event.byob ? " · BYOB (alcohol 21+)" : event.kidsFamily ? " · Alcohol-free" : ""}
                               </span>
                               <span className="rounded-full bg-surface-secondary px-3 py-1 text-xs font-semibold text-accent">
                                 📍 {event.city}
@@ -350,7 +359,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                 {/* Category Badge */}
                 <div className="mb-2 flex items-center gap-2">
                   <span className="rounded-full bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
-                    {event.category}
+                    {event.category}{event.byob ? " · BYOB (alcohol 21+)" : event.kidsFamily ? " · Alcohol-free" : ""}
                   </span>
                   <span className="rounded-full bg-surface-secondary px-3 py-1 text-xs font-semibold text-accent">
                     {event.city}
