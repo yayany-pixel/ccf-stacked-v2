@@ -4,6 +4,15 @@ import { sections } from "../lib/config";
 
 const ready = ACTIVITY_MANIFEST.filter(a => a.eligibility === "ready");
 
+// Explicit appointment-type admissions supported by the Acuity catalog audit.
+// Date-night marketing words and mentions of couples are not ticket policies.
+const confirmedTwoPersonIds = new Set([79006071, 91935746, 94058109, 95023345, 97861588, 94935292, 94932997, 94930972, 95894050]);
+function ticketUnitFor(item: typeof ready[number]): string {
+  if (Number(item.appointmentTypeId) === 79183146) return "per person";
+  if (confirmedTwoPersonIds.has(Number(item.appointmentTypeId))) return "for two";
+  return "per ticket";
+}
+
 function getSlug(a: typeof ready[0]): string {
   const t = a.title.toLowerCase();
   if (a.mode === "online") return "online-cauldron";
@@ -86,7 +95,7 @@ for (const [slug, items] of groupedManifest.entries()) {
   else if (hasEugene) locationsOffered = "Eugene only";
 
   const isPottery = !isOnline && /pottery|wheel|clay|mug|bowl|vase|dildo|pussy|ashtray|cauldron|chess|pumpkin|lantern|ceramic/i.test(primary.title);
-  const coversTwo = /two|couple|for two|date night/i.test(primary.title + " " + primary.description);
+  const coversTwo = items.every(item => ticketUnitFor(item) === "for two");
 
   let category: any = "mud-room";
   let categoryLabel = "Mud Room";
@@ -126,12 +135,7 @@ for (const [slug, items] of groupedManifest.entries()) {
     overlayClass = "gradient-overlay-paper";
   }
 
-  let ticketUnit = "per person";
-  if (coversTwo) {
-    ticketUnit = "for two";
-  } else if (isOnline) {
-    ticketUnit = "per ticket";
-  }
+  const ticketUnit = items.every(item => ticketUnitFor(item) === ticketUnitFor(primary)) ? ticketUnitFor(primary) : "per ticket";
 
   const destinations: Record<string, any> = {};
   if (chicagoItem) {
@@ -140,7 +144,7 @@ for (const [slug, items] of groupedManifest.entries()) {
       appointmentTypeId: chicagoItem.appointmentTypeId,
       calendarIds: chicagoItem.calendarIds,
       bookingUrl: chicagoItem.bookingUrl,
-      priceUnit: coversTwo ? "for two" : "per person",
+      priceUnit: ticketUnitFor(chicagoItem),
       verifiedTitle: chicagoItem.acuityTitle,
     };
   }
@@ -150,7 +154,7 @@ for (const [slug, items] of groupedManifest.entries()) {
       appointmentTypeId: eugeneItem.appointmentTypeId,
       calendarIds: eugeneItem.calendarIds,
       bookingUrl: eugeneItem.bookingUrl,
-      priceUnit: coversTwo ? "for two" : "per person",
+      priceUnit: ticketUnitFor(eugeneItem),
       verifiedTitle: eugeneItem.acuityTitle,
     };
   }
@@ -210,7 +214,7 @@ for (const [slug, items] of groupedManifest.entries()) {
     overlayClass,
     isPottery,
     coversTwo,
-    coversNote: coversTwo ? "One ticket covers two people" : undefined,
+    coversNote: coversTwo ? "One ticket covers two people" : ticketUnit === "per person" ? "One ticket admits one participant" : undefined,
     duration: sec?.scheduleRows?.[0]?.time?.includes("min") ? sec.scheduleRows[0].time : "90–120 minutes",
     ticketUnit,
     beginnerFriendly: true,
