@@ -105,6 +105,17 @@ export default function ActivityDetailView({
     flashSaleLabel: cityPrice.flashSaleLabel,
   } : pricing;
 
+  // Admission must agree with the selected booking product, not a static date-night label.
+  const admissionUnit = pricing.variants?.length ? null :
+    (activity.slug === "glass-fusion" ? "per person" :
+      isDateNight ? "for two" :
+      (cityPrice ?? pricing.destinations.online)?.priceUnit);
+  const admissionText = pricing.variants?.length ? "Varies by option" :
+    admissionUnit === "for two" ? "Admits 2 Guests" :
+    admissionUnit === "per person" ? "1 Participant" : "Confirm ticket coverage at checkout";
+  const admissionNote = admissionUnit === "for two" ? "One ticket covers two people" :
+    admissionUnit === "per person" ? "One ticket admits one participant" : null;
+
   // Server-render links for the city in the URL so search crawlers and users
   // receive Eugene-only content immediately, without waiting for hydration.
   const visibleLocalGuides = relatedLocalGuides
@@ -165,7 +176,7 @@ export default function ActivityDetailView({
                   </span>
                 )}
                 {activity.beginnerFriendly && <TagPill>{isDateNight ? "Beginner-friendly" : "✨ Beginner Friendly"}</TagPill>}
-                {isDateNight ? <TagPill>BYOB</TagPill> : activity.coversTwo && <TagPill>💕 Ticket for Two</TagPill>}
+                {isDateNight ? <TagPill>BYOB</TagPill> : admissionUnit === "for two" && <TagPill>💕 Ticket for Two</TagPill>}
               </div>
 
               <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-primary sm:text-5xl lg:text-6xl leading-[1.1]">
@@ -196,9 +207,9 @@ export default function ActivityDetailView({
                 <span className="font-serif text-2xl sm:text-3xl font-bold text-accent">
                   {displayPricing.displayPrice}
                 </span>
-                {!isDateNight && activity.coversNote && (
+                {!isDateNight && admissionNote && (
                   <span className="rounded-full border border-border bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
-                    {activity.coversNote}
+                    {admissionNote}
                   </span>
                 )}
               </div>
@@ -363,7 +374,7 @@ export default function ActivityDetailView({
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-primary/50">Admission</div>
                     <div className="mt-1 font-semibold text-primary text-sm sm:text-base">
-                      {activity.coversTwo ? "Admits 2 Guests" : "1 Participant"}
+                      {admissionText}
                     </div>
                   </div>
                 </div>
