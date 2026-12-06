@@ -69,7 +69,7 @@ assert.equal(narrowHomepageVariants(noDateNight, "Date night", [], now), null);
 const twoOptions = narrowHomepageVariants(group, "All workshops", ["glass"], now);
 assert.ok(twoOptions);
 assert.deepEqual(twoOptions.bookingVariantIds, [standard.appointmentTypeId, hanging.appointmentTypeId]);
-assert.deepEqual(new URL(twoOptions.bookingUrl!).searchParams.getAll("appointmentType[]"), [String(standard.appointmentTypeId), String(hanging.appointmentTypeId)]);
+assert.deepEqual(new URL(twoOptions.bookingUrl!).searchParams.getAll("appointmentTypeIds[]"), [String(standard.appointmentTypeId), String(hanging.appointmentTypeId)]);
 assert.equal(new URL(twoOptions.bookingUrl!).searchParams.has("appointmentType"), false);
 assert.deepEqual(twoOptions.upcomingSessions, [at(2), at(8), at(20)]);
 assert.equal(twoOptions.currentPrice, 25);

@@ -133,11 +133,16 @@ export default function ActivityDetailView({
   );
 
   const openBooking = () => {
+    if (!Object.values(pricing.destinations).some(Boolean)) {
+      window.location.href = "/events";
+      return;
+    }
     setIsLocationModalOpen(true);
   };
 
   return (
     <>
+      {!Object.values(pricing.destinations).some(Boolean) && <p role="status" className="mx-auto my-4 max-w-3xl px-5 text-center text-sm text-primary">This workshop’s registration is not currently verified. <Link href="/events" className="underline">Browse current workshops</Link> or <a href="mailto:support@colorcocktailfactory.com" className="underline">contact the studio</a>.</p>}
       {/* Top Breadcrumb Navigation */}
       <nav className="border-b border-border bg-background/20 px-6 py-3" aria-label="Breadcrumb">
         <div className="mx-auto max-w-7xl">

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
 import { activitiesForCity, buildHomepageData, isPublicWorkshop } from "../lib/homepage/data";
 import { buildEventsFromCatalog } from "../lib/eventsAPI";
+import { bookingAppointmentIds, appointmentBookingUrl, appointmentGroupBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl } from "../lib/booking";
 const now = new Date("2026-12-06T18:00:00Z");
 const item = (id: number, name: string, more: Record<string, unknown> = {}) => normalize({ id, name, active:true, type:"class", category:"Chicago Classes", calendarIDs:[12216179], price:"35", duration:90, description:"Make something with clay.", ...more });
 const fresh = item(123456789, "Brand New Clay Project");
@@ -24,7 +25,7 @@ const cards = activitiesForCity(home.activities, "chicago");
 const byId = new Map(cards.map(card => [card.appointmentTypeId, card]));
 assert.equal(cards.length, 5);
 assert.equal(byId.get(123456789)?.image?.path, "/images/workshop-placeholder.svg");
-assert.equal(byId.get(123456789)?.bookingUrl, "https://colorcocktailfactory.as.me/?appointmentType=123456789");
+assert.equal(byId.get(123456789)?.bookingUrl, "https://colorcocktailfactory.as.me/schedule/a8dfb300/appointment/123456789/calendar/12216179");
 assert.equal(byId.get(123456789)?.detailUrl, null);
 assert.deepEqual(byId.get(123456789)?.upcomingSessions, ["2026-12-07T18:00:00-0600"]);
 assert.equal(byId.get(123456790)?.availabilityState, "empty-window");
@@ -52,6 +53,28 @@ for (const event of events.events) {
 const outage = buildHomepageData([fresh], null, now);
 assert.equal(outage.activities[0].availabilityState, "unavailable");
 assert.equal(buildHomepageData([], slots, now).activities.length, 0);
+const fat = item(96474464, "Wheel Throwing for Beginners - Fat Belly Mugs");
+const replacement = item(123456799, "First Spin | Kids’ Wheel Throwing (Chicago)");
+assert.equal(resolveCatalogAppointment([fat, kids], { appointmentTypeId: 96474464, city:"chicago", verifiedTitle:kids.title })?.id, kids.id);
+assert.equal(resolveCatalogAppointment([fat, replacement], { appointmentTypeId: 101143700, city:"chicago", verifiedTitle:kids.title })?.id, replacement.id);
+assert.equal(resolveCatalogAppointment([fat], { appointmentTypeId:101143700, city:"chicago", verifiedTitle:kids.title }), null);
+assert.equal(resolveCatalogAppointment([replacement, item(123456798, kids.title)], { appointmentTypeId:101143700, city:"chicago", verifiedTitle:kids.title }), null);
+const conflict = item(98334198, "Eugene Duck Soap holder", { category:"Eugene Classes", calendarIDs:[12216179] });
+assert.equal(catalogAppointmentBookingUrl(conflict), null);
+const noRegistration = item(96478474, "Water Color for beginners", { category:"Eugene Classes", calendarIDs:[13582962] });
+assert.equal(catalogAppointmentBookingUrl(noRegistration), null);
+assert.equal(buildHomepageData([noRegistration], [], now).activities[0].bookingUrl, null);
+const blocked = buildHomepageData([conflict], [], now).activities[0];
+assert.equal(blocked.bookingUrl, null);
+assert.equal(blocked.availabilityState, "unavailable");
+assert.equal(activitiesForCity([blocked], "eugene").length, 1);
+assert.equal(resolveCatalogAppointment([conflict], {appointmentTypeId:98334198, city:"eugene", verifiedTitle:conflict.title}), null);
+for (const card of home.activities) if (card.bookingUrl) assert.deepEqual(bookingAppointmentIds(card.bookingUrl), [String(card.appointmentTypeId)]);
+for (const event of events.events) assert.deepEqual(bookingAppointmentIds(event.bookingUrl), [String(event.appointmentTypeId)]);
+assert.deepEqual(bookingAppointmentIds(appointmentGroupBookingUrl([95416771,79374537,95894050])), ["95416771","79374537","95894050"]);
+assert.deepEqual(bookingAppointmentIds(appointmentBookingUrl(101143700,12216179)), ["101143700"]);
+assert.deepEqual(bookingAppointmentIds("https://example.com/schedule/a8dfb300/appointment/101143700"), []);
+assert.equal(buildHomepageData(null,null,now).activities.every(card => !card.bookingUrl), true);
 const mug = item(96474464, "Wheel Throwing for Beginners - Fat Belly Mugs", {
   price: "45", duration: 90,
   description: "Learn to form a small bowl on the pottery wheel. Finished bowls are not guaranteed. Unfired greenware is fragile and decorat",
@@ -60,7 +83,7 @@ const mugSlots: PublicClassSlot[] = [{ appointmentTypeID: 96474464, calendarID: 
 const mugData = buildEventsFromCatalog([mug], mugSlots, now);
 const mugCard = activitiesForCity(mugData.data.activities, "chicago")[0];
 assert.ok(mugCard);
-assert.equal(mugCard.bookingUrl, "https://colorcocktailfactory.as.me/?appointmentType=96474464");
+assert.equal(mugCard.bookingUrl, "https://colorcocktailfactory.as.me/schedule/a8dfb300/appointment/96474464/calendar/12216179");
 assert.equal(mugCard.detailUrl, null);
 assert.equal(mugCard.currentPrice, 45);
 assert.equal(mugCard.priceUnit, "per person");
@@ -78,4 +101,4 @@ assert.equal(Date.parse(mugData.events[0]!.endDate) - Date.parse(mugData.events[
 assert.ok(!activitiesForCity(mugData.data.activities, "eugene").some(card => card.appointmentTypeId === 96474464));
 const other = item(123456792, "Bowl making", { description: "Learn to form a small bowl on the pottery wheel." });
 assert.match(other.description, /small bowl/);
-console.log("Unified Acuity catalog regression checks passed.");
+console.log("Unified Acuity catalog, registration links, and Fat Belly Mugs checks passed.");

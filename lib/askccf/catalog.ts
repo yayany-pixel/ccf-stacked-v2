@@ -15,6 +15,7 @@ import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { isStudioByob } from "@/lib/workshopFilters";
+import { catalogAppointmentBookingUrl } from "@/lib/booking";
 export type CatalogLocation = "chicago" | "eugene" | "online" | "unknown";
 
 export type PriceUnit = "per_couple" | "per_ticket";
@@ -94,12 +95,11 @@ export const LOCATION_ADDRESSES: Record<CatalogLocation, string | null> = {
  * event. They live in the same Acuity account as public classes but must never
  * be recommended. Add an ID here to hide a class from the assistant.
  */
-const MANUALLY_HIDDEN_IDS = new Set<string>(
-  (process.env.CCF_AI_HIDDEN_CLASS_IDS ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean),
-);
+const MANUALLY_HIDDEN_IDS = new Set<string>([
+  ...(process.env.CCF_AI_HIDDEN_CLASS_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean),
+  // Exact one-off/group records not listed in any of the three public categories.
+  "98918350", "100437609", "98097634", "98102179", "98407830", "98635104", "101141461",
+]);
 
 const CRAFT_KEYWORDS = [
   "pott", "clay", "wheel", "ceramic", "porcelain", "handbuilding", "hand building",
@@ -342,9 +342,7 @@ export function normalize(type: AcuityType): CatalogClass {
     durationMinutes: typeof type.duration === "number" ? type.duration : null,
     maxGroupSize: typeof type.classSize === "number" ? type.classSize : null,
     imageUrl: getClassPhotoUrl(type.id) ?? type.image ?? null,
-    bookingUrl:
-      type.schedulingUrl ??
-      `https://colorcocktailfactory.as.me/?appointmentType=${type.id}`,
+    bookingUrl: catalogAppointmentBookingUrl({ id: String(type.id), location, calendarIds: type.calendarIDs ?? [] }) ?? `/book/${location}/acuity-${type.id}`,
     pricing: derivePricing(type.name, description, type.price, type.id),
     pickupNotes: pickupNotesFrom(description),
     byob: isStudioByob({ title: type.name, category: type.category, appointmentTypeId: type.id, city: location }),

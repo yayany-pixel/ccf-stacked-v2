@@ -3,11 +3,12 @@ import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { ACTIVITY_MANIFEST } from "./manifest";
 import type { ActivityDefinition, ApprovedPhoto, HomepageActivity, HomepageCity, HomepageData } from "./types";
 import { fromZonedTime } from "date-fns-tz";
+import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, matchesClassFilter, workshopCraft, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export const AVAILABILITY_WINDOW_DAYS = 60;
-const STUDIO_CALENDARS = { chicago: 12216179, eugene: 13582962 } as const;
+const STUDIO_CALENDARS = STUDIO_BOOKING_CALENDARS;
 const OVERRIDES = new Map(ACTIVITY_MANIFEST.map(item => [item.appointmentTypeId, item]));
 const PLACEHOLDER: ApprovedPhoto = {
   filename: "workshop-placeholder.svg", driveFileId: "", path: "/images/workshop-placeholder.svg",
@@ -67,19 +68,17 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
   const calendarIds = city === "chicago" || city === "eugene"
     ? [STUDIO_CALENDARS[city]]
     : [...new Set((live.calendarIds ?? []).map(Number))];
-  const booking = new URL("https://colorcocktailfactory.as.me/");
-  booking.searchParams.set("appointmentType", live.id);
-  if ((city === "chicago" || city === "eugene") &&
-      (override?.bookingUrl?.includes("calendarID=") || (live.calendarIds?.length ?? 0) > 1)) {
-    booking.searchParams.set("calendarID", String(STUDIO_CALENDARS[city]));
-  }
+  const bookingUrl = catalogAppointmentBookingUrl({ ...live, location: city }, city);
+  const linkedDetail = id === 101260659 || id === 97861588 ? "/activities/ceramic-chess"
+    : id === 101260263 ? "/activities/cat-vase"
+    : sameListing && override?.eligibility === "ready" ? override.detailUrl : null;
   return {
     key: override?.key ?? `${city}-acuity-${id}`,
     title, acuityTitle: live.title,
     description: safeMarketing ? marketing : live.shortDescription || live.description.slice(0, 320) || "Explore this creative workshop at Color Cocktail Factory.",
     appointmentTypeId: id, calendarIds, city, mode: city === "online" ? "online" : "in-person",
-    image: cardPhoto(live, override), detailUrl: sameListing && override?.eligibility === "ready" ? override.detailUrl : null,
-    bookingUrl: booking.toString(), priority: override?.priority ?? 150,
+    image: cardPhoto(live, sameListing ? override : undefined), detailUrl: bookingUrl ? linkedDetail : null,
+    bookingUrl, priority: override?.priority ?? 150,
     adultThemed: isAdultOnly({ title: live.title, category: live.category, adultThemed: sameListing ? override?.adultThemed : undefined }),
     minimumAge: sameListing ? override?.minimumAge : null,
     ageRestriction: sameListing ? override?.ageRestriction ?? null : null,
@@ -115,8 +114,9 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
       });
   const activities: HomepageActivity[] = definitions.map(definition => {
     const live = classes.get(definition.appointmentTypeId);
+    const verifiedBooking = Boolean(live && definition.bookingUrl);
     const times = [...new Set((slots ?? []).flatMap(slot => {
-      const time = live ? workshopSlotTime(definition, slot, now, daysAhead) : null;
+      const time = verifiedBooking ? workshopSlotTime(definition, slot, now, daysAhead) : null;
       return time ? [time] : [];
     }))].sort((a,b) => Date.parse(a) - Date.parse(b));
     const rawPrice = live?.pricing.price;
@@ -128,7 +128,7 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
       ? { amount: appliedPromo.regularPrice, evidence: "Original verified price" } : null;
     const classification = { ...definition, title: live?.title ?? definition.acuityTitle, category: live?.category, kind: live?.kind };
     return {
-      ...definition, category: workshopCraft(classification),
+      ...definition, bookingUrl: verifiedBooking ? definition.bookingUrl : null, detailUrl: verifiedBooking ? definition.detailUrl : null, category: workshopCraft(classification),
       secondaryImage: SECONDARY_PHOTOS[definition.appointmentTypeId],
       durationMinutes: live?.durationMinutes && live.durationMinutes > 0 ? live.durationMinutes : null,
       listingDescription: live?.description ?? null, pickupNotes: live?.pickupNotes ?? [],
@@ -137,7 +137,7 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
       currentPrice, priceUnit, priceEvidence: live?.pricing.evidence ?? null,
       formerPrice, flashSale: appliedPromo?.flashSale ?? false, flashSaleLabel: appliedPromo?.flashSaleLabel ?? null,
       nextAvailability: times[0] ?? null,
-      availabilityState: !slots || !live ? "unavailable" : times.length ? "available" : "empty-window",
+      availabilityState: !slots || !verifiedBooking ? "unavailable" : times.length ? "available" : "empty-window",
       offeringState: live ? "active" : "unverified",
       beginnerFriendly: live ? /beginner|no (?:prior )?experience (?:is )?(?:needed|necessary|required)/i.test(live.title + " " + live.description) || definition.beginnerFriendly : null,
       byob: definition.city !== "unknown" && isStudioByob(classification),
@@ -149,15 +149,14 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
 export function activitiesForCity(activities: HomepageActivity[], city: HomepageCity): HomepageActivity[] {
   const visible = activities.filter(activity =>
     (activity.city === city || activity.city === "online" || activity.city === "unknown") &&
-    activity.eligibility === "ready" && activity.image && activity.bookingUrl &&
+    activity.eligibility === "ready" && activity.image &&
     activity.offeringState !== "inactive",
   );
   const lampKeys = new Set(["chicago-turkish-lamp", "chicago-hanging-turkish-lamp", "chicago-date-night-turkish-lamp"]);
-  const lamps = visible.filter(activity => lampKeys.has(activity.key));
+  const lamps = visible.filter(activity => lampKeys.has(activity.key) && activity.bookingUrl);
   if (lamps.length) {
     const primary = lamps.find(activity => activity.key === "chicago-turkish-lamp") ?? lamps[0];
-    const booking = new URL("https://colorcocktailfactory.as.me/");
-    for (const lamp of lamps) booking.searchParams.append(lamps.length === 1 ? "appointmentType" : "appointmentType[]", String(lamp.appointmentTypeId));
+    const bookingUrl = lamps.length === 1 ? primary.bookingUrl : appointmentGroupBookingUrl(lamps.map(lamp => lamp.appointmentTypeId));
     const nextAvailability = lamps.map(lamp => lamp.nextAvailability).filter((time): time is string => Boolean(time))
       .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0] ?? null;
     const validPrices = lamps.map(l => l.currentPrice).filter((p): p is number => typeof p === "number" && Number.isFinite(p) && p >= 0);
@@ -169,7 +168,7 @@ export function activitiesForCity(activities: HomepageActivity[], city: Homepage
       description: "Create a colorful glass mosaic lamp. Explore available standard, hanging, and date-night workshops at booking.",
       priority: ACTIVITY_MANIFEST.find(activity => activity.key === "chicago-turkish-lamp")!.priority,
       detailUrl: "/activities/turkish-lamp",
-      bookingUrl: booking.toString(),
+      bookingUrl,
       bookingVariantIds: lamps.map(lamp => lamp.appointmentTypeId),
       bookingVariants: lamps,
       durationMinutes: lamps.every(lamp => lamp.durationMinutes === primary.durationMinutes) ? primary.durationMinutes : null,
@@ -185,7 +184,7 @@ export function activitiesForCity(activities: HomepageActivity[], city: Homepage
       nextAvailability,
       availabilityState: nextAvailability ? "available" : lamps.every(lamp => lamp.availabilityState === "empty-window") ? "empty-window" : "unavailable",
     };
-    return [...visible.filter(activity => !lampKeys.has(activity.key)), combined]
+    return [...visible.filter(activity => !lamps.includes(activity)), combined]
       .sort((left, right) => left.priority - right.priority || left.key.localeCompare(right.key));
   }
   return visible.sort((left, right) => left.priority - right.priority || left.key.localeCompare(right.key));
