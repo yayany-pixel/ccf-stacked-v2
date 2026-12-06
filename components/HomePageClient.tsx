@@ -119,15 +119,15 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
         <Image
           src={shownAcuityPhoto ?? shownArtwork?.path ?? photo.path}
           alt={shownAcuityPhoto ? `${activity.title} — ${STUDIO_LOCATIONS[city].label} Acuity booking photo` : shownArtwork?.alt ?? photo.alt}
-          width={shownArtwork ? 1000 : photo.width}
-          height={shownArtwork ? 750 : photo.height}
+          width={shownArtwork?.width ?? photo.width}
+          height={shownArtwork?.height ?? photo.height}
           sizes={imageSizes}
           style={{ objectPosition: frameFirePhoto ? "50% 20%" : shownArtwork ? "50% 52%" : photo.focalPosition }}
           onError={() => setImageFailure(value => (artwork || acuityPhoto) && value === 0 ? 1 : 2)}
         />
       </>}
       <span className={styles.photoBadge}>{label}</span>
-      {shownArtwork && <span className={styles.inspirationLabel}>Creative inspiration</span>}
+      {shownArtwork && <span className={styles.inspirationLabel}>{shownArtwork.disclosure?.label ?? "Creative inspiration"}</span>}
     </Link>
     <div className={styles.cardBody}>
       <p className={styles.cardCategory}>{workshopCategory(activity)}{activity.mode === "online" ? " · Join from home" : ""}</p>
@@ -142,7 +142,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
           {activity.ageRestriction && <p>{activity.ageRestriction}</p>}
           {activity.listingDescription && <p>{activity.listingDescription}</p>}
           {activity.pickupNotes?.map(note => <p key={note}>{note}</p>)}
-          {shownArtwork && <p className={styles.artworkNote}>AI-created image for creative inspiration. Your piece will be your own; class details explain the materials and finishes available.</p>}
+          {shownArtwork && <p className={styles.artworkNote}>{shownArtwork.disclosure?.details ?? "AI-created image for creative inspiration. Your piece will be your own; class details explain the materials and finishes available."}</p>}
           {activity.bookingVariants && activity.bookingVariants.length > 1 && <div className={styles.variants}>{activity.bookingVariants.map(variant => {
             const url = variant.bookingUrl;
             if (!url) return null;

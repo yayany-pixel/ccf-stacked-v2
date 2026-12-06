@@ -1,10 +1,18 @@
 import type { HomepageActivity } from "./types";
 
-/** Homepage-only concept imagery. Original studio photographs stay on class pages. */
-export type WorkshopArtwork = { path: string; alt: string };
+/** Homepage-specific imagery, separate from the workshop's main photograph. */
+export type WorkshopArtwork = {
+  path: string;
+  alt: string;
+  width: number;
+  height: number;
+  disclosure?: { label: string; details: string };
+};
 
 const art = (name: string, subject: string): WorkshopArtwork => ({
   path: `/images/cobalt-clay/${name}.webp`,
+  width: 1000,
+  height: 750,
   alt: `Creative inspiration: ${subject}. AI-created concept image.`,
 });
 
@@ -23,7 +31,18 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
   if (/glass-fusion/.test(key)) return art("glass", "a translucent glass panel with blue botanical shapes");
   if (/wine-glass/.test(key)) return art("wine-glass", "a clear wine glass painted with cobalt leaves");
   if (/^mosaic$/.test(key)) return art("mosaic", "small blue and white mosaic tiles");
-  if (/date-night-candle|^candle$/.test(key)) return art("candle", "a candle in a blue and white ceramic vessel");
+  if (key === "date-night-candle") return {
+    path: "/images/classes/date-night-candle-acuity-refined.webp",
+    alt: "Two guests sitting together behind handmade candles at a workshop table",
+    width: 1120,
+    height: 700,
+    disclosure: {
+      label: "Acuity photo",
+      details: "Acuity booking photo, reframed with AI for this card.",
+    },
+  };
+  if (key === "candle") return art("candle", "a candle in a blue and white ceramic vessel");
+  if (key === "ghost") return art("ghost-pottery", "three handbuilt clay ghosts with carved faces and tiny hats");
   if (/bonsai/.test(key)) return art("bonsai", "a small green bonsai in a blue and white pot");
   if (/terrarium/.test(key)) return art("terrarium", "a glass terrarium with ferns and moss");
   if (/paint-pottery/.test(key)) return art("painting", "a white ceramic plate painted with cobalt leaves");
