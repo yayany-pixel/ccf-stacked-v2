@@ -1,6 +1,8 @@
 import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
+export const CHICAGO_KIDS_WHEEL_CALENDAR = "https://colorcocktailfactory.as.me/?appointmentType=101143700";
+
 const VIP_DATE_NIGHT_PHOTO: ApprovedPhoto = {
   filename: "vip-date-night-painting.png",
   driveFileId: "",
@@ -577,6 +579,36 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "reviewNote": null,
     "verifiedAt": "2026-10-05",
     "image": APPROVED_PHOTOS[44]
+  },
+  {
+    key: "chicago-kids-wheel-throwing",
+    title: "Kids’ Wheel Throwing",
+    description: "In First Spin, children ages 9–13 learn to center clay and shape a small bowl on a kid-safe wheel in Pilsen.",
+    acuityTitle: "First Spin | Kids’ Wheel Throwing (Chicago)",
+    appointmentTypeId: 101143700,
+    calendarIds: [12216179],
+    city: "chicago",
+    mode: "in-person",
+    detailUrl: "/activities/kids-wheel-throwing",
+    bookingUrl: CHICAGO_KIDS_WHEEL_CALENDAR,
+    priority: 20,
+    adultThemed: false,
+    minimumAge: 9,
+    ageRestriction: "A parent or guardian stays in the studio during class.",
+    beginnerFriendly: true,
+    byob: false,
+    eligibility: "ready",
+    reviewNote: null,
+    verifiedAt: "2026-12-05",
+    image: {
+      filename: "chicago-kids-wheel-hands.webp",
+      driveFileId: "",
+      path: "/images/classes/chicago-kids-wheel-hands.webp",
+      width: 1536,
+      height: 1024,
+      alt: "A child’s clay-covered hands shaping the rim of a bowl on a pottery wheel.",
+      focalPosition: "50% 52%",
+    },
   },
   {
     "key": "eugene-cup-creations",
