@@ -80,7 +80,14 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   // approved workshop image; Cat Vase Making uses the owner's supplied photo.
   // The Chicago terrarium entry borrows the Eugene date-night studio photo.
   const usesBorrowedStudioPhoto = activity.key === "chicago-terrarium";
-  const secondaryPhoto = activity.key === "chicago-cat-vase" ? {
+  const usesMugBowlInspiration = activity.key === "chicago-mug-and-bowl" || activity.key === "eugene-mug-and-bowl";
+  const secondaryLabel = usesMugBowlInspiration ? "Creative inspiration" : "Studio photo";
+  const secondaryPhoto = usesMugBowlInspiration ? {
+    path: "/images/classes/mug-bowl-creative-inspiration.webp",
+    alt: "Creative inspiration: an unfinished handbuilt clay mug with carved leaves and a bowl with scalloped carvings on a pottery worktable. AI-created image.",
+    width: 1536, height: 1024, focalPosition: "50% 50%",
+    contain: true,
+  } : activity.key === "chicago-cat-vase" ? {
     path: "/images/classes/cat-vase-studio-couple.webp",
     alt: "Two smiling studio guests holding their two handbuilt clay cat vases.",
     width: 1536, height: 1404, focalPosition: "50% 50%",
@@ -153,9 +160,9 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
       </span>}
       <span className={styles.photoBadge}>{label}</span>
       {shownArtwork && !showSecondary && <span className={styles.inspirationLabel}>{shownArtwork.disclosure?.label ?? "Creative inspiration"}</span>}
-      {showSecondary && <span className={styles.inspirationLabel}>Studio photo</span>}
+      {showSecondary && <span className={styles.inspirationLabel}>{secondaryLabel}</span>}
     </Link>
-    {canReveal && <button type="button" className={styles.photoSwitch} aria-label={`${secondSelected || showSecondary ? "Show cover photo" : "Show second studio photo"} for ${activity.title}`} aria-pressed={secondSelected || showSecondary} onClick={() => { setHovered(false); setSecondSelected(!(secondSelected || showSecondary)); }}>
+    {canReveal && <button type="button" className={styles.photoSwitch} aria-label={`${secondSelected || showSecondary ? "Show cover photo" : usesMugBowlInspiration ? "Show second inspiration image" : "Show second studio photo"} for ${activity.title}`} aria-pressed={secondSelected || showSecondary} onClick={() => { setHovered(false); setSecondSelected(!(secondSelected || showSecondary)); }}>
       <Images size={14} aria-hidden="true" /><span>{showSecondary ? "2 / 2" : "1 / 2"}</span>
     </button>}
     </div>
