@@ -10,11 +10,37 @@ export const AUDIENCE_FILTERS = [
   { value: "online", label: "Live online" },
 ] as const;
 
+/**
+ * One-off customer reservations must never appear as public classes. Keep
+ * their Acuity records intact; this gate applies only to public discovery.
+ * Explicit IDs also catch customer names and events with no private flag.
+ */
+export const PRIVATE_BOOKING_IDS: ReadonlySet<string> = new Set([
+  "97799262", "96857633", "98918350", "100437609", "98097634",
+  "98102179", "98407830", "98635104", "101141461",
+]);
+
+export function isPrivateBooking(w: {
+  title: string; appointmentTypeId?: number | string; category?: string | null;
+  description?: string | null; private?: boolean;
+}): boolean {
+  if (w.private || PRIVATE_BOOKING_IDS.has(String(w.appointmentTypeId))) return true;
+  const category = w.category ?? "";
+  const title = w.title.trim();
+  const description = (w.description ?? "").replace(/<br\s*\/?>|<\/(?:p|div|li)>/gi, "\n").replace(/<[^>]+>/g, " ");
+  return /\bprivate\b/i.test(category)
+    || /\bprivate\s+(?:appointments?|sessions?|events?|part(?:y|ies)|bookings?|date night)\b/i.test(title)
+    || /['’]s\s+(?:birthday|bachelorette|bachlorette|party|celebration|playtime|outing|\d)/i.test(title)
+    || /\b(?:annual|team[ -]?building|outing)\b|^UIC Water Colou?r Event$/i.test(title)
+    || /(?:^|\n)\s*private\s+(?:event|party|booking)\b/i.test(description)
+    || /\b(?:private\s+(?:event|party|booking)\s+only|(?:reserved for|booked as|this is)\s+(?:a\s+)?private\s+(?:event|party|booking)|private\s+(?:handbuilding\s+|wheel throwing\s+|pottery\s+|ceramic\s+){1,3}part(?:y|ies))\b/i.test(description);
+}
+
 type Workshop = { title: string; category?: string | null; kind?: string | null; appointmentTypeId?: number | string; key?: string; adultThemed?: boolean; minimumAge?: number | null; mode?: string; city?: string; isSeries?: boolean; kidsFamily?: boolean; byob?: boolean | null };
 export function isKidsFamily(w: Workshop): boolean {
   if (w.kidsFamily !== undefined) return w.kidsFamily;
   const id = Number(w.appointmentTypeId);
-  if ([101143700, 97799262].includes(id)) return true;
+  if (id === 101143700) return true;
   return /\b(?:kids?|children(?:'s)?|family|families|parent\s*(?:&|and|\+)\s*me|parent.child|toddler|little makers|first spin|touch.n.clay|playday|youth|teens?)\b/i.test(w.title + " " + (w.category || "")) && !isAdultOnly(w);
 }
 export function isAdultOnly(w: Workshop): boolean {
