@@ -45,6 +45,10 @@ export type HomepageActivity = ActivityDefinition & {
   listingDescription?: string | null;
   pickupNotes?: string[];
   upcomingSessions?: string[];
+  /** Full availability window for date filters; cards still display the next session. */
+  filterSessions?: string[];
+  isSeries?: boolean;
+  kidsFamily?: boolean;
   analyticsContentId?: string;
   currentPrice: number | null;
   priceUnit: TicketUnit;
