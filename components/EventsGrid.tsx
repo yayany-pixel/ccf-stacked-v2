@@ -297,6 +297,7 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
                               city={event.city}
                               classNameText={event.title}
                               classId={event.slug}
+                              appointmentTypeId={String(event.appointmentTypeId ?? "")}
                               className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 flex-1 md:w-full border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                             >
                               Book Now

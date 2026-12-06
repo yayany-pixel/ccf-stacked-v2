@@ -1,0 +1,9 @@
+# Registration synchronization — 2026-12-06
+
+Read-only audit of 94 website catalog IDs: 67 scheduled public registrations opened with the correct workshop, price and location. 20 records had no dates in the 60-day availability window; nine retained the correct appointment form and eleven either fell back to a generic/unavailable scheduler or the wrong city. Seven other records were absent from the public Acuity categories and appeared to be one-off group entries; they are excluded from public discovery.
+
+The current appointment-specific link format is /schedule/a8dfb300/appointment/{id}/calendar/{calendarId}. The calendar segment is included only for a verified assignment. Group links use appointmentTypeIds[]. The live catalog drives homepage and Events buttons, the exact-date calendar, and the legacy /book routes. The activity-detail pricing resolver checks the current ID, studio and exact normalized title. A unique same-city replacement may be resolved; ambiguous or wrong-product matches are never used. First Spin (101143700) and Fat Belly Mugs (96474464) are separate verified registrations. Chicago Chess Set (101260659) and Eugene Cat Vase (101260263) are new independently verified city destinations.
+
+REGISTRATION_REVIEW_IDS is a temporary safety hold for the eleven exact IDs that failed public URL checks. Their cards are retained with a contact action rather than a bad link. A new ID can automatically enter the catalog; re-test before lifting an existing ID's hold. Eugene Watercolor for Beginners is currently unavailable. Eugene Duck Soap Holder points to the Chicago calendar despite its Eugene title. These are upstream Acuity configuration issues, not a reason to guess a replacement.
+
+The build runs test:catalog; test:homepage:booking now reads the live website API rather than the static manifest. No appointments, prices or schedules in Acuity were changed. No booking or payment was submitted during verification.

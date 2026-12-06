@@ -61,6 +61,9 @@ assert.equal(resolveCatalogAppointment([fat], { appointmentTypeId:101143700, cit
 assert.equal(resolveCatalogAppointment([replacement, item(123456798, kids.title)], { appointmentTypeId:101143700, city:"chicago", verifiedTitle:kids.title }), null);
 const conflict = item(98334198, "Eugene Duck Soap holder", { category:"Eugene Classes", calendarIDs:[12216179] });
 assert.equal(catalogAppointmentBookingUrl(conflict), null);
+const noRegistration = item(96478474, "Water Color for beginners", { category:"Eugene Classes", calendarIDs:[13582962] });
+assert.equal(catalogAppointmentBookingUrl(noRegistration), null);
+assert.equal(buildHomepageData([noRegistration], [], now).activities[0].bookingUrl, null);
 const blocked = buildHomepageData([conflict], [], now).activities[0];
 assert.equal(blocked.bookingUrl, null);
 assert.equal(blocked.availabilityState, "unavailable");

@@ -95,12 +95,11 @@ export const LOCATION_ADDRESSES: Record<CatalogLocation, string | null> = {
  * event. They live in the same Acuity account as public classes but must never
  * be recommended. Add an ID here to hide a class from the assistant.
  */
-const MANUALLY_HIDDEN_IDS = new Set<string>(
-  (process.env.CCF_AI_HIDDEN_CLASS_IDS ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean),
-);
+const MANUALLY_HIDDEN_IDS = new Set<string>([
+  ...(process.env.CCF_AI_HIDDEN_CLASS_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean),
+  // Exact one-off/group records not listed in any of the three public categories.
+  "98918350", "100437609", "98097634", "98102179", "98407830", "98635104", "101141461",
+]);
 
 const CRAFT_KEYWORDS = [
   "pott", "clay", "wheel", "ceramic", "porcelain", "handbuilding", "hand building",
