@@ -44,9 +44,11 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
   if (key === "candle") return art("candle", "a candle in a blue and white ceramic vessel");
   if (key === "ghost") return art("ghost-pottery", "three handbuilt clay ghosts with carved faces and tiny hats");
   if (/bonsai/.test(key)) return art("bonsai", "a small green bonsai in a blue and white pot");
-  if (key === "date-night-terrarium") return {
+  if (key === "terrarium" || key === "date-night-terrarium") return {
     path: "/images/classes/date-night-terrarium-acuity-refined.webp",
-    alt: "Workshop guests arranging plants and moss in glass terrariums at a shared table",
+    alt: key === "terrarium"
+      ? "Hands arranging plants and moss in glass terrariums on a workshop table"
+      : "Workshop guests arranging plants and moss in glass terrariums at a shared table",
     width: 1120,
     height: 700,
     disclosure: {
@@ -54,7 +56,6 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
       details: "Acuity booking photo, reframed and refined with AI for this card.",
     },
   };
-  if (key === "terrarium") return art("terrarium", "a glass terrarium with ferns and moss");
   if (/paint-pottery/.test(key)) return art("painting", "a white ceramic plate painted with cobalt leaves");
   if (/watercolor/.test(key)) return art("watercolor", "a cobalt botanical watercolor on paper");
   if (/mushroom/.test(key)) return art("mushroom", "handbuilt ceramic mushrooms with blue botanical details");

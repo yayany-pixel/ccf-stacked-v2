@@ -740,9 +740,9 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
         "calendarIds": [
           12216179
         ],
-        "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=79189013",
+        "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=79189013&calendarID=12216179",
         "priceUnit": "per person",
-        "verifiedTitle": "Terrarium Workshop - Chicago"
+        "verifiedTitle": "Terrarium Workshop"
       }
     }
   },

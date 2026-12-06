@@ -674,7 +674,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "key": "chicago-terrarium",
     "title": "Terrarium Workshop",
     "description": "Build a little living garden with plants, moss, and decorative details.",
-    "acuityTitle": "Terrarium Workshop - Chicago",
+    "acuityTitle": "Terrarium Workshop",
     "appointmentTypeId": 79189013,
     "calendarIds": [
       12216179
@@ -682,15 +682,15 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "city": "chicago",
     "mode": "in-person",
     "detailUrl": "/activities/terrarium",
-    "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=79189013",
+    "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=79189013&calendarID=12216179",
     "priority": 16,
     "adultThemed": false,
     "ageRestriction": null,
     "beginnerFriendly": null,
     "byob": null,
     "eligibility": "ready",
-    "reviewNote": "Shares the approved terrarium-workshop photograph with Eugene; appointment and ticket mappings remain separate.",
-    "verifiedAt": "2026-10-05",
+    "reviewNote": "Verified the current Acuity title and Chicago-only booking link.",
+    "verifiedAt": "2026-12-05",
     "image": APPROVED_PHOTOS[15]
   },
   {

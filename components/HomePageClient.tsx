@@ -126,6 +126,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
 
   if (!photo) return null;
   const frameFirePhoto = activity.key === "chicago-date-night-on-fire" && imageFailure <= 1;
+  const cropTerrariumPhoto = activity.key === "chicago-terrarium" && shownArtwork !== null;
   const imageSizes = "(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)";
   const session = formatNextSession(activity, new Date(now)).replace(/^Next: /, "");
   const [date, time] = session.split(" · ");
@@ -135,7 +136,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
 
   return <article ref={ref} className={styles.card} data-activity={activity.key} data-appointment-id={activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : activity.appointmentTypeId}>
     <div className={styles.cardPhoto} onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}>
-    <Link href={href} className={frameFirePhoto ? `${styles.photoLink} ${styles.firePhotoFrame}` : styles.photoLink} prefetch={false} aria-label={`Explore ${activity.title}`} onClick={() => select("image")}>
+    <Link href={href} className={[styles.photoLink, frameFirePhoto && styles.firePhotoFrame, cropTerrariumPhoto && styles.terrariumPhotoCrop].filter(Boolean).join(" ")} prefetch={false} aria-label={`Explore ${activity.title}`} onClick={() => select("image")}>
       {imageFailure > 1 ? <div className={styles.imageFallback}><CeramicIllustration kind="studio" /><span>See the class for more inspiration</span></div> : <>
         {frameFirePhoto && (
           <span className={styles.firePhotoBackdrop} aria-hidden="true">

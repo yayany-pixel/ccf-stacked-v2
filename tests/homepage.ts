@@ -67,7 +67,12 @@ for (const activity of [...chicago, ...eugene]) {
     assert.deepEqual(destination.searchParams.getAll("appointmentType[]"), activity.bookingVariantIds.map(String));
   } else {
     assert.equal(destination.searchParams.get("appointmentType"), String(activity.appointmentTypeId));
-    assert.equal(destination.searchParams.size, 1);
+    if (activity.key === "chicago-terrarium") {
+      assert.equal(destination.searchParams.get("calendarID"), "12216179");
+      assert.equal(destination.searchParams.size, 2);
+    } else {
+      assert.equal(destination.searchParams.size, 1);
+    }
   }
   assert.ok(activity.calendarIds.length > 0);
   assert.ok(activity.formerPrice === null || (activity.formerPrice.amount > 0 && typeof activity.formerPrice.evidence === "string"));
@@ -95,6 +100,25 @@ const removed = buildHomepageData(catalog.filter(activity => activity.id !== "95
 assert.ok(!activitiesForCity(removed.activities, "chicago").some(activity => activity.appointmentTypeId === 95588506));
 const wrongCity = buildHomepageData(catalog.map(activity => activity.id === "95588506" ? { ...activity, location: "eugene" as const } : activity), slots, now);
 assert.ok(!activitiesForCity(wrongCity.activities, "chicago").some(activity => activity.appointmentTypeId === 95588506));
+
+const terrariumCatalog = normalize({
+  id: 79189013,
+  name: "Terrarium Workshop",
+  category: "Chicago Classes",
+  calendarIDs: [12216179, 13582962],
+  active: true,
+  price: "35.00",
+});
+const chicagoTerrariumSlot = { appointmentTypeID: 79189013, calendarID: 12216179, time: "2026-10-07T13:00:00-0500", duration: 90, slotsAvailable: 5 };
+const eugeneTerrariumSlot = { ...chicagoTerrariumSlot, calendarID: 13582962, time: "2026-10-06T13:00:00-0700" };
+const terrariumData = buildHomepageData([terrariumCatalog], [eugeneTerrariumSlot, chicagoTerrariumSlot], now);
+const terrariumCard = filterHomepageActivities(activitiesForCity(terrariumData.activities, "chicago"), "Plants")
+  .find(activity => activity.key === "chicago-terrarium");
+assert.equal(terrariumCard?.offeringState, "active");
+assert.equal(terrariumCard.currentPrice, 35);
+assert.deepEqual(terrariumCard.upcomingSessions, [chicagoTerrariumSlot.time]);
+assert.equal(terrariumCard.bookingUrl, ACTIVITY_REGISTRY.terrarium.destinations.chicago?.bookingUrl);
+
 assert.notEqual(ACTIVITY_MANIFEST.find(activity => activity.key === "chicago-date-night-wheel")?.appointmentTypeId, ACTIVITY_MANIFEST.find(activity => activity.key === "chicago-date-night-handbuilding")?.appointmentTypeId);
 assert.equal(ACTIVITY_MANIFEST.find(activity => activity.appointmentTypeId === 97020385)?.title, "VIP Date Night Painting");
 assert.equal(chicago.find(activity => activity.mode === "online")?.appointmentTypeId, 98770334);
