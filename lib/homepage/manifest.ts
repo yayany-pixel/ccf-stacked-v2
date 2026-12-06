@@ -33,6 +33,16 @@ const DATE_NIGHT_WHEEL_PHOTO: ApprovedPhoto = {
   focalPosition: "50% 50%",
 };
 
+export const FAT_BELLY_MUGS_PHOTO: ApprovedPhoto = {
+  filename: "fat-belly-mugs-card.svg",
+  driveFileId: "acuity-96474464",
+  path: "/images/classes/fat-belly-mugs-card.svg",
+  width: 660,
+  height: 555,
+  alt: "Round-bellied ceramic mug on a pottery wheel, cropped from the workshop artwork",
+  focalPosition: "50% 50%",
+};
+
 export const APPROVED_IMAGE_FOLDER = "https://drive.google.com/drive/folders/17HDWG2QYM_POUbF61Gm_mk0OSn5Y9kxL";
 
 export const APPROVED_PHOTOS: ApprovedPhoto[] = [
@@ -1738,8 +1748,8 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
   },
   {
     "key": "chicago-acuity-96474464",
-    "title": "Wheel Throwing for Beginners - Fat Belly Mugs",
-    "description": "There’s something extra comforting about a chunky mug with a big round belly",
+    "title": "Fat Belly Mugs on the Wheel",
+    "description": "Learn to throw and shape a round-bellied clay mug in a guided beginner wheel workshop.",
     "acuityTitle": "Wheel Throwing for Beginners - Fat Belly Mugs",
     "appointmentTypeId": 96474464,
     "calendarIds": [
@@ -1749,15 +1759,15 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "mode": "in-person",
     "detailUrl": "/activities/beginner-wheel",
     "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=96474464",
-    "priority": 60,
+    "priority": 18,
     "adultThemed": false,
     "ageRestriction": null,
     "beginnerFriendly": true,
     "byob": null,
-    "eligibility": "needs-photo",
-    "reviewNote": "No suitable activity-specific approved photograph was available in the supplied folder.",
-    "verifiedAt": "2026-10-05",
-    "image": null
+    "eligibility": "ready",
+    "reviewNote": "Existing class-specific booking artwork, cropped to the mug without promotional text.",
+    "verifiedAt": "2026-12-06",
+    "image": FAT_BELLY_MUGS_PHOTO
   },
   {
     "key": "chicago-acuity-97799262",
