@@ -80,7 +80,7 @@ Make their next birthday a creative adventure at Color Cocktail Factory in Eugen
 **Classes:** https://colorcocktailfactory.com/eugene/kids-pottery-classes
 
 **Public contact:** support@colorcocktailfactory.com  
-**Photo:** existing approved pottery image `/images/reusable/ccf-pottery-wheel-clay-vase-hands.webp`. Use actual class photos with parent permission when available; do not imply this adult-hands image depicts an existing kids class.
+**Photos:** Use the owner-selected children’s bowl images. Use `/images/classes/chicago-kids-wheel-hands.webp` for wheel-throwing classes and `/images/classes/chicago-kids-bowl-on-bat.jpg` for birthday parties. These are AI-created class illustrations.
 
 Append `?utm_source=DIRECTORY&utm_medium=referral&utm_campaign=kids_launch` to listing links using a short source such as `chicagokids` or `eugene_kids_guide`. Keep directory descriptions free of unconfirmed start dates, package prices or guaranteed take-home wheel pieces.
 
