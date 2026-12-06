@@ -78,12 +78,14 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const photo = activity.image;
   // All cards can reveal a second photo. Artwork-led cards use the existing
   // approved workshop image; Cat Vase Making uses the owner's supplied photo.
+  // The Chicago terrarium entry borrows the Eugene date-night studio photo.
+  const usesBorrowedStudioPhoto = activity.key === "chicago-terrarium";
   const secondaryPhoto = activity.key === "chicago-cat-vase" ? {
     path: "/images/classes/cat-vase-studio-couple.webp",
     alt: "Two smiling studio guests holding their two handbuilt clay cat vases.",
     width: 1536, height: 1404, focalPosition: "50% 50%",
     contain: true,
-  } : shownArtwork && photo && shownArtwork.path !== photo.path ? {
+  } : !usesBorrowedStudioPhoto && shownArtwork && photo && shownArtwork.path !== photo.path ? {
     ...photo, contain: false,
   } : null;
   const canReveal = Boolean(secondaryPhoto && !secondFailed && imageFailure < 2);
