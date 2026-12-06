@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "Invalid event cursor" }, { status: 400 });
   }
 
-  const events = filterListedEvents(await getAllEvents(60), query.get("city") ?? "all", query.get("category") ?? "all");
+  const events = filterListedEvents(await getAllEvents(60), query.get("city") ?? "all", query.get("category") ?? "all", { when: query.get("when") ?? undefined, byob: query.get("byob") ?? undefined, audience: query.get("audience") ?? undefined, budget: query.get("budget") ?? undefined, q: query.get("q") ?? undefined });
   // A time and ID cursor still works when an earlier session sells out.
   const start = Date.parse(after);
   const remaining = events.filter(event => {
