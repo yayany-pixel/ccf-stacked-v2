@@ -14,7 +14,7 @@ import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
-import { isStudioByob } from "@/lib/workshopFilters";
+import { isStudioByob, isPrivateBooking } from "@/lib/workshopFilters";
 export type CatalogLocation = "chicago" | "eugene" | "online" | "unknown";
 
 export type PriceUnit = "per_couple" | "per_ticket";
@@ -326,7 +326,7 @@ export function normalize(type: AcuityType): CatalogClass {
     description = description.replace(/(?:one|1)\s+(?:ticket|registration)\s+(?:covers|includes|admits|is good for|is valid for)\s+(?:two|2|a couple)(?:\s+(?:people|guests|participants|seats))?\.?/gi, "One ticket admits one participant.")
       .replace(/\b(?:one ticket per couple|two seats per ticket|ticket (?:is )?for two(?: people)?)\b/gi, "one ticket per participant");
   }
-  const isPrivateSession = (type.category ?? "").toLowerCase().includes("private session");
+  const isPrivateSession = isPrivateBooking({ title: type.name, appointmentTypeId: type.id, category: type.category, description: type.description, private: type.private });
 
   return {
     id: String(type.id),
@@ -367,7 +367,7 @@ export async function getCatalog(): Promise<CatalogClass[]> {
 
   return types
     .filter((t) => t.active)
-    .filter((t) => !t.private)
+    .filter((t) => !isPrivateBooking({ title: t.name, appointmentTypeId: t.id, category: t.category, description: t.description, private: t.private }))
     .filter((t) => !MANUALLY_HIDDEN_IDS.has(String(t.id)))
     .filter((t) => !isOneOffPrivateEvent(t.name, t.type))
     .map(normalize);
