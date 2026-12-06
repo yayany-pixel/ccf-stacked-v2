@@ -2,6 +2,7 @@ import { getCatalog, type CatalogClass } from "@/lib/askccf/catalog";
 import { ACTIVITY_MANIFEST } from "@/lib/homepage/manifest";
 import type { ActivityDetail } from "@/lib/activityRegistry";
 import { getPromotionalOverride } from "@/lib/promotions";
+import { unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export type PriceUnit = "for two" | "per person" | "per ticket";
 
@@ -114,19 +115,14 @@ export async function getLivePrice(
     : null;
 
   // Determine ticket unit from live catalog covers count
-  const priceUnit: PriceUnit =
-    live && live.pricing.covers === 2
-      ? "for two"
-      : live && live.pricing.covers === 1
-      ? "per person"
-      : "per ticket";
+  const priceUnit: PriceUnit = unitFromCoverage(live?.pricing.covers);
 
   // A former price needs matching, active promotion evidence, never a multiplier.
   const verifiedPromo = promo && promo.city === city && promo.promoPrice === currentPrice && promo.priceUnit === priceUnit ? promo : null;
   const wasPrice = verifiedPromo && verifiedPromo.regularPrice > currentPrice! ? verifiedPromo.regularPrice : null;
 
   const formattedPrice =
-    currentPrice !== null ? `$${currentPrice} ${priceUnit}` : "See price at checkout";
+    formatWorkshopPrice(currentPrice, priceUnit);
 
   return {
     currentPrice,
@@ -287,7 +283,7 @@ export async function getActivityPricing(
           ? chicago.wasPrice
           : chicago.wasPrice ?? eugene.wasPrice ?? null;
       return {
-        displayPrice: `$${chicago.currentPrice} ${chicago.priceUnit}`,
+        displayPrice: formatWorkshopPrice(chicago.currentPrice, chicago.priceUnit),
         wasPrice,
         hasSaleBadge: wasPrice !== null || isFlashSale,
         isFlashSale,
@@ -297,7 +293,7 @@ export async function getActivityPricing(
     }
 
     // Use Chicago price as default, without city label
-    const displayPrice = `$${chicago.currentPrice} ${chicago.priceUnit}`;
+    const displayPrice = formatWorkshopPrice(chicago.currentPrice, chicago.priceUnit);
 
     const wasPrice =
       chicago.wasPrice && eugene.wasPrice && chicago.wasPrice === eugene.wasPrice
