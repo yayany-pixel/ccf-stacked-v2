@@ -1,7 +1,7 @@
 import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
-export const CHICAGO_KIDS_WHEEL_CALENDAR = "https://colorcocktailfactory.as.me/?appointmentType=101143700";
+export const CHICAGO_KIDS_WHEEL_CALENDAR = "https://colorcocktailfactory.as.me/schedule/a8dfb300/appointment/101143700/calendar/12216179";
 
 const VIP_DATE_NIGHT_PHOTO: ApprovedPhoto = {
   filename: "vip-date-night-painting.png",

@@ -43,7 +43,7 @@ export default function BookingAnalytics() {
       trackBeginCheckout({
         city: link.dataset.city || currentCity(),
         class_name: link.dataset.className || "Workshop calendar",
-        class_id: url.searchParams.get("appointmentType") || "calendar",
+        class_id: url.pathname.match(/\/appointment\/(\d+)(?:\/|$)/)?.[1] || url.searchParams.get("appointmentType") || url.searchParams.get("appointmentTypeIds[]") || "calendar",
         link_url: link.href,
         booking_provider: provider,
         click_target: "booking_link",

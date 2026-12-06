@@ -1208,7 +1208,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "duration": "90–120 minutes",
     "ticketUnit": "per person",
     "beginnerFriendly": true,
-    "locationsOffered": "Chicago only",
+    "locationsOffered": "Chicago & Eugene",
     "image": {
       "filename": "Cat Vase Making - Chicago.webp",
       "driveFileId": "1nmmfhUOfn-Xg7N37pWpo1coU7Nbvze7K",
@@ -1283,6 +1283,13 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     ],
     "adultThemed": false,
     "destinations": {
+      "eugene": {
+        "city": "eugene",
+        "appointmentTypeId": 101260263,
+        "calendarIds": [13582962],
+        "bookingUrl": "https://colorcocktailfactory.as.me/schedule/a8dfb300/appointment/101260263/calendar/13582962",
+        "verifiedTitle": "Cat Vase Making - Eugene"
+      },
       "chicago": {
         "city": "chicago",
         "appointmentTypeId": 79181599,
@@ -3489,7 +3496,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "duration": "90–120 minutes",
     "ticketUnit": "for two",
     "beginnerFriendly": true,
-    "locationsOffered": "Eugene only",
+    "locationsOffered": "Chicago & Eugene",
     "image": {
       "filename": "Date Night: Make Your Own Ceramic Chess Set ♟️.webp",
       "driveFileId": "1tH32y2VynWe1KrhuygbBMcARm7zfKHQr",
@@ -3564,6 +3571,13 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     ],
     "adultThemed": false,
     "destinations": {
+      "chicago": {
+        "city": "chicago",
+        "appointmentTypeId": 101260659,
+        "calendarIds": [12216179],
+        "bookingUrl": "https://colorcocktailfactory.as.me/schedule/a8dfb300/appointment/101260659/calendar/12216179",
+        "verifiedTitle": "Chicago Date Night: Make Your Own Ceramic Chess Set"
+      },
       "eugene": {
         "city": "eugene",
         "appointmentTypeId": 97861588,

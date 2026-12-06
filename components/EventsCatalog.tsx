@@ -17,7 +17,7 @@ export default function EventsCatalog({ data, city, category, when, budget, audi
   const now = Date.parse(data.checkedAt);
   const activities = useMemo(() => {
     const words = (query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return data.activities.filter(item => item.offeringState === "active" && item.bookingUrl && item.image)
+    return data.activities.filter(item => item.offeringState === "active" && item.image)
       .filter(item => city === "all" || item.city === city.toLowerCase() || (city.toLowerCase() === "virtual" && item.city === "online"))
       .filter(item => matchesClassFilter(item, category) && (budget !== "1" || item.currentPrice !== null && item.currentPrice < 40)
         && (audience !== "adults" || isAdultOnly(item)) && (audience !== "online" || item.city === "online")

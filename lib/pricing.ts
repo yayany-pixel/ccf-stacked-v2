@@ -3,6 +3,7 @@ import { ACTIVITY_MANIFEST } from "@/lib/homepage/manifest";
 import type { ActivityDetail } from "@/lib/activityRegistry";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
+import { catalogAppointmentBookingUrl, resolveCatalogAppointment, appointmentBookingUrl } from "@/lib/booking";
 
 export type PriceUnit = "for two" | "per person" | "per ticket";
 
@@ -61,21 +62,21 @@ export const TURKISH_LAMP_OPTIONS = [
     title: "Table Lamp",
     city: "chicago" as const,
     calendarIds: [12216179],
-    bookingUrl: "https://colorcocktailfactory.as.me/?appointmentType=95416771",
+    bookingUrl: appointmentBookingUrl(95416771, 12216179),
   },
   {
     id: 79374537,
     title: "Hanging Lamp",
     city: "chicago" as const,
     calendarIds: [12216179],
-    bookingUrl: "https://colorcocktailfactory.as.me/?appointmentType=79374537",
+    bookingUrl: appointmentBookingUrl(79374537, 12216179),
   },
   {
     id: 95894050,
     title: "Date Night for Two",
     city: "chicago" as const,
     calendarIds: [12216179],
-    bookingUrl: "https://colorcocktailfactory.as.me/?appointmentType=95894050",
+    bookingUrl: appointmentBookingUrl(95894050, 12216179),
   },
 ];
 
@@ -155,13 +156,18 @@ export async function getActivityPricing(
   if (activity.slug === "turkish-lamp") {
     const variants: VariantPricing[] = [];
     for (const opt of TURKISH_LAMP_OPTIONS) {
-      const priceInfo = await getLivePrice(opt.id, opt.city, catalog);
+      const expectedTitle = ACTIVITY_MANIFEST.find(item => item.appointmentTypeId === opt.id)?.acuityTitle;
+      const live = catalog ? resolveCatalogAppointment(catalog, { appointmentTypeId: opt.id, city: opt.city, verifiedTitle: expectedTitle }) : null;
+      if (!live) continue;
+      const bookingUrl = catalogAppointmentBookingUrl(live, opt.city);
+      if (!bookingUrl) continue;
+      const priceInfo = await getLivePrice(live.id, opt.city, catalog);
       variants.push({
-        id: opt.id,
+        id: Number(live.id),
         title: opt.title,
         city: opt.city,
-        calendarIds: opt.calendarIds,
-        bookingUrl: opt.bookingUrl,
+        calendarIds: live.calendarIds,
+        bookingUrl,
         currentPrice: priceInfo.currentPrice,
         priceUnit: priceInfo.priceUnit,
         wasPrice: priceInfo.wasPrice,
@@ -177,6 +183,7 @@ export async function getActivityPricing(
     const displayPrice = lowestPrice !== null ? `From $${lowestPrice}` : "See price at checkout";
 
     const tableOpt = variants.find((v) => v.id === 95416771) ?? variants[0];
+    if (!tableOpt) return { displayPrice: "Booking not available", wasPrice: null, hasSaleBadge: false, destinations: {}, variants: [] };
     const destinations = {
       chicago: {
         city: "chicago" as const,
@@ -208,18 +215,22 @@ export async function getActivityPricing(
   ][];
 
   for (const [city, dest] of destEntries) {
-    if (!dest) continue;
-    const priceInfo = await getLivePrice(dest.appointmentTypeId, city, catalog);
+    if (!dest || !catalog) continue;
+    const live = resolveCatalogAppointment(catalog, { appointmentTypeId: dest.appointmentTypeId, city, verifiedTitle: dest.verifiedTitle });
+    if (!live) continue;
+    const bookingUrl = catalogAppointmentBookingUrl(live, city);
+    if (!bookingUrl) continue;
+    const priceInfo = await getLivePrice(live.id, city, catalog);
     destinations[city] = {
       city,
-      appointmentTypeId: dest.appointmentTypeId,
-      calendarIds: dest.calendarIds,
-      bookingUrl: dest.bookingUrl,
+      appointmentTypeId: Number(live.id),
+      calendarIds: live.calendarIds,
+      bookingUrl,
       currentPrice: priceInfo.currentPrice,
       priceUnit: priceInfo.priceUnit,
       wasPrice: priceInfo.wasPrice,
       formattedPrice: priceInfo.formattedPrice,
-      verifiedTitle: dest.verifiedTitle,
+      verifiedTitle: live.title,
       isFlashSale: priceInfo.isFlashSale,
       flashSaleLabel: priceInfo.flashSaleLabel,
     };
@@ -234,7 +245,7 @@ export async function getActivityPricing(
 
   if (destList.length === 0) {
     return {
-      displayPrice: "See price at checkout",
+      displayPrice: "Booking not available",
       wasPrice: null,
       hasSaleBadge: false,
       isFlashSale,

@@ -6,6 +6,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { ArrowRight, CalendarDays, ChevronDown, Clock3, Images, MapPin, Menu, Search, X } from "lucide-react";
 import ClassCarousel from "@/components/homepage/ClassCarousel";
+import BookingLink from "@/components/BookingLink";
 import BrandLogo from "@/components/BrandLogo";
 import CeramicIllustration from "@/components/homepage/CeramicIllustration";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
@@ -50,8 +51,8 @@ function futureActivity(activity: HomepageActivity, now: number, dateWindow: str
 }
 function detailHref(activity: HomepageActivity, city: HomepageCity) {
   const path = activity.detailUrl;
-  if (!path) return activity.bookingUrl || "https://colorcocktailfactory.as.me/";
-  return city === "eugene" && activity.city === "eugene" ? `${path}?city=eugene` : path;
+  if (!path) return activity.bookingUrl || `mailto:support@colorcocktailfactory.com?subject=${encodeURIComponent("Dates for " + activity.title)}`;
+  return activity.city === "chicago" || activity.city === "eugene" ? `${path}?city=${activity.city}` : path;
 }
 function durationLabel(minutes: number) {
   return minutes % 60 === 0 ? `${minutes / 60} hr` : minutes > 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`;
@@ -138,7 +139,7 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
   const coverImageSizes = cropTerrariumPhoto
     ? "(min-width: 1400px) 620px, (min-width: 1000px) 46vw, (min-width: 640px) 92vw, calc(200vw - 80px)"
     : imageSizes;
-  const session = activity.nextAvailability ? formatNextSession(activity, new Date(now)).replace(/^Next: /, "") : activity.availabilityState === "unavailable" ? "Check current dates in Acuity" : "No dates in the next 60 days";
+  const session = !activity.bookingUrl ? "Booking needs confirmation" : activity.nextAvailability ? formatNextSession(activity, new Date(now)).replace(/^Next: /, "") : activity.availabilityState === "unavailable" ? "Check current dates in Acuity" : "No dates in the next 60 days";
   const [date, time] = session.split(" · ");
   const adult = isAdultOnly(activity);
   const label = activity.flashSale && activity.flashSaleLabel ? activity.flashSaleLabel : adult ? "Ages 21+" : activity.beginnerFriendly ? "Beginners welcome" : workshopCategory(activity);
@@ -199,7 +200,8 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
           })}</div>}
         </div>
       </details>
-      <Link href={href} className={styles.cardButton} prefetch={false} aria-label={`View class and dates for ${activity.title}`} onClick={() => { select("explore_class_dates"); if (!activity.detailUrl && activity.bookingUrl) trackBeginCheckout({ ...tracking, booking_provider: "acuity", link_url: href }); }}>View class &amp; dates <ArrowRight size={16} aria-hidden="true" /></Link>
+      {activity.bookingUrl && !(adult && activity.detailUrl) ? <BookingLink href={activity.bookingUrl} target="_self" className={styles.cardButton} city={activity.city} classNameText={activity.title} classId={tracking.class_id} appointmentTypeId={tracking.appointment_type_id} displayedPrice={tracking.displayed_price} classCategory={tracking.class_category} cardPosition={position} ctaLocation={placement + " workshop card"} ariaLabel={`View dates and book ${activity.title}`} onClick={() => trackCardSelect({ ...tracking, click_target: "explore_class_dates", link_url: activity.bookingUrl! })}>View dates &amp; book <ArrowRight size={16} aria-hidden="true" /></BookingLink> :
+        <Link href={href} className={styles.cardButton} prefetch={false} onClick={() => select("explore_class_dates")}>{activity.bookingUrl ? "View class & dates" : "Contact us about dates"} <ArrowRight size={16} aria-hidden="true" /></Link>}
     </div>
   </article>;
 }
