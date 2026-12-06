@@ -23,6 +23,13 @@ async function main() {
   assert.equal(matchesActivity(hand, "wheel"), false, "description cross-selling must not satisfy a wheel constraint");
   assert.equal(matchesActivity(wheel, "wheel"), true);
   assert.doesNotMatch(derivePricing("Unknown", "Coverage not given.", "50").summary, /one ticket per participant/);
+  const glassFusion = derivePricing("Glass Fusion - Chicago", "Great for couples and date nights.", "55.00", 79183146);
+  assert.equal(glassFusion.covers, 1);
+  assert.equal(glassFusion.price, 55);
+  assert.match(glassFusion.summary, /\$55 per person/);
+  assert.equal(derivePricing("Glass Fusion - Chicago", "One ticket covers a couple.", "55.00", 79183146).covers, 1);
+  assert.equal(derivePricing("Creative Date Night", "Great for couples.", "55.00").covers, null);
+  assert.equal(derivePricing("Date Night on the Wheel", "One ticket per couple.", "55.00").covers, 2);
   assert.equal(normalize({id:3,name:"Eugene Pottery",active:true}).address, "3295 Cross Street, Eugene, OR 97402");
   assert.equal(normalize({id:3,name:"Eugene Pottery",active:true,description:"Location: 3295 Cross Street, Eugene."}).address, "3295 Cross Street, Eugene, OR 97402");
   const series = normalize({id:4,name:"6-Week Live Online Pottery Course",active:true,type:"series",category:"Online",duration:540,description:"Register by Sept 12 for kit delivery. Late enrollment begins after kit arrival."});
