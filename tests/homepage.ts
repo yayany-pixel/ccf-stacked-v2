@@ -44,6 +44,11 @@ const slots: PublicClassSlot[] = [
 const data = buildHomepageData(catalog, slots, now);
 const chicago = activitiesForCity(data.activities, "chicago");
 const eugene = activitiesForCity(data.activities, "eugene");
+const firstSpin = chicago.find(activity => activity.key === "chicago-kids-wheel-throwing");
+assert.equal(firstSpin?.bookingUrl, "https://colorcocktailfactory.as.me/?appointmentType=101143700");
+assert.equal(firstSpin?.detailUrl, "/activities/kids-wheel-throwing");
+assert.equal(getClassPhotoUrl(101143700), "/images/classes/chicago-kids-wheel-hands.webp");
+assert.ok(!eugene.some(activity => activity.key === firstSpin?.key));
 // Ordinary catalog prices must never create invented discounts or sale badges.
 assert.ok(data.activities.every(activity => activity.formerPrice === null));
 assert.ok(data.activities.every(activity => activity.flashSale === false && activity.flashSaleLabel === null));

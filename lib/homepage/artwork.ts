@@ -18,6 +18,10 @@ const art = (name: string, subject: string): WorkshopArtwork => ({
 
 export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | null {
   const key = activity.key.replace(/^(chicago|eugene|online)-/, "");
+  if (key === "kids-wheel-throwing" && activity.image) return {
+    ...activity.image,
+    disclosure: { label: "Class illustration", details: "AI-generated illustration of a child shaping clay on a pottery wheel." },
+  };
   if (/turkish-lamp/.test(key)) return art("mosaic-lamp", "a blue and white glass mosaic lamp");
   if (/cat-vase/.test(key)) return art("cat-vase", "a handbuilt cat vase with cobalt details");
   if (/cauldron/.test(key)) return art("cauldron", "a white ceramic cauldron with blue botanical brushwork");
@@ -66,7 +70,7 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
 }
 
 /** A varied opening shelf; catalog priorities still order the rest of the list. */
-const featuredSlugs = ["mug-and-bowl", "date-night-wheel", "turkish-lamp", "glass-fusion", "beginner-wheel", "cup-creations", "cat-vase", "candle", "bonsai", "cauldron", "matcha-bowl", "terrarium", "date-night-terrarium"];
+const featuredSlugs = ["mug-and-bowl", "date-night-wheel", "turkish-lamp", "glass-fusion", "beginner-wheel", "kids-wheel-throwing", "cup-creations", "cat-vase", "candle", "bonsai", "cauldron", "matcha-bowl", "terrarium", "date-night-terrarium"];
 export function studioPickRank(activity: HomepageActivity): number {
   const index = featuredSlugs.indexOf(activity.key.replace(/^(chicago|eugene)-/, ""));
   return index < 0 ? 1000 + activity.priority : index;
