@@ -307,6 +307,19 @@ export function normalize(type: AcuityType): CatalogClass {
   const newDisclaimer = " Hands-on wheel experience: All clay and tools are included! Take home your air-dry creation the same day for decorative display, or opt for in-studio kiln firing & food-safe glazing during your visit.";
   description = description.replace(oldDisclaimerRegex, newDisclaimer);
 
+  // The organizer's published Fat Belly Mugs listing confirms a round-bellied
+  // mug, individual admission and decorative-only unfired greenware. Correct
+  // the copied bowl instructions without hardcoding live price or duration.
+  if (String(type.id) === "96474464" && /fat belly mugs?/i.test(type.name)) {
+    description = description
+      .replace(/\bsmall bowl\b/gi, "round-bellied mug")
+      .replace(/\bfinished bowls\b/gi, "finished mugs")
+      .replace(/\bfragile and decorat$/i, "fragile and decorative only.");
+    if (!/\bone (?:ticket|registration) (?:includes|covers|admits) one (?:student|person|participant)\b|\bper (?:person|participant)\b/i.test(description)) {
+      description += "\n\nOne ticket admits one participant.";
+    }
+  }
+
   // The studio confirmed Glass Fusion is individual admission. Never republish
   // stale couple-ticket language from the original description on either surface.
   if (type.id === 79183146) {

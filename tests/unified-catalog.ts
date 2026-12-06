@@ -75,4 +75,30 @@ assert.deepEqual(bookingAppointmentIds(appointmentGroupBookingUrl([95416771,7937
 assert.deepEqual(bookingAppointmentIds(appointmentBookingUrl(101143700,12216179)), ["101143700"]);
 assert.deepEqual(bookingAppointmentIds("https://example.com/schedule/a8dfb300/appointment/101143700"), []);
 assert.equal(buildHomepageData(null,null,now).activities.every(card => !card.bookingUrl), true);
-console.log("Unified Acuity catalog and exact registration link regression checks passed.");
+const mug = item(96474464, "Wheel Throwing for Beginners - Fat Belly Mugs", {
+  price: "45", duration: 90,
+  description: "Learn to form a small bowl on the pottery wheel. Finished bowls are not guaranteed. Unfired greenware is fragile and decorat",
+});
+const mugSlots: PublicClassSlot[] = [{ appointmentTypeID: 96474464, calendarID: 12216179, time: "2026-12-09T19:30:00-0600", duration: 90, slotsAvailable: 5 }];
+const mugData = buildEventsFromCatalog([mug], mugSlots, now);
+const mugCard = activitiesForCity(mugData.data.activities, "chicago")[0];
+assert.ok(mugCard);
+assert.equal(mugCard.bookingUrl, "https://colorcocktailfactory.as.me/schedule/a8dfb300/appointment/96474464/calendar/12216179");
+assert.equal(mugCard.detailUrl, null);
+assert.equal(mugCard.currentPrice, 45);
+assert.equal(mugCard.priceUnit, "per person");
+assert.equal(mugCard.durationMinutes, 90);
+assert.match(mugCard.description, /round-bellied clay mug/i);
+assert.match(mugCard.listingDescription ?? "", /round-bellied mug/i);
+assert.doesNotMatch(mugCard.listingDescription ?? "", /\bbowls?\b/i);
+assert.match(mugCard.listingDescription ?? "", /decorative only\./);
+assert.equal(mugCard.image?.path, "/images/classes/fat-belly-mugs-card.svg");
+assert.equal(mugData.events[0]?.imageUrl, mugCard.image?.path);
+assert.doesNotMatch(mugData.events[0]?.description ?? "", /\bbowls?\b/i);
+assert.equal(mugData.events[0]?.price, mugCard.currentPrice);
+assert.equal(mugData.events[0]?.ticketUnit, mugCard.priceUnit);
+assert.equal(Date.parse(mugData.events[0]!.endDate) - Date.parse(mugData.events[0]!.startDate), 90 * 60 * 1000);
+assert.ok(!activitiesForCity(mugData.data.activities, "eugene").some(card => card.appointmentTypeId === 96474464));
+const other = item(123456792, "Bowl making", { description: "Learn to form a small bowl on the pottery wheel." });
+assert.match(other.description, /small bowl/);
+console.log("Unified Acuity catalog, registration links, and Fat Belly Mugs checks passed.");

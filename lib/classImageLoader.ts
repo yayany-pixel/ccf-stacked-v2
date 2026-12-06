@@ -4,5 +4,6 @@ export function classImageLoader({ src, width, quality }: {
   width: number;
   quality?: number;
 }) {
+  if (src.endsWith(".svg")) return src;
   return `/.netlify/images?url=${encodeURIComponent(src)}&w=${Math.min(width, 1200)}&q=${quality ?? 75}`;
 }
