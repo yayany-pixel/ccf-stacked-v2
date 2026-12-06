@@ -193,9 +193,18 @@ const COUPLE_PATTERNS: RegExp[] = [
  * Work out what a ticket actually buys, using only the studio's own words.
  * When the description does not say, we say so rather than guessing.
  */
-export function derivePricing(name: string, description: string, price: string | undefined): PricingInfo {
+export function derivePricing(name: string, description: string, price: string | undefined, appointmentTypeId?: number | string): PricingInfo {
   const value = price != null && price !== "" ? Number.parseFloat(price) : null;
   const numeric = value != null && Number.isFinite(value) ? value : null;
+  // Owner-confirmed admission for this exact appointment type; retain live Acuity price.
+  if (String(appointmentTypeId) === "79183146") {
+    const money = numeric != null ? `${numeric.toFixed(2).replace(/\.00$/, "")}` : "price not published";
+    return {
+      price: numeric, currency: "USD", unit: "per_ticket", covers: 1,
+      evidence: "One ticket admits one participant (studio-confirmed).",
+      summary: `${money} per person for 1 participant.`,
+    };
+  }
   const all = sentences(description);
 
   let evidence: string | null = null;
@@ -314,7 +323,7 @@ export function normalize(type: AcuityType): CatalogClass {
     bookingUrl:
       type.schedulingUrl ??
       `https://colorcocktailfactory.as.me/?appointmentType=${type.id}`,
-    pricing: derivePricing(type.name, description, type.price),
+    pricing: derivePricing(type.name, description, type.price, type.id),
     pickupNotes: pickupNotesFrom(description),
     byob: /byob|bring (a )?(bottle|your (own|favorite) drink)/i.test(description),
     isPrivateSession,
