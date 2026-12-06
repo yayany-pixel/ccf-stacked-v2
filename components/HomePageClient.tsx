@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import localFont from "next/font/local";
-import { ArrowRight, CalendarDays, ChevronDown, Clock3, MapPin, Menu, Search, X } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, Clock3, Images, MapPin, Menu, Search, X } from "lucide-react";
 import ClassCarousel from "@/components/homepage/ClassCarousel";
 import BrandLogo from "@/components/BrandLogo";
 import CeramicIllustration from "@/components/homepage/CeramicIllustration";
@@ -59,6 +59,10 @@ function clearFilterParameters() {
 
 function ActivityCard({ activity, position, city, now }: { activity: HomepageActivity; position: number; city: HomepageCity; now: number }) {
   const [imageFailure, setImageFailure] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [secondSelected, setSecondSelected] = useState(false);
+  const [secondReady, setSecondReady] = useState(false);
+  const [secondFailed, setSecondFailed] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const seen = useRef(new Set<string>());
   // Use the actual, city-specific Acuity booking listing image for shared-wheel date night.
@@ -72,6 +76,18 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const shownArtwork = imageFailure === 0 ? artwork : null;
   const shownAcuityPhoto = imageFailure === 0 ? acuityPhoto : null;
   const photo = activity.image;
+  // All cards can reveal a second photo. Artwork-led cards use the existing
+  // approved workshop image; Cat Vase Making uses the owner's supplied photo.
+  const secondaryPhoto = activity.key === "chicago-cat-vase" ? {
+    path: "/images/classes/cat-vase-studio-couple.webp",
+    alt: "Two smiling studio guests holding their two handbuilt clay cat vases.",
+    width: 1536, height: 1404, focalPosition: "50% 50%",
+    contain: true,
+  } : shownArtwork && photo && shownArtwork.path !== photo.path ? {
+    ...photo, contain: false,
+  } : null;
+  const canReveal = Boolean(secondaryPhoto && !secondFailed && imageFailure < 2);
+  const showSecondary = canReveal && secondReady && (hovered || secondSelected);
   const href = detailHref(activity, city);
   const tracking = { city, class_name: activity.title, class_id: activity.analyticsContentId ?? String(activity.appointmentTypeId), appointment_type_id: activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : String(activity.appointmentTypeId), class_category: workshopCategory(activity), card_position: position, item_list_name: `Homepage - ${STUDIO_LOCATIONS[city].label} Workshops`, displayed_price: activity.currentPrice ?? undefined, mode: activity.mode === "online" ? "online" : "in_studio", batch_number: Math.ceil(position / PAGE_SIZE) };
 
@@ -109,6 +125,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
   const select = (target: string) => trackCardSelect({ ...tracking, click_target: target, link_url: href });
 
   return <article ref={ref} className={styles.card} data-activity={activity.key} data-appointment-id={activity.bookingVariantIds && activity.bookingVariantIds.length > 1 ? undefined : activity.appointmentTypeId}>
+    <div className={styles.cardPhoto} onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}>
     <Link href={href} className={frameFirePhoto ? `${styles.photoLink} ${styles.firePhotoFrame}` : styles.photoLink} prefetch={false} aria-label={`Explore ${activity.title}`} onClick={() => select("image")}>
       {imageFailure > 1 ? <div className={styles.imageFallback}><CeramicIllustration kind="studio" /><span>See the class for more inspiration</span></div> : <>
         {frameFirePhoto && (
@@ -118,6 +135,7 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
         )}
         <Image
           src={shownAcuityPhoto ?? shownArtwork?.path ?? photo.path}
+          aria-hidden={showSecondary}
           alt={shownAcuityPhoto ? `${activity.title} — ${STUDIO_LOCATIONS[city].label} Acuity booking photo` : shownArtwork?.alt ?? photo.alt}
           width={shownArtwork?.width ?? photo.width}
           height={shownArtwork?.height ?? photo.height}
@@ -126,9 +144,19 @@ function ActivityCard({ activity, position, city, now }: { activity: HomepageAct
           onError={() => setImageFailure(value => (artwork || acuityPhoto) && value === 0 ? 1 : 2)}
         />
       </>}
+      {secondaryPhoto && canReveal && <span className={styles.secondPhoto} data-visible={showSecondary} aria-hidden={!showSecondary}>
+        <Image src={secondaryPhoto.path} alt={secondaryPhoto.alt} width={secondaryPhoto.width} height={secondaryPhoto.height}
+          sizes={imageSizes} style={{ objectPosition: secondaryPhoto.focalPosition, objectFit: secondaryPhoto.contain ? "contain" : "cover" }}
+          onLoad={() => setSecondReady(true)} onError={() => { setSecondFailed(true); setSecondSelected(false); }} />
+      </span>}
       <span className={styles.photoBadge}>{label}</span>
-      {shownArtwork && <span className={styles.inspirationLabel}>{shownArtwork.disclosure?.label ?? "Creative inspiration"}</span>}
+      {shownArtwork && !showSecondary && <span className={styles.inspirationLabel}>{shownArtwork.disclosure?.label ?? "Creative inspiration"}</span>}
+      {showSecondary && <span className={styles.inspirationLabel}>Studio photo</span>}
     </Link>
+    {canReveal && <button type="button" className={styles.photoSwitch} aria-label={`${secondSelected || showSecondary ? "Show cover photo" : "Show second studio photo"} for ${activity.title}`} aria-pressed={secondSelected || showSecondary} onClick={() => { setHovered(false); setSecondSelected(!(secondSelected || showSecondary)); }}>
+      <Images size={14} aria-hidden="true" /><span>{showSecondary ? "2 / 2" : "1 / 2"}</span>
+    </button>}
+    </div>
     <div className={styles.cardBody}>
       <p className={styles.cardCategory}>{workshopCategory(activity)}{activity.mode === "online" ? " · Join from home" : ""}</p>
       <h3><Link href={href} prefetch={false} onClick={() => select("title")}>{activity.title}</Link></h3>

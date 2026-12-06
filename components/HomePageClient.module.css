@@ -439,3 +439,15 @@
 .shelfControls button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 999px) { .shelf { grid-auto-columns: calc((100% - 20px) / 2); gap: 20px; } }
 @media (max-width: 639px) { .shelf { grid-auto-columns: 89%; gap: 14px; } .shelfControls p { font-size: 11px; max-width: 230px; } }
+
+/* Optional second workshop photo, shared by all homepage class cards. */
+.cardPhoto { position:relative; min-width:0; }
+.secondPhoto { position:absolute; inset:0; display:block; opacity:0; background:#f3efe5; transition:opacity .24s ease; pointer-events:none; }
+.secondPhoto[data-visible="true"] { opacity:1; }
+.secondPhoto > img { width:100%; height:100%; display:block; object-fit:cover; }
+.cardPhoto .photoBadge, .cardPhoto .inspirationLabel { z-index:2; }
+.photoSwitch { position:absolute; top:7px; right:8px; z-index:3; display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:44px; min-width:44px; padding:6px 8px; border:1px solid #d4deea; border-radius:8px; background:rgba(255,254,250,.96); color:#24466e; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1; cursor:pointer; }
+.photoSwitch:hover { background:#fff; }
+.photoSwitch:focus-visible { outline:2px solid #24466e; outline-offset:3px; }
+.cardPhoto .photoBadge { max-width:calc(100% - 100px); }
+@media (prefers-reduced-motion:reduce) { .secondPhoto { transition:none; } }
