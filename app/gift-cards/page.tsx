@@ -88,11 +88,9 @@ export default async function GiftCardsPage({ searchParams }: {
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-sm text-secondary">Each example is a separate way to use the gift. Classes and prices vary by session. Optional pottery finishing costs extra.</p>
         </section>
       )}
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-sm text-secondary">
-        <a className="underline" href="mailto:support@colorcocktailfactory.com">Gift certificate help</a>
         <PrivacyPreferencesButton />
       </footer>
     </main>
