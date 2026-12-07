@@ -1,4 +1,4 @@
-import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS, DATE_NIGHT_CHIX_PHOTO } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
 export const CHICAGO_KIDS_WHEEL_CALENDAR = "https://colorcocktailfactory.as.me/?appointmentType=101143700";
@@ -1814,7 +1814,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
   {
     "key": "chicago-acuity-97904101",
     "title": "Date Night Chix",
-    "description": "The cutest date night",
+    "description": "Make and paint your own clay hens together in a beginner-friendly handbuilding pottery date night.",
     "acuityTitle": "Date Night Chix",
     "appointmentTypeId": 97904101,
     "calendarIds": [
@@ -1822,17 +1822,17 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     ],
     "city": "chicago",
     "mode": "in-person",
-    "detailUrl": "/activities/acuity-97904101",
+    "detailUrl": "/activities/date-night-chix",
     "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=97904101",
     "priority": 60,
     "adultThemed": false,
     "ageRestriction": null,
     "beginnerFriendly": true,
     "byob": null,
-    "eligibility": "needs-photo",
-    "reviewNote": "No suitable activity-specific approved photograph was available in the supplied folder.",
-    "verifiedAt": "2026-10-05",
-    "image": null
+    "eligibility": "ready",
+    "reviewNote": null,
+    "verifiedAt": "2026-12-06",
+    "image": DATE_NIGHT_CHIX_PHOTO
   },
   {
     "key": "chicago-acuity-97929620",
