@@ -1,6 +1,6 @@
 import type { ActivityDetail } from "./activityRegistry";
 import type { CityParam } from "./config";
-import { SPRING_BLOSSOMS_PHOTO } from "./workshopPhotos";
+import { SPRING_BLOSSOMS_PHOTO, dateNightChixPhoto } from "./workshopPhotos";
 import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "./homepage/manifest";
 
 // Full-size studio photos for scheduled classes without a photo in the homepage manifest.
@@ -15,7 +15,7 @@ const calendarPhotos: Readonly<Record<string, string>> = {
   "94782610": "/images/classes/wheel-thrown-plate-set-f3b8a4a2af3f.webp",
   "94930972": "/images/classes/date-night-handbuilding-89cae91d9ef9.webp",
   "96474464": "/images/classes/fat-belly-mugs-86275b5e0a68.webp",
-  "97904101": "/images/classes/date-night-clay-chicks-229381378654.webp",
+  "97904101": dateNightChixPhoto().path,
   "98139196": "/images/classes/wheel-thrown-lidded-jars-079569f94496.webp",
   "98323116": "/images/classes/pet-in-clay-4d3e9c9a15ba.webp",
   // Eugene
@@ -33,7 +33,8 @@ export function getClassPhotoUrl(appointmentTypeId: string | number): string | n
 }
 
 /** Use a studio-specific photo only for the matching activity and booking ID. */
-export function getActivityPhotoForCity(activity: ActivityDetail, city?: CityParam) {
+export function getActivityPhotoForCity(activity: ActivityDetail, city?: CityParam, liveImage?: string | null) {
+  if (activity.slug === "date-night-chix") return dateNightChixPhoto(liveImage);
   const destination = city && activity.destinations[city];
   if (!destination) return activity.image;
   // Eugene's beginner wheel class is listed in the booking calendar as Cup Creations.
