@@ -1,4 +1,4 @@
-import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
+import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS, DATE_NIGHT_CHIX_PHOTO } from "./workshopPhotos";
 
 /**
  * Centralized Activity Registry
@@ -62,6 +62,60 @@ export type ActivityDetail = {
 };
 
 export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
+  "date-night-chix": {
+    slug: "date-night-chix",
+    title: "Date Night Chix",
+    navLabel: "Date Night Chix",
+    heroTitle: "Date Night Chix",
+    heroDescription: "Make and paint a pair of clay hens together in a two-hour pottery date night in Chicago.",
+    shortDescription: "Each guest handbuilds and paints a clay hen in this beginner-friendly pottery date night.",
+    category: "mud-room",
+    categoryLabel: "Handbuilding Pottery",
+    categoryIcon: "🏺",
+    categoryColorClass: "category-mud",
+    overlayClass: "gradient-overlay-mud",
+    isPottery: true,
+    coversTwo: true,
+    coversNote: "One ticket admits two participants.",
+    duration: "120 minutes",
+    ticketUnit: "for two",
+    beginnerFriendly: true,
+    locationsOffered: "Chicago only",
+    image: DATE_NIGHT_CHIX_PHOTO,
+    whatYouMake: "A pair of handbuilt and painted clay hens",
+    theExperience: [
+      { title: "Shape your clay hen", body: "Learn beginner handbuilding and sculpture techniques with guidance from your instructor. Each guest makes their own hen." },
+      { title: "Paint your creation", body: "Give your hen its own character by painting it during the same session." },
+    ],
+    included: ["Guided handbuilding and sculpture instruction", "Clay and studio tools", "Painting during the workshop"],
+    practicalInfo: [
+      { label: "Technique", text: "Handbuilding, not wheel throwing." },
+      { label: "Location", text: "Chicago Pilsen studio, 1142 W. 18th Street." },
+    ],
+    faqs: [
+      { q: "Do I need pottery experience?", a: "No. The workshop is designed for beginners." },
+      { q: "Does one ticket cover both of us?", a: "Yes. One ticket admits two participants, and each makes their own hen." },
+      { q: "Will we use a pottery wheel?", a: "No. This is a handbuilding and sculpture workshop." },
+      { q: "Can we paint our hens during class?", a: "Yes. Painting takes place during the same two-hour session. Confirm any additional finishing or firing options at the studio." },
+    ],
+    tags: ["Date night", "Handbuilding", "Beginner-friendly", "Chicago"],
+    valueCards: [
+      { label: "MAKE", title: "Two clay hens", body: "Each guest creates their own character." },
+      { label: "PAINT", title: "Make it personal", body: "Add your own details and color." },
+      { label: "TOGETHER", title: "Two hours of clay", body: "Spend time making something side by side." },
+    ],
+    adultThemed: false,
+    destinations: {
+      chicago: {
+        city: "chicago",
+        appointmentTypeId: 97904101,
+        calendarIds: [12216179],
+        bookingUrl: "https://colorcocktailfactory.as.me/?appointmentType=97904101",
+        priceUnit: "for two",
+        verifiedTitle: "Date Night Chix",
+      },
+    },
+  },
   "cauldron-pottery": {
     "slug": "cauldron-pottery",
     "title": "Cauldron Pottery",
