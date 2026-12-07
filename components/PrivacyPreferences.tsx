@@ -133,6 +133,7 @@ export default function PrivacyPreferences() {
         <details className={styles.details}>
           <summary>Cookie details</summary>
           <p>Optional cookies and similar tools stay off until you allow them. Analytics includes Microsoft Clarity heatmaps and session replays of clicks and scrolling; form entries and studio chat are masked. Advertising lets Google Ads, Meta, and ChatGPT Ads measure ad results. With advertising allowed, we connect confirmed class bookings to ad clicks using an encrypted booking reference.</p>
+          <p>On the gift card page, you can also choose to match a purchase to a Google ad using your checkout email. The studio keeps a coded version of the email for matching. Google Ads receives the click ID, order reference, purchase time, amount and currency.</p>
           <p>We remember your choice for 180 days. Change it anytime using Cookie settings in the footer. <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft Privacy Statement</a>.</p>
         </details>
         {error && <p role="alert" className={styles.error}>{error}</p>}

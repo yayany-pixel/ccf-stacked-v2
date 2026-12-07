@@ -5,9 +5,13 @@
  * marketing site adds later. All customer-facing writes go through
  * lib/askccf/store.ts, never directly from UI code.
  */
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   serial,
+  bigserial,
+  bigint,
+  check,
   text,
   integer,
   boolean,
@@ -137,3 +141,27 @@ export const privacyPreferences = pgTable("privacy_preferences", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 }, table => [index("privacy_preferences_expires_at_idx").on(table.expiresAt)]);
+
+export const giftAdIntents = pgTable("gift_ad_intents", {
+  id: bigserial("id", { mode: "bigint" }).primaryKey(),
+  preferenceId: text("preference_id").notNull().references(() => privacyPreferences.id, { onDelete: "cascade" }),
+  emailKey: text("email_key").notNull(),
+  gclid: text("gclid").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  uniqueIndex("gift_ad_intents_preference_email_click_idx").on(table.preferenceId, table.emailKey, table.gclid),
+  index("gift_ad_intents_email_created_idx").on(table.emailKey, table.createdAt),
+]);
+
+export const giftAdConversions = pgTable("gift_ad_conversions", {
+  orderId: text("order_id").primaryKey(),
+  intentId: bigint("intent_id", { mode: "bigint" }).notNull().references(() => giftAdIntents.id, { onDelete: "cascade" }),
+  preferenceId: text("preference_id").notNull().references(() => privacyPreferences.id, { onDelete: "cascade" }),
+  gclid: text("gclid").notNull(),
+  purchasedAt: timestamp("purchased_at", { withTimezone: true }).notNull(),
+  amountCents: integer("amount_cents").notNull(),
+}, table => [
+  uniqueIndex("gift_ad_conversions_intent_idx").on(table.intentId),
+  index("gift_ad_conversions_purchased_idx").on(table.purchasedAt),
+  check("gift_ad_conversions_positive_amount", sql`${table.amountCents} > 0`),
+]);
