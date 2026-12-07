@@ -1,6 +1,7 @@
 import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { ACTIVITY_MANIFEST } from "./manifest";
+import { dateNightChixPhoto } from "@/lib/workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto, HomepageActivity, HomepageCity, HomepageData } from "./types";
 import { fromZonedTime } from "date-fns-tz";
 import { getPromotionalOverride } from "@/lib/promotions";
@@ -38,6 +39,7 @@ export function isPublicWorkshop(item: CatalogClass, now = Date.now()): boolean 
 }
 
 function cardPhoto(live: CatalogClass, override?: ActivityDefinition): ApprovedPhoto {
+  if (live.id === "97904101") return dateNightChixPhoto(live.imageUrl);
   if (override?.image) return override.image;
   const path = live.imageUrl;
   if (path && (/^\/(?!\/)/.test(path) || /^https:\/\/cdn-s\.acuityscheduling\.com\/appointmentType-/i.test(path))) {
