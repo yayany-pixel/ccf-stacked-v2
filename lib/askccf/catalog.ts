@@ -12,6 +12,7 @@
 
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { getClassPhotoUrl } from "@/lib/classPhotos";
+import { dateNightChixPhoto } from "@/lib/workshopPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { isStudioByob } from "@/lib/workshopFilters";
@@ -341,7 +342,7 @@ export function normalize(type: AcuityType): CatalogClass {
     craft: inferCraft(type.name, description),
     durationMinutes: typeof type.duration === "number" ? type.duration : null,
     maxGroupSize: typeof type.classSize === "number" ? type.classSize : null,
-    imageUrl: getClassPhotoUrl(type.id) ?? type.image ?? null,
+    imageUrl: String(type.id) === "97904101" ? dateNightChixPhoto(type.image).path : getClassPhotoUrl(type.id) ?? type.image ?? null,
     bookingUrl:
       type.schedulingUrl ??
       `https://colorcocktailfactory.as.me/?appointmentType=${type.id}`,
