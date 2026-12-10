@@ -29,14 +29,19 @@ export default function BlogPage({ searchParams }: Props) {
   const activities = getAllActivityDetails()
     .filter((activity) => getWorkshopGuidesForActivity(activity.slug).length > 0)
     .sort((a, b) => a.title.localeCompare(b.title));
-  const validSlugs = new Set(activities.map((item) => item.slug));
+  const adultSlugs = new Set(getAllActivityDetails().filter(activity => activity.adultThemed).map(activity => activity.slug));
+  const adultSelection = "adult-workshops";
+  const validSlugs = new Set([...activities.map(item => item.slug), adultSelection]);
   const selected = searchParams?.activity && validSlugs.has(searchParams.activity)
     ? searchParams.activity
     : "";
+  const adultSelected = selected === adultSelection || adultSlugs.has(selected);
 
-  const posts = getAllBlogPosts().filter(
-    (post) => !selected || post.relatedActivitySlugs.includes(selected),
-  );
+  const posts = getAllBlogPosts().filter(post => {
+    const adult = post.relatedActivitySlugs.some(slug => adultSlugs.has(slug));
+    if (adult !== adultSelected) return false;
+    return !selected || selected === adultSelection || post.relatedActivitySlugs.includes(selected);
+  });
   const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
   const requestedPage = Number(searchParams?.page || 1);
   const page = Number.isInteger(requestedPage) && requestedPage >= 1
@@ -95,7 +100,8 @@ export default function BlogPage({ searchParams }: Props) {
                   className="max-w-[260px] rounded-xl border border-border bg-background px-4 py-3 text-sm text-primary"
                 >
                   <option value="">All workshops</option>
-                  {activities.map((activity) => (
+                  <option value={adultSelection}>Adult workshop guides</option>
+                  {activities.filter(activity => !adultSlugs.has(activity.slug) || activity.slug === selected).map((activity) => (
                     <option key={activity.slug} value={activity.slug}>
                       {activity.title}
                     </option>
