@@ -80,7 +80,7 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
     appointmentTypeId: id, calendarIds, city, mode: city === "online" ? "online" : "in-person",
     image: cardPhoto(live, sameListing ? override : undefined), detailUrl: bookingUrl ? linkedDetail : null,
     bookingUrl, priority: override?.priority ?? 150,
-    adultThemed: isAdultOnly({ title: live.title, category: live.category, adultThemed: sameListing ? override?.adultThemed : undefined }),
+    adultThemed: isAdultOnly({ title: live.title, appointmentTypeId: id, category: live.category, adultThemed: sameListing ? override?.adultThemed : undefined }),
     minimumAge: sameListing ? override?.minimumAge : null,
     ageRestriction: sameListing ? override?.ageRestriction ?? null : null,
     beginnerFriendly: sameListing ? override?.beginnerFriendly ?? null : null, byob: null, eligibility: "ready", reviewNote: null,

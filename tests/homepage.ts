@@ -7,6 +7,8 @@ import { getActivityPhotoForCity, getClassPhotoUrl } from "../lib/classPhotos";
 import { COLLECTIONS } from "../lib/collections";
 import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../lib/workshopPhotos";
 import { homepageClockTime } from "../lib/homepage/clock";
+import { featuredClasses } from "../lib/homepage/featured";
+import { isAdultOnly, isKidsFamily, matchesWorkshopAudience } from "../lib/workshopFilters";
 import { activitiesForCity, buildHomepageData, formatNextSession, priceLabel, matchesHomepageFilter, filterHomepageActivities, HOMEPAGE_FILTERS } from "../lib/homepage/data";
 
 const now = new Date("2026-10-05T12:00:00Z");
@@ -179,6 +181,15 @@ assert.equal(adultFiltered.length, 1);
 assert.equal(adultFiltered[0].key, adultWorkshop.key);
 
 console.log('Under $40 and 21+ filter checks passed: prices under $40 ascending, grouped workshops, 21+ restriction, city isolation, and catalog order.');
+const touchNClay = { title: "Touch-n-Clay PlayDay", appointmentTypeId: 97799262, kidsFamily: true };
+assert.equal(isAdultOnly(touchNClay), true);
+assert.equal(isKidsFamily(touchNClay), false);
+assert.equal(matchesWorkshopAudience(touchNClay, "any"), false);
+assert.equal(matchesWorkshopAudience(touchNClay, "adults"), true);
+assert.equal(matchesWorkshopAudience({ title: "Kids Wheel Throwing" }, "adults"), false);
+assert.equal(matchesWorkshopAudience({ title: "Kids Wheel Throwing" }, "any"), true);
+assert.deepEqual(featuredClasses([...chicago, ...eugene], "eugene", now.getTime()), []);
+assert.ok(featuredClasses([...chicago, ...eugene], "chicago", now.getTime()).every(pick => pick.activity.city === "chicago"));
 
 // Device wall-clock errors must not move verified sessions outside date windows.
 const checkedAt = "2026-12-04T22:40:00Z";

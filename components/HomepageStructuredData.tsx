@@ -1,10 +1,11 @@
 import { type HomepageData } from "@/lib/homepage/types";
 import { generateLocalBusinessSchema } from "@/lib/enhancedStructuredData";
 import { getCityByParam } from "@/lib/links";
+import { isAdultOnly } from "@/lib/workshopFilters";
 
 export default function HomepageStructuredData({ data }: { data: HomepageData }) {
   const events = data.activities.flatMap(activity => {
-    if (!activity.upcomingSessions || activity.upcomingSessions.length === 0) return [];
+    if (isAdultOnly(activity) || !activity.upcomingSessions || activity.upcomingSessions.length === 0) return [];
 
     return activity.upcomingSessions.map((sessionTime, index) => {
       const cityData = activity.city === "chicago"
