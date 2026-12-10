@@ -1,3 +1,4 @@
+import { workshopCover } from "../lib/homepage/photos";
 import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
 import { activitiesForCity, buildHomepageData, isPublicWorkshop } from "../lib/homepage/data";
@@ -93,7 +94,7 @@ assert.match(mugCard.listingDescription ?? "", /round-bellied mug/i);
 assert.doesNotMatch(mugCard.listingDescription ?? "", /\bbowls?\b/i);
 assert.match(mugCard.listingDescription ?? "", /decorative only\./);
 assert.equal(mugCard.image?.path, "/images/classes/fat-belly-mugs-card.svg");
-assert.equal(mugData.events[0]?.imageUrl, mugCard.image?.path);
+assert.equal(mugData.events[0]?.imageUrl, workshopCover(mugCard).path);
 assert.doesNotMatch(mugData.events[0]?.description ?? "", /\bbowls?\b/i);
 assert.equal(mugData.events[0]?.price, mugCard.currentPrice);
 assert.equal(mugData.events[0]?.ticketUnit, mugCard.priceUnit);

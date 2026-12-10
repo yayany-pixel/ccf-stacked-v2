@@ -1,10 +1,10 @@
 "use client";
-import Image from "next/image";
+import { workshopCover } from "@/lib/homepage/photos";
 import SpringBlossomsCard from "./SpringBlossomsCard";
 import { useEffect, useState } from "react";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 
-type Session = { title: string; time: string; url: string; imageUrl?: string | null };
+type Session = { title: string; time: string; url: string };
 const zone = "America/Chicago";
 const dateLabel = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" });
 const timeLabel = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" });
@@ -25,7 +25,7 @@ function VanGoghCard() {
   if (!upcoming.length) return null;
   return <article id="van-gogh-visits-chicago" className="my-6 scroll-mt-28 rounded-2xl border border-border bg-surface-secondary p-5 text-accent sm:p-7">
     <div className="flex items-start gap-4">
-      <Image unoptimized src="https://cdn-s.acuityscheduling.com/appointmentType-thumb-101137400.jpg" alt="The workshop painting of Chicago under a swirling night sky" width={100} height={100} className="h-20 w-20 rounded-lg object-cover sm:h-24 sm:w-24" />
+      <WorkshopCardPhoto photo={workshopCover({ title: "Van Gogh Visits Chicago" })} className="h-20 w-20 shrink-0 rounded-lg sm:h-24 sm:w-24" sizes="96px" />
       <div><p className="text-xs font-bold uppercase tracking-widest text-accent">Pilsen studio · BYOB Sip &amp; Paint</p>
       <h3 className="mt-2 font-serif text-3xl">Van Gogh Visits Chicago</h3></div>
     </div>
@@ -76,7 +76,7 @@ export default function PaintingCalendar() {
         !result.rows.length ? <p>No sessions are available this month. Try the next month.</p> :
         <ul className="divide-y divide-border">{result.rows.map(row =>
           <li key={row.url}><a className="flex items-center gap-3 py-3" href={row.url}>
-            {row.imageUrl && <WorkshopCardPhoto photo={{ path: row.imageUrl, alt: row.title }} className="h-16 w-20 shrink-0 rounded-lg" sizes="80px" />}
+            <WorkshopCardPhoto photo={workshopCover(row)} className="h-16 w-20 shrink-0 rounded-lg" sizes="80px" />
             <span>
               <time className="block text-sm" dateTime={row.time}>{dateLabel.format(new Date(row.time))} · {timeLabel.format(new Date(row.time))}</time>
               <span className="font-semibold underline">{row.title}</span>

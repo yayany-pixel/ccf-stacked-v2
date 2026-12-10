@@ -177,7 +177,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [now, setNow] = useState<number | null>(null);
-  const clockAnchor = useRef({ checkedAt: initialData.checkedAt, receivedAt: 0 });
+  const clockAnchor = useRef({ checkedAt: initialData.checkedAt, receivedAt: 0, verified: initialData.availabilityState === "verified" });
   const currentTime = now ?? homepageClockTime(initialData.checkedAt, 0, Date.now());
   const cityRef = useRef(initialCity);
   const restored = useRef(false);
@@ -221,13 +221,13 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       else if (["21-plus", "adults-only", "21-adults-only"].includes(category ?? "")) setAudience("adults");
     };
     if (!restored.current) { restored.current = true; restoreCity(); }
-    clockAnchor.current = { checkedAt: initialData.checkedAt, receivedAt: performance.now() };
+    clockAnchor.current = { checkedAt: initialData.checkedAt, receivedAt: performance.now(), verified: initialData.availabilityState === "verified" };
     const updateClock = () => setNow(homepageClockTime(clockAnchor.current.checkedAt, performance.now() - clockAnchor.current.receivedAt, Date.now()));
     updateClock();
     const interval = setInterval(updateClock, 60000);
     window.addEventListener("popstate", restoreCity);
     return () => { clearInterval(interval); window.removeEventListener("popstate", restoreCity); };
-  }, [selectCity, initialData.checkedAt]);
+  }, [selectCity, initialData.checkedAt, initialData.availabilityState]);
 
   useEffect(() => {
     let controller: AbortController | null = null;
@@ -243,7 +243,10 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
         const nextData: HomepageData = await response.json();
         if (!Array.isArray(nextData.activities)) throw new Error("Invalid homepage data");
         if (active && controller === request) {
-          clockAnchor.current = { checkedAt: nextData.checkedAt, receivedAt: performance.now() };
+          // The page and the JSON endpoint refresh independently. An older
+          // response must not replace a schedule the page already verified.
+          if (clockAnchor.current.verified && Date.parse(nextData.checkedAt) < Date.parse(clockAnchor.current.checkedAt)) return;
+          clockAnchor.current = { checkedAt: nextData.checkedAt, receivedAt: performance.now(), verified: nextData.availabilityState === "verified" };
           setData(nextData);
           setNow(homepageClockTime(nextData.checkedAt, 0, Date.now()));
           setRefreshFailed(nextData.catalogState === "unavailable" || nextData.availabilityState === "unavailable");

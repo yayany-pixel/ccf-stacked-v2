@@ -5,7 +5,7 @@ import { eventBookingUrl } from "@/lib/booking";
 import { buildHomepageData, workshopSlotTime, AVAILABILITY_WINDOW_DAYS } from "@/lib/homepage/data";
 import type { HomepageData } from "@/lib/homepage/types";
 import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
-import { workshopArtwork } from "@/lib/homepage/artwork";
+import { workshopCover } from "@/lib/homepage/photos";
 import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export type NormalizedEvent = {
@@ -83,7 +83,7 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
       city, timeZone: tz, venueName: studio ? `Color Cocktail Factory — ${city}` : "Live online workshop",
       streetAddress: studio?.streetAddress ?? "", addressLocality: studio?.addressLocality ?? "",
       addressRegion: studio?.addressRegion ?? "", postalCode: studio?.postalCode ?? "", addressCountry: studio?.addressCountry ?? "",
-      imageUrl: workshopArtwork(item)?.path ?? item.image?.path ?? null, price: item.currentPrice,
+      imageUrl: workshopCover(item).path, price: item.currentPrice,
       ticketUnit: item.priceUnit, formattedPrice: item.currentPrice === null ? null : formatWorkshopPrice(item.currentPrice, item.priceUnit),
       currency: "USD", bookingUrl: eventBookingUrl(item.appointmentTypeId, time, Number(slot.calendarID)),
       category: item.category ?? eventCategory(item.title), appointmentTypeId: item.appointmentTypeId,
