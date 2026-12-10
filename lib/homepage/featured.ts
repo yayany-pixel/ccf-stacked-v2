@@ -1,36 +1,65 @@
+import { appointmentGroupBookingUrl } from "@/lib/booking";
 import type { HomepageActivity, HomepageCity } from "./types";
 
+type BookableActivity = HomepageActivity & { bookingUrl: string };
+
 export type FeaturedClass = {
-  activity: HomepageActivity;
-  label: "Premium workshop" | "Under $40" | "Next sip & paint";
+  activity: BookableActivity;
+  title: string;
+  detailHref?: string;
 };
 
-function isSipAndPaint(activity: HomepageActivity) {
-  return /\b(?:sip(?:\s*(?:&|and)\s*|\s+n['’]?\s+)paint|paint(?:\s*(?:&|and)\s*|\s+n['’]?\s+)sip)\b/i.test(activity.acuityTitle);
+type FeaturedPick = {
+  title: string;
+  chicago: number | "wheel-club";
+  eugene?: number;
+  detailHref?: string;
+};
+
+const PICKS: FeaturedPick[] = [
+  { title: "Date Night Pottery on the Wheel", chicago: 79006071, eugene: 91935746 },
+  { title: "Wheel Club · Kids’ Wheel Throwing Series", chicago: "wheel-club" },
+  { title: "Date Night Chix Pottery for Two", chicago: 97904101 },
+  { title: "Van Gogh Visits Chicago", chicago: 101137400 },
+  { title: "Date Night Ceramic Chess Set", chicago: 101260659, eugene: 97861588 },
+  { title: "Date Night Watercolor for Two", chicago: 94935292, detailHref: "/activities/date-night-watercolor?city=chicago" },
+];
+
+function nextSession(activities: HomepageActivity[], now: number) {
+  return activities.flatMap(activity =>
+    activity.filterSessions ?? activity.upcomingSessions ?? (activity.nextAvailability ? [activity.nextAvailability] : []),
+  ).filter(session => Date.parse(session) > now).sort((left, right) => Date.parse(left) - Date.parse(right))[0] ?? null;
+}
+
+function wheelClub(bookable: BookableActivity[], now: number): BookableActivity | undefined {
+  const cohorts = bookable.filter(activity => activity.city === "chicago" &&
+    activity.isSeries && /^Wheel Club\b/i.test(activity.acuityTitle));
+  const first = cohorts[0];
+  if (!first) return;
+  const ids = cohorts.map(cohort => cohort.appointmentTypeId);
+  return {
+    ...first,
+    key: "chicago-wheel-club",
+    analyticsContentId: "activity:wheel-club",
+    bookingUrl: ids.length === 1 ? first.bookingUrl : appointmentGroupBookingUrl(ids),
+    bookingVariantIds: ids,
+    currentPrice: cohorts.every(cohort => cohort.currentPrice === first.currentPrice && cohort.priceUnit === first.priceUnit)
+      ? first.currentPrice : null,
+    nextAvailability: nextSession(cohorts, now),
+  };
 }
 
 export function featuredClasses(activities: HomepageActivity[], city: HomepageCity, now: number): FeaturedClass[] {
-  const available = activities.flatMap(activity => {
-    if (activity.offeringState !== "active" || activity.availabilityState !== "available" ||
-        !activity.bookingUrl || activity.currentPrice === null || activity.mode !== "in-person") return [];
-    const next = (activity.filterSessions ?? activity.upcomingSessions ?? [activity.nextAvailability])
-      .filter((date): date is string => typeof date === "string" && Date.parse(date) > now)
-      .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
-    return next ? [{ ...activity, currentPrice: activity.currentPrice, nextAvailability: next }] : [];
+  const bookable = activities.filter((activity): activity is BookableActivity => activity.offeringState === "active" &&
+    Boolean(activity.bookingUrl) && activity.mode === "in-person");
+  const byId = new Map(bookable.map(activity => [activity.appointmentTypeId, activity]));
+
+  return PICKS.flatMap(({ title, chicago, eugene, detailHref }) => {
+    if (chicago === "wheel-club") {
+      const activity = wheelClub(bookable, now);
+      return activity ? [{ activity, title }] : [];
+    }
+    const activity = (city === "eugene" && eugene ? byId.get(eugene) : undefined) ?? byId.get(chicago);
+    return activity ? [{ activity: { ...activity, nextAvailability: nextSession([activity], now) }, title, detailHref }] : [];
   });
-  const local = available.filter(activity => activity.city === city);
-  const byDate = (a: typeof available[number], b: typeof available[number]) =>
-    Date.parse(a.nextAvailability) - Date.parse(b.nextAvailability) || a.priority - b.priority;
-  const sipAndPaint = local.filter(isSipAndPaint).sort(byDate)[0] ??
-    available.filter(isSipAndPaint).sort(byDate)[0];
-  const eligible = local.filter(activity => !activity.adultThemed && !activity.isSeries && activity.key !== sipAndPaint?.key);
-  const premium = eligible.filter(activity => activity.currentPrice >= 40)
-    .sort((a, b) => b.currentPrice - a.currentPrice || byDate(a, b)).slice(0, 3);
-  const budget = eligible.filter(activity => activity.currentPrice < 40)
-    .sort((a, b) => a.currentPrice - b.currentPrice || byDate(a, b)).slice(0, 2);
-  return [
-    ...premium.map(activity => ({ activity, label: "Premium workshop" as const })),
-    ...budget.map(activity => ({ activity, label: "Under $40" as const })),
-    ...(sipAndPaint ? [{ activity: sipAndPaint, label: "Next sip & paint" as const }] : []),
-  ];
 }
