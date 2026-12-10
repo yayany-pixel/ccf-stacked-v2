@@ -2,7 +2,7 @@ import { differenceInCalendarDays } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import type { NormalizedEvent } from "@/lib/eventsAPI";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { matchesClassFilter, matchesWorkshopDate, isStudioByob, isAdultOnly } from "@/lib/workshopFilters";
+import { matchesClassFilter, matchesWorkshopDate, isStudioByob, matchesWorkshopAudience } from "@/lib/workshopFilters";
 
 export const EVENT_PAGE_SIZE = 48;
 
@@ -14,7 +14,7 @@ export function filterListedEvents(events: NormalizedEvent[], city: string, cate
     matchesClassFilter(event, category) &&
     (!filters.when || filters.when === "any" || matchesWorkshopDate(event.startDate, filters.when, now, event.timeZone)) &&
     (filters.byob !== "1" || (event.byob ?? isStudioByob(event))) &&
-    (filters.audience !== "adults" || isAdultOnly(event)) &&
+    matchesWorkshopAudience(event, filters.audience) &&
     (filters.audience !== "online" || event.city === "Virtual") &&
     (filters.budget !== "1" || (event.price !== null && event.price >= 0 && event.price < 40)) &&
     words.every(word => (event.title + " " + event.description).toLowerCase().includes(word)));
