@@ -7,6 +7,7 @@ import localFont from "next/font/local";
 import { ArrowRight, CalendarDays, ChevronDown, Clock3, Images, MapPin, Menu, Search, X } from "lucide-react";
 import ClassCarousel from "@/components/homepage/ClassCarousel";
 import FeaturedClasses from "@/components/homepage/FeaturedClasses";
+import AdultWorkshopsCard from "@/components/homepage/AdultWorkshopsCard";
 import BookingLink from "@/components/BookingLink";
 import BrandLogo from "@/components/BrandLogo";
 import CeramicIllustration from "@/components/homepage/CeramicIllustration";
@@ -19,7 +20,7 @@ import { narrowHomepageVariants } from "@/lib/homepage/selection";
 import { featuredClasses } from "@/lib/homepage/featured";
 import { workshopCover } from "@/lib/homepage/photos";
 import { homepageClockTime } from "@/lib/homepage/clock";
-import { DATE_FILTERS, matchesWorkshopDate, isAdultOnly } from "@/lib/workshopFilters";
+import { DATE_FILTERS, matchesWorkshopDate, isAdultOnly, matchesWorkshopAudience } from "@/lib/workshopFilters";
 import type { HomepageActivity, HomepageCity, HomepageData } from "@/lib/homepage/types";
 import { trackEvent, trackBeginCheckout, trackCardView, trackCardSelect, trackCitySelection, metaContent } from "@/lib/analytics";
 import { trackMetaViewContent } from "@/lib/metaPixel";
@@ -270,7 +271,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       const words = [activity.title, activity.acuityTitle, activity.description, activity.listingDescription ?? "", ...(activity.bookingVariants ?? []).map(item => item.title)].join(" ").toLowerCase();
       if (!query.every(word => words.includes(word))) return false;
       if (budget && !(activity.currentPrice !== null && activity.currentPrice < 40)) return false;
-      if (audience === "adults" && !isAdultOnly(activity)) return false;
+      if (!matchesWorkshopAudience(activity, audience)) return false;
       if (byobOnly && !activity.byob) return false;
       if (audience === "online" && activity.mode !== "online") return false;
       return dateWindow === "any" || (activity.upcomingSessions ?? []).length > 0;
@@ -283,6 +284,9 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
   const visible = activities;
   const featured = useMemo(() => featuredClasses(data.activities, city, currentTime), [data, city, currentTime]);
   const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || byobOnly || audience !== "any";
+  const showAdultCard = !filtered && activitiesForCity(data.activities, city).some(activity => activity.city === city && activity.offeringState === "active" && isAdultOnly(activity));
+  const classCards = visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} now={currentTime} />);
+  const cardCount = classCards.length + (showAdultCard ? 1 : 0);
   const changeFilter = (value: HomepageFilter) => { setFilter(value);   clearFilterParameters(); trackEvent("homepage_filter_selected", { city, placement: "homepage", class_category: value }); };
 
 
@@ -310,14 +314,14 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
         <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} data-click-id={`filter-${category.label.toLowerCase().replaceAll("&", "and").replaceAll(" ", "-")}`} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}</span></button>)}</div>
       </section>
 
-      {!filtered && <FeaturedClasses classes={featured} city={city} now={currentTime} />}
+      {city === "chicago" && !filtered && <FeaturedClasses classes={featured} city={city} now={currentTime} />}
 
       <section id="classes" data-click-section="discover-classes" className={styles.classes} aria-labelledby="classes-title">
-        <div className={styles.resultsHeading}><div><p className={styles.eyebrow}>A SEAT AT THE STUDIO</p><h2 id="classes-title">{filter === "All workshops" ? "Discover" : filter} classes in {studio.label}</h2></div><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" data-click-id="sort-classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
+        <div className={styles.resultsHeading}><div><p className={styles.eyebrow}>A SEAT AT THE STUDIO</p><h2 id="classes-title">{audience === "adults" ? "Adult" : filter === "All workshops" ? "Discover" : filter} classes in {studio.label}</h2></div><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" data-click-id="sort-classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
         <div className={styles.resultsToolbar}><p role="status">{activities.length} {activities.length === 1 ? "class" : "classes"}{filtered ? " found" : " to explore"}</p><div><button type="button" className={styles.smallFilter} data-click-id="filter-budget" aria-pressed={budget} onClick={() => { if (!budget) setSortBy("price"); setBudget(!budget);  clearFilterParameters(); }}>Under $40</button><button type="button" className={styles.smallFilter} data-click-id="filter-byob" aria-pressed={byobOnly} onClick={() => setByobOnly(!byobOnly)}>BYOB</button><select className={styles.audienceSelect} aria-label="More class filters" data-click-id="filter-audience" value={audience} onChange={event => { setAudience(event.target.value);  }}><option value="any">More filters</option><option value="adults">21+ adults only</option><option value="online">Live online</option></select>{filtered && <button type="button" className={styles.clearButton} onClick={resetSelection}>Clear <X size={13} aria-hidden="true" /></button>}</div></div>
         {budget && <p className={styles.filterNote}>Under $40 is based on the displayed booking price; check the admission details before booking.</p>}
         {(refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable") && <p className={styles.dataNote}>Some live details are taking a little longer. Open a class to check current prices and dates.</p>}
-        {activities.length ? <ClassCarousel count={activities.length} resetKey={`${city}:${filter}:${search}:${dateWindow}:${sortBy}:${budget}:${audience}:${byobOnly}`}>{visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} now={currentTime} />)}</ClassCarousel> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p>{filter === "Class series" && <p><Link href="/pottery-membership">Explore our online pottery course and enrollment information</Link>.</p>}{filter === "Kids & families" && <p><Link href="/kids">Explore children’s workshops and family activities</Link>.</p>}<button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
+        {cardCount ? <ClassCarousel count={cardCount} resetKey={`${city}:${filter}:${search}:${dateWindow}:${sortBy}:${budget}:${audience}:${byobOnly}`}>{classCards.slice(0, 6)}{showAdultCard && <AdultWorkshopsCard city={city} />}{classCards.slice(6)}</ClassCarousel> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p>{filter === "Class series" && <p><Link href="/pottery-membership">Explore our online pottery course and enrollment information</Link>.</p>}{filter === "Kids & families" && <p><Link href="/kids">Explore children’s workshops and family activities</Link>.</p>}<button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
         <p role="status" className="sr-only">{announcement}</p>
       </section>
 
