@@ -8,6 +8,7 @@ import { getPromotionalOverride } from "@/lib/promotions";
 import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, matchesClassFilter, workshopCraft, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export const AVAILABILITY_WINDOW_DAYS = 60;
+export const WHEEL_CLUB_KEY = "chicago-wheel-club";
 const STUDIO_CALENDARS = STUDIO_BOOKING_CALENDARS;
 const OVERRIDES = new Map(ACTIVITY_MANIFEST.map(item => [item.appointmentTypeId, item]));
 const PLACEHOLDER: ApprovedPhoto = {
@@ -146,12 +147,54 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
   return { activities, checkedAt: now.toISOString(), catalogState: catalog ? "verified" : "unavailable", availabilityState: slots ? "verified" : "unavailable", availabilityWindowDays: daysAhead };
 }
 
+export function groupChicagoWheelClub(activities: HomepageActivity[]): (HomepageActivity & { bookingUrl: string }) | undefined {
+  const cohorts = activities.filter((activity): activity is HomepageActivity & { bookingUrl: string } =>
+    activity.city === "chicago" && activity.offeringState === "active" && Boolean(activity.bookingUrl) &&
+    activity.isSeries === true && /^Wheel Club\b/i.test(activity.acuityTitle),
+  );
+  const first = cohorts[0];
+  if (!first) return;
+  const ids = cohorts.map(cohort => cohort.appointmentTypeId);
+  const filterSessions = [...new Set(cohorts.flatMap(cohort =>
+    cohort.filterSessions ?? cohort.upcomingSessions ?? (cohort.nextAvailability ? [cohort.nextAvailability] : []),
+  ))]
+    .sort((left, right) => Date.parse(left) - Date.parse(right));
+  const prices = cohorts.flatMap(cohort => cohort.currentPrice === null ? [] : [cohort.currentPrice]);
+  return {
+    ...first,
+    key: WHEEL_CLUB_KEY,
+    title: "Wheel Club | Kids’ Wheel Throwing Series",
+    description: "A four-week pottery wheel course for ages 9–13. Choose a date range for all four classes.",
+    analyticsContentId: ids.length === 1 ? String(first.appointmentTypeId) : "activity:wheel-club",
+    bookingUrl: ids.length === 1 ? first.bookingUrl : appointmentGroupBookingUrl(ids),
+    bookingVariantIds: ids,
+    bookingVariants: cohorts,
+    currentPrice: prices.length ? Math.min(...prices) : null,
+    formerPrice: null,
+    flashSale: false,
+    flashSaleLabel: null,
+    durationMinutes: cohorts.every(cohort => cohort.durationMinutes === first.durationMinutes) ? first.durationMinutes : null,
+    detailUrl: null,
+    listingDescription: null,
+    pickupNotes: [],
+    filterSessions,
+    upcomingSessions: filterSessions.slice(0, 3),
+    nextAvailability: filterSessions[0] ?? null,
+    availabilityState: filterSessions.length ? "available"
+      : cohorts.every(cohort => cohort.availabilityState === "empty-window") ? "empty-window" : "unavailable",
+  };
+}
+
 export function activitiesForCity(activities: HomepageActivity[], city: HomepageCity): HomepageActivity[] {
-  const visible = activities.filter(activity =>
+  let visible = activities.filter(activity =>
     (activity.city === city || activity.city === "online" || activity.city === "unknown") &&
     activity.eligibility === "ready" && activity.image &&
     activity.offeringState !== "inactive",
   );
+  const wheelClub = city === "chicago" ? groupChicagoWheelClub(visible) : undefined;
+  if (wheelClub) {
+    visible = [...visible.filter(activity => !wheelClub.bookingVariantIds?.includes(activity.appointmentTypeId)), wheelClub];
+  }
   const lampKeys = new Set(["chicago-turkish-lamp", "chicago-hanging-turkish-lamp", "chicago-date-night-turkish-lamp"]);
   const lamps = visible.filter(activity => lampKeys.has(activity.key) && activity.bookingUrl);
   if (lamps.length) {
@@ -201,6 +244,10 @@ export function formatNextSession(activity: HomepageActivity, now = new Date()):
 }
 
 export function priceLabel(activity: HomepageActivity): string {
+  if (activity.key === WHEEL_CLUB_KEY && activity.currentPrice !== null &&
+    activity.bookingVariants?.every(variant => variant.currentPrice === activity.currentPrice && variant.priceUnit === activity.priceUnit)) {
+    return formatWorkshopPrice(activity.currentPrice, activity.priceUnit);
+  }
   if (activity.bookingVariants && activity.bookingVariants.length > 1) {
     const valid = activity.bookingVariants
       .map(v => v.currentPrice)

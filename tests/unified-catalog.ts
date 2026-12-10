@@ -1,7 +1,8 @@
 import { workshopCover } from "../lib/homepage/photos";
 import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
-import { activitiesForCity, buildHomepageData, isPublicWorkshop } from "../lib/homepage/data";
+import { activitiesForCity, buildHomepageData, isPublicWorkshop, priceLabel } from "../lib/homepage/data";
+import { narrowHomepageVariants } from "../lib/homepage/selection";
 import { buildEventsFromCatalog } from "../lib/eventsAPI";
 import { bookingAppointmentIds, appointmentBookingUrl, appointmentGroupBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl } from "../lib/booking";
 const now = new Date("2026-12-06T18:00:00Z");
@@ -41,6 +42,23 @@ assert.equal(byId.get(101143700)?.kidsFamily, true);
 assert.equal(byId.get(101143700)?.byob, false);
 assert.ok(!isPublicWorkshop(privateEvent, now.getTime()));
 assert.ok(!isPublicWorkshop(flash, now.getTime()));
+const wheelClubName = "Wheel Club | Four-Week Kids’ Pottery Course (Chicago)";
+const wheelClubData = buildHomepageData([
+  item(101304441, `${wheelClubName} | March 2–23, 2027`, { price: "168" }),
+  item(101304514, `${wheelClubName} | March 30–April 20, 2027`, { price: "168" }),
+  { ...item(101143762, wheelClubName), isPrivateSession: true },
+  kids,
+], [], now);
+const kidsCards = activitiesForCity(wheelClubData.activities, "chicago");
+assert.equal(kidsCards.length, 2, "One family card for Wheel Club and one for First Spin");
+const wheelClub = kidsCards.find(card => card.key === "chicago-wheel-club")!;
+assert.ok(wheelClub.isSeries && wheelClub.kidsFamily && !wheelClub.byob);
+assert.equal(priceLabel(wheelClub), "$168 per ticket");
+assert.deepEqual(bookingAppointmentIds(wheelClub.bookingUrl!), ["101304441", "101304514"]);
+const april = narrowHomepageVariants(wheelClub, "Kids & families", ["april"], now.getTime());
+assert.deepEqual(bookingAppointmentIds(april?.bookingUrl ?? ""), ["101304514"]);
+assert.ok(kidsCards.some(card => card.appointmentTypeId === Number(kids.id)));
+assert.equal(activitiesForCity(wheelClubData.activities, "eugene").length, 0);
 const events = buildEventsFromCatalog(catalog, slots, now);
 assert.deepEqual(events.data.activities, home.activities);
 assert.equal(events.events.length, 2);

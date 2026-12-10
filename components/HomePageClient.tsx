@@ -13,7 +13,7 @@ import CeramicIllustration from "@/components/homepage/CeramicIllustration";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivities, type HomepageFilter } from "@/lib/homepage/data";
+import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivities, WHEEL_CLUB_KEY, type HomepageFilter } from "@/lib/homepage/data";
 import { studioPickRank, workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
 import { narrowHomepageVariants } from "@/lib/homepage/selection";
 import { featuredClasses } from "@/lib/homepage/featured";
@@ -109,7 +109,9 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
   }, [city, activity.key, activity.currentPrice, position]);
 
   const imageSizes = "(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)";
-  const session = !activity.bookingUrl ? "Booking needs confirmation" : activity.nextAvailability ? formatNextSession(activity, new Date(now)).replace(/^Next: /, "") : activity.availabilityState === "unavailable" ? "Check current dates in Acuity" : "No dates in the next 60 days";
+  const wheelClub = activity.key === WHEEL_CLUB_KEY;
+  const hasOptions = (activity.bookingVariants?.length ?? 0) > 1;
+  const session = !activity.bookingUrl ? "Booking needs confirmation" : activity.nextAvailability ? formatNextSession(activity, new Date(now)).replace(/^Next: /, "") : wheelClub ? "See course dates" : activity.availabilityState === "unavailable" ? "Check current dates in Acuity" : "No dates in the next 60 days";
   const [date, time] = session.split(" · ");
   const adult = isAdultOnly(activity);
   const label = activity.flashSale && activity.flashSaleLabel ? activity.flashSaleLabel : adult ? "Ages 21+" : activity.beginnerFriendly ? "Beginners welcome" : workshopCategory(activity);
@@ -136,10 +138,10 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
       <p className={styles.cardCategory}>{workshopCategory(activity)}{activity.mode === "online" ? " · Join from home" : activity.city === "unknown" ? " · Location to be confirmed" : placement === "Events" ? ` · ${STUDIO_LOCATIONS[city].label}` : ""}</p>
       <h3><Link href={href} prefetch={false} data-click-id="class-title" onClick={() => select("title")}>{activity.title}</Link></h3>
       <p className={styles.cardDescription}>{activity.description}</p>
-      <div className={styles.cardSchedule}><CalendarDays size={15} aria-hidden="true" /><p>{date}{time && <small>{time}</small>}</p>{activity.durationMinutes ? <span><Clock3 size={14} aria-hidden="true" />{durationLabel(activity.durationMinutes)}</span> : null}</div>
+      <div className={styles.cardSchedule}><CalendarDays size={15} aria-hidden="true" /><p>{date}{time && <small>{time}</small>}</p>{wheelClub || activity.durationMinutes ? <span><Clock3 size={14} aria-hidden="true" />{wheelClub ? "4 weeks" : durationLabel(activity.durationMinutes!)}</span> : null}</div>
       <div className={styles.priceRow}><p>{activity.formerPrice && activity.currentPrice !== null && activity.formerPrice.amount > activity.currentPrice ? <del>${activity.formerPrice.amount}</del> : null}<strong>{priceLabel(activity)}</strong></p>{activity.byob ? <span>{adult ? "Adults only · BYOB" : "BYOB · Alcohol 21+"}</span> : activity.kidsFamily ? <span>Alcohol-free</span> : null}</div>
       <details className={styles.classDetails}>
-        <summary data-click-id="class-details" onClick={() => select("details")}>{activity.bookingVariants && activity.bookingVariants.length > 1 ? "Class details & lamp options" : "Class details"}<ChevronDown size={14} aria-hidden="true" /></summary>
+        <summary data-click-id="class-details" onClick={() => select("details")}>{hasOptions ? (wheelClub ? "Class details & dates" : "Class details & lamp options") : "Class details"}<ChevronDown size={14} aria-hidden="true" /></summary>
         <div>
           {activity.beginnerFriendly && <p>Beginner-friendly instruction.</p>}
           {activity.ageRestriction && <p>{activity.ageRestriction}</p>}
@@ -148,7 +150,8 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
           {activity.bookingVariants && activity.bookingVariants.length > 1 && <div className={styles.variants}>{activity.bookingVariants.map(variant => {
             const url = variant.bookingUrl;
             if (!url) return null;
-            const name = variant.appointmentTypeId === 95416771 ? "Table lamp" : variant.appointmentTypeId === 79374537 ? "Hanging lamp" : variant.appointmentTypeId === 95894050 ? "Date night lamp" : variant.title;
+            const name = wheelClub ? variant.title.split("|").slice(-1)[0].trim()
+              : variant.appointmentTypeId === 95416771 ? "Table lamp" : variant.appointmentTypeId === 79374537 ? "Hanging lamp" : variant.appointmentTypeId === 95894050 ? "Date night lamp" : variant.title;
             return <a key={variant.key} href={url} data-variant-booking="" data-analytics-booking="true" onClick={() => { const params = { ...tracking, class_name: variant.title, class_id: String(variant.appointmentTypeId), appointment_type_id: String(variant.appointmentTypeId), displayed_price: variant.currentPrice ?? undefined, click_target: "variant_booking", link_url: url }; trackCardSelect(params); trackBeginCheckout({ ...params, booking_provider: "acuity" }); }}>{name}<span>{priceLabel(variant)} <ArrowRight size={14} aria-hidden="true" /></span></a>;
           })}</div>}
         </div>

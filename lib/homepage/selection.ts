@@ -1,4 +1,4 @@
-import type { HomepageFilter } from "./data";
+import { WHEEL_CLUB_KEY, type HomepageFilter } from "./data";
 import type { HomepageActivity } from "./types";
 import { matchesClassFilter, matchesWorkshopDate } from "@/lib/workshopFilters";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
@@ -79,7 +79,9 @@ export function narrowHomepageVariants(
     ...activity,
     appointmentTypeId: primary.appointmentTypeId,
     calendarIds: [...new Set(selected.flatMap(variant => variant.calendarIds))],
-    description: `Choose from ${selected.map(variant => variant.title).join(" or ")}.`,
+    description: activity.key === WHEEL_CLUB_KEY
+      ? activity.description
+      : `Choose from ${selected.map(variant => variant.title).join(" or ")}.`,
     bookingUrl: groupedBookingUrl(activity, selected),
     bookingVariantIds: selected.map(variant => variant.appointmentTypeId),
     bookingVariants: selected,
