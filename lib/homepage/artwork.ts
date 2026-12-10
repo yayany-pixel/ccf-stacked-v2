@@ -7,22 +7,19 @@ export type WorkshopArtwork = {
   alt: string;
   width: number;
   height: number;
-  disclosure?: { label: string; details: string };
+  focalPosition?: string;
+  contain?: boolean;
 };
 
 const art = (name: string, subject: string): WorkshopArtwork => ({
   path: `/images/cobalt-clay/${name}.webp`,
   width: 1000,
   height: 750,
-  alt: `Creative inspiration: ${subject}. AI-created concept image.`,
+  alt: subject,
 });
 
 export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | null {
   const key = activity.key.replace(/^(chicago|eugene|online)-/, "");
-  if (key === "kids-wheel-throwing" && activity.image) return {
-    ...activity.image,
-    disclosure: { label: "Class illustration", details: "AI-generated illustration of a child shaping clay on a pottery wheel." },
-  };
   if (/turkish-lamp/.test(key)) return art("mosaic-lamp", "a blue and white glass mosaic lamp");
   if (/cat-vase/.test(key)) return art("cat-vase", "a handbuilt cat vase with cobalt details");
   if (/cauldron/.test(key)) return art("cauldron", "a white ceramic cauldron with blue botanical brushwork");
@@ -41,10 +38,6 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
     alt: "Two guests sitting together behind handmade candles at a workshop table",
     width: 1120,
     height: 700,
-    disclosure: {
-      label: "Acuity photo",
-      details: "Acuity booking photo, reframed with AI for this card.",
-    },
   };
   if (key === "candle") return art("candle", "a candle in a blue and white ceramic vessel");
   if (key === "ghost") return art("ghost-pottery", "three handbuilt clay ghosts with carved faces and tiny hats");
@@ -56,10 +49,6 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
       : "Workshop guests arranging plants and moss in glass terrariums at a shared table",
     width: 1120,
     height: 700,
-    disclosure: {
-      label: "Acuity photo",
-      details: "Acuity booking photo, reframed and refined with AI for this card.",
-    },
   };
   if (/paint-pottery/.test(key)) return art("painting", "a white ceramic plate painted with cobalt leaves");
   if (/watercolor/.test(key)) return art("watercolor", "a cobalt botanical watercolor on paper");

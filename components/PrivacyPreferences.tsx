@@ -124,7 +124,7 @@ export default function PrivacyPreferences() {
         <fieldset disabled={saving || signalDenied} className={styles.options}>
           <legend className={styles.srOnly}>Optional cookies and analytics</legend>
           <label><input type="checkbox" checked={choices.analytics} onChange={event => setChoices(previous => ({ ...previous, analytics: event.target.checked }))} />
-            <span><strong>Analytics</strong><span>Understand visits and improve the site.</span></span>
+            <span><strong>Analytics</strong><span>Understand visits and improve the site, including chats saved for studio review.</span></span>
           </label>
           <label><input type="checkbox" checked={choices.marketing} onChange={event => setChoices(previous => ({ ...previous, marketing: event.target.checked }))} />
             <span><strong>Advertising</strong><span>Measure how our ads perform.</span></span>

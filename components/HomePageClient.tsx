@@ -79,9 +79,6 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
   const artwork = workshopArtwork(activity);
   const secondaryPhoto = [activity.secondaryImage, activity.image, artwork]
     .find(candidate => candidate && candidate.path !== photo.path && !candidate.path.endsWith("workshop-placeholder.svg"));
-  const secondaryLabel = secondaryPhoto && "disclosure" in secondaryPhoto
-    ? secondaryPhoto.disclosure?.label ?? "Creative inspiration"
-    : secondaryPhoto?.alt.includes("AI-created") ? "Creative inspiration" : "Project photo";
   const canReveal = Boolean(secondaryPhoto && !secondFailed);
   const showSecondary = canReveal && secondReady && secondSelected;
   const href = detailHref(activity, city);
@@ -126,12 +123,10 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
           sizes={imageSizes} style={{ objectPosition: photo.focalPosition }} onError={() => setImageFailed(true)} />}
       {secondaryPhoto && canReveal && <span className={styles.secondPhoto} data-visible={showSecondary} aria-hidden={!showSecondary}>
         <Image src={secondaryPhoto.path} alt={secondaryPhoto.alt} width={secondaryPhoto.width} height={secondaryPhoto.height}
-          sizes={imageSizes} style={{ objectPosition: "focalPosition" in secondaryPhoto ? secondaryPhoto.focalPosition : undefined, objectFit: "contain" in secondaryPhoto && secondaryPhoto.contain ? "contain" : "cover" }}
+          sizes={imageSizes} style={{ objectPosition: secondaryPhoto.focalPosition, objectFit: "contain" in secondaryPhoto && secondaryPhoto.contain ? "contain" : "cover" }}
           onLoad={() => setSecondReady(true)} onError={() => { setSecondFailed(true); setSecondSelected(false); }} />
       </span>}
       <span className={styles.photoBadge}>{label}</span>
-      {showSecondary && <span className={styles.inspirationLabel}>{secondaryLabel}</span>}
-      {!showSecondary && photo.illustrative && <span className={styles.inspirationLabel}>Illustrative image</span>}
     </Link>
     {canReveal && <button type="button" className={styles.photoSwitch} data-click-id="class-photo-toggle" aria-label={`${secondSelected || showSecondary ? "Show cover photo" : "Show second photo"} for ${activity.title}`} aria-pressed={secondSelected || showSecondary} onClick={() => setSecondSelected(selected => !selected)}>
       <Images size={14} aria-hidden="true" /><span>{showSecondary ? "2 / 2" : "1 / 2"}</span>

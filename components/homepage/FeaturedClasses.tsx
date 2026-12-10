@@ -27,7 +27,6 @@ export default function FeaturedClasses({ classes, city, now }: { classes: Featu
               <div className={styles.featuredPhoto} data-photo-crop={activity.key === "chicago-date-night-on-fire" ? "fire" : undefined}>
                 <Image src={photo.path} alt={photo.alt} width={photo.width} height={photo.height}
                   sizes="(min-width: 1300px) 400px, (min-width: 760px) 32vw, 76vw" style={{ objectPosition: photo.focalPosition }} />
-                {photo.illustrative && <span className={styles.inspirationLabel}>Illustrative image</span>}
               </div>
               <div className={styles.featuredBody}>
                 <p className={styles.eyebrow}>{label}{location !== city && ` · ${STUDIO_LOCATIONS[location].label}`}</p>

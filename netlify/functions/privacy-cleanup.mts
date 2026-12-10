@@ -3,6 +3,7 @@ import type { Config } from "@netlify/functions";
 
 export default async function cleanupPrivacyPreferences() {
   const database = getDatabase();
+  await database.sql`DELETE FROM ask_ccf_chat_reviews WHERE created_at < now() - interval '90 days'`;
   await database.sql`DELETE FROM site_clicks WHERE received_at < now() - interval '90 days'`;
   await database.sql`DELETE FROM site_click_reports WHERE period_end < current_date - 100`;
   await database.sql`DELETE FROM privacy_preferences WHERE expires_at <= now()`;

@@ -18,8 +18,8 @@ const PLACEHOLDER: ApprovedPhoto = {
 /** Optional presentation overrides, never a public catalog allowlist. */
 export const SECONDARY_PHOTOS: Readonly<Record<number, ApprovedPhoto & { contain?: boolean }>> = {
   79181599: { filename: "cat-vase-studio-couple.webp", driveFileId: "", path: "/images/classes/cat-vase-studio-couple.webp", alt: "Two studio guests holding their handbuilt clay cat vases", width: 1536, height: 1404, focalPosition: "50% 50%", contain: true },
-  79186725: { filename: "mug-bowl-creative-inspiration.webp", driveFileId: "", path: "/images/classes/mug-bowl-creative-inspiration.webp", alt: "Creative inspiration: an unfinished handbuilt clay mug and bowl. AI-created image.", width: 1536, height: 1024, focalPosition: "50% 50%", contain: true },
-  90210750: { filename: "mug-bowl-creative-inspiration.webp", driveFileId: "", path: "/images/classes/mug-bowl-creative-inspiration.webp", alt: "Creative inspiration: an unfinished handbuilt clay mug and bowl. AI-created image.", width: 1536, height: 1024, focalPosition: "50% 50%", contain: true },
+  79186725: { filename: "mug-bowl-creative-inspiration.webp", driveFileId: "", path: "/images/classes/mug-bowl-creative-inspiration.webp", alt: "An unfinished handbuilt clay mug and bowl.", width: 1536, height: 1024, focalPosition: "50% 50%", contain: true },
+  90210750: { filename: "mug-bowl-creative-inspiration.webp", driveFileId: "", path: "/images/classes/mug-bowl-creative-inspiration.webp", alt: "An unfinished handbuilt clay mug and bowl.", width: 1536, height: 1024, focalPosition: "50% 50%", contain: true },
 };
 
 function privateOrNonWorkshop(title: string, category = "") {

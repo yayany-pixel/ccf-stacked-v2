@@ -5,6 +5,7 @@ import { MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { metaMatchContext } from "@/lib/metaPixel";
 import { trackEvent, trackLead } from "@/lib/analytics";
+import { currentPrivacyPreferences, OPEN_PRIVACY_EVENT, PRIVACY_EVENT } from "@/lib/privacy";
 import ClassCards from "./ClassCards";
 import InquiryCard from "./InquiryCard";
 import ReplyText from "./ReplyText";
@@ -27,6 +28,7 @@ const STAFF_EMAIL = "support@colorcocktailfactory.com";
 const SESSION_KEY = "ask-ccf:session";
 const MESSAGES_KEY = "ask-ccf:messages";
 const OPEN_KEY = "ask-ccf:open";
+const REVIEW_KEY = "ask-ccf:save-for-review";
 const MAX_STORED = 40;
 const MAX_CHARS = 1500;
 
@@ -83,6 +85,8 @@ export default function AskCCFWidget() {
   const hidden = HIDDEN_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
 
   const [open, setOpen] = React.useState(false);
+  const [analyticsAllowed, setAnalyticsAllowed] = React.useState(false);
+  const [saveForReview, setSaveForReview] = React.useState(true);
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [sending, setSending] = React.useState(false);
@@ -133,10 +137,27 @@ export default function AskCCFWidget() {
       setSessionId(id);
       setMessages(readStoredMessages());
       setOpen(sessionStorage.getItem(OPEN_KEY) === "1");
+      setSaveForReview(sessionStorage.getItem(REVIEW_KEY) !== "off");
     } catch {
       setSessionId(newSessionId());
     }
   }, []);
+
+  React.useEffect(() => {
+    const sync = () => setAnalyticsAllowed(currentPrivacyPreferences().analytics);
+    sync();
+    window.addEventListener(PRIVACY_EVENT, sync);
+    return () => window.removeEventListener(PRIVACY_EVENT, sync);
+  }, []);
+
+  function changeReviewPreference(save: boolean) {
+    setSaveForReview(save);
+    try {
+      sessionStorage.setItem(REVIEW_KEY, save ? "on" : "off");
+    } catch {
+      // The preference still applies until the page is reloaded.
+    }
+  }
 
   React.useEffect(() => {
     if (messages.length === 0) return;
@@ -214,7 +235,7 @@ export default function AskCCFWidget() {
 
   async function send(text: string) {
     const trimmed = text.trim().slice(0, MAX_CHARS);
-    if (trimmed.length === 0 || sending) return;
+    if (trimmed.length === 0 || sending || !sessionId) return;
 
     lastUserMessage.current = trimmed;
     const outgoing: ChatMessage = { id: messageId(), role: "user", text: trimmed };
@@ -243,6 +264,7 @@ export default function AskCCFWidget() {
           history,
           city: detectCity(pathname),
           pagePath: pathname,
+          saveForReview: saveForReview && currentPrivacyPreferences().analytics,
         }),
       });
 
@@ -495,6 +517,15 @@ export default function AskCCFWidget() {
               send(input);
             }}
           >
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-primary/80">
+              <label className="inline-flex items-center gap-2">
+                <input type="checkbox" checked={analyticsAllowed && saveForReview} disabled={!analyticsAllowed}
+                  onChange={(event) => changeReviewPreference(event.target.checked)}
+                  aria-describedby="chat-review-note" />
+                Save this chat for studio review
+              </label>
+              <button type="button" className="underline" onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_EVENT))}>Privacy settings</button>
+            </div>
             <label htmlFor="ask-ccf-input" className="sr-only">
               Type your question
             </label>
@@ -523,7 +554,9 @@ export default function AskCCFWidget() {
                 Send
               </button>
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-primary/70">AI processes this chat. Avoid payment or sensitive details. <a className="underline" href={`mailto:${STAFF_EMAIL}`}>Email the studio</a></p>
+            <p id="chat-review-note" className="mt-2 text-[11px] leading-relaxed text-primary/70">
+              {analyticsAllowed ? "Saved chats are kept for 90 days." : "Chat recording requires analytics permission."} Avoid sharing payment or sensitive details.
+            </p>
           </form>
         </div>
       ) : null}

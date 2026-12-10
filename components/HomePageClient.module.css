@@ -116,7 +116,6 @@
 .featuredPhoto[data-photo-crop="fire"] > img,
 .card:hover .photoLink[data-photo-crop="fire"] > img { transform: scale(1.94); transform-origin: 50% 39%; }
 .photoBadge { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px); border: 1px solid #d4deea; color: var(--blue-dark); background: rgba(255,254,250,.96); border-radius: 30px; padding: 4px 9px; font-size: 9px; line-height: 1.35; font-weight: 550; letter-spacing: .025em; }
-.inspirationLabel { position: absolute; bottom: 8px; right: 9px; font-size: 8px; line-height: 1.3; color: #3d536d; background: rgba(255,254,250,.82); padding: 3px 5px; border-radius: 3px; }
 .imageFallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px; background: #f0f3f5; font-size: 12px; color: var(--blue); }
 .imageFallback svg { height: 85px; width: 85px; }
 .cardBody { padding: 17px 16px 14px; }
@@ -371,7 +370,6 @@
   .classDetails summary { font-size: 11px; min-height: 36px; }
   .cardButton { font-size: 12px; min-height: 46px; }
   .photoBadge { font-size: 9px; top: 12px; left: 13px; padding: 5px 10px; }
-  .inspirationLabel { font-size: 9px; }
   .howItWorks { grid-template-columns: 1fr; gap: 23px; padding: 28px 0; }
   .howIntro h2 { font-size: 34px; }
   .howIntro h2 em { margin-left: 0; }
@@ -430,7 +428,7 @@
 .secondPhoto { position:absolute; inset:0; display:block; opacity:0; background:#f3efe5; transition:opacity .24s ease; pointer-events:none; }
 .secondPhoto[data-visible="true"] { opacity:1; }
 .secondPhoto > img { width:100%; height:100%; display:block; object-fit:cover; }
-.cardPhoto .photoBadge, .cardPhoto .inspirationLabel { z-index:2; }
+.cardPhoto .photoBadge { z-index:2; }
 .photoSwitch { position:absolute; top:7px; right:8px; z-index:3; display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:44px; min-width:44px; padding:6px 8px; border:1px solid #d4deea; border-radius:8px; background:rgba(255,254,250,.96); color:#24466e; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1; cursor:pointer; }
 .photoSwitch:hover { background:#fff; }
 .photoSwitch:focus-visible { outline:2px solid #24466e; outline-offset:3px; }

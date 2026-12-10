@@ -22,7 +22,6 @@ export default function WorkshopCardPhoto({
         className="object-cover"
         style={{ objectPosition: photo.focalPosition }}
       />
-      {photo.illustrative && <span className="absolute bottom-2 right-2 rounded bg-white/90 px-2 py-1 text-xs text-slate-700">Illustrative image</span>}
     </div>
   );
 }

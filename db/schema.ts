@@ -182,3 +182,20 @@ export const siteClickReports = pgTable("site_click_reports", {
   claimedAt: timestamp("claimed_at", { withTimezone: true }).notNull().defaultNow(),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
 });
+
+
+/** Customer-visible chat turns saved for review when analytics is allowed. */
+export const askCcfChatReviews = pgTable("ask_ccf_chat_reviews", {
+  id: bigserial({ mode: "number" }).primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  sessionHash: text("session_hash").notNull(),
+  city: text(),
+  page: text().notNull(),
+  message: text().notNull(),
+  reply: text().notNull(),
+  outcome: text().notNull(),
+  privateTopic: text("private_topic"),
+}, table => [
+  index("ask_ccf_chat_reviews_created_at_idx").on(table.createdAt),
+  index("ask_ccf_chat_reviews_session_idx").on(table.sessionHash, table.id),
+]);

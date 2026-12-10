@@ -1,3 +1,4 @@
+import { makeReviewText } from "../lib/askccf/reviewText";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import React from "react";
@@ -107,3 +108,17 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exitCode=1; });
+
+const reviewed = makeReviewText(
+  "Can I book for two on 12/18/2026? Contact me at visitor@example.test or (312) 555-0199. Booking reference: AB123456",
+  "See https://example.test/booking?email=visitor%40example.test",
+  null,
+);
+assert.match(reviewed.message, /book for two on 12\/18\/2026/);
+assert.doesNotMatch(reviewed.message, /visitor@example|555-0199|AB123456/);
+assert.equal(reviewed.reply, "See [link removed]");
+assert.doesNotMatch(makeReviewText("My name is Test Visitor\nCard: 4111 1111 1111 1111", "Thanks.", null).message, /Test Visitor|4111/);
+assert.deepEqual(makeReviewText("Customer details", "A private result", "pickup_verification"), {
+  message: "[Private service details withheld]",
+  reply: "[Private service details withheld]",
+});

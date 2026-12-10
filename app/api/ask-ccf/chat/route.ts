@@ -10,6 +10,8 @@ import { aiConfig, providerStatus, resolveProvider } from "@/lib/askccf/config";
 import { buildSystemPrompt, extractClassTag, OPENING_MESSAGE, tidyReply } from "@/lib/askccf/prompt";
 import { runTool, toolDefinitions, type InquiryDraft, type ToolContext } from "@/lib/askccf/tools";
 import { toCardShape, requestedActivity, type CatalogClass, type CatalogLocation } from "@/lib/askccf/catalog";
+import { recordChatReview } from "@/lib/askccf/chatReview.server";
+import type { PrivateChatTopic } from "@/lib/askccf/reviewText";
 import { correctScheduleWeekdays } from "@/lib/askccf/schedule";
 import { clientIp, payloadError, readPayload } from "@/lib/askccf/security";
 import {
@@ -99,7 +101,7 @@ export async function POST(request: Request) {
   const siteCity = normaliseCity(payload.city);
   const pagePath =
     typeof payload.pagePath === "string" && payload.pagePath.startsWith("/")
-      ? payload.pagePath.replace(/[^\w\-/.]/g, "").slice(0, 120)
+      ? payload.pagePath.split(/[?#]/)[0].replace(/[^\w\-/.]/g, "").slice(0, 120)
       : null;
   const history = parseHistory(payload.history);
 
@@ -158,6 +160,17 @@ export async function POST(request: Request) {
   const turnDeadline = Date.now() + aiConfig.turnBudgetMs;
   const seenClasses = new Map<string, CatalogClass>();
   let draft: InquiryDraft | null = null;
+  const previousReply = history.at(-1)?.role === "assistant" ? history.at(-1)?.content ?? "" : "";
+  // Withhold contact-form answers even when this turn is still collecting details.
+  let privateTopic: PrivateChatTopic | null = /\b(?:your|provide|share|include)\b[^.!?]*\b(?:name|surname)\b[^.!?]*\b(?:email|phone)\b/i.test(previousReply)
+    ? "party_inquiry" : null;
+  const sendReply = async (result: { state: "ok" | "timeout" | "error"; reply: string } & Record<string, unknown>, status = 200) => {
+    const reviewSaved = await recordChatReview(request, payload.saveForReview === true, {
+      sessionId, city: siteCity, pagePath, message: rawMessage, reply: result.reply,
+      outcome: result.state, privateTopic,
+    });
+    return NextResponse.json({ ...result, reviewSaved }, { status, headers: { "Cache-Control": "private, no-store" } });
+  };
   let promptTokens = 0;
   let completionTokens = 0;
 
@@ -192,7 +205,10 @@ export async function POST(request: Request) {
           } catch {
             args = {};
           }
-          const outcome = await runTool(call.function?.name ?? "", args, ctx);
+          const toolName = call.function?.name ?? "";
+          if (toolName === "lookup_pottery_pickup") privateTopic = "pickup_verification";
+          if (toolName === "prepare_private_party_inquiry") privateTopic = "party_inquiry";
+          const outcome = await runTool(toolName, args, ctx);
           for (const found of outcome.classes ?? []) {
             const previous = seenClasses.get(found.id);
             seenClasses.set(found.id, {
@@ -231,7 +247,7 @@ export async function POST(request: Request) {
         viaGateway: provider.viaGateway,
       });
 
-      return NextResponse.json({
+      return sendReply({
         state: "ok",
         reply: text.length > 0 ? text : FALLBACK_TEXT,
         cards,
@@ -249,7 +265,7 @@ export async function POST(request: Request) {
       viaGateway: provider.viaGateway,
       failed: true,
     });
-    return NextResponse.json({
+    return sendReply({
       state: "timeout",
       reply: `That one is taking me longer than it should. Ask me again in a simpler way, or browse the full schedule at ${BOOKING_PORTAL}.`,
       cards: [],
@@ -258,7 +274,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error("[AskCCF] chat failed:", message);
+    console.error("[AskCCF] chat failed:", error instanceof Error ? error.name : "Unknown error");
     await recordUsage({
       model: aiConfig.model,
       promptTokens,
@@ -267,7 +283,7 @@ export async function POST(request: Request) {
       failed: true,
     });
     const timedOut = /abort|timeout/i.test(message);
-    return NextResponse.json(
+    return sendReply(
       {
         state: timedOut ? "timeout" : "error",
         reply: timedOut
@@ -275,7 +291,7 @@ export async function POST(request: Request) {
           : FALLBACK_TEXT,
         retryable: true,
       },
-      { status: 503 },
+      503,
     );
   }
 }
@@ -314,8 +330,7 @@ async function callModel(
     });
 
     if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      throw new Error(`model_http_${response.status}: ${detail.slice(0, 200)}`);
+      throw new Error(`model_http_${response.status}`);
     }
     return (await response.json()) as Completion;
   } finally {
