@@ -132,7 +132,7 @@ const base = process.env.CCF_BASE_URL || "http://localhost:8889";
     // Remove Netlify's injected preview-only feedback host before UI checks.
     await page.locator('div[data-netlify-deploy-id]').evaluateAll(nodes => nodes.forEach(node => node.remove()));
     await page
-      .getByRole("button", { name: "Open studio help, the CCF AI assistant" })
+      .getByRole("button", { name: "Chat with Cleo" })
       .click();
     assert.equal((await events("CCF_AskCCFOpen")).length, 1);
     await page

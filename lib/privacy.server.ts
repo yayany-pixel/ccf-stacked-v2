@@ -32,7 +32,7 @@ export const privacyStore: PrivacyStore = {
   },
 };
 
-function preferenceId(request: Request): string | null {
+export function privacyPreferenceId(request: Request): string | null {
   const value = request.headers.get("cookie")?.split(";")
     .map(part => part.trim()).find(part => part.startsWith(`${PRIVACY_COOKIE}=`))
     ?.slice(PRIVACY_COOKIE.length + 1);
@@ -47,7 +47,7 @@ function json(body: unknown, status = 200, cookie?: string): Response {
 
 export async function readPrivacyPreferences(request: Request, store = privacyStore): Promise<Response> {
   if (!sameOrigin(request)) return json({ error: "forbidden_origin" }, 403);
-  const id = preferenceId(request);
+  const id = privacyPreferenceId(request);
   if (!id) return json({ preferences: null });
   try {
     return json({ preferences: await store.read(id) });
@@ -65,7 +65,7 @@ export async function savePrivacyPreferences(request: Request, store = privacySt
     return json({ error: failure.reason }, failure.status);
   }
   if (!preferences) return json({ error: "invalid_preferences" }, 400);
-  const id = preferenceId(request) ?? randomBytes(32).toString("hex");
+  const id = privacyPreferenceId(request) ?? randomBytes(32).toString("hex");
   try {
     await store.save(id, preferences);
     const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";

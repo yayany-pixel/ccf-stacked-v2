@@ -1,6 +1,6 @@
 import StudioSymbol from "@/components/StudioSymbol";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
-import { getActivityDetailBySlug } from "@/lib/activityRegistry";
+import { workshopCover } from "@/lib/homepage/photos";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -251,10 +251,10 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {matchedSections.map((section, idx) => (
                 <Reveal key={section.id} variant="fade-up" delay={idx * 50}>
-                  <Link href={`/activities/${section.slug}`} className="group block h-full">
+                  <Link href={`/activities/${section.slug}`} data-activity={section.slug} data-click-id="class-cover" className="group block h-full">
                     <GlassCard interactive className="flex h-full flex-col justify-between p-6 transition group-hover:border-border">
                       <div>
-                        <WorkshopCardPhoto photo={getActivityDetailBySlug(section.slug)?.image} />
+                        <WorkshopCardPhoto photo={workshopCover({ title: section.heroTitle })} />
                         <div className="text-xs font-semibold uppercase tracking-wider text-accent">
                           {section.badge}
                         </div>

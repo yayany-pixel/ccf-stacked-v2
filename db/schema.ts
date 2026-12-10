@@ -165,3 +165,20 @@ export const giftAdConversions = pgTable("gift_ad_conversions", {
   index("gift_ad_conversions_purchased_idx").on(table.purchasedAt),
   check("gift_ad_conversions_positive_amount", sql`${table.amountCents} > 0`),
 ]);
+
+/** Site engagement records contain only public navigation and control codes. */
+export const siteClicks = pgTable("site_clicks", {
+  id: bigserial({ mode: "number" }).primaryKey(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  page: text().notNull(),
+  section: text().notNull(),
+  action: text().notNull(),
+  activity: text(),
+  target: text(),
+}, table => [index("site_clicks_received_at_idx").on(table.receivedAt)]);
+
+export const siteClickReports = pgTable("site_click_reports", {
+  periodEnd: date("period_end").primaryKey(),
+  claimedAt: timestamp("claimed_at", { withTimezone: true }).notNull().defaultNow(),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+});

@@ -12,6 +12,7 @@ export type ApprovedPhoto = {
   height: number;
   alt: string;
   focalPosition: string;
+  illustrative?: boolean;
 };
 
 export type ActivityDefinition = {

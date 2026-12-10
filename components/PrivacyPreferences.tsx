@@ -103,7 +103,7 @@ export default function PrivacyPreferences() {
 
   return (
     <>
-      {banner && <section className={styles.banner} aria-labelledby="privacy-banner-title">
+      {banner && <section data-click-private className={styles.banner} aria-labelledby="privacy-banner-title">
         <h2 id="privacy-banner-title">Cookies</h2>
         <p>Essential cookies keep the site working. Optional cookies and analytics help us improve your visit and measure ads.</p>
         {signalDenied && <p>Your browser has asked us to keep optional tracking off.</p>}
@@ -114,7 +114,7 @@ export default function PrivacyPreferences() {
         </div>
         {error && !dialog.current?.open && <p role="alert" className={styles.error}>{error}</p>}
       </section>}
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby="privacy-dialog-title" aria-describedby="privacy-dialog-description" onCancel={event => { if (saving) event.preventDefault(); }}>
+      <dialog data-click-private ref={dialog} className={styles.dialog} aria-labelledby="privacy-dialog-title" aria-describedby="privacy-dialog-description" onCancel={event => { if (saving) event.preventDefault(); }}>
         <div className={styles.dialogHeader}>
           <h2 id="privacy-dialog-title">Cookie settings</h2>
           <button type="button" className={styles.close} disabled={saving} aria-label="Close cookie settings" onClick={() => dialog.current?.close()}>×</button>

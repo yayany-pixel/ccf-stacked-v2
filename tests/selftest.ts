@@ -91,7 +91,7 @@ assert.deepEqual(
 
 assert.equal(
   OPENING_MESSAGE,
-  "Hi there! What can I help you with today?",
+  "Hi, I’m Cleo. I can help you find a class, plan a visit, or get in touch with the studio team.",
   "opening message matches the approved copy",
 );
 assert.deepEqual(

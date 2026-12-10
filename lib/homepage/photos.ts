@@ -1,0 +1,50 @@
+import { workshopCraft } from "@/lib/workshopFilters";
+import type { ApprovedPhoto } from "./types";
+import photos from "./process-photos.json";
+
+type CoverActivity = {
+  title: string;
+  acuityTitle?: string;
+  city?: string;
+};
+
+/** Lead with the making process. Related listings can share a photo of the same technique. */
+export function workshopCover(activity: CoverActivity): ApprovedPhoto {
+  const title = activity.acuityTitle || activity.title;
+  const craft = workshopCraft({ title });
+  if (/\b(?:kids|first spin|wheel club)\b/i.test(title) && craft === "Wheel throwing") return photos["kids-wheel"];
+  if (/date night on fire/i.test(title)) return photos["fire-wheel"];
+  if (/hand.?build|pottery experience|date night chix|face mugs/i.test(title) && /date night/i.test(title)) return photos["handbuild-together"];
+  if (/date night/i.test(title) && craft === "Wheel throwing") return activity.city === "eugene" ? photos["eugene-wheel"] : photos["date-wheel"];
+  if (/turkish.*lamp/i.test(title)) return photos.lamp;
+  if (/glass fusion|fused glass|glass art/i.test(title)) return photos["glass-fusion"];
+  if (/mosaic/i.test(title)) return photos.mosaic;
+  if (/bonsai/i.test(title)) return photos.bonsai;
+  if (/terrarium/i.test(title)) return photos.terrarium;
+  if (/candle making/i.test(title) && /date night/i.test(title)) return photos["candle-pair"];
+  if (craft === "Candles") return photos.candle;
+  if (craft === "Soap & bath") return photos.soap;
+  if (/spring blossoms/i.test(title)) return photos["spring-paint"];
+  if (/van gogh|(?:paint.*sip|sip.*paint)/i.test(title)) return photos["paint-night"];
+  if (/vip.*paint|paint.*vip/i.test(title)) return photos["vip-paint"];
+  if (/water\s*colou?r/i.test(title)) return photos.watercolor;
+  if (/wine glass/i.test(title)) return photos["wine-glass"];
+  if (/paint your own pottery/i.test(title)) return photos["pottery-painted"];
+  if (/make\s*(?:&|and)\s*paint.*wheel/i.test(title)) return photos["wheel-decoration"];
+  if (/cauldron|ceramic pumpkin|pumpkin on the wheel|oogie boogie/i.test(title)) return photos["clay-lantern"];
+  if (/monster lantern/i.test(title)) return photos.monster;
+  if (/pumpkin/i.test(title)) return photos.pumpkin;
+  if (/matcha/i.test(title) && craft === "Wheel throwing") return photos["wheel-bowl"];
+  if (/cups?|mugs?|jar/i.test(title) && craft === "Wheel throwing") return photos["wheel-cup"];
+  if (/vase/i.test(title) && craft === "Wheel throwing") return photos["reserved-wheel"];
+  if (/open studio/i.test(title) && craft === "Wheel throwing") return photos["open-wheel"];
+  if (/boobs/i.test(title)) return photos["body-mug"];
+  if (/pipe|ashtray|dildos|pussy pottery/i.test(title)) return photos["specialty-clay"];
+  if (/cat vase/i.test(title)) return photos["cat-vase-studio"];
+  if (/bunny cup/i.test(title)) return photos["bunny-studio"];
+  if (/charcuterie|planter|ceramic chess|ghost|baby plates|mushroom|pet in clay|soap holder/i.test(title)) return photos["handbuild-detail"];
+  if (/wheel|throwing/i.test(title)) return photos.wheel;
+  if (craft === "Handbuilding") return photos.clay;
+  if (craft === "Painting") return photos["paint-night"];
+  return photos["handbuild-together"];
+}

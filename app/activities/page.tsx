@@ -1,6 +1,6 @@
 import StudioSymbol from "@/components/StudioSymbol";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
-import { getActivityDetailBySlug } from "@/lib/activityRegistry";
+import { workshopCover } from "@/lib/homepage/photos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
@@ -105,11 +105,11 @@ export default function ActivitiesIndexPage() {
                   return (
                     <Reveal key={activity.slug} variant={variant} delay={idx * 50}>
                       <Link
-                        href={`/activities/${activity.slug}`}
+                        href={`/activities/${activity.slug}`} data-activity={activity.slug} data-click-id="class-cover"
                         className="group block"
                       >
                         <GlassCard interactive className={`h-full float-gentle p-6 ${category.colorClass}`} style={{ animationDelay: `${idx * 0.2}s` }}>
-                        <WorkshopCardPhoto photo={getActivityDetailBySlug(activity.slug)?.image} />
+                        <WorkshopCardPhoto photo={workshopCover({ title: activity.heroTitle })} />
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="text-xs font-semibold uppercase tracking-wide category-accent">

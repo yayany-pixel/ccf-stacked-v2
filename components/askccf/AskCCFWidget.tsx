@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { createPortal } from "react-dom";
+import { MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { metaMatchContext } from "@/lib/metaPixel";
 import { trackEvent, trackLead } from "@/lib/analytics";
@@ -12,7 +12,7 @@ import type { ChatMessage, ChatResponse, InquiryResponse } from "./types";
 
 /** Must match OPENING_MESSAGE in lib/askccf/prompt.ts: the server filters this
  *  client-rendered greeting out of the history it sends to the model. */
-const OPENING_MESSAGE = "Hi there! What can I help you with today?";
+const OPENING_MESSAGE = "Hi, I’m Cleo. I can help you find a class, plan a visit, or get in touch with the studio team.";
 
 const SUGGESTIONS = [
   { label: "Find my class", message: "I'm looking for a class." },
@@ -67,7 +67,8 @@ function detectCity(pathname: string): "chicago" | "eugene" | null {
   const segment = pathname.split("/").filter(Boolean)[0];
   if (segment === "chicago" || segment === "eugene") return segment;
   try {
-    const selected = new URLSearchParams(window.location.search).get("location");
+    const params = new URLSearchParams(window.location.search);
+    const selected = params.get("city") ?? params.get("location");
     if (selected === "chicago" || selected === "eugene") return selected;
     const stored = localStorage.getItem("preferredCity") ?? localStorage.getItem("ccf-city");
     if (stored === "chicago" || stored === "eugene") return stored;
@@ -79,13 +80,9 @@ function detectCity(pathname: string): "chicago" | "eugene" | null {
 
 export default function AskCCFWidget() {
   const pathname = usePathname() ?? "/";
-  const hidden = pathname === "/gift-cards" || HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const hidden = HIDDEN_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
 
   const [open, setOpen] = React.useState(false);
-  const [homeHelpTarget, setHomeHelpTarget] = React.useState<HTMLElement | null>(null);
-  React.useEffect(() => {
-    setHomeHelpTarget(pathname === "/" ? document.getElementById("home-help") : null);
-  }, [pathname]);
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [sending, setSending] = React.useState(false);
@@ -177,7 +174,6 @@ export default function AskCCFWidget() {
   }
 
   function openPanel() {
-    if (pathname === "/") launcherRef.current?.closest("details")?.removeAttribute("open");
     setOpen(true);
     persistOpen(true);
     trackEvent("ask_ccf_open", { page_path: pathname });
@@ -187,8 +183,6 @@ export default function AskCCFWidget() {
   function closePanel() {
     setOpen(false);
     persistOpen(false);
-    const homeMenu = pathname === "/" ? launcherRef.current?.closest("details") : null;
-    if (homeMenu) homeMenu.open = true;
     launcherRef.current?.focus();
   }
 
@@ -362,38 +356,38 @@ export default function AskCCFWidget() {
       onClick={() => (open ? closePanel() : openPanel())}
       aria-expanded={open}
       aria-controls="ask-ccf-panel"
-      aria-label={open ? "Close studio help" : "Open studio help, the CCF AI assistant"}
-      className={pathname === "/"
-        ? "inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-accent hover:bg-stone-100 focus-visible:outline focus-visible:outline-2"
-        : "fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex items-center gap-2 rounded-full border border-border    px-4 py-3 text-sm font-semibold text-primary shadow-2xl backdrop-blur-xl transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-6"}
+      aria-label={open ? "Close chat with Cleo" : "Chat with Cleo"}
+      data-click-id="cleo-launcher"
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d0dbea] bg-[#254c88] px-4 py-2.5 text-sm font-semibold text-white shadow-xl transition hover:bg-[#1c3e72] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#254c88] sm:bottom-6 sm:left-6"
     >
-      <span aria-hidden="true">💬</span>
-      <span>{open ? "Close" : "Need a hand?"}</span>
+      <MessageCircle size={18} aria-hidden="true" />
+      <span>{open ? "Close chat" : "Ask Cleo"}</span>
     </button>
   );
 
   return (
     <>
-      {pathname === "/" ? homeHelpTarget && createPortal(launcher, homeHelpTarget) : launcher}
+      {launcher}
 
       {open ? (
         <div
           id="ask-ccf-panel"
           data-clarity-mask="true"
           role="dialog"
-          aria-label="Studio help — CCF AI assistant"
+          aria-label="Chat with Cleo"
+          data-click-section="cleo-chat"
           style={mobileViewport ?? undefined}
           className="fixed inset-x-0 bottom-0 z-50 flex h-[85vh] flex-col supports-[height:1dvh]:h-[85dvh] rounded-t-3xl border border-border bg-surface shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-24 sm:left-6 sm:h-[32rem] sm:max-h-[calc(100dvh-7rem)] sm:w-[24rem] sm:rounded-3xl"
         >
           <header className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-primary">Studio help</h2>
-              <p className="text-xs font-normal text-primary/50">AI-powered help from CCF</p>
+              <h2 className="text-sm font-semibold text-primary">Cleo · Studio Concierge</h2>
+              <p className="text-xs font-normal text-primary/50">Virtual studio concierge · <a href={`mailto:${STAFF_EMAIL}`} className="underline">Contact staff</a></p>
             </div>
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={startNewConversation}
+                onClick={startNewConversation} data-click-id="cleo-restart"
                 className="min-h-11 rounded-full border border-border px-3 py-2 text-xs text-primary/80 transition hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 Start over
@@ -401,7 +395,7 @@ export default function AskCCFWidget() {
               <button
                 type="button"
                 onClick={closePanel}
-                aria-label="Close studio help"
+                aria-label="Close chat" data-click-id="cleo-close"
                 className="min-h-11 min-w-11 rounded-full border border-border px-3 py-2 text-xs text-primary/80 transition hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 ✕
@@ -418,7 +412,7 @@ export default function AskCCFWidget() {
                   <li key={suggestion.label}>
                     <button
                       type="button"
-                      onClick={() => send(suggestion.message)}
+                      onClick={() => send(suggestion.message)} data-click-id="cleo-suggestion"
                       className="rounded-full border border-border bg-surface-secondary px-3 py-1.5 text-xs text-primary/80 transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       {suggestion.label}
@@ -522,7 +516,7 @@ export default function AskCCFWidget() {
                 className="max-h-24 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-border bg-surface-secondary px-3 py-2 text-base text-primary placeholder:text-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
               />
               <button
-                type="submit"
+                type="submit" data-click-id="cleo-send"
                 disabled={!sessionId || sending || input.trim().length === 0}
                 className="min-h-11 rounded-full px-4 py-2 text-sm font-semibold text-primary transition hover:brightness-110 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
