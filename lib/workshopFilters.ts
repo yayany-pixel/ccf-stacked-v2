@@ -12,13 +12,22 @@ export const AUDIENCE_FILTERS = [
 
 type Workshop = { title: string; category?: string | null; kind?: string | null; appointmentTypeId?: number | string; key?: string; adultThemed?: boolean; minimumAge?: number | null; mode?: string; city?: string; isSeries?: boolean; kidsFamily?: boolean; byob?: boolean | null };
 export function isKidsFamily(w: Workshop): boolean {
+  // An adult-themed listing must never inherit a family classification.
+  if (isAdultOnly(w)) return false;
   if (w.kidsFamily !== undefined) return w.kidsFamily;
   const id = Number(w.appointmentTypeId);
-  if ([101143700, 97799262].includes(id)) return true;
+  if (id === 101143700) return true;
   return /\b(?:kids?|children(?:'s)?|family|families|parent\s*(?:&|and|\+)\s*me|parent.child|toddler|little makers|first spin|touch.n.clay|playday|youth|teens?)\b/i.test(w.title + " " + (w.category || "")) && !isAdultOnly(w);
 }
 export function isAdultOnly(w: Workshop): boolean {
-  return Boolean(w.adultThemed || (w.minimumAge ?? 0) >= 21 || /\b(?:dildos?|pussy pottery|boobs?|pipe\s*(?:and|&)\s*ashtray|naughty night|nude painting|21\+)\b/i.test(w.title + " " + (w.category || "")));
+  const text = w.title + " " + (w.category || "");
+  // This Acuity listing's verified description is adult-themed despite its title.
+  const touchNClay = Number(w.appointmentTypeId) === 97799262 && /touch.n.clay|playday/i.test(w.title);
+  return Boolean(w.adultThemed || touchNClay || (w.minimumAge ?? 0) >= 21 || /\b(?:dildos?|pussy pottery|boobs?|pipe\s*(?:and|&)\s*ashtray|naughty night|nude painting)\b|\b21\+/i.test(text));
+}
+/** Adult workshops are shown only after an intentional adult-audience selection. */
+export function matchesWorkshopAudience(w: Workshop, audience?: string): boolean {
+  return audience === "adults" ? isAdultOnly(w) : !isAdultOnly(w);
 }
 export function isClassSeries(w: Workshop): boolean {
   return w.isSeries ?? (w.kind === "series" || /\b(?:\d+[\s-]*(?:week|session|class)s?|multi.session|class series|course)\b/i.test(w.title));
