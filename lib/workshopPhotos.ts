@@ -34,6 +34,7 @@ export const CAT_VASE_COVER: ApprovedPhoto = {
 };
 
 const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
+  [/\bcat vases for two\b/i, classCovers.catVasesForTwo],
   [/\b(?:vase making on the (?:pottery )?wheel|wheel throwing for beginners\s*[-–—:]?\s*vase making)\b/i, WHEEL_VASE_PHOTOS.primary],
   [/\bcat vase making\b/i, CAT_VASE_COVER],
   [/\b(?:paint (?:your own )?pottery|pottery painting (?:&|and) glazing)\b/i, classCovers.potteryPainting],
