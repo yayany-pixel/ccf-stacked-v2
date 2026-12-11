@@ -85,7 +85,8 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
       streetAddress: studio?.streetAddress ?? "", addressLocality: studio?.addressLocality ?? "",
       addressRegion: studio?.addressRegion ?? "", postalCode: studio?.postalCode ?? "", addressCountry: studio?.addressCountry ?? "",
       imageUrl: workshopCover(item).path, price: item.currentPrice,
-      secondaryImage: item.detailUrl === "/activities/date-night-wheel" ? item.secondaryImage : undefined,
+      secondaryImage: item.detailUrl === "/activities/date-night-wheel" || item.detailUrl === "/activities/wheel-vase" || item.appointmentTypeId === 101410694
+        ? item.secondaryImage : undefined,
       ticketUnit: item.priceUnit, formattedPrice: item.currentPrice === null ? null : formatWorkshopPrice(item.currentPrice, item.priceUnit),
       currency: "USD", bookingUrl: eventBookingUrl(item.appointmentTypeId, time, Number(slot.calendarID)),
       category: item.category ?? eventCategory(item.title), appointmentTypeId: item.appointmentTypeId,

@@ -4,7 +4,7 @@ import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
 import { activitiesForCity, buildHomepageData, isPublicWorkshop, priceLabel } from "../lib/homepage/data";
 import { narrowHomepageVariants } from "../lib/homepage/selection";
 import { buildEventsFromCatalog, eventImageSchema } from "../lib/eventsAPI";
-import { DATE_NIGHT_PROFILE_PHOTOS } from "../lib/workshopPhotos";
+import { CAT_VASE_COVER, DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "../lib/workshopPhotos";
 import { bookingAppointmentIds, appointmentBookingUrl, appointmentGroupBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl } from "../lib/booking";
 const now = new Date("2026-12-06T18:00:00Z");
 const item = (id: number, name: string, more: Record<string, unknown> = {}) => normalize({ id, name, active:true, type:"class", category:"Chicago Classes", calendarIDs:[12216179], price:"35", duration:90, description:"Make something with clay.", ...more });
@@ -85,6 +85,25 @@ for (const event of dateNightEvents) {
   assert.deepEqual(eventImageSchema(event), [DATE_NIGHT_PROFILE_PHOTOS.primary, DATE_NIGHT_PROFILE_PHOTOS.secondary]
     .map(photo => `https://colorcocktailfactory.com${photo.path}`));
 }
+const vaseClasses = [
+  item(94782880, "Wheel Throwing for Beginners -Vase Making"),
+  item(79181599, "Cat Vase Making - Chicago"),
+  item(101260263, "Cat Vase Making - Eugene", { category: "Eugene Classes", calendarIDs: [13582962] }),
+  item(101410694, "Wheel Throwing for Beginners - Vase Making - Eugene", { category: "Eugene Classes", calendarIDs: [13582962] }),
+];
+const vaseSlots: PublicClassSlot[] = vaseClasses.map(vase => ({
+  appointmentTypeID: Number(vase.id), calendarID: vase.location === "eugene" ? 13582962 : 12216179,
+  time: vase.location === "eugene" ? "2026-12-12T18:00:00-0800" : "2026-12-12T18:00:00-0600",
+  duration: 90, slotsAvailable: 5,
+}));
+const vaseEvents = buildEventsFromCatalog(vaseClasses, vaseSlots, now).events;
+assert.deepEqual(vaseEvents.map(event => [event.appointmentTypeId, event.imageUrl]), [
+  [79181599, CAT_VASE_COVER.path], [94782880, WHEEL_VASE_PHOTOS.primary.path],
+  [101260263, CAT_VASE_COVER.path], [101410694, WHEEL_VASE_PHOTOS.primary.path],
+]);
+assert.deepEqual(eventImageSchema(vaseEvents[1]), [WHEEL_VASE_PHOTOS.primary, WHEEL_VASE_PHOTOS.secondary]
+  .map(photo => `https://colorcocktailfactory.com${photo.path}`));
+assert.deepEqual(eventImageSchema(vaseEvents[3]), eventImageSchema(vaseEvents[1]));
 const outage = buildHomepageData([fresh], null, now);
 assert.equal(outage.activities[0].availabilityState, "unavailable");
 assert.equal(buildHomepageData([], slots, now).activities.length, 0);

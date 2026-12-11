@@ -1,4 +1,4 @@
-import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
+import { CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 
 /**
  * Centralized Activity Registry
@@ -1211,15 +1211,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Cat Vase Making - Chicago.webp",
-      "driveFileId": "1nmmfhUOfn-Xg7N37pWpo1coU7Nbvze7K",
-      "path": "/images/classes/approved-04-bvze7K-ec006f49f9b6.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Two guests showing their handbuilt cat vases",
-      "focalPosition": "50% 40%"
-    },
+    "image": CAT_VASE_COVER,
     "whatYouMake": "Cat Vase Making",
     "theExperience": [
       {
@@ -3822,15 +3814,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago only",
-    "image": {
-      "filename": "Wheel Throwing for Beginners -Vase Making.webp",
-      "driveFileId": "1ZxDIPV80lLYE8-YVvJ-rRNkPK7fzOd_M",
-      "path": "/images/classes/approved-48-fzOd_M-78335159bcd7.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "A participant shaping a clay vessel at a pottery wheel",
-      "focalPosition": "50% 60%"
-    },
+    "image": WHEEL_VASE_PHOTOS.primary,
+    "secondaryImage": WHEEL_VASE_PHOTOS.secondary,
     "whatYouMake": "Vase Making on the Wheel",
     "theExperience": [
       {

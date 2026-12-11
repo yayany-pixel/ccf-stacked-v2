@@ -2,7 +2,40 @@ import type { ApprovedPhoto } from "./homepage/types";
 import type { CityParam } from "./config";
 import classCovers from "./homepage/class-cover-photos.json";
 
+export const WHEEL_VASE_PHOTOS = {
+  primary: {
+    filename: "ccf-wheel-vase-cover.webp",
+    driveFileId: "",
+    path: "/images/classes/ccf-wheel-vase-cover.webp",
+    width: 1200,
+    height: 900,
+    alt: "A guest in a red apron at a pottery wheel with a freshly thrown clay vase",
+    focalPosition: "50% 68%",
+  },
+  secondary: {
+    filename: "wheel-vase-in-progress.webp",
+    driveFileId: "",
+    path: "/images/cobalt-clay/wheel-vase-in-progress.webp",
+    width: 1000,
+    height: 750,
+    alt: "Illustrative close-up of hands shaping the neck of a clay vase on a pottery wheel",
+    focalPosition: "50% 52%",
+  },
+} satisfies Record<"primary" | "secondary", ApprovedPhoto>;
+
+export const CAT_VASE_COVER: ApprovedPhoto = {
+  filename: "Cat Vase Making - Chicago.webp",
+  driveFileId: "1nmmfhUOfn-Xg7N37pWpo1coU7Nbvze7K",
+  path: "/images/classes/approved-04-bvze7K-ec006f49f9b6.webp",
+  width: 1200,
+  height: 900,
+  alt: "Two guests showing their handmade cat vases",
+  focalPosition: "50% 44%",
+};
+
 const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
+  [/\b(?:vase making on the (?:pottery )?wheel|wheel throwing for beginners\s*[-–—:]?\s*vase making)\b/i, WHEEL_VASE_PHOTOS.primary],
+  [/\bcat vase making\b/i, CAT_VASE_COVER],
   [/\b(?:paint (?:your own )?pottery|pottery painting (?:&|and) glazing)\b/i, classCovers.potteryPainting],
   [/\b(?:live online pottery course|learn pottery at home)\b/i, classCovers.onlinePottery],
   [/\bhand.?buil(?:d|t).*\bvase\b/i, classCovers.handbuiltVase],

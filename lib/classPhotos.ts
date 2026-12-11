@@ -1,6 +1,6 @@
 import type { ActivityDetail } from "./activityRegistry";
 import type { CityParam } from "./config";
-import { approvedWorkshopCover, CERAMIC_CHESS_PHOTO, SPRING_BLOSSOMS_PHOTO } from "./workshopPhotos";
+import { approvedWorkshopCover, CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, SPRING_BLOSSOMS_PHOTO, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "./homepage/manifest";
 
 // Full-size studio photos for scheduled classes without a photo in the homepage manifest.
@@ -23,6 +23,8 @@ const calendarPhotos: Readonly<Record<string, string>> = {
   "100467351": "/images/classes/face-mugs-b06ce77706fb.webp",
   "100739086": "/images/classes/ceramic-horse-planter-f4a57bca384b.webp",
   "100953364": "/images/classes/baby-plates-workshop-2ad3656b9624.webp",
+  "101260263": CAT_VASE_COVER.path,
+  "101410694": WHEEL_VASE_PHOTOS.primary.path,
   "99397491": "/images/classes/eugene-watercolor-club-74a3306e083a.webp",
 };
 
