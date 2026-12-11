@@ -1,6 +1,16 @@
 import type { ApprovedPhoto } from "./homepage/types";
 import type { CityParam } from "./config";
 
+export const CERAMIC_CHESS_PHOTO: ApprovedPhoto = {
+  filename: "ceramic-chess-cobalt-porcelain.jpg",
+  driveFileId: "",
+  path: "/images/classes/ceramic-chess-cobalt-porcelain.jpg",
+  width: 2160,
+  height: 1080,
+  alt: "A handbuilt clay knight in front of a cobalt-blue and ivory ceramic chessboard",
+  focalPosition: "50% 50%",
+};
+
 export const SPRING_BLOSSOMS_PHOTO: ApprovedPhoto = {
   filename: "spring-blossoms-chicago.webp",
   driveFileId: "1JnW70gosS8Dwv-CKelqUy3TkAA8ZAtZm",

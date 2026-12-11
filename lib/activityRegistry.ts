@@ -1,4 +1,4 @@
-import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
+import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
 
 /**
  * Centralized Activity Registry
@@ -3497,15 +3497,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "for two",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Date Night: Make Your Own Ceramic Chess Set ♟️.webp",
-      "driveFileId": "1tH32y2VynWe1KrhuygbBMcARm7zfKHQr",
-      "path": "/images/classes/approved-13-zfKHQr-b484e7f234e3.webp",
-      "width": 1200,
-      "height": 900,
-      "alt": "Handmade blue and gold ceramic chess pieces",
-      "focalPosition": "50% 50%"
-    },
+    "image": CERAMIC_CHESS_PHOTO,
     "whatYouMake": "Date Night Ceramic Chess",
     "theExperience": [
       {

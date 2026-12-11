@@ -1,4 +1,4 @@
-import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
+import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
 export const CHICAGO_KIDS_WHEEL_CALENDAR = "/book/chicago/kids-wheel-throwing";
@@ -1537,7 +1537,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "eligibility": "ready",
     "reviewNote": null,
     "verifiedAt": "2026-10-05",
-    "image": APPROVED_PHOTOS[12]
+    "image": CERAMIC_CHESS_PHOTO
   },
   {
     "key": "chicago-date-night-watercolor",

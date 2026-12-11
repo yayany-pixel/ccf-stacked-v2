@@ -1,4 +1,5 @@
 import { workshopCraft } from "@/lib/workshopFilters";
+import { CERAMIC_CHESS_PHOTO } from "@/lib/workshopPhotos";
 import type { ApprovedPhoto } from "./types";
 import photos from "./process-photos.json";
 
@@ -11,6 +12,7 @@ type CoverActivity = {
 /** Lead with the making process. Related listings can share a photo of the same technique. */
 export function workshopCover(activity: CoverActivity): ApprovedPhoto {
   const title = activity.acuityTitle || activity.title;
+  if (/\bceramic chess\b/i.test(title)) return CERAMIC_CHESS_PHOTO;
   const craft = workshopCraft({ title });
   if (/\b(?:kids|first spin|wheel club)\b/i.test(title) && craft === "Wheel throwing") return photos["kids-wheel"];
   if (/date night on fire/i.test(title)) return photos["fire-wheel"];
@@ -42,7 +44,7 @@ export function workshopCover(activity: CoverActivity): ApprovedPhoto {
   if (/pipe|ashtray|dildos|pussy pottery/i.test(title)) return photos["specialty-clay"];
   if (/cat vase/i.test(title)) return photos["cat-vase-studio"];
   if (/bunny cup/i.test(title)) return photos["bunny-studio"];
-  if (/charcuterie|planter|ceramic chess|ghost|baby plates|mushroom|pet in clay|soap holder/i.test(title)) return photos["handbuild-detail"];
+  if (/charcuterie|planter|ghost|baby plates|mushroom|pet in clay|soap holder/i.test(title)) return photos["handbuild-detail"];
   if (/wheel|throwing/i.test(title)) return photos.wheel;
   if (craft === "Handbuilding") return photos.clay;
   if (craft === "Painting") return photos["paint-night"];

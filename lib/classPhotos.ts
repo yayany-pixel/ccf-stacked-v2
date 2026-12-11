@@ -1,6 +1,6 @@
 import type { ActivityDetail } from "./activityRegistry";
 import type { CityParam } from "./config";
-import { SPRING_BLOSSOMS_PHOTO } from "./workshopPhotos";
+import { CERAMIC_CHESS_PHOTO, SPRING_BLOSSOMS_PHOTO } from "./workshopPhotos";
 import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "./homepage/manifest";
 
 // Full-size studio photos for scheduled classes without a photo in the homepage manifest.
@@ -11,6 +11,7 @@ const calendarPhotos: Readonly<Record<string, string>> = {
   "100467655": "/images/classes/face-mugs-b06ce77706fb.webp",
   "100738872": "/images/classes/ceramic-horse-planter-f4a57bca384b.webp",
   "101142705": SPRING_BLOSSOMS_PHOTO.path,
+  "101260659": CERAMIC_CHESS_PHOTO.path,
   "79186489": "/images/classes/ceramic-bunny-cup-041d0763e894.webp",
   "94782610": "/images/classes/wheel-thrown-plate-set-f3b8a4a2af3f.webp",
   "94930972": "/images/classes/date-night-handbuilding-89cae91d9ef9.webp",
