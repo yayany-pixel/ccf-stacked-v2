@@ -21,6 +21,27 @@ export const SPRING_BLOSSOMS_PHOTO: ApprovedPhoto = {
   focalPosition: "50% 48%",
 };
 
+export const DATE_NIGHT_PROFILE_PHOTOS = {
+  primary: {
+    filename: "ccf-date-night-on-the-wheel-profile-01.webp",
+    driveFileId: "11z9aKdAcUVXfYpOaMdy3XkV2wsMHLtfl",
+    path: "/images/classes/ccf-date-night-on-the-wheel-profile-01.webp",
+    width: 1080,
+    height: 1080,
+    alt: "Two guests in clay-covered aprons holding their freshly thrown bowls",
+    focalPosition: "50% 15%",
+  },
+  secondary: {
+    filename: "ccf-date-night-on-the-wheel-profile-02.webp",
+    driveFileId: "1_PQAs8u_1PAiF2o-nR5q_TdDUqENqfP6",
+    path: "/images/classes/ccf-date-night-on-the-wheel-profile-02.webp",
+    width: 900,
+    height: 511,
+    alt: "Two guests shaping a clay bowl together, one using a sponge",
+    focalPosition: "58% 50%",
+  },
+} satisfies Record<"primary" | "secondary", ApprovedPhoto>;
+
 export const DATE_NIGHT_PHOTOS: Record<CityParam, ApprovedPhoto> = {
   chicago: {
     filename: "pottery-date-night-shared-wheel-chicago.webp",

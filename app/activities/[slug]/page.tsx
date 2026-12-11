@@ -41,6 +41,7 @@ export async function generateMetadata({
   const fullTitle = `${activity.heroTitle} | Color Cocktail Factory`;
   const city = searchParams?.city || searchParams?.location;
   const photo = getActivityPhotoForCity(activity, city === "chicago" || city === "eugene" ? city : undefined);
+  const photos = [photo, ...(activity.secondaryImage ? [activity.secondaryImage] : [])];
   const description = activity.slug === "date-night-wheel" && (city === "chicago" || city === "eugene")
     ? `Make something one of a kind at a BYOB pottery date night in ${city === "chicago" ? "Pilsen, Chicago. $55" : "Eugene, Oregon. $50"} for two. Beginners welcome; clay, tools and instruction included.`
     : activity.heroDescription;
@@ -57,7 +58,7 @@ export async function generateMetadata({
       description,
       url,
       type: "website",
-      images: [{ url: photo.path, alt: photo.alt }]
+      images: photos.map(({ path, alt }) => ({ url: path, alt }))
     },
     twitter: {
       card: "summary_large_image",

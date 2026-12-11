@@ -1,7 +1,6 @@
 "use client";
 
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
-import { DATE_NIGHT_PHOTOS } from "@/lib/workshopPhotos";
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -292,6 +291,7 @@ export default function ActivityDetailView({
                   style={{ objectPosition: photo.focalPosition || "center" }}
                 />
               </div>
+              <WorkshopCardPhoto photo={activity.secondaryImage} className="mt-4 aspect-video rounded-2xl border border-border" sizes="(min-width: 1024px) 480px, 90vw" />
             </div>
           </div>
         </div>
@@ -645,7 +645,7 @@ export default function ActivityDetailView({
                         <GlassCard className="p-4 transition hover:border-border hover:bg-surface-secondary">
                           <div className="flex items-center gap-3">
                             <WorkshopCardPhoto
-                              photo={related.slug === "date-night-wheel" ? DATE_NIGHT_PHOTOS[preferredCity] : related.image}
+                              photo={related.image}
                               className="h-16 w-20 shrink-0 rounded-lg"
                               sizes="80px"
                             />

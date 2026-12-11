@@ -183,6 +183,7 @@ export default async function DetailPage({ params, searchParams }: {
 
           <div className="md:col-span-5">
             <WorkshopCardPhoto photo={photo} className="mb-4 aspect-[4/3] rounded-2xl" sizes="(min-width: 768px) 420px, 90vw" />
+            <WorkshopCardPhoto photo={detail?.secondaryImage} className="mb-4 aspect-video rounded-2xl" sizes="(min-width: 768px) 420px, 90vw" />
             {section.slug === "private-parties" ? (
               <PrivateEventFormCard
                 city={city}

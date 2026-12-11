@@ -1,4 +1,4 @@
-import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
+import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
 export const CHICAGO_KIDS_WHEEL_CALENDAR = "/book/chicago/kids-wheel-throwing";
@@ -540,9 +540,9 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "beginnerFriendly": true,
     "byob": null,
     "eligibility": "ready",
-    "reviewNote": "The studio photo shows two guests at one wheel and is also the cover of the Date Night gift certificate.",
+    "reviewNote": null,
     "verifiedAt": "2026-10-05",
-    "image": DATE_NIGHT_PHOTOS.chicago
+    "image": DATE_NIGHT_PROFILE_PHOTOS.primary
   },
   {
     "key": "eugene-date-night-wheel",
@@ -565,7 +565,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "eligibility": "ready",
     "reviewNote": null,
     "verifiedAt": "2026-10-05",
-    "image": APPROVED_PHOTOS[16]
+    "image": DATE_NIGHT_PROFILE_PHOTOS.primary
   },
   {
     "key": "chicago-beginner-wheel",

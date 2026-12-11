@@ -1,4 +1,4 @@
-import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
+import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
 
 /**
  * Centralized Activity Registry
@@ -43,6 +43,7 @@ export type ActivityDetail = {
     filename?: string;
     driveFileId?: string;
   };
+  secondaryImage?: ActivityDetail["image"];
   whatYouMake: string;
   theExperience: { title: string; body: string }[];
   included: string[];
@@ -195,7 +196,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "for two",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": DATE_NIGHT_PHOTOS.chicago,
+    "image": DATE_NIGHT_PROFILE_PHOTOS.primary,
+    "secondaryImage": DATE_NIGHT_PROFILE_PHOTOS.secondary,
     "whatYouMake": "Date Night on the Wheel",
     "theExperience": [
       {

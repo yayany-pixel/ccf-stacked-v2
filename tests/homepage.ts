@@ -5,19 +5,22 @@ import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "../lib/homepage/manifest";
 import { ACTIVITY_REGISTRY } from "../lib/activityRegistry";
 import { getActivityPhotoForCity, getClassPhotoUrl } from "../lib/classPhotos";
 import { COLLECTIONS } from "../lib/collections";
-import { DATE_NIGHT_PHOTOS, FIRST_POTTERY_PHOTOS } from "../lib/workshopPhotos";
+import { DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS } from "../lib/workshopPhotos";
 import { homepageClockTime } from "../lib/homepage/clock";
 import { activitiesForCity, buildHomepageData, formatNextSession, priceLabel, matchesHomepageFilter, filterHomepageActivities, HOMEPAGE_FILTERS } from "../lib/homepage/data";
+import { workshopCover } from "../lib/homepage/photos";
 
 const now = new Date("2026-10-05T12:00:00Z");
 const dateNight = ACTIVITY_REGISTRY["date-night-wheel"];
 for (const city of ["chicago", "eugene"] as const) {
-  const photo = DATE_NIGHT_PHOTOS[city];
+  const photo = DATE_NIGHT_PROFILE_PHOTOS.primary;
   assert.equal(getActivityPhotoForCity(dateNight, city).path, photo.path);
   assert.equal(getClassPhotoUrl(dateNight.destinations[city]!.appointmentTypeId), photo.path);
   assert.equal(getActivityPhotoForCity(ACTIVITY_REGISTRY["beginner-wheel"], city).path, FIRST_POTTERY_PHOTOS[city].path);
 }
-assert.notEqual(getClassPhotoUrl(94930972), DATE_NIGHT_PHOTOS.chicago.path);
+assert.notEqual(getClassPhotoUrl(94930972), DATE_NIGHT_PROFILE_PHOTOS.primary.path);
+assert.equal(dateNight.secondaryImage?.path, DATE_NIGHT_PROFILE_PHOTOS.secondary.path);
+assert.ok(existsSync(`public${DATE_NIGHT_PROFILE_PHOTOS.secondary.path}`));
 assert.equal(getClassPhotoUrl(101142705), "/images/classes/spring-blossoms-chicago.webp");
 for (const photo of [
   ...Object.values(ACTIVITY_REGISTRY).map(activity => activity.image),
@@ -44,6 +47,10 @@ const slots: PublicClassSlot[] = [
 const data = buildHomepageData(catalog, slots, now);
 const chicago = activitiesForCity(data.activities, "chicago");
 const eugene = activitiesForCity(data.activities, "eugene");
+for (const listing of [chicago[0], eugene[0]]) {
+  assert.equal(workshopCover(listing).path, DATE_NIGHT_PROFILE_PHOTOS.primary.path);
+  assert.equal(listing.secondaryImage?.path, DATE_NIGHT_PROFILE_PHOTOS.secondary.path);
+}
 const firstSpin = chicago.find(activity => activity.key === "chicago-kids-wheel-throwing");
 assert.equal(firstSpin?.bookingUrl, "https://colorcocktailfactory.as.me/?appointmentType=101143700");
 assert.equal(firstSpin?.detailUrl, "/activities/kids-wheel-throwing");
