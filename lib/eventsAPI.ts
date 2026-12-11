@@ -24,6 +24,7 @@ export type NormalizedEvent = {
   postalCode: string;
   addressCountry: string;
   imageUrl: string | null;
+  secondaryImage?: { path: string; alt: string };
   price: number | null;
   ticketUnit: string;
   formattedPrice: string | null;
@@ -84,6 +85,7 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
       streetAddress: studio?.streetAddress ?? "", addressLocality: studio?.addressLocality ?? "",
       addressRegion: studio?.addressRegion ?? "", postalCode: studio?.postalCode ?? "", addressCountry: studio?.addressCountry ?? "",
       imageUrl: workshopCover(item).path, price: item.currentPrice,
+      secondaryImage: item.detailUrl === "/activities/date-night-wheel" ? item.secondaryImage : undefined,
       ticketUnit: item.priceUnit, formattedPrice: item.currentPrice === null ? null : formatWorkshopPrice(item.currentPrice, item.priceUnit),
       currency: "USD", bookingUrl: eventBookingUrl(item.appointmentTypeId, time, Number(slot.calendarID)),
       category: item.category ?? eventCategory(item.title), appointmentTypeId: item.appointmentTypeId,
@@ -108,6 +110,13 @@ export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promis
 
 export async function getEventBySlug(slug: string): Promise<NormalizedEvent | null> {
   return (await getAllEvents()).find(event => event.slug === slug) ?? null;
+}
+
+export function eventImageSchema(event: Pick<NormalizedEvent, "imageUrl" | "secondaryImage">) {
+  if (!event.imageUrl) return undefined;
+  const origin = "https://colorcocktailfactory.com";
+  const cover = new URL(event.imageUrl, origin).href;
+  return event.secondaryImage ? [cover, new URL(event.secondaryImage.path, origin).href] : cover;
 }
 
 export function eventLocationSchema(event: NormalizedEvent) {

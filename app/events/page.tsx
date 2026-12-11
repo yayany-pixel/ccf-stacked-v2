@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getEventsSnapshot, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
+import { getEventsSnapshot, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
 import type { HomepageData } from "@/lib/homepage/types";
 import { ACUITY_EVENTS_HREF } from "@/lib/constants";
 import GlassCard from "@/components/ui/GlassCard";
@@ -77,7 +77,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
     "eventStatus": "https://schema.org/EventScheduled",
     "eventAttendanceMode": event.city === "Virtual" ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
     "location": eventLocationSchema(event),
-    "image": event.imageUrl || "https://colorcocktailfactory.com/apple-touch-icon.png",
+    "image": eventImageSchema(event) ?? "https://colorcocktailfactory.com/apple-touch-icon.png",
     "organizer": {
       "@type": "Organization",
       "name": "Color Cocktail Factory",

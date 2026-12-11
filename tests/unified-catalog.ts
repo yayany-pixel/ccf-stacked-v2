@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
 import { activitiesForCity, buildHomepageData, isPublicWorkshop, priceLabel } from "../lib/homepage/data";
 import { narrowHomepageVariants } from "../lib/homepage/selection";
-import { buildEventsFromCatalog } from "../lib/eventsAPI";
+import { buildEventsFromCatalog, eventImageSchema } from "../lib/eventsAPI";
+import { DATE_NIGHT_PROFILE_PHOTOS } from "../lib/workshopPhotos";
 import { bookingAppointmentIds, appointmentBookingUrl, appointmentGroupBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl } from "../lib/booking";
 const now = new Date("2026-12-06T18:00:00Z");
 const item = (id: number, name: string, more: Record<string, unknown> = {}) => normalize({ id, name, active:true, type:"class", category:"Chicago Classes", calendarIDs:[12216179], price:"35", duration:90, description:"Make something with clay.", ...more });
@@ -68,6 +69,21 @@ for (const event of events.events) {
   assert.equal(event.ticketUnit, card.priceUnit);
   assert.equal(event.category, card.category);
   assert.equal(event.title, card.title);
+  assert.equal(eventImageSchema(event), new URL(event.imageUrl!, "https://colorcocktailfactory.com").href);
+}
+const dateNightCatalog = [
+  item(79006071, "Date Night on the Pottery Wheel - Chicago"),
+  item(91935746, "Eugene Date Night On The Wheel", { category: "Eugene Classes", calendarIDs: [13582962] }),
+];
+const dateNightSlots: PublicClassSlot[] = [
+  { appointmentTypeID: 79006071, calendarID: 12216179, time: "2026-12-07T18:00:00-0600", duration: 90, slotsAvailable: 5 },
+  { appointmentTypeID: 91935746, calendarID: 13582962, time: "2026-12-07T18:00:00-0800", duration: 90, slotsAvailable: 5 },
+];
+const dateNightEvents = buildEventsFromCatalog(dateNightCatalog, dateNightSlots, now).events;
+assert.deepEqual(dateNightEvents.map(event => event.city), ["Chicago", "Eugene"]);
+for (const event of dateNightEvents) {
+  assert.deepEqual(eventImageSchema(event), [DATE_NIGHT_PROFILE_PHOTOS.primary, DATE_NIGHT_PROFILE_PHOTOS.secondary]
+    .map(photo => `https://colorcocktailfactory.com${photo.path}`));
 }
 const outage = buildHomepageData([fresh], null, now);
 assert.equal(outage.activities[0].availabilityState, "unavailable");

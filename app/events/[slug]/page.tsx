@@ -6,7 +6,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import NextImage from "next/image";
-import { getEventBySlug, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
+import { getEventBySlug, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
+import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import GlassCard from "@/components/ui/GlassCard";
 import ButtonPill from "@/components/ui/ButtonPill";
 import BookingLink from "@/components/BookingLink";
@@ -35,13 +36,14 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     };
   }
 
+  const images = eventImageSchema(event);
   return {
     title: event.title,
     description: event.description,
     openGraph: {
       title: event.title,
       description: event.description,
-      images: event.imageUrl ? [event.imageUrl] : ["/og-image.jpg"],
+      images: images ? [images].flat() : ["/og-image.jpg"],
       type: "website",
       url: `https://colorcocktailfactory.com/events/${event.slug}`
     },
@@ -63,7 +65,7 @@ function generateEventSchema(event: NormalizedEvent) {
     "eventStatus": event.status === 'scheduled' ? "https://schema.org/EventScheduled" : "https://schema.org/EventCancelled",
     "eventAttendanceMode": event.city === "Virtual" ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
     "location": eventLocationSchema(event),
-    "image": event.imageUrl ? new URL(event.imageUrl, "https://colorcocktailfactory.com").href : undefined,
+    "image": eventImageSchema(event),
     "organizer": {
       "@type": "Organization",
       "name": "Color Cocktail Factory",
@@ -172,6 +174,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
                 />
               </div>
             )}
+            <WorkshopCardPhoto photo={event.secondaryImage} className="mx-auto mt-4 aspect-video max-w-xl rounded-xl" sizes="(min-width: 640px) 576px, 90vw" />
 
             <div className="p-8">
               {/* Badges */}
