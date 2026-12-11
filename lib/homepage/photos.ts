@@ -1,5 +1,5 @@
 import { workshopCraft } from "@/lib/workshopFilters";
-import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PROFILE_PHOTOS } from "@/lib/workshopPhotos";
+import { approvedWorkshopCover, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PROFILE_PHOTOS } from "@/lib/workshopPhotos";
 import type { ApprovedPhoto } from "./types";
 import photos from "./process-photos.json";
 
@@ -10,11 +10,13 @@ type CoverActivity = {
   detailUrl?: string | null;
 };
 
-/** Lead with the making process. Related listings can share a photo of the same technique. */
+/** Lead with the approved class image where available. */
 export function workshopCover(activity: CoverActivity): ApprovedPhoto {
   const title = activity.acuityTitle || activity.title;
   if (activity.detailUrl === "/activities/date-night-wheel") return DATE_NIGHT_PROFILE_PHOTOS.primary;
   if (/\bceramic chess\b/i.test(title)) return CERAMIC_CHESS_PHOTO;
+  const approved = approvedWorkshopCover(title, activity.city) ?? approvedWorkshopCover(activity.title, activity.city);
+  if (approved) return approved;
   const craft = workshopCraft({ title });
   if (/\b(?:kids|first spin|wheel club)\b/i.test(title) && craft === "Wheel throwing") return photos["kids-wheel"];
   if (/date night on fire/i.test(title)) return photos["fire-wheel"];

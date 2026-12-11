@@ -1,5 +1,36 @@
 import type { ApprovedPhoto } from "./homepage/types";
 import type { CityParam } from "./config";
+import classCovers from "./homepage/class-cover-photos.json";
+
+const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
+  [/\b(?:paint (?:your own )?pottery|pottery painting (?:&|and) glazing)\b/i, classCovers.potteryPainting],
+  [/\b(?:live online pottery course|learn pottery at home)\b/i, classCovers.onlinePottery],
+  [/\bhand.?buil(?:d|t).*\bvase\b/i, classCovers.handbuiltVase],
+  [/\bcharcuterie board\b/i, classCovers.charcuterieBoard],
+  [/\bceramic (?:hanging )?planter\b/i, classCovers.planter],
+  [/\bghost tic[\s-]tac[\s-]toe\b/i, classCovers.ghostGame],
+  [/\b(?:online.*cauldron|cauldron.*online)\b/i, classCovers.onlineCauldron],
+  [/\bmonster\b.*\blantern\b/i, classCovers.monsterLantern],
+  [/\boogie boogie\b.*\bcandle holder\b/i, classCovers.oogie],
+  [/\bpumpkin\b.*\b(?:on (?:a|the) wheel|wheel thrown)\b/i, classCovers.wheelPumpkin],
+  [/\bghost pott(?:ery|ey)\b/i, classCovers.ghostPottery],
+  [/\bplate set\b/i, classCovers.plateSet],
+  [/\bmatcha bowl\b/i, classCovers.matchaBowl],
+  [/\bdate night chi(?:x|cks)\b/i, classCovers.dateNightChix],
+  [/\bmushroom (?:pottery|bowl)\b/i, classCovers.mushroomPottery],
+  [/\bduck soap holder\b/i, classCovers.duckSoapHolder],
+  [/\b(?:make )?your pet in clay\b/i, classCovers.petInClay],
+  [/\bfat belly mugs?\b/i, classCovers.fatBellyMug],
+  [/\bsoap making\b/i, classCovers.soapMaking],
+];
+
+/** Return the approved artwork for the listed class, before technique-based fallbacks. */
+export function approvedWorkshopCover(title: string, city?: string): ApprovedPhoto | undefined {
+  if (/\bhand.?buil(?:d|t).*\bvase\b/i.test(title) && (city === "eugene" || /\beugene\b/i.test(title))) {
+    return classCovers.eugeneVase;
+  }
+  return classCoverRules.find(([pattern]) => pattern.test(title))?.[1];
+}
 
 export const CERAMIC_CHESS_PHOTO: ApprovedPhoto = {
   filename: "ceramic-chess-cobalt-porcelain.jpg",

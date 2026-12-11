@@ -1,6 +1,6 @@
 import type { ActivityDetail } from "./activityRegistry";
 import type { CityParam } from "./config";
-import { CERAMIC_CHESS_PHOTO, SPRING_BLOSSOMS_PHOTO } from "./workshopPhotos";
+import { approvedWorkshopCover, CERAMIC_CHESS_PHOTO, SPRING_BLOSSOMS_PHOTO } from "./workshopPhotos";
 import { ACTIVITY_MANIFEST, APPROVED_PHOTOS } from "./homepage/manifest";
 
 // Full-size studio photos for scheduled classes without a photo in the homepage manifest.
@@ -35,6 +35,8 @@ export function getClassPhotoUrl(appointmentTypeId: string | number): string | n
 
 /** Use a studio-specific photo only for the matching activity and booking ID. */
 export function getActivityPhotoForCity(activity: ActivityDetail, city?: CityParam) {
+  const approved = approvedWorkshopCover(activity.heroTitle, city);
+  if (approved) return approved;
   const destination = city && activity.destinations[city];
   if (!destination) return activity.image;
   // Eugene's beginner wheel class is listed in the booking calendar as Cup Creations.
