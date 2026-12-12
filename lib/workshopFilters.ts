@@ -14,8 +14,8 @@ type Workshop = { title: string; category?: string | null; kind?: string | null;
 export function isKidsFamily(w: Workshop): boolean {
   if (w.kidsFamily !== undefined) return w.kidsFamily;
   const id = Number(w.appointmentTypeId);
-  if ([101143700, 97799262].includes(id)) return true;
-  return /\b(?:kids?|children(?:'s)?|family|families|parent\s*(?:&|and|\+)\s*me|parent.child|toddler|little makers|first spin|touch.n.clay|playday|youth|teens?)\b/i.test(w.title + " " + (w.category || "")) && !isAdultOnly(w);
+  if ([101143700, 97799262, 101379213, 101379230].includes(id)) return true;
+  return /\b(?:kids?|children(?:'s)?|family|families|parent\s*(?:&(?:amp;)*|and|\+)\s*me|parent.child|toddler|little makers|first spin|wheel club|touch.n.clay|playday|youth|teens?)\b/i.test(w.title + " " + (w.category || "")) && !isAdultOnly(w);
 }
 export function isAdultOnly(w: Workshop): boolean {
   return Boolean(w.adultThemed || (w.minimumAge ?? 0) >= 21 || /\b(?:dildos?|pussy pottery|boobs?|pipe\s*(?:and|&)\s*ashtray|naughty night|nude painting|21\+)\b/i.test(w.title + " " + (w.category || "")));
@@ -28,6 +28,7 @@ export function isStudioByob(w: Workshop): boolean {
 }
 export function workshopCraft(w: Workshop): string {
   const t = w.title.toLowerCase();
+  if (Number(w.appointmentTypeId) === 97904101 || /date night chix/.test(t)) return "Handbuilding";
   // More specific media take precedence over generic project nouns.
   if (/turkish.*lamp|mosaic|glass fusion|fused glass|glass art/.test(t)) return "Glass & lamps";
   if (/water\s*color|wine glass.*paint|sip\s*(?:&|and)\s*paint|van gogh|paint (?:night|your own pottery|pottery)|painting|draw/.test(t) && !/wheel|handbuild|make and paint|make & paint/.test(t)) return "Painting";
