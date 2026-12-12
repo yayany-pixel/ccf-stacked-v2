@@ -263,7 +263,8 @@ export function priceLabel(activity: HomepageActivity): string {
     return "See price at checkout";
   }
   if (activity.currentPrice === null) return "See price at checkout";
-  return formatWorkshopPrice(activity.currentPrice, activity.priceUnit);
+  const label = formatWorkshopPrice(activity.currentPrice, activity.priceUnit);
+  return activity.kidsFamily && activity.priceUnit === "for two" && /\bchild\b/i.test(activity.priceEvidence ?? "") && /\b(?:adult|parent|caregiver|guardian)\b/i.test(activity.priceEvidence ?? "") ? `${label} — one child and one adult` : label;
 }
 
 export const HOMEPAGE_FILTERS = [
