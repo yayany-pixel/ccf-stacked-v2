@@ -32,16 +32,17 @@ function nextSession(activities: HomepageActivity[], now: number) {
 }
 
 export function featuredClasses(activities: HomepageActivity[], city: HomepageCity, now: number): FeaturedClass[] {
+  if (city === "eugene") return [];
   const bookable = activities.filter((activity): activity is BookableActivity => activity.offeringState === "active" &&
-    Boolean(activity.bookingUrl) && activity.mode === "in-person");
+    Boolean(activity.bookingUrl) && activity.mode === "in-person" && activity.city === city);
   const byId = new Map(bookable.map(activity => [activity.appointmentTypeId, activity]));
 
-  return PICKS.flatMap(({ title, chicago, eugene, detailHref }) => {
+  return PICKS.flatMap(({ title, chicago, detailHref }) => {
     if (chicago === "wheel-club") {
       const activity = groupChicagoWheelClub(bookable);
       return activity ? [{ activity: { ...activity, nextAvailability: nextSession([activity], now) }, title }] : [];
     }
-    const activity = (city === "eugene" && eugene ? byId.get(eugene) : undefined) ?? byId.get(chicago);
+    const activity = byId.get(chicago);
     return activity ? [{ activity: { ...activity, nextAvailability: nextSession([activity], now) }, title, detailHref }] : [];
   });
 }
