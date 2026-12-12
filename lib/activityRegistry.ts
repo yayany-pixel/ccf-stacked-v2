@@ -1461,7 +1461,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       },
       {
         "q": "Do we fire it in class?",
-        "a": "Glass pieces are fired in our specialized glass kiln after your session and are typically ready for pickup in about two weeks."
+        "a": "Glass pieces are fired in our specialized glass kiln after your session. Check your chosen session’s listing for its current pickup estimate."
       },
       {
         "q": "Is it safe?",
