@@ -27,7 +27,7 @@ export function kidsMetadata(city: CityParam, birthday: boolean): Metadata {
   const title = birthday ? `Kids Pottery Birthday Parties in ${label}` : `Kids Pottery Classes in ${label}`;
   const description = birthday
     ? `A little clay, a lot of birthday imagination. Kids pottery parties in ${city === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon"} from $350. Clay, tools and instruction included.`
-    : `Explore kids wheel throwing and creative clay classes in ${label}. See our proposed after-school schedule and sign up for class announcements.`;
+    : `Explore kids wheel throwing and creative clay classes in ${label}. View current class dates, prices and book directly.`;
   const url = `https://colorcocktailfactory.com/${city}/kids-${birthday ? "birthday-parties" : "pottery-classes"}`;
   const photo = kidsPagePhoto(city, birthday);
   const image = { url: photo.url, width: photo.width, height: photo.height, alt: photo.alt };

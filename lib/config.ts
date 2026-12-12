@@ -409,7 +409,7 @@ export const sections: SectionConfig[] = [
     ],
     booking: { term: "glass%20fusion" },
     faqs: [
-      { q: "Do we fire it in class?", a: "Glass pieces are fired in our specialized glass kiln after your session and are typically ready for pickup in about two weeks." },
+      { q: "Do we fire it in class?", a: "Glass pieces are fired in our specialized glass kiln after your session. Check your chosen session’s listing for its current pickup estimate." },
       { q: "Is it safe?", a: "Yes — we handle kiln workflow and safety rules." },
       { q: "What can I make?", a: "Small plates, art panels, ornaments, and more." },
       { q: "Can groups book?", a: "Yes — it's great for celebrations." },

@@ -217,6 +217,8 @@ export function derivePricing(name: string, description: string, price: string |
       break;
     }
   }
+  // Parent-and-child admission covers two participants when explicitly stated.
+  evidence ??= all.find(sentence => /(?:one|1|a)\s+(?:ticket|registration|booking)\s+(?:includes|covers|admits)\s+(?:one|1|a)\s+child\b[^.!?]*\band\s+(?:one|1|a|an)\s+(?:participating\s+)?(?:adult|parent|caregiver|guardian)\b/i.test(sentence)) ?? null;
   // A title like "… for Two" is itself a studio statement about coverage.
   const titleSaysTwo = /\bfor two\b/i.test(name);
 
