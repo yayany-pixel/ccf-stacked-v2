@@ -27,7 +27,7 @@ fs.mkdirSync(path.dirname(output), { recursive: true });
         const finalUrl = new URL(page.url());
         const selectedIds = bookingAppointmentIds(finalUrl.toString());
         const idRetained = selectedIds.length === 1 && selectedIds[0] === String(activity.appointmentTypeId);
-        const expectedCalendar = activity.city === 'chicago' ? 12216179 : activity.city === 'eugene' ? 13582962 : null;
+        const expectedCalendar = activity.city === 'chicago' ? 12216179 : activity.city === 'eugene' ? 14868019 : null;
         const calendarMatches = expectedCalendar === null || finalUrl.pathname.includes('/calendar/' + expectedCalendar);
         const noPreselection = !/datetime\//.test(finalUrl.pathname) && !finalUrl.searchParams.has('datetime');
         const notScheduling = /online scheduling is not currently available|there are no appointments|no times are available|no appointments are available/i.test(body);

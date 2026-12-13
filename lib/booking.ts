@@ -2,7 +2,7 @@ import type { CatalogClass } from "@/lib/askccf/catalog";
 
 export const ACUITY_BOOKING_URL = "https://colorcocktailfactory.as.me/";
 export const ACUITY_SCHEDULER_PATH = "schedule/a8dfb300/";
-export const STUDIO_BOOKING_CALENDARS = { chicago: 12216179, eugene: 13582962 } as const;
+export const STUDIO_BOOKING_CALENDARS = { chicago: 12216179, eugene: 14868019 } as const;
 export type BookingCity = "chicago" | "eugene" | "online" | "unknown";
 
 /** The account's current exact registration route, derived from a live ID. */
