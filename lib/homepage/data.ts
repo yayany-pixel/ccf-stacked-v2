@@ -94,8 +94,8 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
 }
 
 /** Accept only a slot belonging to the exact offering and its correct studio. */
-export function workshopSlotTime(activity: Pick<ActivityDefinition, "appointmentTypeId" | "city" | "calendarIds">, slot: PublicClassSlot, now: Date, daysAhead: number): string | null {
-  if (Number(slot.appointmentTypeID) !== activity.appointmentTypeId || !(slot.slotsAvailable > 0)) return null;
+export function workshopSlotTime(activity: Pick<ActivityDefinition, "appointmentTypeId" | "city" | "calendarIds">, slot: PublicClassSlot, now: Date, daysAhead: number, includeSoldOut = false): string | null {
+  if (Number(slot.appointmentTypeID) !== activity.appointmentTypeId || !(Number.isFinite(slot.slotsAvailable) && (includeSoldOut ? slot.slotsAvailable >= 0 : slot.slotsAvailable > 0))) return null;
   if (activity.calendarIds.length && !activity.calendarIds.includes(Number(slot.calendarID))) return null;
   if (activity.city === "unknown") return null;
   const tz = activity.city === "eugene" ? STUDIO_LOCATIONS.eugene.timeZone : STUDIO_LOCATIONS.chicago.timeZone;
@@ -125,6 +125,10 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
       const time = verifiedBooking ? workshopSlotTime(definition, slot, now, daysAhead) : null;
       return time ? [time] : [];
     }))].sort((a,b) => Date.parse(a) - Date.parse(b));
+    const calendarSlots = [...new Map((slots ?? []).flatMap(slot => {
+      const time = verifiedBooking ? workshopSlotTime(definition, slot, now, daysAhead, true) : null;
+      return time ? [[`${time}:${slot.calendarID}`, { time, calendarId: Number(slot.calendarID), spots: slot.slotsAvailable }] as const] : [];
+    })).values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
     const rawPrice = live?.pricing.price;
     const currentPrice = typeof rawPrice === "number" && Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : null;
     const promo = live ? getPromotionalOverride(definition.appointmentTypeId, now.getTime()) : null;
@@ -138,7 +142,7 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
       secondaryImage: SECONDARY_PHOTOS[definition.appointmentTypeId],
       durationMinutes: live?.durationMinutes && live.durationMinutes > 0 ? live.durationMinutes : null,
       listingDescription: live?.description ?? null, pickupNotes: live?.pickupNotes ?? [],
-      upcomingSessions: times.slice(0, 3), filterSessions: times,
+      upcomingSessions: times.slice(0, 3), filterSessions: times, filterSpots: times.map(time => calendarSlots.find(slot => slot.time === time)?.spots ?? 0), calendarSlots,
       isSeries: isClassSeries(classification), kidsFamily: isKidsFamily(classification),
       currentPrice, priceUnit, priceEvidence: live?.pricing.evidence ?? null,
       formerPrice, flashSale: appliedPromo?.flashSale ?? false, flashSaleLabel: appliedPromo?.flashSaleLabel ?? null,

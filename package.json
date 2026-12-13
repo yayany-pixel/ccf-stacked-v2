@@ -19,7 +19,8 @@
     "test:meta": "node --import tsx tests/meta.ts && node --import tsx tests/meta-ads-intelligence.ts && node --import tsx tests/meta-form-lead.ts",
     "test:meta:browser": "node tests/analytics-browser.cjs && node tests/meta-navigation.cjs",
     "test:meta:migration:browser": "node tests/meta-navigation.cjs && node tests/meta-consent-browser.cjs && node tests/meta-form-browser.cjs",
-    "test:catalog": "node --import tsx tests/unified-catalog.ts"
+    "test:catalog": "node --import tsx tests/unified-catalog.ts",
+    "test:calendar": "node --import tsx tests/homepage-calendar.ts"
   },
   "dependencies": {
     "@netlify/database": "^2.0.1",

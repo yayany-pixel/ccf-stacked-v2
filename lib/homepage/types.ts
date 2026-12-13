@@ -51,6 +51,10 @@ export type HomepageActivity = ActivityDefinition & {
   upcomingSessions?: string[];
   /** Full availability window for date filters; cards still display the next session. */
   filterSessions?: string[];
+  /** Acuity spots aligned with filterSessions; ordinary shelves keep open times only. */
+  filterSpots?: number[];
+  /** Exact live slots, including sold-out times, for the weekly calendar. */
+  calendarSlots?: { time: string; calendarId: number; spots: number }[];
   isSeries?: boolean;
   kidsFamily?: boolean;
   analyticsContentId?: string;

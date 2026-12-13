@@ -5,7 +5,7 @@ import type { HomepageData } from "./types";
 export async function getHomepageData(): Promise<HomepageData> {
   const [catalog, schedule] = await Promise.allSettled([
     getCatalog(),
-    getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS),
+    getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, true),
   ]);
   return buildHomepageData(
     catalog.status === "fulfilled" ? catalog.value : null,
