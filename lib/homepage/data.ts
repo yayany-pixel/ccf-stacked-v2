@@ -56,10 +56,12 @@ function cardPhoto(live: CatalogClass, override?: ActivityDefinition): ApprovedP
 function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): ActivityDefinition {
   const id = Number(live.id);
   const old = OVERRIDES.get(id);
+  const assignedCalendars = [...new Set([...(live.calendarIds ?? []), ...(slots ?? [])
+    .filter(slot => Number(slot.appointmentTypeID) === id)
+    .map(slot => Number(slot.calendarID))])];
   let city = live.location;
   if (city === "unknown") {
-    const knownCalendars = [...new Set([...(live.calendarIds ?? []), ...(slots ?? []).filter(slot => Number(slot.appointmentTypeID) === id).map(slot => Number(slot.calendarID))])];
-    const locations = (Object.keys(STUDIO_CALENDARS) as HomepageCity[]).filter(location => knownCalendars.includes(STUDIO_CALENDARS[location]));
+    const locations = (Object.keys(STUDIO_CALENDARS) as HomepageCity[]).filter(location => assignedCalendars.includes(STUDIO_CALENDARS[location]));
     if (locations.length === 1) city = locations[0];
     else if (!locations.length && old?.city !== "unknown" && old?.city) city = old.city;
   }
@@ -74,9 +76,6 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
   const calendarIds = city === "chicago" || city === "eugene"
     ? [STUDIO_CALENDARS[city]]
     : [...new Set((live.calendarIds ?? []).map(Number))];
-  const assignedCalendars = live.calendarIds?.length ? live.calendarIds : (slots ?? [])
-    .filter(slot => Number(slot.appointmentTypeID) === id)
-    .map(slot => Number(slot.calendarID));
   const bookingUrl = catalogAppointmentBookingUrl({ ...live, location: city, calendarIds: assignedCalendars }, city);
   const linkedDetail = id === 101260659 || id === 97861588 ? "/activities/ceramic-chess"
     : id === 101260263 ? "/activities/cat-vase"
