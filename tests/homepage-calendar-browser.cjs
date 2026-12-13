@@ -46,7 +46,7 @@ const root = process.env.CCF_BASE_URL || 'http://127.0.0.1:8891';
   await calendar.getByRole('heading',{name:/No /}).waitFor();
   await page.locator('#class-search').fill('');
   await page.getByRole('tab',{name:'This week',exact:true}).click();
-  if(width>=1000){const wide=await calendar.locator('[class*="cell_"]').evaluateAll(nodes=>nodes.some(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length>=2));assert.ok(wide,'wide current-week days use two-up tiles');}
+  if(width>=1000){const wide=await calendar.locator('[class*="cell_"]').evaluateAll(nodes=>nodes.some(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length===2));assert.ok(wide,'wide current-week days use two-up tiles');}
   const collapsed=calendar.getByRole('button',{name:/Show .*\(past\)/});
   if(await collapsed.count()){const count=await collapsed.count();await calendar.locator('[class*="scroller_"]').evaluate(n=>n.scrollLeft=0);await calendar.scrollIntoViewIfNeeded();await collapsed.first().click();assert.equal(await collapsed.count(),count-1);}
   await page.getByRole('combobox',{name:'Studio',exact:true}).selectOption('eugene');
