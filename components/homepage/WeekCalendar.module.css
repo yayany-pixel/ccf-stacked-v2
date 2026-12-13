@@ -188,5 +188,3 @@
 .slot:disabled { opacity: .5; cursor: default; }
 .slot:disabled b { text-decoration: line-through; }
 @media (prefers-reduced-motion: reduce) { .sheet, .scrim, .tile { animation: none; transition: none; } }
-
-
