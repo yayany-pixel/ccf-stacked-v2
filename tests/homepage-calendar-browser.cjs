@@ -24,14 +24,16 @@ const root = process.env.CCF_BASE_URL || 'http://127.0.0.1:8891';
   if(width<760) {assert.ok(Math.abs(columns[0].width-width*.44)<2); assert.equal(columns[0].display,'flex');}
   const groups = await calendar.locator('[class*="cell_"]').evaluateAll(nodes=>nodes.map(n=>({y:n.getBoundingClientRect().y, columns:getComputedStyle(n).gridTemplateColumns})));
   if(width>=760) assert.ok(Math.abs(groups[0].y-groups[3].y)<2,'desktop time bands align');
+  if(process.env.CCF_SCREENSHOT_DIR){fs.mkdirSync(process.env.CCF_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:`${process.env.CCF_SCREENSHOT_DIR}/calendar-${width}.png`});}
   await calendar.locator('[data-click-id="calendar-class"]').first().click();
   const dialog=page.getByRole('dialog',{name:/./});
   await dialog.waitFor();
+  if(process.env.CCF_SCREENSHOT_DIR)await page.screenshot({path:`${process.env.CCF_SCREENSHOT_DIR}/panel-${width}.png`});
   const book=dialog.locator('a[href*="/datetime/"]');
   assert.equal(await book.count(),1);
   const href=await book.getAttribute('href');
   const parsed=new URL(href); assert.match(parsed.pathname,/\/appointment\/\d+\/calendar\/12216179\/datetime\//);
-  assert.ok(parsed.searchParams.get('appointmentTypeIds[]'));
+  assert.ok(parsed.searchParams.get('appointmentTypeIds[]')); assert.equal(parsed.searchParams.get('timezone'),'America/Chicago');
   const box=await dialog.boundingBox();
   if(width>=900) assert.ok(Math.abs(box.x-(width-460))<2); else assert.ok(Math.abs(box.width-width)<2);
   console.log("Panel checked", width);
@@ -44,13 +46,13 @@ const root = process.env.CCF_BASE_URL || 'http://127.0.0.1:8891';
   await page.locator('#class-search').fill('');
   await page.getByRole('tab',{name:'This week',exact:true}).click();
   const collapsed=calendar.getByRole('button',{name:/Show .*\(past\)/});
-  if(await collapsed.count()){const count=await collapsed.count();await collapsed.first().click();assert.equal(await collapsed.count(),count-1);}
+  if(await collapsed.count()){const count=await collapsed.count();await calendar.locator('[class*="scroller_"]').evaluate(n=>n.scrollLeft=0);await calendar.scrollIntoViewIfNeeded();await collapsed.first().click();assert.equal(await collapsed.count(),count-1);}
   await page.getByRole('combobox',{name:'Studio',exact:true}).selectOption('eugene');
   await calendar.getByRole('heading',{name:/in Eugene/}).waitFor();
   const wrongCity=await calendar.locator('[data-click-id="calendar-class"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-appointment-id')));
   assert.equal(errors.length,0,errors.join('\n'));
   results.push({width,columns:columns.map(c=>Math.round(c.width)),href,eugeneTiles:wrongCity.length,errors});
-  if(process.env.CCF_SCREENSHOT_DIR){fs.mkdirSync(process.env.CCF_SCREENSHOT_DIR,{recursive:true}); await page.screenshot({path:`${process.env.CCF_SCREENSHOT_DIR}/calendar-${width}.png`});}
+
   await context.close();
  }
  await browser.close(); console.log(JSON.stringify(results,null,2));

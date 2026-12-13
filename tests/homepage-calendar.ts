@@ -74,3 +74,5 @@ assert.equal(calendarSessions(buildHomepageData(null, slots, now).activities, "c
 const wrongStudio = buildHomepageData(catalog, [{ ...slots[0], calendarID: 13582962 }], now);
 assert.equal(calendarSessions(wrongStudio.activities, "chicago").length, 0);
 assert.equal(evening[0].sessions.length, 2, "sold-out time shares the class tile");
+
+assert.equal(new URL(sessionBookingUrl(sessions[1], "chicago")).searchParams.get("timezone"), "America/Chicago");

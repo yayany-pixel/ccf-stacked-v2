@@ -167,7 +167,7 @@
   .monthLong { display: none; }
   .monthShort { display: inline; }
   .monthButton { padding-inline: 12px; gap: 6px; }
-  .weeks > .arrow { display: none; }
+  .weeks > .arrow { display: grid; width: 32px; height: 40px; border: 0; }
   .tab { padding: 0 12px; }
   .dayNumber { font-size: 27px; }
   .grid { grid-template-rows: none !important; }

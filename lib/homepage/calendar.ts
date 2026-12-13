@@ -170,7 +170,11 @@ export function tilePrice(activity: HomepageActivity): string {
 /** Acuity's scheduler keeps a chosen time only on its session URL. */
 export function sessionBookingUrl(session: CalendarSession, city: HomepageCity): string {
   const calendar = session.calendarId;
-  return eventBookingUrl(session.activity.appointmentTypeId, studioOffsetTime(session.ms, STUDIO_LOCATIONS[city].timeZone), calendar);
+  const zone = STUDIO_LOCATIONS[city].timeZone;
+  const url = new URL(eventBookingUrl(session.activity.appointmentTypeId, studioOffsetTime(session.ms, zone), calendar));
+  // Acuity otherwise labels the selected wall-clock time in the visitor's zone.
+  url.searchParams.set("timezone", zone);
+  return url.toString();
 }
 
 /** "2026-12-12T15:30:00-06:00" for a moment, in the studio's time zone. */

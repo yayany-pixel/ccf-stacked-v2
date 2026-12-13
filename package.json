@@ -20,7 +20,8 @@
     "test:meta:browser": "node tests/analytics-browser.cjs && node tests/meta-navigation.cjs",
     "test:meta:migration:browser": "node tests/meta-navigation.cjs && node tests/meta-consent-browser.cjs && node tests/meta-form-browser.cjs",
     "test:catalog": "node --import tsx tests/unified-catalog.ts",
-    "test:calendar": "node --import tsx tests/homepage-calendar.ts"
+    "test:calendar": "node --import tsx tests/homepage-calendar.ts",
+    "test:calendar:browser": "node tests/homepage-calendar-browser.cjs"
   },
   "dependencies": {
     "@netlify/database": "^2.0.1",
