@@ -6,6 +6,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { ArrowRight, CalendarDays, ChevronDown, Clock3, Images, MapPin, Menu, Search, X } from "lucide-react";
 import ClassCarousel from "@/components/homepage/ClassCarousel";
+import WeekCalendar from "@/components/homepage/WeekCalendar";
 import FeaturedClasses from "@/components/homepage/FeaturedClasses";
 import BookingLink from "@/components/BookingLink";
 import BrandLogo from "@/components/BrandLogo";
@@ -45,7 +46,7 @@ const categories = [
 ] as const;
 
 function clearLiveDetails(activity: HomepageActivity): HomepageActivity {
-  return { ...activity, currentPrice: null, formerPrice: null, flashSale: false, flashSaleLabel: null, nextAvailability: null, upcomingSessions: [], filterSessions: [], availabilityState: "unavailable", bookingVariants: activity.bookingVariants?.map(clearLiveDetails) };
+  return { ...activity, currentPrice: null, formerPrice: null, flashSale: false, flashSaleLabel: null, nextAvailability: null, upcomingSessions: [], filterSessions: [], filterSpots: [], calendarSlots: [], availabilityState: "unavailable", bookingVariants: activity.bookingVariants?.map(clearLiveDetails) };
 }
 function futureActivity(activity: HomepageActivity, now: number, dateWindow: string): HomepageActivity {
   const zone = STUDIO_LOCATIONS[activity.city === "eugene" ? "eugene" : "chicago"].timeZone;
@@ -280,6 +281,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
     else matches.sort((a, b) => studioPickRank(a) - studioPickRank(b) || a.priority - b.priority);
     return matches;
   }, [data, city, filter, search, budget, audience, byobOnly, dateWindow, sortBy, currentTime]);
+  const [calendarCounts, setCalendarCounts] = useState<Record<string, number>>({});
   const visible = activities;
   const featured = useMemo(() => featuredClasses(data.activities, city, currentTime), [data, city, currentTime]);
   const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || byobOnly || audience !== "any";
@@ -301,19 +303,21 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       </section>
 
       <section id="workshops" className={styles.finder} aria-labelledby="finder-title">
-        <div className={styles.finderHeading}><CeramicIllustration kind="sprig" /><h2 id="finder-title">Find your next creative class.</h2><span>MAKE A LITTLE TIME FOR YOU</span></div>
-        <form className={styles.finderFields} role="search" aria-label="Find a creative class" onSubmit={event => { event.preventDefault(); document.getElementById("classes")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+        <div className={styles.finderHeading}><CeramicIllustration kind="sprig" /><h2 id="finder-title">Discover classes in {studio.label}</h2><span>MAKE A LITTLE TIME FOR YOU</span></div>
+        <form className={styles.finderFields} role="search" aria-label="Find a creative class" onSubmit={event => { event.preventDefault(); document.getElementById("class-calendar")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <label className={styles.selectField}><MapPin size={18} aria-hidden="true" /><span className="sr-only">Studio</span><select aria-label="Studio" data-click-id="studio-select" value={city} onChange={event => selectCity(event.target.value as HomepageCity)}><option value="chicago">Chicago</option><option value="eugene">Eugene</option></select><ChevronDown size={15} aria-hidden="true" /></label>
           <label className={styles.selectField}><CalendarDays size={18} aria-hidden="true" /><span className="sr-only">When</span><select aria-label="When" data-click-id="date-filter" value={dateWindow} onChange={event => { setDateWindow(event.target.value);  }}>{DATE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ChevronDown size={15} aria-hidden="true" /></label>
           <div className={styles.searchField}><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="class-search">Find a class</label><input id="class-search" type="search" placeholder="Mug, mosaic, date night…" value={search} onChange={event => { setSearch(event.target.value);  }} /><button type="submit" data-click-id="class-search">Find classes <ArrowRight size={15} aria-hidden="true" /></button></div>
         </form>
-        <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} data-click-id={`filter-${category.label.toLowerCase().replaceAll("&", "and").replaceAll(" ", "-")}`} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}</span></button>)}</div>
+        <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} data-click-id={`filter-${category.label.toLowerCase().replaceAll("&", "and").replaceAll(" ", "-")}`} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}{calendarCounts[category.value] !== undefined && <small> ({calendarCounts[category.value]})</small>}</span></button>)}</div>
       </section>
+
+      <WeekCalendar liveAvailable={data.catalogState === "verified" && data.availabilityState === "verified"} activities={data.catalogState === "verified" && data.availabilityState === "verified" ? data.activities : []} city={city} now={currentTime} filter={filter} search={search} dateWindow={dateWindow} onCounts={setCalendarCounts} categories={categories} onClearFilters={resetSelection} />
 
       {!filtered && <FeaturedClasses classes={featured} city={city} now={currentTime} />}
 
-      <section id="classes" data-click-section="discover-classes" className={styles.classes} aria-labelledby="classes-title">
-        <div className={styles.resultsHeading}><div><p className={styles.eyebrow}>A SEAT AT THE STUDIO</p><h2 id="classes-title">{filter === "All workshops" ? "Discover" : filter} classes in {studio.label}</h2></div><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" data-click-id="sort-classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
+      <section id="classes" data-click-section="discover-classes" className={styles.classes} aria-label={`Browse ${studio.label} classes`}>
+        <div className={styles.resultsHeading}><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" data-click-id="sort-classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
         <div className={styles.resultsToolbar}><p role="status">{activities.length} {activities.length === 1 ? "class" : "classes"}{filtered ? " found" : " to explore"}</p><div><button type="button" className={styles.smallFilter} data-click-id="filter-budget" aria-pressed={budget} onClick={() => { if (!budget) setSortBy("price"); setBudget(!budget);  clearFilterParameters(); }}>Under $40</button><button type="button" className={styles.smallFilter} data-click-id="filter-byob" aria-pressed={byobOnly} onClick={() => setByobOnly(!byobOnly)}>BYOB</button><select className={styles.audienceSelect} aria-label="More class filters" data-click-id="filter-audience" value={audience} onChange={event => { setAudience(event.target.value);  }}><option value="any">More filters</option><option value="adults">21+ adults only</option><option value="online">Live online</option></select>{filtered && <button type="button" className={styles.clearButton} onClick={resetSelection}>Clear <X size={13} aria-hidden="true" /></button>}</div></div>
         {budget && <p className={styles.filterNote}>Under $40 is based on the displayed booking price; check the admission details before booking.</p>}
         {(refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable") && <p className={styles.dataNote}>Some live details are taking a little longer. Open a class to check current prices and dates.</p>}
