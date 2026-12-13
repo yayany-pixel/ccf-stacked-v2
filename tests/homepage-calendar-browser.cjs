@@ -18,7 +18,7 @@ const root = process.env.CCF_BASE_URL || 'http://127.0.0.1:8891';
   await calendar.scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), 'page does not overflow horizontally');
   assert.equal(await page.getByRole('heading', { name: 'Discover classes in Chicago', exact:true }).count(),1);
-  const order = await page.evaluate(() => ['workshops','class-calendar','featured-title','classes'].map(id=>document.getElementById(id)?.getBoundingClientRect().top));
+  const order = await page.evaluate(() => ['workshops','featured-title','classes','class-calendar'].map(id=>document.getElementById(id)?.getBoundingClientRect().top));
   assert.ok(order.every((n,i)=>i===0||n>order[i-1]), JSON.stringify(order));
   const columns = await calendar.locator('[class*="column_"]').evaluateAll(nodes => nodes.map(n=>({x:n.getBoundingClientRect().x, width:n.getBoundingClientRect().width, display:getComputedStyle(n).display})));
   assert.equal(columns.length,7);
