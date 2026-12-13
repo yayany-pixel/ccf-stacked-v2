@@ -25,12 +25,12 @@ export const ONLINE_CAULDRON_URL = appointmentBookingUrl(98770334);
 
 /**
  * Direct public registration checks on 2026-12-06 found these exact IDs
- * redirect to the generic scheduler, or (duck soap holder) the wrong studio.
+ * redirect to the generic scheduler or the wrong studio.
  * Keep their catalog cards discoverable, but don't advertise a broken booking.
  * Clear a hold only after its exact public registration is re-verified.
  * A newly published replacement ID is evaluated normally.
  */
-export const REGISTRATION_REVIEW_IDS = new Set(["96478474","98334198","97799262","97804677","89288998","91154739","92719840","92719951","92720069","96857633","97904203"]);
+export const REGISTRATION_REVIEW_IDS = new Set(["96478474","97799262","97804677","89288998","91154739","92719840","92719951","92720069","96857633","97904203"]);
 type BookingProduct = Pick<CatalogClass, "id" | "location" | "calendarIds">;
 /** Never manufacture a studio assignment that contradicts Acuity. */
 export function catalogAppointmentBookingUrl(item: BookingProduct, city: BookingCity = item.location): string | null {

@@ -136,6 +136,12 @@ assert.equal(blocked.bookingUrl, null);
 assert.equal(blocked.availabilityState, "unavailable");
 assert.equal(activitiesForCity([blocked], "eugene").length, 1);
 assert.equal(resolveCatalogAppointment([conflict], {appointmentTypeId:98334198, city:"eugene", verifiedTitle:conflict.title}), null);
+const moved = buildHomepageData([{ ...conflict, calendarIds: [12216179, 13582962] }], [
+  { appointmentTypeID: 98334198, calendarID: 12216179, time: "2026-12-13T15:00:00-0600", duration: 90, slotsAvailable: 10 },
+  { appointmentTypeID: 98334198, calendarID: 13582962, time: "2027-01-10T13:00:00-0800", duration: 90, slotsAvailable: 10 },
+], now).activities[0];
+assert.equal(moved.bookingUrl, appointmentBookingUrl(98334198, 13582962));
+assert.deepEqual(moved.upcomingSessions, ["2027-01-10T13:00:00-0800"]);
 for (const card of home.activities) if (card.bookingUrl) assert.deepEqual(bookingAppointmentIds(card.bookingUrl), [String(card.appointmentTypeId)]);
 for (const event of events.events) assert.deepEqual(bookingAppointmentIds(event.bookingUrl), [String(event.appointmentTypeId)]);
 assert.deepEqual(bookingAppointmentIds(appointmentGroupBookingUrl([95416771,79374537,95894050])), ["95416771","79374537","95894050"]);
