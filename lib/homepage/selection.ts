@@ -2,7 +2,7 @@ import { WHEEL_CLUB_KEY, type HomepageFilter } from "./data";
 import type { HomepageActivity } from "./types";
 import { matchesClassFilter, matchesWorkshopDate } from "@/lib/workshopFilters";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { appointmentGroupBookingUrl } from "@/lib/booking";
+import { appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 
 function searchableText(activity: HomepageActivity) {
   return `${activity.title} ${activity.description}`.toLowerCase();
@@ -18,7 +18,11 @@ function sessionsFor(activity: HomepageActivity, now: number) {
 
 function groupedBookingUrl(activity: HomepageActivity, variants: HomepageActivity[]) {
   const bookable = variants.filter(variant => variant.bookingUrl);
-  return bookable.length === 1 ? bookable[0].bookingUrl : bookable.length > 1 ? appointmentGroupBookingUrl(bookable.map(variant => variant.appointmentTypeId)) : null;
+  if (!bookable.length) return null;
+  if (bookable.length === 1) return bookable[0].bookingUrl;
+  const { city } = activity;
+  const calendar = city === "chicago" || city === "eugene" ? STUDIO_BOOKING_CALENDARS[city] : undefined;
+  return appointmentGroupBookingUrl(bookable.map(variant => variant.appointmentTypeId), calendar);
 }
 
 /**

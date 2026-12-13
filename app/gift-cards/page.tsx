@@ -43,6 +43,7 @@ export function generateMetadata({ searchParams }: {
 export default async function GiftCardsPage({ searchParams }: {
   searchParams?: { amount?: string; city?: string };
 }) {
+  const city = searchParams?.city?.toLowerCase();
   const products = await fetchLiveAcuityProducts();
   // The shared fetcher falls back to an older, in-memory product snapshot.
   // In that case use the independently verified public catalog above rather
@@ -68,7 +69,11 @@ export default async function GiftCardsPage({ searchParams }: {
       <section className="mt-7" aria-labelledby="redeem-gift">
         <h2 id="redeem-gift" className="font-serif text-2xl font-bold">How to use your gift certificate</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-6 leading-relaxed">
-          <li>Open the <a className="font-semibold underline underline-offset-2" href="https://colorcocktailfactory.as.me/">booking calendar</a> and choose an eligible workshop and date.</li>
+          {city === "chicago" || city === "eugene" ? (
+            <li>Open the <Link className="font-semibold underline underline-offset-2" href={`/${city}#class-calendar`}>{city === "chicago" ? "Chicago" : "Eugene"} booking calendar</Link> and choose an eligible workshop and date.</li>
+          ) : (
+            <li>Choose an eligible workshop and date in <Link className="font-semibold underline underline-offset-2" href="/chicago#class-calendar">Chicago</Link> or <Link className="font-semibold underline underline-offset-2" href="/eugene#class-calendar">Eugene</Link>.</li>
+          )}
           <li>Enter your gift code in the <strong>Package, gift, or coupon code</strong> field at checkout.</li>
           <li>Confirm your booking. If the class costs more, pay the difference. Any credit left stays on your code.</li>
         </ol>

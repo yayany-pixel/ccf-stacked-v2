@@ -12,12 +12,13 @@ export function appointmentBookingUrl(id: string | number, calendarId?: number):
   return new URL(`${ACUITY_SCHEDULER_PATH}appointment/${id}${calendarId === undefined ? "" : `/calendar/${calendarId}`}`, ACUITY_BOOKING_URL).toString();
 }
 
-export function appointmentGroupBookingUrl(ids: readonly (number | string)[]): string {
+export function appointmentGroupBookingUrl(ids: readonly (number | string)[], calendarId?: number): string {
   const unique = [...new Set(ids.map(String))].filter(id => /^\d+$/.test(id) && Number(id) > 0);
   if (!unique.length) throw new Error("No valid Acuity appointments");
-  if (unique.length === 1) return appointmentBookingUrl(unique[0]);
+  if (unique.length === 1) return appointmentBookingUrl(unique[0], calendarId);
   const url = new URL(ACUITY_SCHEDULER_PATH, ACUITY_BOOKING_URL);
   for (const id of unique) url.searchParams.append("appointmentTypeIds[]", id);
+  if (calendarId !== undefined) url.searchParams.set("calendarIds", String(calendarId));
   return url.toString();
 }
 export const ONLINE_CAULDRON_URL = appointmentBookingUrl(98770334);
@@ -37,8 +38,8 @@ export function catalogAppointmentBookingUrl(item: BookingProduct, city: Booking
   if (city === "online") return appointmentBookingUrl(item.id);
   const calendar = STUDIO_BOOKING_CALENDARS[city];
   const assigned = (item.calendarIds ?? []).map(Number).filter(id => Number.isSafeInteger(id) && id > 0);
-  if (assigned.length && !assigned.includes(calendar)) return null;
-  return appointmentBookingUrl(item.id, assigned.includes(calendar) ? calendar : undefined);
+  if (!assigned.includes(calendar)) return null;
+  return appointmentBookingUrl(item.id, calendar);
 }
 
 export type AppointmentReference = { appointmentTypeId: number; city: BookingCity; verifiedTitle?: string };
@@ -70,8 +71,12 @@ export function bookingAppointmentIds(href: string): string[] {
 }
 
 export function cityBookingUrl(city: string): string {
-  const category = city === "eugene" ? "Eugene Classes" : city === "online" ? "Online Class Series" : "Chicago Classes";
-  return `${ACUITY_BOOKING_URL}?appointmentType=${encodeURIComponent(`category:${category}`)}`;
+  if (city === "online") return `${ACUITY_BOOKING_URL}?appointmentType=${encodeURIComponent("category:Online Class Series")}`;
+  const studio = city === "eugene" ? "eugene" : "chicago";
+  const url = new URL(ACUITY_SCHEDULER_PATH, ACUITY_BOOKING_URL);
+  url.searchParams.append("categories[]", studio === "eugene" ? "Eugene Classes" : "Chicago Classes");
+  url.searchParams.set("calendarIds", String(STUDIO_BOOKING_CALENDARS[studio]));
+  return url.toString();
 }
 
 export function activityBookingUrl(city: string, activity: string): string {
@@ -113,7 +118,8 @@ export function catalogBookingUrl(catalog: CatalogClass[], city: string, activit
   if (!matches.length) return cityBookingUrl(city);
   const eligible = matches.filter(item => Boolean(catalogAppointmentBookingUrl(item)));
   if (!eligible.length) return cityBookingUrl(city);
-  return eligible.length === 1 ? catalogAppointmentBookingUrl(eligible[0])! : appointmentGroupBookingUrl(eligible.map(item => item.id));
+  const calendar = city === "chicago" || city === "eugene" ? STUDIO_BOOKING_CALENDARS[city] : undefined;
+  return appointmentGroupBookingUrl(eligible.map(item => item.id), calendar);
 }
 
 export function eventBookingUrl(typeId: string | number, startISO: string, calendarID: number): string {

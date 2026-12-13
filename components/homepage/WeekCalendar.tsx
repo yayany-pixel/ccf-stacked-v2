@@ -194,7 +194,7 @@ export default function WeekCalendar({ activities, city, now, filter, search, li
   return <section id="class-calendar" className={styles.calendar} aria-labelledby="calendar-title" data-click-section="class-calendar">
     <div className={styles.heading}>
       <div>
-        <p className={styles.eyebrow}>CLASS CALENDAR</p>
+        <p className={styles.eyebrow}>CLASS CALENDAR · {studio.timeZoneLabel.toUpperCase()}</p>
         <h2 id="calendar-title">{weekWord} in {studio.label}</h2>
       </div>
       <p className={styles.summary} role="status">

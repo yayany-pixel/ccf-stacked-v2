@@ -1,11 +1,12 @@
 import { workshopCover } from "../lib/homepage/photos";
 import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
-import { activitiesForCity, buildHomepageData, isPublicWorkshop, priceLabel } from "../lib/homepage/data";
+import { activitiesForCity, buildHomepageData, formatNextSession, isPublicWorkshop, priceLabel } from "../lib/homepage/data";
+import { featuredClasses } from "../lib/homepage/featured";
 import { narrowHomepageVariants } from "../lib/homepage/selection";
 import { buildEventsFromCatalog, eventImageSchema } from "../lib/eventsAPI";
 import { CAT_VASE_COVER, DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "../lib/workshopPhotos";
-import { bookingAppointmentIds, appointmentBookingUrl, appointmentGroupBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl } from "../lib/booking";
+import { bookingAppointmentIds, appointmentBookingUrl, appointmentGroupBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl, cityBookingUrl } from "../lib/booking";
 const now = new Date("2026-12-06T18:00:00Z");
 const item = (id: number, name: string, more: Record<string, unknown> = {}) => normalize({ id, name, active:true, type:"class", category:"Chicago Classes", calendarIDs:[12216179], price:"35", duration:90, description:"Make something with clay.", ...more });
 const fresh = item(123456789, "Brand New Clay Project");
@@ -56,6 +57,7 @@ const wheelClub = kidsCards.find(card => card.key === "chicago-wheel-club")!;
 assert.ok(wheelClub.isSeries && wheelClub.kidsFamily && !wheelClub.byob);
 assert.equal(priceLabel(wheelClub), "$168 per ticket");
 assert.deepEqual(bookingAppointmentIds(wheelClub.bookingUrl!), ["101304441", "101304514"]);
+assert.equal(new URL(wheelClub.bookingUrl!).searchParams.get("calendarIds"), "12216179");
 const april = narrowHomepageVariants(wheelClub, "Kids & families", ["april"], now.getTime());
 assert.deepEqual(bookingAppointmentIds(april?.bookingUrl ?? ""), ["101304514"]);
 assert.ok(kidsCards.some(card => card.appointmentTypeId === Number(kids.id)));
@@ -80,6 +82,16 @@ const dateNightSlots: PublicClassSlot[] = [
   { appointmentTypeID: 91935746, calendarID: 13582962, time: "2026-12-07T18:00:00-0800", duration: 90, slotsAvailable: 5 },
 ];
 const dateNightEvents = buildEventsFromCatalog(dateNightCatalog, dateNightSlots, now).events;
+const featuredData = buildHomepageData([...dateNightCatalog, item(97904101, "Date Night Chix Pottery for Two")], dateNightSlots, now);
+const eugeneFeatured = featuredClasses(featuredData.activities, "eugene", now.getTime());
+const chicagoFeatured = featuredClasses(featuredData.activities, "chicago", now.getTime());
+assert.deepEqual(eugeneFeatured.map(({ activity }) => activity.appointmentTypeId), [91935746]);
+assert.deepEqual(chicagoFeatured.map(({ activity }) => activity.appointmentTypeId), [79006071, 97904101]);
+assert.match(formatNextSession(eugeneFeatured[0].activity, now), /6:00 PM PST/);
+assert.match(formatNextSession(chicagoFeatured[0].activity, now), /6:00 PM CST/);
+assert.equal(new URL(cityBookingUrl("chicago")).searchParams.get("calendarIds"), "12216179");
+assert.equal(new URL(cityBookingUrl("eugene")).searchParams.get("calendarIds"), "13582962");
+assert.equal(new URL(cityBookingUrl("eugene")).searchParams.get("categories[]"), "Eugene Classes");
 assert.deepEqual(dateNightEvents.map(event => event.city), ["Chicago", "Eugene"]);
 for (const event of dateNightEvents) {
   assert.deepEqual(eventImageSchema(event), [DATE_NIGHT_PROFILE_PHOTOS.primary, DATE_NIGHT_PROFILE_PHOTOS.secondary]
@@ -115,6 +127,7 @@ assert.equal(resolveCatalogAppointment([fat], { appointmentTypeId:101143700, cit
 assert.equal(resolveCatalogAppointment([replacement, item(123456798, kids.title)], { appointmentTypeId:101143700, city:"chicago", verifiedTitle:kids.title }), null);
 const conflict = item(98334198, "Eugene Duck Soap holder", { category:"Eugene Classes", calendarIDs:[12216179] });
 assert.equal(catalogAppointmentBookingUrl(conflict), null);
+assert.equal(catalogAppointmentBookingUrl({ ...conflict, calendarIds: [] }), null);
 const noRegistration = item(96478474, "Water Color for beginners", { category:"Eugene Classes", calendarIDs:[13582962] });
 assert.equal(catalogAppointmentBookingUrl(noRegistration), null);
 assert.equal(buildHomepageData([noRegistration], [], now).activities[0].bookingUrl, null);

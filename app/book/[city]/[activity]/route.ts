@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCatalog } from "@/lib/askccf/catalog";
-import { catalogBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl, appointmentGroupBookingUrl } from "@/lib/booking";
+import { catalogBookingUrl, resolveCatalogAppointment, catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { ACTIVITY_MANIFEST } from "@/lib/homepage/manifest";
 import { isPublicWorkshop } from "@/lib/homepage/data";
 import { TURKISH_LAMP_OPTIONS } from "@/lib/pricing";
@@ -34,7 +34,7 @@ export async function GET(request: Request, { params }: { params: { city: string
         return live ? [live] : [];
       });
       if (!options.length) return unavailable();
-      return redirectBooking(request, options.length === 1 ? catalogAppointmentBookingUrl(options[0], city)! : appointmentGroupBookingUrl(options.map(item => item.id)));
+      return redirectBooking(request, appointmentGroupBookingUrl(options.map(item => item.id), STUDIO_BOOKING_CALENDARS.chicago));
     }
     if (activity === "private-parties") return NextResponse.redirect(new URL("/private-events", request.url));
     if (activity === "gift-cards") return NextResponse.redirect(new URL("/gift-cards", request.url));

@@ -74,7 +74,10 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
   const calendarIds = city === "chicago" || city === "eugene"
     ? [STUDIO_CALENDARS[city]]
     : [...new Set((live.calendarIds ?? []).map(Number))];
-  const bookingUrl = catalogAppointmentBookingUrl({ ...live, location: city }, city);
+  const assignedCalendars = live.calendarIds?.length ? live.calendarIds : (slots ?? [])
+    .filter(slot => Number(slot.appointmentTypeID) === id)
+    .map(slot => Number(slot.calendarID));
+  const bookingUrl = catalogAppointmentBookingUrl({ ...live, location: city, calendarIds: assignedCalendars }, city);
   const linkedDetail = id === 101260659 || id === 97861588 ? "/activities/ceramic-chess"
     : id === 101260263 ? "/activities/cat-vase"
     : sameListing && override?.eligibility === "ready" ? override.detailUrl : null;
@@ -175,7 +178,7 @@ export function groupChicagoWheelClub(activities: HomepageActivity[]): (Homepage
     title: "Wheel Club | Kids’ Wheel Throwing Series",
     description: "A four-week pottery wheel course for ages 9–13. Choose a date range for all four classes.",
     analyticsContentId: ids.length === 1 ? String(first.appointmentTypeId) : "activity:wheel-club",
-    bookingUrl: ids.length === 1 ? first.bookingUrl : appointmentGroupBookingUrl(ids),
+    bookingUrl: ids.length === 1 ? first.bookingUrl : appointmentGroupBookingUrl(ids, STUDIO_CALENDARS.chicago),
     bookingVariantIds: ids,
     bookingVariants: cohorts,
     currentPrice: prices.length ? Math.min(...prices) : null,
@@ -208,7 +211,7 @@ export function activitiesForCity(activities: HomepageActivity[], city: Homepage
   const lamps = visible.filter(activity => lampKeys.has(activity.key) && activity.bookingUrl);
   if (lamps.length) {
     const primary = lamps.find(activity => activity.key === "chicago-turkish-lamp") ?? lamps[0];
-    const bookingUrl = lamps.length === 1 ? primary.bookingUrl : appointmentGroupBookingUrl(lamps.map(lamp => lamp.appointmentTypeId));
+    const bookingUrl = lamps.length === 1 ? primary.bookingUrl : appointmentGroupBookingUrl(lamps.map(lamp => lamp.appointmentTypeId), STUDIO_CALENDARS[city]);
     const nextAvailability = lamps.map(lamp => lamp.nextAvailability).filter((time): time is string => Boolean(time))
       .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0] ?? null;
     const validPrices = lamps.map(l => l.currentPrice).filter((p): p is number => typeof p === "number" && Number.isFinite(p) && p >= 0);
