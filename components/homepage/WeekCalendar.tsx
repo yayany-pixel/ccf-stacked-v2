@@ -23,6 +23,7 @@ type Props = {
   now: number;
   filter: HomepageFilter;
   search: string;
+  liveAvailable?: boolean;
   dateWindow?: string;
   onCounts?: (counts: Record<string, number>) => void;
   categories?: readonly { value: string }[];
@@ -33,7 +34,7 @@ const TABS_AHEAD = 4;
 const isDateNight = (activity: HomepageActivity) => matchesClassFilter(activity, "Date night");
 const spotsText = (spots: number | null) => spots === 0 ? "Sold out" : spots === null ? "Check availability" : spots <= LOW_SPOTS ? `${spots} ${spots === 1 ? "spot" : "spots"} left` : `${spots} open`;
 
-export default function WeekCalendar({ activities, city, now, filter, search, dateWindow = "any", onCounts, categories, onClearFilters }: Props) {
+export default function WeekCalendar({ activities, city, now, filter, search, liveAvailable = true, dateWindow = "any", onCounts, categories, onClearFilters }: Props) {
   const studio = STUDIO_LOCATIONS[city];
   const today = studioClock(now, studio.timeZone);
   const currentMonday = mondayOf(today.date);
@@ -263,7 +264,8 @@ export default function WeekCalendar({ activities, city, now, filter, search, da
           </div>;
         })}
       </div> : <div className={styles.empty}>
-        <h3>{filtered ? `No ${filterName} classes ${shownWeek === currentMonday ? "left this week" : "this week"}` : shownWeek === currentMonday ? "No more classes this week" : "No classes this week"}</h3>
+        <h3>{!liveAvailable ? "Live class times are temporarily unavailable" : filtered ? `No ${filterName} classes ${shownWeek === currentMonday ? "left this week" : "this week"}` : shownWeek === currentMonday ? "No more classes this week" : "No classes this week"}</h3>
+        {!liveAvailable && <p>Please try again shortly. Class times will appear when live availability returns.</p>}
         {nextMatch ? <>
           <p>The next one is {tileTitle(nextMatch.activity)} on {dayLabel(nextMatch.date)} at {clockLabel(nextMatch.start, true)}.</p>
           <button type="button" className={styles.primary} onClick={() => chooseWeek(mondayOf(nextMatch.date), "empty_state")}>Show the week of {weekRange(mondayOf(nextMatch.date))} <ArrowRight size={16} aria-hidden="true" /></button>

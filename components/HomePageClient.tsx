@@ -312,7 +312,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
         <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} data-click-id={`filter-${category.label.toLowerCase().replaceAll("&", "and").replaceAll(" ", "-")}`} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}{calendarCounts[category.value] !== undefined && <small> ({calendarCounts[category.value]})</small>}</span></button>)}</div>
       </section>
 
-      <WeekCalendar activities={data.catalogState === "verified" && data.availabilityState === "verified" ? data.activities : []} city={city} now={currentTime} filter={filter} search={search} dateWindow={dateWindow} onCounts={setCalendarCounts} categories={categories} onClearFilters={resetSelection} />
+      <WeekCalendar liveAvailable={data.catalogState === "verified" && data.availabilityState === "verified"} activities={data.catalogState === "verified" && data.availabilityState === "verified" ? data.activities : []} city={city} now={currentTime} filter={filter} search={search} dateWindow={dateWindow} onCounts={setCalendarCounts} categories={categories} onClearFilters={resetSelection} />
 
       {!filtered && <FeaturedClasses classes={featured} city={city} now={currentTime} />}
 
