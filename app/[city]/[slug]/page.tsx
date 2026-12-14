@@ -13,15 +13,48 @@ import ButtonPill from "@/components/ui/ButtonPill";
 import BookingLink from "@/components/BookingLink";
 import PrivateEventFormCard from "@/components/PrivateEventFormCard";
 import PotteryFinishingSection from "@/components/PotteryFinishingSection";
-import { sections, type SectionConfig } from "@/lib/config";
+import { sections, type CityParam, type SectionConfig } from "@/lib/config";
 import { cities, getCityByParam, buildBookingLink } from "@/lib/links";
+import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { buildActivityMetadata } from "@/lib/seo";
 import { activityJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/structuredData";
 import { generateFAQSchema, generateCourseSchema, generateBreadcrumbSchema } from "@/lib/enhancedStructuredData";
 import { getClassGiftingContext } from "@/lib/gifts";
+import { DATE_NIGHT_PHOTOS } from "@/lib/workshopPhotos";
 
-function getSection(slug: string): SectionConfig | undefined {
-  return sections.find((s) => s.slug === slug);
+const eugeneDateNightCopy = {
+  badge: "Wheel throwing for two",
+  heroTitle: "Pottery Wheel Date Night",
+  heroDescription:
+    "Spend a date night at our Eugene pottery studio. You’ll share a wheel, take turns shaping clay, and get hands-on guidance from your instructor. One ticket covers both of you.",
+  tags: ["Beginners welcome", "One ticket for two"],
+  faqs: [
+    {
+      q: "Do both people need a ticket?",
+      a: "Book one ticket for the two of you. You’ll share a pottery wheel, and clay, tools, and instruction are included."
+    },
+    {
+      q: "Can we come if neither of us has tried pottery?",
+      a: "Yes. Your instructor will demonstrate the basics and help each of you when it’s your turn at the wheel."
+    },
+    {
+      q: "Can we keep what we make?",
+      a: "You can take your piece home to air-dry as a decorative keepsake, or arrange optional firing and glazing with the studio."
+    },
+    {
+      q: "What should we wear?",
+      a: "Wear comfortable clothes you don’t mind getting a little clay on."
+    }
+  ]
+} satisfies Pick<SectionConfig, "badge" | "heroTitle" | "heroDescription" | "tags" | "faqs">;
+
+function isEugeneDateNight(city: CityParam, slug: string) {
+  return city === "eugene" && slug === "date-night-wheel";
+}
+
+function getSection(city: CityParam, slug: string): SectionConfig | undefined {
+  const section = sections.find((s) => s.slug === slug);
+  return section && isEugeneDateNight(city, slug) ? { ...section, ...eugeneDateNightCopy } : section;
 }
 
 // Only slugs that exist in config are valid routes. Anything else must be a
@@ -40,7 +73,7 @@ export async function generateMetadata({
   params: { city: string; slug: string };
 }): Promise<Metadata> {
   const city = getCityByParam(params.city);
-  const section = getSection(params.slug);
+  const section = getSection(city.param, params.slug);
   if (!section) {
     // Ensure the response carries a real 404 status even though this
     // segment streams (a loading.tsx boundary would otherwise commit a
@@ -50,8 +83,19 @@ export async function generateMetadata({
 
   const metadata = buildActivityMetadata(city, section);
 
-  // Enforce primary canonical to /activities/[slug] to prevent duplicate content issues
-  // between /chicago/[slug], /eugene/[slug] and /activities/[slug]
+  if (isEugeneDateNight(city.param, section.slug)) {
+    const title = "Pottery Date Night in Eugene, OR | Color Cocktail Factory";
+    const description = "Try wheel throwing together at Color Cocktail Factory in Eugene, Oregon. One ticket covers two people, with clay, tools, and beginner-friendly instruction.";
+    return {
+      ...metadata,
+      title: { absolute: title },
+      description,
+      openGraph: { ...metadata.openGraph, title, description, images: [DATE_NIGHT_PHOTOS.eugene.path] },
+      twitter: { ...metadata.twitter, title, description }
+    };
+  }
+
+  // The shared activity is canonical for pages that use the same workshop content.
   return {
     ...metadata,
     alternates: {
@@ -68,7 +112,7 @@ export default async function DetailPage({ params, searchParams }: {
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
   const city = getCityByParam(params.city);
-  const section = getSection(params.slug);
+  const section = getSection(city.param, params.slug);
 
   if (!section) {
     notFound();
@@ -87,8 +131,10 @@ export default async function DetailPage({ params, searchParams }: {
   }
 
   const detail = getActivityDetailBySlug(section.slug);
-  const photo = detail && getActivityPhotoForCity(detail, city.param);
+  const eugeneDateNight = isEugeneDateNight(city.param, section.slug);
+  const photo = eugeneDateNight ? DATE_NIGHT_PHOTOS.eugene : detail && getActivityPhotoForCity(detail, city.param);
   const booking = buildBookingLink(city, section);
+  const studio = STUDIO_LOCATIONS[city.param];
   const giftContext = getClassGiftingContext(section.slug, city.param, [
     city.param,
   ]);
@@ -139,7 +185,7 @@ export default async function DetailPage({ params, searchParams }: {
                 ))}
               </div>
 
-              <h1 className="mt-5 font-serif text-4xl leading-tight md:text-5xl">{section.heroTitle.includes('Class') || section.heroTitle.includes('Workshop') ? section.heroTitle : `${section.heroTitle} Class`} in {city.label}</h1>
+              <h1 className="mt-5 font-serif text-4xl leading-tight md:text-5xl">{eugeneDateNight || section.heroTitle.includes('Class') || section.heroTitle.includes('Workshop') ? section.heroTitle : `${section.heroTitle} Class`} in {city.label}</h1>
 
               <p className="mt-4 text-base leading-relaxed text-primary/80">{section.heroDescription}</p>
 
@@ -151,7 +197,7 @@ export default async function DetailPage({ params, searchParams }: {
                   classId={section.slug}
                   className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                 >
-                  Open booking
+                  {eugeneDateNight ? "See dates and book for two" : "Open booking"}
                 </BookingLink>
                 {giftContext && (
                   <ButtonPill href={giftContext.href} variant="secondary">
@@ -163,9 +209,32 @@ export default async function DetailPage({ params, searchParams }: {
                 </ButtonPill>
               </div>
 
+              {eugeneDateNight && (
+                <div className="mt-8 grid gap-6 border-t border-border pt-6">
+                  <div>
+                    <h2 className="font-serif text-2xl">What you’ll do on the wheel</h2>
+                    <p className="mt-2 leading-relaxed text-primary/80">
+                      Learn how to center the clay, open it, and shape the walls of a small vessel. While one of you works at the wheel, the other can watch the technique up close. Then you’ll swap and try it for yourself.
+                    </p>
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-2xl">Plan your visit to the Eugene studio</h2>
+                    <p className="mt-2 leading-relaxed text-primary/80">
+                      The class meets at {studio.address}. All class times are shown in {studio.timeZoneLabel}.
+                    </p>
+                    <a
+                      className="mt-2 inline-block font-semibold underline underline-offset-4"
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(studio.address)}`}
+                    >
+                      Get directions to the Eugene studio
+                    </a>
+                  </div>
+                </div>
+              )}
+
               {city.param === "chicago" && section.slug === "painting" && <PaintingCalendar />}
               <div className="mt-8 border-t border-border pt-6">
-                <h2 className="text-sm font-semibold tracking-wide text-primary/85">Fast FAQs</h2>
+                <h2 className="text-sm font-semibold tracking-wide text-primary/85">{eugeneDateNight ? "Date night FAQs" : "Fast FAQs"}</h2>
                 <div className="mt-4 grid gap-3">
                   {section.faqs.map((f) => (
                     <details key={f.q} className="group rounded-xl border border-border bg-surface-secondary p-4">
@@ -225,30 +294,32 @@ export default async function DetailPage({ params, searchParams }: {
         </div>
       </SectionBand>
 
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(activityJsonLd(city, section)) }}
-      />
-
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(section.faqs)) }}
-      />
-
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            breadcrumbJsonLd([
-              { name: "Home", url: `https://colorcocktailfactory.com/${city.param}` },
-              { name: section.heroTitle, url: `https://colorcocktailfactory.com/${city.param}/${section.slug}` }
-            ])
-          )
-        }}
-      />
+      {!eugeneDateNight && (
+        <>
+          <script
+            type="application/ld+json"
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(activityJsonLd(city, section)) }}
+          />
+          <script
+            type="application/ld+json"
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(section.faqs)) }}
+          />
+          <script
+            type="application/ld+json"
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(
+                breadcrumbJsonLd([
+                  { name: "Home", url: `https://colorcocktailfactory.com/${city.param}` },
+                  { name: section.heroTitle, url: `https://colorcocktailfactory.com/${city.param}/${section.slug}` }
+                ])
+              )
+            }}
+          />
+        </>
+      )}
 
       {["beginner-wheel", "date-night-wheel", "handbuilding"].includes(section.slug) && (
         <div className="mx-auto max-w-6xl px-6 py-6">

@@ -360,7 +360,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
           <article>
             <CalendarDays size={19} aria-hidden="true" />
             <h3>Plan your class</h3>
-            <p>Start with Cup Creations or Matcha Bowl for beginner wheel throwing. For two, choose Date Night on the Wheel. Each listing shows what your ticket covers.</p>
+            <p>Start with Cup Creations or Matcha Bowl for beginner wheel throwing. For two, choose <a className="underline underline-offset-4" href="/eugene/date-night-wheel">Date Night on the Wheel</a>. Each listing shows what your ticket covers.</p>
             <a href="#workshops" className={styles.textLink}>See Eugene dates <ArrowRight size={16} aria-hidden="true" /></a>
           </article>
         </section>
