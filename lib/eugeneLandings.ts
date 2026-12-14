@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EUGENE_WORKSHOPS } from "./eugeneWorkshopRoutes";
 import { EUGENE_SPECIALTY_LANDINGS } from "./eugeneSpecialtyLandings";
+import { EUGENE_STUDIO_LANDINGS } from "./eugeneStudioLandings";
 import { DATE_NIGHT_PHOTOS, FACE_MUGS_COVER, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 
 type Card = { title: string; description: string; slug: string };
@@ -13,6 +14,7 @@ export type EugeneLanding = {
   section: string;
   details: string[];
   appointment?: number;
+  action?: { href: string; label: string };
   admission?: string;
   inquiry?: string;
   cards?: Card[];
@@ -37,6 +39,7 @@ const groupOptions = [
 
 export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
   ...EUGENE_SPECIALTY_LANDINGS,
+  ...EUGENE_STUDIO_LANDINGS,
   "beginner-wheel": {
     heading: "Beginner Wheel Throwing in Eugene",
     title: "Beginner Wheel Throwing Classes in Eugene, OR",
@@ -194,6 +197,7 @@ export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
       { title: "Creative Team Building", description: "Plan a pottery workshop for your workplace or group.", slug: "team-building" },
       { title: "Bachelorette Pottery Parties", description: "Plan a private creative workshop for your bachelorette group.", slug: "bachelorette-parties" },
       { title: "Kids Pottery Birthdays", description: "See Eugene’s pottery party options for children.", slug: "kids-birthday-parties" },
+      { title: "Eugene Private Party Pricing", description: "Compare example totals for ten and twenty adults, then ask about your event.", slug: "group-pricing" },
     ],
   },
   "birthday-parties": {

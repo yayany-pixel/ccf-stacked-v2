@@ -6,7 +6,12 @@ import BookingLink from "@/components/BookingLink";
 import { giftGoogleClickId } from "@/lib/giftAdClick";
 import { currentPrivacyPreferences, PRIVACY_EVENT } from "@/lib/privacy";
 
-type GiftOption = { id: number; amount: number; url: string };
+type GiftOption = {
+  id: number;
+  amount: number;
+  url: string;
+  eligibleWorkshops?: { title: string; href: string }[];
+};
 
 function subscribeToPrivacy(onChange: () => void) {
   window.addEventListener(PRIVACY_EVENT, onChange);
@@ -15,9 +20,10 @@ function subscribeToPrivacy(onChange: () => void) {
 
 const allowsAds = () => currentPrivacyPreferences().marketing;
 
-export default function GiftCardsStorefront({ options, initialAmount }: {
+export default function GiftCardsStorefront({ options, initialAmount, city = "all" }: {
   options: GiftOption[];
   initialAmount: number;
+  city?: "eugene" | "all";
 }) {
   const [amount, setAmount] = useState(initialAmount);
   const consent = useSyncExternalStore(subscribeToPrivacy, allowsAds, () => false);
@@ -48,6 +54,16 @@ export default function GiftCardsStorefront({ options, initialAmount }: {
           {options.map((card) => <option key={card.id} value={card.amount}>${card.amount}</option>)}
         </select>
       </div>
+      {selected.eligibleWorkshops?.length ? (
+        <details className="rounded-lg border border-border px-4 py-3">
+          <summary className="cursor-pointer font-semibold">Eligible Eugene workshops ({selected.eligibleWorkshops.length})</summary>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {selected.eligibleWorkshops.map(workshop => (
+              <li key={workshop.href}><a className="underline underline-offset-4" href={workshop.href}>{workshop.title}</a></li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {gclid && <details key={gclid} ref={matchDetails} className="text-sm" data-clarity-mask="true"
         onToggle={event => { if (!event.currentTarget.open && buyerEmail.current) buyerEmail.current.value = ""; }}>
         <summary className="cursor-pointer font-semibold">Help us measure this Google ad (optional)</summary>
@@ -56,7 +72,7 @@ export default function GiftCardsStorefront({ options, initialAmount }: {
         <input id="gift-ad-email" ref={buyerEmail} type="email" maxLength={254} autoComplete="off"
           aria-describedby="gift-ad-email-help" className="min-h-12 w-full rounded-lg border border-border bg-surface px-3 text-base" />
       </details>}
-      <BookingLink href={selected.url} target="_self" city="all" classId={String(selected.id)} onClick={recordOptionalMatch}
+      <BookingLink href={selected.url} target="_self" city={city} classId={String(selected.id)} onClick={recordOptionalMatch}
         classNameText={"$" + selected.amount + " gift certificate"} classCategory="Gift Cards"
         displayedPrice={selected.amount} ctaLocation="Gift certificate checkout"
         className="flex min-h-12 w-full items-center justify-center rounded-lg bg-btn px-4 py-3 text-center font-bold text-btn-text"

@@ -23,6 +23,8 @@ import { getClassGiftingContext } from "@/lib/gifts";
 import { DATE_NIGHT_PHOTOS } from "@/lib/workshopPhotos";
 import { EUGENE_LANDINGS, eugeneLandingMetadata, getEugeneLanding } from "@/lib/eugeneLandings";
 import EugeneLandingPage from "@/components/EugeneLandingPage";
+import EugeneGiftShop from "@/components/EugeneGiftShop";
+import EugeneGroupPricing from "@/components/EugeneGroupPricing";
 
 const eugeneDateNightCopy = {
   badge: "Wheel throwing for two",
@@ -121,7 +123,14 @@ export default async function DetailPage({ params, searchParams }: {
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
   const localPage = params.city === "eugene" ? getEugeneLanding(params.slug) : undefined;
-  if (localPage) return <EugeneLandingPage slug={params.slug} page={localPage} />;
+  if (localPage) {
+    return (
+      <EugeneLandingPage slug={params.slug} page={localPage}>
+        {params.slug === "gift-cards" && <EugeneGiftShop initialAmount={Number(searchParams?.amount) || 50} />}
+        {params.slug === "group-pricing" && <EugeneGroupPricing />}
+      </EugeneLandingPage>
+    );
+  }
 
   const city = getCityByParam(params.city);
   const section = getSection(city.param, params.slug);

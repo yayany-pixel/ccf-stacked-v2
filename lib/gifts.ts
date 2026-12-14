@@ -722,13 +722,15 @@ function buildChicagoDenominationCoverage(amount: number): {
 
 /**
  * Fetches active products from Acuity Scheduling API (GET /api/v1/products).
- * Falls back to VERIFIED_ACUITY_PRODUCTS if credentials are missing or the network call fails.
+ * Uses the supplied fallback when credentials are missing or the network call fails.
  */
-export async function fetchLiveAcuityProducts(): Promise<AcuityRawProduct[]> {
+export async function fetchLiveAcuityProducts(
+  fallback: ReadonlyArray<AcuityRawProduct> = VERIFIED_ACUITY_PRODUCTS,
+): Promise<AcuityRawProduct[]> {
   const userId = process.env.ACUITY_USER_ID;
   const apiKey = process.env.ACUITY_API_KEY;
   if (!userId || !apiKey) {
-    return [...VERIFIED_ACUITY_PRODUCTS];
+    return [...fallback];
   }
   try {
     const auth =
@@ -738,14 +740,14 @@ export async function fetchLiveAcuityProducts(): Promise<AcuityRawProduct[]> {
       next: { revalidate: 120 },
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return [...VERIFIED_ACUITY_PRODUCTS];
+    if (!res.ok) return [...fallback];
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) {
-      return [...VERIFIED_ACUITY_PRODUCTS];
+      return [...fallback];
     }
     return data as AcuityRawProduct[];
   } catch {
-    return [...VERIFIED_ACUITY_PRODUCTS];
+    return [...fallback];
   }
 }
 
