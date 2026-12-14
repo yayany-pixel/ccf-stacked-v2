@@ -1,6 +1,6 @@
 # Footer organization logos
 
-Official website assets retrieved October 31, 2026. El Hogar del Niño’s original image is extracted from its official Brightpoint affiliation flyer. Groundwaves’ logo is supplied on its funder GoodChaos’s program page. Ferrara uses its official vector mark in monochrome. Organization links and relationship labels are maintained in `lib/collaborations.ts`.
+Most official website assets were retrieved October 31, 2026. El Hogar del Niño’s original image is extracted from its official Brightpoint affiliation flyer. Groundwaves’ logo is supplied on its funder GoodChaos’s program page. Ferrara uses its official vector mark in monochrome. Organization links and relationship labels are maintained in `lib/collaborations.ts`.
 
 - `advanced-derm.avif`: https://advanceddermchi.com/_astro/adam-logo-header.Bk1xMcFy_Z25mDcq.avif
 - `brideside.png`: https://brideside.com/wp-content/themes/bridesidehttps/image/Brideside_Logo_Brideside.png
@@ -17,6 +17,7 @@ Official website assets retrieved October 31, 2026. El Hogar del Niño’s origi
 - `neighborhood-loans.svg`: https://neighborhoodloans.com/icons/logo.svg
 - `nmma.svg`: https://nationalmuseumofmexicanart.org/ (inline logo)
 - `omd.svg`: https://onemilliondegrees.org/wp-content/uploads/2024/03/footer-logo.svg
+- `panera-bread.png`: https://www.panerabread.com/content/dam/panerabread/integrated-web-content/documents/press/2025/panera-bread-unveils-panera-rise-transformation-strategy-to-reclaim-industry-leadership-and-drive-growth.pdf (wordmark extracted from page 1)
 - `rush.svg`: https://www.rushu.rush.edu/themes/custom/rush/images/logo.svg
 - `uchicago.svg`: https://www.uchicago.edu/-/media/images/logo-background.svg?iar=0&hash=C926BC4DECB90E6437DD2525482760AF
 - `uic.svg`: https://www.uic.edu/ (inline header logo)

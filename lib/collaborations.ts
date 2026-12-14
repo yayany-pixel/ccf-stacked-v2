@@ -22,6 +22,7 @@ export const WORKSHOP_ORGANIZATIONS: Collaboration[] = [
   { name: "Groundwaves", homepage: "https://www.groundwaveshiphop.com/", logo: "groundwaves.png", detail: "Via Supply & Demand Music" },
   { name: "El Hogar del Niño", homepage: "https://www.elhogardelnino.org/", logo: "el-hogar.png", detail: "Now part of Brightpoint" },
   { name: "Brideside", homepage: "https://brideside.com/", logo: "brideside.png" },
+  { name: "Panera Bread", homepage: "https://www.panerabread.com/", logo: "panera-bread.png" },
 ];
 
 export const BOOKING_PARTNERS: Collaboration[] = [
