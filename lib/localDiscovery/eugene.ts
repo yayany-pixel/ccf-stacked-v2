@@ -37,22 +37,22 @@ export const eugeneDiscovery: DiscoveryGuide[] = [
           {
             "title": "Pottery-wheel or Cup Creations",
             "description": "A skill-focused experience for a smaller group or a format specifically confirmed by the studio. Wheel capacity must be checked.",
-            "href": "/activities/cup-creations?city=eugene"
+            "href": "/eugene/cup-creations"
           },
           {
             "title": "Cauldron Pottery or handbuilding",
             "description": "A tabletop sculptural project with room for humor, color and individual expression. The class schedule still needs verification.",
-            "href": "/activities/cauldron-pottery?city=eugene"
+            "href": "/eugene/cauldron-pottery"
           },
           {
             "title": "Date Night Terrarium",
             "description": "A living botanical project listed in the Eugene catalog. A group version, if available, requires separate confirmation.",
-            "href": "/activities/date-night-terrarium?city=eugene"
+            "href": "/eugene/terrarium"
           },
           {
             "title": "VIP Date Night Bonsai",
             "description": "A plant-styling option in Eugene for groups that like nature. Ask whether the format can be adapted to your headcount.",
-            "href": "/activities/vip-date-night-bonsai?city=eugene"
+            "href": "/eugene/bonsai"
           }
         ]
       },
@@ -119,10 +119,10 @@ export const eugeneDiscovery: DiscoveryGuide[] = [
     "ctas": [
       {
         "city": "eugene",
-        "headline": "Plan an Eugene Bachelorette Workshop",
-        "description": "Use the Eugene inquiry and specify your group size, dates, preferred project and total budget. The form should show Eugene as your selected city.",
-        "href": "/private-events?city=eugene#inquiry-form",
-        "label": "Request Eugene Group Details →",
+        "headline": "Plan a Bachelorette Workshop in Eugene",
+        "description": "See private project options and email the Eugene studio with your group size, preferred dates, and budget.",
+        "href": "/eugene/bachelorette-parties",
+        "label": "Explore Eugene Bachelorette Parties →",
         "secondaryHref": "/eugene",
         "secondaryLabel": "Browse Eugene Classes"
       }
