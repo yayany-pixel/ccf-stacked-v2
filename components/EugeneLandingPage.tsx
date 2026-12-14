@@ -1,4 +1,5 @@
 import BookingLink from "@/components/BookingLink";
+import type { ReactNode } from "react";
 import MetaActivityView from "@/components/MetaActivityView";
 import GlassCard from "@/components/ui/GlassCard";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
@@ -27,7 +28,7 @@ function BookEugene({ id, title, className, analyticsId }: { id: number; title: 
   );
 }
 
-export default function EugeneLandingPage({ slug, page }: { slug: string; page: EugeneLanding }) {
+export default function EugeneLandingPage({ slug, page, children }: { slug: string; page: EugeneLanding; children?: ReactNode }) {
   const studio = STUDIO_LOCATIONS.eugene;
   const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(studio.address)}`;
   const inquiryHref = page.inquiry && `mailto:support@colorcocktailfactory.com?subject=${encodeURIComponent(page.inquiry)}`;
@@ -55,16 +56,24 @@ export default function EugeneLandingPage({ slug, page }: { slug: string; page: 
             <div className="mt-7 flex flex-wrap gap-3">
               {page.appointment ? (
                 <BookEugene id={page.appointment} title={page.heading} className={primary} analyticsId={slug} />
+              ) : page.action ? (
+                <a href={page.action.href} className={primary}>{page.action.label}</a>
               ) : (
                 <a href={inquiryHref || "#workshop-options"} className={primary}>
                   {inquiryHref ? "Email the Eugene studio" : "Browse Eugene workshops"}
                 </a>
               )}
-              {inquiryHref && <a href="#workshop-options" className={secondary}>{browseLabel}</a>}
+              {inquiryHref && (
+                <a href={page.action ? inquiryHref : "#workshop-options"} className={secondary}>
+                  {page.action ? "Email the Eugene studio for a quote" : browseLabel}
+                </a>
+              )}
             </div>
           </div>
           <WorkshopCardPhoto photo={page.photo} className="aspect-[4/3] rounded-3xl" sizes="(min-width: 768px) 540px, 90vw" />
         </section>
+
+        {children}
 
         <section className="mt-12 max-w-3xl md:mt-16">
           <h2 className="font-serif text-3xl text-primary md:text-4xl">{page.section}</h2>
@@ -89,6 +98,7 @@ export default function EugeneLandingPage({ slug, page }: { slug: string; page: 
           <p className="mt-2 text-primary/80">{page.inquiry ? "Please use Pacific Time when suggesting an event time." : "The Eugene booking calendar shows times in Pacific Time."}</p>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
             <a href={mapHref} className="underline underline-offset-4">Get directions</a>
+            {slug !== "visit" && <a href="/eugene/visit" className="underline underline-offset-4">Arrival and pottery pickup</a>}
             <a href="/eugene#workshops" className="underline underline-offset-4">All Eugene workshops</a>
             <a href="mailto:support@colorcocktailfactory.com" className="underline underline-offset-4">Email the studio</a>
           </div>
