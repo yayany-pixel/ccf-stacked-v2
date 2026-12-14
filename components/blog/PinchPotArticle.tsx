@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/blogPosts";
 import styles from "./PotteryDryingArticle.module.css";
+import opening from "./PinchPotArticle.module.css";
 
 export default function PinchPotArticle({ post }: { post: BlogPost }) {
   return (
@@ -12,9 +13,15 @@ export default function PinchPotArticle({ post }: { post: BlogPost }) {
           <h1>{post.title}</h1>
           <p className={styles.byline}>By <Link href={`/author/${post.authorSlug}`}>{post.author}</Link>, Color Cocktail Factory</p>
         </header>
-        <p>A pinch pot can look perfectly round from above and still have one wall twice as thick as the other. Close your eyes and run your thumb around the inside, with two fingers resting against the outside. You’ll find the thick spot. Give it a gentle pinch, turn the pot in your palm, and see if you can find it on the next pass.</p>
-        <p>Somewhere in those few turns, you may realize you’ve spent a whole minute thinking about the thickness of a bowl. If you came to the table with a lot on your mind, that minute can feel pretty good.</p>
-        <p>For a first pot, I’d make a ring dish. It’s small enough to hold in one hand, and it gives you a way to decide when you’re done. The ring should sit flat, and the rim should be low enough that you can reach in and pick it up.</p>
+        <div className={opening.passage}>
+          <Image className={opening.thickSpot} src="/images/blog/pinch-pot-thick-spot.webp" alt="Pencil sketch looking into a pinch pot, with a thicker patch of clay along one side of the rim." width={640} height={640} sizes="(max-width: 640px) 30vw, 210px" />
+          <p>A pinch pot can look perfectly round from above and still have one wall twice as thick as the other. Close your eyes and run your thumb around the inside, with two fingers resting against the outside. You’ll find the thick spot. Give it a gentle pinch, turn the pot in your palm, and see if you can find it on the next pass.</p>
+          <p>Somewhere in those few turns, you may realize you’ve spent a whole minute thinking about the thickness of a bowl. If you came to the table with a lot on your mind, that minute can feel pretty good.</p>
+        </div>
+        <div className={opening.passage}>
+          <Image className={opening.lowRim} src="/images/blog/pinch-pot-low-rim.webp" alt="Pencil sketch of a shallow clay ring dish with a gently uneven, low rim and a flat floor." width={640} height={360} sizes="(max-width: 640px) 27vw, 172px" />
+          <p>For a first pot, I’d make a ring dish. It’s small enough to hold in one hand, and it gives you a way to decide when you’re done. The ring should sit flat, and the rim should be low enough that you can reach in and pick it up.</p>
+        </div>
         <section aria-labelledby="steps">
           <h2 id="steps">How to make a pinch pot ring dish</h2>
           <p>Start with a ball of soft clay about the size of a small plum. Air-dry clay works for a dish you’ll keep on a dresser. If you want one that can live beside a wet sink, choose pottery clay and arrange for glazing and kiln firing.</p>

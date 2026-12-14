@@ -1,0 +1,21 @@
+.passage {
+  display: flow-root;
+}
+
+.thickSpot,
+.lowRim {
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.thickSpot {
+  float: right;
+  width: min(30vw, 210px);
+  margin: 0 0 .35rem clamp(.8rem, 3vw, 1.8rem);
+}
+
+.lowRim {
+  float: left;
+  width: min(27vw, 172px);
+  margin: 0 clamp(.8rem, 3vw, 1.6rem) .25rem 0;
+}
