@@ -5,6 +5,20 @@ const root = process.env.CCF_BASE_URL || 'http://127.0.0.1:8891';
 (async () => {
  const browser = await chromium.launch({ channel: 'chrome', headless: true });
  const results = [];
+ const cityContext = await browser.newContext();
+ await cityContext.addInitScript(() => localStorage.setItem('preferredCity', 'eugene'));
+ const cityPage = await cityContext.newPage();
+ await cityPage.goto(root + '/eugene?city=chicago');
+ await cityPage.getByRole('heading', { name: 'Discover classes in Eugene', exact: true }).waitFor();
+ await cityPage.getByRole('button', { name: /^Pottery(?: \(\d+\))?$/ }).click();
+ assert.equal(new URL(cityPage.url()).pathname, '/eugene', 'the dedicated page keeps its URL after hydration');
+ assert.equal(await cityPage.locator('link[rel="canonical"]').getAttribute('href'), 'https://colorcocktailfactory.com/eugene');
+ assert.match(await cityPage.getByRole('heading', { level: 1 }).innerText(), /Pottery classes\s+in Eugene/);
+ await cityPage.goto(root + '/');
+ await cityPage.getByRole('heading', { name: 'Discover classes in Chicago', exact: true }).waitFor();
+ assert.equal(await cityPage.locator('link[rel="canonical"]').getAttribute('href'), 'https://colorcocktailfactory.com/');
+ assert.equal(await cityPage.getByRole('link', { name: 'Explore Eugene' }).getAttribute('href'), '/eugene#workshops');
+ await cityContext.close();
  for (const width of [1440, 768, 390, 375]) {
   console.log("Checking viewport", width);
   const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: "reduce" });

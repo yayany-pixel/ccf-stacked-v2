@@ -51,7 +51,6 @@ const nextConfig = {
   swcMinify: true,
   async rewrites() {
     return [
-      { source: '/eugene', destination: '/?city=eugene' },
       { source: '/chicago', destination: '/?city=chicago' },
     ];
   },
