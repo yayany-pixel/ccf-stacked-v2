@@ -43,7 +43,18 @@ export const FACE_MUGS_COVER: ApprovedPhoto = {
   focalPosition: "50% 65%",
 };
 
+export const BUNNY_CUP_COVER: ApprovedPhoto = {
+  "filename": "ccf-ceramic-bunny-cup-d179c830.webp",
+  "driveFileId": "1sxVrZOg-DOsNwo4pAnAO-W44bmx5b6Sc",
+  "path": "/images/classes/ccf-ceramic-bunny-cup-d179c830.webp",
+  "width": 1448,
+  "height": 1086,
+  "alt": "Cream ceramic bunny mug with pink ears, cheeks and handle",
+  "focalPosition": "50% 50%"
+};
+
 const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
+  [/\bbunny cups?\b/i, BUNNY_CUP_COVER],
   [/\bface[\s-]+mugs?\b/i, FACE_MUGS_COVER],
   [/\bcat vases for two\b/i, classCovers.catVasesForTwo],
   [/\b(?:vase making on the (?:pottery )?wheel|wheel throwing for beginners\s*[-–—:]?\s*vase making)\b/i, WHEEL_VASE_PHOTOS.primary],

@@ -1721,7 +1721,15 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "eligibility": "needs-photo",
     "reviewNote": "No suitable activity-specific approved photograph was available in the supplied folder.",
     "verifiedAt": "2026-10-05",
-    "image": null
+    "image": {
+      "filename": "ccf-ceramic-bunny-cup-d179c830.webp",
+      "driveFileId": "1sxVrZOg-DOsNwo4pAnAO-W44bmx5b6Sc",
+      "path": "/images/classes/ccf-ceramic-bunny-cup-d179c830.webp",
+      "width": 1448,
+      "height": 1086,
+      "alt": "Cream ceramic bunny mug with pink ears, cheeks and handle",
+      "focalPosition": "50% 50%"
+    }
   },
   {
     "key": "chicago-acuity-94782610",

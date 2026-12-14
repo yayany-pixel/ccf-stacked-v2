@@ -12,7 +12,7 @@ const calendarPhotos: Readonly<Record<string, string>> = {
   "100738872": "/images/classes/ceramic-horse-planter-f4a57bca384b.webp",
   "101142705": SPRING_BLOSSOMS_PHOTO.path,
   "101260659": CERAMIC_CHESS_PHOTO.path,
-  "79186489": "/images/classes/ceramic-bunny-cup-041d0763e894.webp",
+  "79186489": "/images/classes/ccf-ceramic-bunny-cup-d179c830.webp",
   "94782610": "/images/classes/wheel-thrown-plate-set-f3b8a4a2af3f.webp",
   "94930972": "/images/classes/date-night-handbuilding-89cae91d9ef9.webp",
   "96474464": "/images/classes/fat-belly-mugs-86275b5e0a68.webp",
