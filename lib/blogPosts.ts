@@ -83,6 +83,24 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "how-to-make-a-pinch-pot-ring-dish",
+    title: "How to Make a Pinch Pot When Your Mind Is Somewhere Else",
+    description: "Make a shallow ring dish with a four-step illustrated pinch pot guide, then explore what potters and researchers say about working with clay.",
+    authorSlug: FOUNDER_AUTHOR_SLUG,
+    author: "Yahya Moosavi",
+    publishedAt: "2026-12-13",
+    updatedAt: "2026-12-13",
+    date: "2026-12-13",
+    category: "Pottery Techniques",
+    readTime: "4 min read",
+    image: "/images/blog/pinch-pot-ring-dish-restored.png",
+    imageAlt: "Four steps from a ball of clay to a shallow dish. A cutaway shows the thumb inside and two fingertips pressing directly opposite on the outside of one wall. A curved arrow shows how to turn the pot after releasing.",
+    keywords: ["how to make a pinch pot", "pinch pot ring dish", "handbuilding pottery", "clay and well-being"],
+    city: null,
+    relatedActivitySlugs: ["mug-and-bowl"],
+    relatedPostSlugs: ["why-pottery-cracks-while-drying"],
+  },
+  {
     slug: "why-pottery-cracks-while-drying",
     title: "Why did my pottery crack while drying?",
     seoTitle: "Why Pottery Cracks While Drying and How to Prevent S-Cracks",
