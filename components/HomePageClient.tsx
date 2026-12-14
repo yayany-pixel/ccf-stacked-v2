@@ -363,7 +363,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
             <CalendarDays size={19} aria-hidden="true" />
             <h3>Plan your class</h3>
             <p>Start with Cup Creations or Matcha Bowl for beginner wheel throwing. For two, choose <a className="underline underline-offset-4" href="/eugene/date-night-wheel">Date Night on the Wheel</a>. Each listing shows what your ticket covers.</p>
-            <p>Compare <a className="underline underline-offset-4" href="/eugene/beginner-wheel">beginner wheel throwing</a> and <a className="underline underline-offset-4" href="/eugene/handbuilding">handbuilding</a>, or see our <a className="underline underline-offset-4" href="/eugene/saturday-watercolor-club">Saturday Watercolor Club</a>.</p>
+            <p>Compare <a className="underline underline-offset-4" href="/eugene/beginner-wheel">beginner wheel throwing</a> and <a className="underline underline-offset-4" href="/eugene/handbuilding">handbuilding</a>, or explore <a className="underline underline-offset-4" href="/eugene/painting">painting workshops</a> such as the <a className="underline underline-offset-4" href="/eugene/saturday-watercolor-club">Saturday Watercolor Club</a>.</p>
             <p>Planning a night out? See <a className="underline underline-offset-4" href="/eugene/date-night">all Eugene date-night workshops</a>.</p>
             <p>For younger makers, see our <a className="underline underline-offset-4" href="/eugene/kids-pottery-classes">kids pottery classes in Eugene</a>.</p>
             <a href="#workshops" className={styles.textLink}>See Eugene dates <ArrowRight size={16} aria-hidden="true" /></a>

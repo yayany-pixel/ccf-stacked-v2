@@ -51,6 +51,7 @@ export default function EugeneLandingPage({ slug, page }: { slug: string; page: 
           <div>
             <h1 className="font-serif text-4xl leading-tight text-primary md:text-6xl">{page.heading}</h1>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-primary/80">{page.description}</p>
+            {page.admission && <p className="mt-3 font-semibold text-primary">{page.admission}</p>}
             <div className="mt-7 flex flex-wrap gap-3">
               {page.appointment ? (
                 <BookEugene id={page.appointment} title={page.heading} className={primary} analyticsId={slug} />
@@ -76,11 +77,7 @@ export default function EugeneLandingPage({ slug, page }: { slug: string; page: 
               <GlassCard key={card.title} className="flex flex-col items-start p-6">
                 <h3 className="font-serif text-xl text-primary">{card.title}</h3>
                 <p className="mb-5 mt-2 flex-1 leading-relaxed text-primary/80">{card.description}</p>
-                {card.appointment ? (
-                  <BookEugene id={card.appointment} title={card.title} className={secondary} />
-                ) : card.slug && (
-                  <a href={`/eugene/${card.slug}`} className={secondary} aria-label={`Explore ${card.title}`}>Explore details</a>
-                )}
+                <a href={`/eugene/${card.slug}`} className={secondary} aria-label={`Explore ${card.title}`}>Explore details</a>
               </GlassCard>
             ))}
           </section>

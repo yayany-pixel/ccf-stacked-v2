@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { EUGENE_WORKSHOPS } from "./eugeneWorkshopRoutes";
+import { EUGENE_SPECIALTY_LANDINGS } from "./eugeneSpecialtyLandings";
 import { DATE_NIGHT_PHOTOS, FACE_MUGS_COVER, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 
-type Card = { title: string; description: string; slug?: string; appointment?: number };
+type Card = { title: string; description: string; slug: string };
 type Photo = { path: string; alt: string; focalPosition?: string };
 export type EugeneLanding = {
   heading: string;
@@ -12,6 +13,7 @@ export type EugeneLanding = {
   section: string;
   details: string[];
   appointment?: number;
+  admission?: string;
   inquiry?: string;
   cards?: Card[];
 };
@@ -25,15 +27,16 @@ const handbuiltVasePhoto = {
   path: "/images/classes/handbuilt-vase-making-eugene-cover.webp",
   alt: "Handbuilt clay vases with sculpted surfaces",
 };
-const mugAndBowl = { title: "Ceramic Mug and a Bowl", description: "Shape a mug and bowl by hand. An instructor guides you through forming each piece and adding your own details.", appointment: 90210750 };
-const cup = { title: "Cup Creations", description: "Start with a simple cup and practice keeping its walls even as the wheel turns.", appointment: 93539343 };
-const matcha = { title: "Make a Matcha Bowl", description: "Try shaping a broad bowl with a curve that leaves room for a whisk.", appointment: 89287658 };
+const mugAndBowl = { title: "Ceramic Mug and a Bowl", description: "Shape a mug and bowl by hand. An instructor guides you through forming each piece and adding your own details.", slug: "mug-and-bowl" };
+const cup = { title: "Cup Creations", description: "Start with a simple cup and practice keeping its walls even as the wheel turns.", slug: "cup-creations" };
+const matcha = { title: "Make a Matcha Bowl", description: "Try shaping a broad bowl with a curve that leaves room for a whisk.", slug: "matcha-bowl" };
 const groupOptions = [
   { title: "Handbuilding pottery", description: "Work around a table shaping mugs, bowls, or small sculptures. Ask which projects fit your group and the length of your event.", slug: "handbuilding" },
   { title: "Pottery wheel throwing", description: "Give first-time potters a guided introduction. Ask how many wheels are available and whether your group will need rotations.", slug: "beginner-wheel" },
 ];
 
 export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
+  ...EUGENE_SPECIALTY_LANDINGS,
   "beginner-wheel": {
     heading: "Beginner Wheel Throwing in Eugene",
     title: "Beginner Wheel Throwing Classes in Eugene, OR",
@@ -63,6 +66,11 @@ export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
       { title: "Handbuilt Vase Making", description: "Shape a small vase by hand and bring an idea for its outline or texture.", slug: "handbuilt-vase" },
       { title: "Ceramic Hanging Planter", description: "Sculpt a horse, another animal, or an original character from clay.", slug: "ceramic-horse-planter" },
       { title: "Clay Birdhouse", description: "Build and paint a ceramic birdhouse in the same workshop.", slug: "clay-birdhouse" },
+      { title: "Cat Vase", description: "Shape a clay vase with a cat face and ears.", slug: "cat-vase" },
+      { title: "Duck Soap Holder", description: "Sculpt a duck that doubles as a soap dish.", slug: "duck-soap-holder" },
+      { title: "Mushroom Pottery", description: "Shape a clay piece with mushroom details using pinch, coil, and sculpting techniques.", slug: "mushroom-pottery" },
+      { title: "Charcuterie Board", description: "Shape and paint a ceramic serving board.", slug: "charcuterie-board" },
+      { title: "Clay Cauldron", description: "Make a small porcelain cauldron and leave it with the studio for clear glazing.", slug: "cauldron-pottery" },
     ],
   },
   "face-mugs": {
@@ -105,7 +113,7 @@ export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
       "The club paints a new subject every other Saturday. Practice mixing color, laying down a wash, and building up layers as you work toward a painting to take home.",
       "Beginners can start with the session that fits their schedule. Open the Eugene booking calendar for the next dates and the current class listing.",
     ],
-    cards: [{ title: "Watercolor Date Night for Two", description: "Paint side by side with guided instruction in a separate Eugene workshop.", appointment: 94932997 }],
+    cards: [{ title: "Watercolor Date Night for Two", description: "Paint side by side with guided instruction in a separate Eugene workshop.", slug: "date-night-watercolor" }],
   },
   "handbuilt-vase": {
     heading: "Handbuilt Vase Making in Eugene",
@@ -162,10 +170,11 @@ export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
     cards: [
       { title: "Pottery Wheel Date Night", description: "Take turns on one wheel, with one ticket covering both of you.", slug: "date-night-wheel" },
       { title: "Date Night Face Mugs", description: "Sculpt one expressive mug together at the worktable.", slug: "face-mugs" },
-      { title: "Ceramic Chess Set", description: "Design and make a ceramic chess set together.", appointment: 97861588 },
-      { title: "Watercolor for Two", description: "Paint side by side and experiment with washes and color mixing.", appointment: 94932997 },
-      { title: "Terrarium Workshop", description: "Build miniature living gardens using plants, moss, and decorative stones.", appointment: 89290193 },
-      { title: "Bonsai Date Night", description: "Learn how to shape bonsai together in a guided plant workshop.", appointment: 94058299 },
+      { title: "Ceramic Chess Set", description: "Design and make a ceramic chess set together.", slug: "ceramic-chess" },
+      { title: "Watercolor for Two", description: "Paint side by side and experiment with washes and color mixing.", slug: "date-night-watercolor" },
+      { title: "VIP Paint Night", description: "Choose a picture to paint together with step-by-step instruction.", slug: "vip-date-night-painting" },
+      { title: "Terrarium Workshop", description: "Build miniature living gardens using plants, moss, and decorative stones.", slug: "terrarium" },
+      { title: "Bonsai Date Night", description: "Learn how to shape bonsai together in a guided plant workshop.", slug: "bonsai" },
     ],
   },
   "private-parties": {
@@ -183,6 +192,7 @@ export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
     cards: [
       { title: "Adult Pottery Birthdays", description: "Plan a hands-on birthday with project options for your guests.", slug: "birthday-parties" },
       { title: "Creative Team Building", description: "Plan a pottery workshop for your workplace or group.", slug: "team-building" },
+      { title: "Bachelorette Pottery Parties", description: "Plan a private creative workshop for your bachelorette group.", slug: "bachelorette-parties" },
       { title: "Kids Pottery Birthdays", description: "See Eugene’s pottery party options for children.", slug: "kids-birthday-parties" },
     ],
   },
