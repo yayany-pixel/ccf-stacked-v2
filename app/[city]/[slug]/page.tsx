@@ -20,6 +20,7 @@ import { buildActivityMetadata } from "@/lib/seo";
 import { activityJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/structuredData";
 import { generateFAQSchema, generateCourseSchema, generateBreadcrumbSchema } from "@/lib/enhancedStructuredData";
 import { getClassGiftingContext } from "@/lib/gifts";
+import { DATE_NIGHT_PHOTOS } from "@/lib/workshopPhotos";
 
 const eugeneDateNightCopy = {
   badge: "Wheel throwing for two",
@@ -89,7 +90,7 @@ export async function generateMetadata({
       ...metadata,
       title: { absolute: title },
       description,
-      openGraph: { ...metadata.openGraph, title, description },
+      openGraph: { ...metadata.openGraph, title, description, images: [DATE_NIGHT_PHOTOS.eugene.path] },
       twitter: { ...metadata.twitter, title, description }
     };
   }
@@ -130,9 +131,9 @@ export default async function DetailPage({ params, searchParams }: {
   }
 
   const detail = getActivityDetailBySlug(section.slug);
-  const photo = detail && getActivityPhotoForCity(detail, city.param);
-  const booking = buildBookingLink(city, section);
   const eugeneDateNight = isEugeneDateNight(city.param, section.slug);
+  const photo = eugeneDateNight ? DATE_NIGHT_PHOTOS.eugene : detail && getActivityPhotoForCity(detail, city.param);
+  const booking = buildBookingLink(city, section);
   const studio = STUDIO_LOCATIONS[city.param];
   const giftContext = getClassGiftingContext(section.slug, city.param, [
     city.param,
