@@ -13,6 +13,15 @@ type CoverActivity = {
 /** Lead with the approved class image where available. */
 export function workshopCover(activity: CoverActivity): ApprovedPhoto {
   const title = activity.acuityTitle || activity.title;
+  if (activity.detailUrl === "/activities/cauldron-pottery" || /^(?:Cauldron Pottery|Spin A Spell- Make your Own Clay Cauldron)$/i.test(title.trim())) return {
+    filename: "ccf-original-cauldron-2025-cover.jpg",
+    driveFileId: "1d3cpyJBfKuxInO-VVhlGQDvRCYQRdOdX",
+    path: "/images/classes/ccf-original-cauldron-2025-cover.jpg",
+    width: 1365,
+    height: 853,
+    alt: "Black handmade clay cauldron with two handles on a pottery wheel",
+    focalPosition: "50% 50%",
+  };
   if (activity.detailUrl === "/activities/date-night-wheel") return DATE_NIGHT_PROFILE_PHOTOS.primary;
   if (/\bceramic chess\b/i.test(title)) return CERAMIC_CHESS_PHOTO;
   const approved = approvedWorkshopCover(title, activity.city) ?? approvedWorkshopCover(activity.title, activity.city);
