@@ -15,7 +15,7 @@ import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { isStudioByob } from "@/lib/workshopFilters";
-import { catalogAppointmentBookingUrl } from "@/lib/booking";
+import { catalogAppointmentBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 export type CatalogLocation = "chicago" | "eugene" | "online" | "unknown";
 
 export type PriceUnit = "per_couple" | "per_ticket";
@@ -72,8 +72,8 @@ const ACUITY_API = "https://acuityscheduling.com/api/v1";
 
 /** Authoritative calendar → studio mapping, read from the Acuity account. */
 const CALENDAR_CITY: Record<number, CatalogLocation> = {
-  12216179: "chicago",
-  13582962: "eugene",
+  [STUDIO_BOOKING_CALENDARS.chicago]: "chicago",
+  [STUDIO_BOOKING_CALENDARS.eugene]: "eugene",
 };
 
 export const LOCATION_LABELS: Record<CatalogLocation, string> = {
@@ -514,8 +514,12 @@ export async function getClassTimes(id: string, daysAhead = 45, location: Catalo
   const end = new Date(start.getTime() + daysAhead * 86_400_000);
   const iso = (d: Date) => d.toISOString().slice(0, 10);
 
+  const query = new URLSearchParams({ appointmentTypeID: id, minDate: iso(start), maxDate: iso(end) });
+  if (location === "chicago" || location === "eugene") {
+    query.set("calendarID", String(STUDIO_BOOKING_CALENDARS[location]));
+  }
   const raw = (await acuityFetch(
-    `availability/classes?appointmentTypeID=${encodeURIComponent(id)}&minDate=${iso(start)}&maxDate=${iso(end)}`,
+    `availability/classes?${query}`,
     120,
   )) as Array<{ time?: string; localeTime?: string; slots?: number; slotsAvailable?: number }>;
 

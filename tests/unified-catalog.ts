@@ -19,7 +19,7 @@ const renamed = item(94782668, "Wheel Throwing: New Cup Workshop", { price:"25" 
 const kids = item(101143700, "First Spin | Kids' Wheel Throwing (Chicago)", { price:"45" });
 const slots: PublicClassSlot[] = [
   { appointmentTypeID:123456789, calendarID:12216179, time:"2026-12-07T18:00:00-0600", duration:90, slotsAvailable:5 },
-  { appointmentTypeID:123456789, calendarID:13582962, time:"2026-12-07T18:00:00-0800", duration:90, slotsAvailable:5 },
+  { appointmentTypeID:123456789, calendarID:14868019, time:"2026-12-07T18:00:00-0800", duration:90, slotsAvailable:5 },
   { appointmentTypeID:123456790, calendarID:12216179, time:"2026-12-08T18:00:00-0600", duration:90, slotsAvailable:0 },
   { appointmentTypeID:79183146, calendarID:12216179, time:"2026-12-09T18:00:00-0600", duration:120, slotsAvailable:4 },
 ];
@@ -75,11 +75,11 @@ for (const event of events.events) {
 }
 const dateNightCatalog = [
   item(79006071, "Date Night on the Pottery Wheel - Chicago"),
-  item(91935746, "Eugene Date Night On The Wheel", { category: "Eugene Classes", calendarIDs: [13582962] }),
+  item(91935746, "Eugene Date Night On The Wheel", { category: "Eugene Classes", calendarIDs: [14868019] }),
 ];
 const dateNightSlots: PublicClassSlot[] = [
   { appointmentTypeID: 79006071, calendarID: 12216179, time: "2026-12-07T18:00:00-0600", duration: 90, slotsAvailable: 5 },
-  { appointmentTypeID: 91935746, calendarID: 13582962, time: "2026-12-07T18:00:00-0800", duration: 90, slotsAvailable: 5 },
+  { appointmentTypeID: 91935746, calendarID: 14868019, time: "2026-12-07T18:00:00-0800", duration: 90, slotsAvailable: 5 },
 ];
 const dateNightEvents = buildEventsFromCatalog(dateNightCatalog, dateNightSlots, now).events;
 const featuredData = buildHomepageData([...dateNightCatalog, item(97904101, "Date Night Chix Pottery for Two")], dateNightSlots, now);
@@ -90,7 +90,7 @@ assert.deepEqual(chicagoFeatured.map(({ activity }) => activity.appointmentTypeI
 assert.match(formatNextSession(eugeneFeatured[0].activity, now), /6:00 PM PST/);
 assert.match(formatNextSession(chicagoFeatured[0].activity, now), /6:00 PM CST/);
 assert.equal(new URL(cityBookingUrl("chicago")).searchParams.get("calendarIds"), "12216179");
-assert.equal(new URL(cityBookingUrl("eugene")).searchParams.get("calendarIds"), "13582962");
+assert.equal(new URL(cityBookingUrl("eugene")).searchParams.get("calendarIds"), "14868019");
 assert.equal(new URL(cityBookingUrl("eugene")).searchParams.get("categories[]"), "Eugene Classes");
 assert.deepEqual(dateNightEvents.map(event => event.city), ["Chicago", "Eugene"]);
 for (const event of dateNightEvents) {
@@ -100,11 +100,11 @@ for (const event of dateNightEvents) {
 const vaseClasses = [
   item(94782880, "Wheel Throwing for Beginners -Vase Making"),
   item(79181599, "Cat Vase Making - Chicago"),
-  item(101260263, "Cat Vase Making - Eugene", { category: "Eugene Classes", calendarIDs: [13582962] }),
-  item(101410694, "Wheel Throwing for Beginners - Vase Making - Eugene", { category: "Eugene Classes", calendarIDs: [13582962] }),
+  item(101260263, "Cat Vase Making - Eugene", { category: "Eugene Classes", calendarIDs: [14868019] }),
+  item(101410694, "Wheel Throwing for Beginners - Vase Making - Eugene", { category: "Eugene Classes", calendarIDs: [14868019] }),
 ];
 const vaseSlots: PublicClassSlot[] = vaseClasses.map(vase => ({
-  appointmentTypeID: Number(vase.id), calendarID: vase.location === "eugene" ? 13582962 : 12216179,
+  appointmentTypeID: Number(vase.id), calendarID: vase.location === "eugene" ? 14868019 : 12216179,
   time: vase.location === "eugene" ? "2026-12-12T18:00:00-0800" : "2026-12-12T18:00:00-0600",
   duration: 90, slotsAvailable: 5,
 }));
@@ -128,7 +128,7 @@ assert.equal(resolveCatalogAppointment([replacement, item(123456798, kids.title)
 const conflict = item(98334198, "Eugene Duck Soap holder", { category:"Eugene Classes", calendarIDs:[12216179] });
 assert.equal(catalogAppointmentBookingUrl(conflict), null);
 assert.equal(catalogAppointmentBookingUrl({ ...conflict, calendarIds: [] }), null);
-const noRegistration = item(96478474, "Water Color for beginners", { category:"Eugene Classes", calendarIDs:[13582962] });
+const noRegistration = item(96478474, "Water Color for beginners", { category:"Eugene Classes", calendarIDs:[14868019] });
 assert.equal(catalogAppointmentBookingUrl(noRegistration), null);
 assert.equal(buildHomepageData([noRegistration], [], now).activities[0].bookingUrl, null);
 const blocked = buildHomepageData([conflict], [], now).activities[0];
@@ -138,9 +138,10 @@ assert.equal(activitiesForCity([blocked], "eugene").length, 1);
 assert.equal(resolveCatalogAppointment([conflict], {appointmentTypeId:98334198, city:"eugene", verifiedTitle:conflict.title}), null);
 const moved = buildHomepageData([conflict], [
   { appointmentTypeID: 98334198, calendarID: 12216179, time: "2026-12-13T15:00:00-0600", duration: 90, slotsAvailable: 10 },
-  { appointmentTypeID: 98334198, calendarID: 13582962, time: "2027-01-10T13:00:00-0800", duration: 90, slotsAvailable: 10 },
+  { appointmentTypeID: 98334198, calendarID: 13582962, time: "2027-01-09T13:00:00-0800", duration: 90, slotsAvailable: 10 },
+  { appointmentTypeID: 98334198, calendarID: 14868019, time: "2027-01-10T13:00:00-0800", duration: 90, slotsAvailable: 10 },
 ], now).activities[0];
-assert.equal(moved.bookingUrl, appointmentBookingUrl(98334198, 13582962));
+assert.equal(moved.bookingUrl, appointmentBookingUrl(98334198, 14868019));
 assert.deepEqual(moved.upcomingSessions, ["2027-01-10T13:00:00-0800"]);
 for (const card of home.activities) if (card.bookingUrl) assert.deepEqual(bookingAppointmentIds(card.bookingUrl), [String(card.appointmentTypeId)]);
 for (const event of events.events) assert.deepEqual(bookingAppointmentIds(event.bookingUrl), [String(event.appointmentTypeId)]);
