@@ -371,9 +371,9 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
             <h3>{STUDIO_LOCATIONS[place].label}<span>{place === "chicago" ? "Pilsen, Illinois" : "Oregon"}</span></h3>
             <p>{STUDIO_LOCATIONS[place].streetAddress}<br />{STUDIO_LOCATIONS[place].addressLocality}, {STUDIO_LOCATIONS[place].addressRegion} {STUDIO_LOCATIONS[place].postalCode}</p>
             {place === "eugene" ? (
-              <Link href="/eugene#workshops" className={styles.textLink} onClick={() => {
+              <a href="/eugene#workshops" className={styles.textLink} onClick={() => {
                 if (city !== "eugene") trackCitySelection({ city: "eugene", previous_city: city, placement: "homepage", selection_source: "homepage_finder" });
-              }}>Explore Eugene <ArrowRight size={16} aria-hidden="true" /></Link>
+              }}>Explore Eugene <ArrowRight size={16} aria-hidden="true" /></a>
             ) : (
               <button type="button" className={styles.textLink} onClick={() => { selectCity(place); document.getElementById("workshops")?.scrollIntoView({ behavior: "smooth" }); }}>Explore Chicago <ArrowRight size={16} aria-hidden="true" /></button>
             )}
