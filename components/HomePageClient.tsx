@@ -55,6 +55,7 @@ function futureActivity(activity: HomepageActivity, now: number, dateWindow: str
 }
 function detailHref(activity: HomepageActivity, city: HomepageCity) {
   const path = activity.detailUrl;
+  if (path?.startsWith("/eugene/")) return path;
   if (!path) return activity.bookingUrl || `mailto:support@colorcocktailfactory.com?subject=${encodeURIComponent("Dates for " + activity.title)}`;
   return activity.city === "chicago" || activity.city === "eugene" ? `${path}?city=${activity.city}` : path;
 }
@@ -187,6 +188,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
   const studio = STUDIO_LOCATIONS[city];
   const heroPhoto = FIRST_POTTERY_PHOTOS[city];
   const kidsHref = eugenePage ? "/eugene/kids-pottery-classes" : city === "chicago" ? "/kids" : "/?city=eugene&category=kids#classes";
+  const partyHref = eugenePage ? "/eugene/private-parties" : `/private-events?city=${city}`;
 
   const resetSelection = () => { setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setByobOnly(false); setSortBy("featured");  clearFilterParameters(); };
   const selectCity = useCallback((nextCity: HomepageCity, remember = true, source = "homepage_finder") => {
@@ -303,9 +305,9 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
   return <div className={`studio-home cobalt-home ${styles.home} ${editorial.variable}`} data-homepage-theme="cobalt-and-clay">
     <header className={styles.header}><div className={styles.headerInner}>
       <Link href="/" className={styles.brand} aria-label="Color Cocktail Factory home"><BrandLogo className={styles.brandMark} /><span>Color Cocktail Factory<small>ART STUDIO &amp; CREATIVE WORKSHOPS</small></span></Link>
-      <nav className={styles.desktopNav} aria-label="Main navigation"><a href="#workshops">Classes</a><a href={kidsHref}>Kids &amp; families</a><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link></nav>
+      <nav className={styles.desktopNav} aria-label="Main navigation"><a href="#workshops">Classes</a><a href={kidsHref}>Kids &amp; families</a><Link href={partyHref}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link></nav>
       <div className={styles.headerActions}><a href="#workshops" className={styles.headerBook}>Find a class <ArrowRight size={16} aria-hidden="true" /></a>
-        <details className={styles.menu}><summary aria-label="Open navigation menu"><Menu size={23} aria-hidden="true" /><span className="sr-only">Menu</span></summary><nav aria-label="More navigation" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}><a href="#workshops">Find a class</a><a href={kidsHref}>Kids &amp; families</a><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><a href="#our-studios">Our studios</a><Link href="/events?city=virtual">Live online classes</Link><Link href="/blog">Studio journal</Link><Link href="/teach">Teach with us</Link></nav></details>
+        <details className={styles.menu}><summary aria-label="Open navigation menu"><Menu size={23} aria-hidden="true" /><span className="sr-only">Menu</span></summary><nav aria-label="More navigation" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}><a href="#workshops">Find a class</a><a href={kidsHref}>Kids &amp; families</a><Link href={partyHref}>Private parties</Link><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><a href="#our-studios">Our studios</a><Link href="/events?city=virtual">Live online classes</Link><Link href="/blog">Studio journal</Link><Link href="/teach">Teach with us</Link></nav></details>
       </div>
     </div></header>
     <main id="main-content" tabIndex={-1} className={styles.main}>
@@ -344,7 +346,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
         <p role="status" className="sr-only">{announcement}</p>
       </section>
 
-      <section className={styles.invitations} aria-label="More ways to create"><article className={styles.invitation}><div><p className={styles.eyebrow}>THE GIFT OF A LITTLE POSSIBILITY</p><h2>Give a creative moment.</h2><p>A gift card lets them choose what they want to make—and when.</p><Link href={`/gift-cards?city=${city}`} className={styles.textLink}>Explore gift cards <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="gift" /></article><article className={styles.invitation} id="private-party"><div><p className={styles.eyebrow}>GOOD COMPANY. SOMETHING HANDMADE.</p><h2>Make it a gathering.</h2><p>Birthdays, team days, and just-because celebrations at the studio.</p><Link href={`/private-events?city=${city}`} className={styles.textLink}>Plan a private party <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="community" /></article></section>
+      <section className={styles.invitations} aria-label="More ways to create"><article className={styles.invitation}><div><p className={styles.eyebrow}>THE GIFT OF A LITTLE POSSIBILITY</p><h2>Give a creative moment.</h2><p>A gift card lets them choose what they want to make—and when.</p><Link href={`/gift-cards?city=${city}`} className={styles.textLink}>Explore gift cards <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="gift" /></article><article className={styles.invitation} id="private-party"><div><p className={styles.eyebrow}>GOOD COMPANY. SOMETHING HANDMADE.</p><h2>Make it a gathering.</h2><p>Birthdays, team days, and just-because celebrations at the studio.</p><Link href={partyHref} className={styles.textLink}>Plan a private party <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="community" /></article></section>
       {city === "chicago" && <div className={styles.kidsLink}><CeramicIllustration kind="kids" /><p>Big ideas. Little hands.<span>Creative classes and birthday parties for kids.</span></p><Link href="/kids">Explore kids &amp; birthdays <ArrowRight size={16} aria-hidden="true" /></Link></div>}
 
       <WeekCalendar liveAvailable={data.catalogState === "verified" && data.availabilityState === "verified"} activities={data.catalogState === "verified" && data.availabilityState === "verified" ? data.activities : []} city={city} now={currentTime} filter={filter} search={search} dateWindow={dateWindow} onCounts={setCalendarCounts} categories={categories} onClearFilters={resetSelection} />
@@ -361,6 +363,8 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
             <CalendarDays size={19} aria-hidden="true" />
             <h3>Plan your class</h3>
             <p>Start with Cup Creations or Matcha Bowl for beginner wheel throwing. For two, choose <a className="underline underline-offset-4" href="/eugene/date-night-wheel">Date Night on the Wheel</a>. Each listing shows what your ticket covers.</p>
+            <p>Compare <a className="underline underline-offset-4" href="/eugene/beginner-wheel">beginner wheel throwing</a> and <a className="underline underline-offset-4" href="/eugene/handbuilding">handbuilding</a>, or see our <a className="underline underline-offset-4" href="/eugene/saturday-watercolor-club">Saturday Watercolor Club</a>.</p>
+            <p>Planning a night out? See <a className="underline underline-offset-4" href="/eugene/date-night">all Eugene date-night workshops</a>.</p>
             <p>For younger makers, see our <a className="underline underline-offset-4" href="/eugene/kids-pottery-classes">kids pottery classes in Eugene</a>.</p>
             <a href="#workshops" className={styles.textLink}>See Eugene dates <ArrowRight size={16} aria-hidden="true" /></a>
           </article>
@@ -382,6 +386,6 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
         ))}</section>
       )}
     </main>
-    <footer className={styles.footer}><div className={styles.footerTop}><Link href="/" className={styles.brand}><BrandLogo className={styles.brandMark} /><span>Color Cocktail Factory<small>CREATE. CONNECT. UNWIND.</small></span></Link><nav aria-label="Footer navigation"><a href="#workshops">Find a class</a><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href="/blog">Studio journal</Link><a href="mailto:support@colorcocktailfactory.com">Get in touch</a></nav><CeramicIllustration kind="studio" className={styles.footerDrawing} /></div><div className={styles.footerBottom}><p>Made for making memories.</p><div><a href="https://www.instagram.com/colorcocktailfactory" target="_blank" rel="noopener noreferrer">Instagram</a><PrivacyPreferencesButton /></div></div></footer>
+    <footer className={styles.footer}><div className={styles.footerTop}><Link href="/" className={styles.brand}><BrandLogo className={styles.brandMark} /><span>Color Cocktail Factory<small>CREATE. CONNECT. UNWIND.</small></span></Link><nav aria-label="Footer navigation"><a href="#workshops">Find a class</a><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><Link href={partyHref}>Private parties</Link><Link href="/blog">Studio journal</Link><a href="mailto:support@colorcocktailfactory.com">Get in touch</a></nav><CeramicIllustration kind="studio" className={styles.footerDrawing} /></div><div className={styles.footerBottom}><p>Made for making memories.</p><div><a href="https://www.instagram.com/colorcocktailfactory" target="_blank" rel="noopener noreferrer">Instagram</a><PrivacyPreferencesButton /></div></div></footer>
   </div>;
 }
