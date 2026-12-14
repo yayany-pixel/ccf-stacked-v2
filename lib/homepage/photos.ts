@@ -22,7 +22,7 @@ export function workshopCover(activity: CoverActivity): ApprovedPhoto {
     alt: "Black handmade clay cauldron with two handles on a pottery wheel",
     focalPosition: "50% 50%",
   };
-  if (activity.detailUrl === "/activities/date-night-wheel") return DATE_NIGHT_PROFILE_PHOTOS.primary;
+  if (activity.detailUrl === "/activities/date-night-wheel" || activity.detailUrl === "/eugene/date-night-wheel") return DATE_NIGHT_PROFILE_PHOTOS.primary;
   if (/\bceramic chess\b/i.test(title)) return CERAMIC_CHESS_PHOTO;
   const approved = approvedWorkshopCover(title, activity.city) ?? approvedWorkshopCover(activity.title, activity.city);
   if (approved) return approved;

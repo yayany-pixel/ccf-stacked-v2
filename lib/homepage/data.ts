@@ -6,6 +6,7 @@ import { fromZonedTime } from "date-fns-tz";
 import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "@/lib/workshopPhotos";
+import { eugeneWorkshopDetailPath } from "@/lib/eugeneWorkshopRoutes";
 import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, matchesClassFilter, workshopCraft, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
 
 export const AVAILABILITY_WINDOW_DAYS = 60;
@@ -77,9 +78,10 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
     ? [STUDIO_CALENDARS[city]]
     : [...new Set((live.calendarIds ?? []).map(Number))];
   const bookingUrl = catalogAppointmentBookingUrl({ ...live, location: city, calendarIds: assignedCalendars }, city);
-  const linkedDetail = id === 101260659 || id === 97861588 ? "/activities/ceramic-chess"
+  const localDetail = city === "eugene" ? eugeneWorkshopDetailPath(id, live.title) : null;
+  const linkedDetail = localDetail ?? (id === 101260659 || id === 97861588 ? "/activities/ceramic-chess"
     : id === 101260263 ? "/activities/cat-vase"
-    : sameListing && override?.eligibility === "ready" ? override.detailUrl : null;
+    : sameListing && override?.eligibility === "ready" ? override.detailUrl : null);
   return {
     key: override?.key ?? `${city}-acuity-${id}`,
     title, acuityTitle: live.title,

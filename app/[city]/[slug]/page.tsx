@@ -21,6 +21,8 @@ import { activityJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/structuredDat
 import { generateFAQSchema, generateCourseSchema, generateBreadcrumbSchema } from "@/lib/enhancedStructuredData";
 import { getClassGiftingContext } from "@/lib/gifts";
 import { DATE_NIGHT_PHOTOS } from "@/lib/workshopPhotos";
+import { EUGENE_LANDINGS, eugeneLandingMetadata, getEugeneLanding } from "@/lib/eugeneLandings";
+import EugeneLandingPage from "@/components/EugeneLandingPage";
 
 const eugeneDateNightCopy = {
   badge: "Wheel throwing for two",
@@ -61,9 +63,13 @@ function getSection(city: CityParam, slug: string): SectionConfig | undefined {
 // real 404 (previously these soft-404'd with a 200 status because the
 // streaming boundary committed the response before notFound() ran).
 export function generateStaticParams() {
-  return cities.flatMap((city) =>
+  const activityParams = cities.flatMap((city) =>
     sections.map((section) => ({ city: city.param, slug: section.slug }))
   );
+  const localParams = Object.keys(EUGENE_LANDINGS)
+    .filter(slug => !sections.some(section => section.slug === slug))
+    .map(slug => ({ city: "eugene", slug }));
+  return [...activityParams, ...localParams];
 }
 export const dynamicParams = false;
 
@@ -72,6 +78,9 @@ export async function generateMetadata({
 }: {
   params: { city: string; slug: string };
 }): Promise<Metadata> {
+  const localPage = params.city === "eugene" ? getEugeneLanding(params.slug) : undefined;
+  if (localPage) return eugeneLandingMetadata(params.slug, localPage);
+
   const city = getCityByParam(params.city);
   const section = getSection(city.param, params.slug);
   if (!section) {
@@ -111,6 +120,9 @@ export default async function DetailPage({ params, searchParams }: {
   params: { city: string; slug: string };
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
+  const localPage = params.city === "eugene" ? getEugeneLanding(params.slug) : undefined;
+  if (localPage) return <EugeneLandingPage slug={params.slug} page={localPage} />;
+
   const city = getCityByParam(params.city);
   const section = getSection(city.param, params.slug);
 

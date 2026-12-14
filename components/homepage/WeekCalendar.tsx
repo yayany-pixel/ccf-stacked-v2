@@ -330,7 +330,8 @@ function ClassPanel({ activity, sessions, date, picked, onPick, city, closeRef, 
   }
   const mine = groups.find(group => group.date === date);
   const rest = groups.filter(group => group !== mine);
-  const detailHref = activity.detailUrl ? `${activity.detailUrl}?city=${city}` : null;
+  const detailHref = activity.detailUrl?.startsWith("/eugene/") ? activity.detailUrl
+    : activity.detailUrl ? `${activity.detailUrl}?city=${city}` : null;
   const minutes = activity.durationMinutes;
   const slot = (session: CalendarSession) => <button key={session.id} type="button" className={styles.slot} aria-pressed={session.id === picked} disabled={session.spots === 0} onClick={() => onPick(session.id)}>
     <b>{clockLabel(session.start, true)}</b><span data-low={session.spots !== null && session.spots > 0 && session.spots <= LOW_SPOTS || undefined}>{spotsText(session.spots)}</span>

@@ -6,6 +6,7 @@ import { getAllAuthors } from "@/lib/authors";
 import { COLLECTIONS } from "@/lib/collections";
 import { catalogConfigured } from "@/lib/askccf/catalog";
 import { getAllEvents } from "@/lib/eventsAPI";
+import { EUGENE_LANDINGS } from "@/lib/eugeneLandings";
 
 export const revalidate = 300;
 
@@ -97,6 +98,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8
     }))
   );
+  const eugeneLandingPages: MetadataRoute.Sitemap = Object.keys(EUGENE_LANDINGS)
+    .filter(slug => !sections.some(section => section.slug === slug))
+    .map(slug => ({ url: `${base}/eugene/${slug}`, changeFrequency: "weekly", priority: 0.8 }));
 
   // Teach pages
   const teachPages: MetadataRoute.Sitemap = [
@@ -182,6 +186,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...activitiesIndex,
     ...activityPages,
     ...cityActivityPages,
+    ...eugeneLandingPages,
     ...teachPages,
     ...blogIndex,
     ...blogPostPages,
