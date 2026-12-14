@@ -33,7 +33,18 @@ export const CAT_VASE_COVER: ApprovedPhoto = {
   focalPosition: "50% 44%",
 };
 
+export const FACE_MUGS_COVER: ApprovedPhoto = {
+  filename: "face-mugs-b06ce77706fb.webp",
+  driveFileId: "",
+  path: "/images/classes/face-mugs-b06ce77706fb.webp",
+  width: 1206,
+  height: 1264,
+  alt: "An expressive hand-sculpted clay face mug on a studio table, with Date Night Face Mugs lettering",
+  focalPosition: "50% 65%",
+};
+
 const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
+  [/\bface[\s-]+mugs?\b/i, FACE_MUGS_COVER],
   [/\bcat vases for two\b/i, classCovers.catVasesForTwo],
   [/\b(?:vase making on the (?:pottery )?wheel|wheel throwing for beginners\s*[-–—:]?\s*vase making)\b/i, WHEEL_VASE_PHOTOS.primary],
   [/\bcat vase making\b/i, CAT_VASE_COVER],
