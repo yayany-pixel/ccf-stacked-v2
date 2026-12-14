@@ -83,6 +83,24 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "how-to-make-a-clay-shadow-postcard",
+    title: "How to Make a Shadow Postcard With Clay and Two Pencils",
+    description: "Shape a little clay sculpture, move a lamp, and trace two shadows in colored pencil to make a postcard. Follow the illustrated four-step guide.",
+    authorSlug: DEFAULT_AUTHOR_SLUG,
+    author: "Robert Potterhead",
+    publishedAt: "2026-12-13",
+    updatedAt: "2026-12-13",
+    date: "2026-12-13",
+    category: "Pottery Techniques",
+    readTime: "3 min read",
+    image: "/images/blog/clay-shadow-postcard.jpg",
+    imageAlt: "A small clay peak on cream paper, with a short blue outline to its left and a long shadow traced in orange to its right.",
+    keywords: ["clay shadow postcard", "shadow drawing", "clay sculpture for beginners"],
+    city: null,
+    relatedActivitySlugs: [],
+    relatedPostSlugs: ["how-to-make-a-pinch-pot-ring-dish"],
+  },
+  {
     slug: "how-to-make-a-pinch-pot-ring-dish",
     title: "How to Make a Pinch Pot When Your Mind Is Somewhere Else",
     description: "Make a shallow ring dish with a four-step illustrated pinch pot guide, then explore what potters and researchers say about working with clay.",

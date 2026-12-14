@@ -7,6 +7,7 @@ import ButtonPill from "@/components/ui/ButtonPill";
 import Reveal from "@/components/motion/Reveal";
 import BlogPostSchema from "@/components/blog/BlogPostSchema";
 import PinchPotArticle from "@/components/blog/PinchPotArticle";
+import ShadowPostcardArticle from "@/components/blog/ShadowPostcardArticle";
 import PotteryDryingArticle from "@/components/blog/PotteryDryingArticle";
 import ColonowareArticle from "@/components/blog/ColonowareArticle";
 import CedarBonsaiArticle from "@/components/blog/CedarBonsaiArticle";
@@ -120,6 +121,7 @@ export default function BlogPostPage({ params }: Props) {
 }
 
 function renderBlogPostContent(slug: string, post: BlogPost) {
+  if (slug === "how-to-make-a-clay-shadow-postcard") return <ShadowPostcardArticle post={post} />;
   if (slug === "how-to-make-a-pinch-pot-ring-dish") return <PinchPotArticle post={post} />;
   if (slug === "why-pottery-cracks-while-drying") return <PotteryDryingArticle post={post} />;
   if (slug === "halloween-pottery-clay-fortune-telling") return <HalloweenPotteryArticle post={post} />;
