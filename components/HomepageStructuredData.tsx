@@ -2,7 +2,7 @@ import { type HomepageData } from "@/lib/homepage/types";
 import { generateLocalBusinessSchema } from "@/lib/enhancedStructuredData";
 import { getCityByParam } from "@/lib/links";
 
-export default function HomepageStructuredData({ data }: { data: HomepageData }) {
+export default function HomepageStructuredData({ data, eugenePage = false }: { data: HomepageData; eugenePage?: boolean }) {
   const events = data.activities.flatMap(activity => {
     if (!activity.upcomingSessions || activity.upcomingSessions.length === 0) return [];
 
@@ -46,14 +46,16 @@ export default function HomepageStructuredData({ data }: { data: HomepageData })
     });
   });
 
-  const chicagoBusiness = generateLocalBusinessSchema(getCityByParam("chicago"));
   const eugeneBusiness = generateLocalBusinessSchema(getCityByParam("eugene"));
+  const businesses = eugenePage
+    ? [{ ...eugeneBusiness, openingHoursSpecification: undefined }]
+    : [generateLocalBusinessSchema(getCityByParam("chicago")), eugeneBusiness];
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([chicagoBusiness, eugeneBusiness]) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(businesses) }}
       />
       <script
         type="application/ld+json"

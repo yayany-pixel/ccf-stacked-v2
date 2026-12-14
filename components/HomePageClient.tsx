@@ -163,7 +163,11 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
   </article>;
 }
 
-export default function HomePageClient({ initialData, initialCity = "chicago" }: { initialData: HomepageData; initialCity?: HomepageCity }) {
+export default function HomePageClient({ initialData, initialCity = "chicago", eugenePage = false }: {
+  initialData: HomepageData;
+  initialCity?: HomepageCity;
+  eugenePage?: boolean;
+}) {
   const [city, setCity] = useState<HomepageCity>(initialCity);
   const [data, setData] = useState(initialData);
   const [filter, setFilter] = useState<HomepageFilter>("All workshops");
@@ -182,11 +186,18 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
   const restored = useRef(false);
   const studio = STUDIO_LOCATIONS[city];
   const heroPhoto = FIRST_POTTERY_PHOTOS[city];
-  const kidsHref = city === "chicago" ? "/kids" : "/?city=eugene&category=kids#classes";
+  const kidsHref = eugenePage ? "/eugene?category=kids#classes" : city === "chicago" ? "/kids" : "/?city=eugene&category=kids#classes";
 
   const resetSelection = () => { setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setByobOnly(false); setSortBy("featured");  clearFilterParameters(); };
   const selectCity = useCallback((nextCity: HomepageCity, remember = true, source = "homepage_finder") => {
     const previousCity = cityRef.current;
+    if (eugenePage || (nextCity === "eugene" && source === "homepage_finder")) {
+      if (previousCity !== nextCity) {
+        trackCitySelection({ city: nextCity, previous_city: previousCity, placement: "homepage", selection_source: source });
+        window.location.assign(nextCity === "eugene" ? "/eugene#workshops" : "/?city=chicago#workshops");
+      }
+      return;
+    }
     cityRef.current = nextCity;
     setCity(nextCity);
     setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setByobOnly(false); setSortBy("featured");
@@ -201,7 +212,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       window.dispatchEvent(new Event("ccf-city-change"));
     }
     setAnnouncement(`Showing ${STUDIO_LOCATIONS[nextCity].label} workshops.`);
-  }, []);
+  }, [eugenePage]);
 
   useEffect(() => {
     const restoreCity = () => {
@@ -209,8 +220,8 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
       const explicit = params.get("city") || params.get("location") || window.location.pathname.match(/^\/(chicago|eugene)\/?$/)?.[1];
       let saved: string | null = null;
       try { saved = localStorage.getItem("preferredCity") || localStorage.getItem("ccf-city"); } catch { /* Optional preference. */ }
-      const requested = explicit || saved;
-      if (requested === "chicago" || requested === "eugene") selectCity(requested, true, explicit ? "url_parameter" : "saved_preference");
+      const requested = explicit || (window.location.pathname === "/" ? null : saved);
+      if (!eugenePage && (requested === "chicago" || requested === "eugene")) selectCity(requested, true, explicit ? "url_parameter" : "saved_preference");
       const category = params.get("category");
       if (params.get("occasion") === "date-night") setFilter("Date night");
       else if (category === "pottery") setFilter("Pottery");
@@ -227,7 +238,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
     const interval = setInterval(updateClock, 60000);
     window.addEventListener("popstate", restoreCity);
     return () => { clearInterval(interval); window.removeEventListener("popstate", restoreCity); };
-  }, [selectCity, initialData.checkedAt, initialData.availabilityState]);
+  }, [eugenePage, selectCity, initialData.checkedAt, initialData.availabilityState]);
 
   useEffect(() => {
     let controller: AbortController | null = null;
@@ -247,7 +258,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
           // response must not replace a schedule the page already verified.
           if (clockAnchor.current.verified && Date.parse(nextData.checkedAt) < Date.parse(clockAnchor.current.checkedAt)) return;
           clockAnchor.current = { checkedAt: nextData.checkedAt, receivedAt: performance.now(), verified: nextData.availabilityState === "verified" };
-          setData(nextData);
+          setData(eugenePage ? { ...nextData, activities: nextData.activities.filter(activity => activity.city === "eugene") } : nextData);
           setNow(homepageClockTime(nextData.checkedAt, 0, Date.now()));
           setRefreshFailed(nextData.catalogState === "unavailable" || nextData.availabilityState === "unavailable");
         }
@@ -259,7 +270,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
     const interval = window.setInterval(refresh, 120000);
     document.addEventListener("visibilitychange", refresh);
     return () => { active = false; controller?.abort(); window.clearInterval(interval); document.removeEventListener("visibilitychange", refresh); };
-  }, []);
+  }, [eugenePage]);
 
   const activities = useMemo(() => {
     const time = currentTime;
@@ -299,7 +310,16 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
     </div></header>
     <main id="main-content" tabIndex={-1} className={styles.main}>
       <section className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.heroCopy}><p className={styles.eyebrow}>A little time. Something handmade.</p><h1 id="hero-title">Make something<br /><em>beautiful.</em></h1><p className={styles.heroDescription}>Step into our {studio.label} studio. Slow down, try something new, and see what your hands can do.</p><a href="#workshops" className={styles.primaryButton}>Find your next class <ArrowRight size={18} aria-hidden="true" /></a><p className={styles.heroFootnote}>Pottery, glass, painting &amp; more.</p><CeramicIllustration kind="sprig" className={styles.heroSprig} /></div>
+        <div className={styles.heroCopy}>
+          <p className={styles.eyebrow}>{eugenePage ? "Eugene, Oregon" : "A little time. Something handmade."}</p>
+          <h1 id="hero-title">{eugenePage ? <>Pottery classes<br /><em>in Eugene</em></> : <>Make something<br /><em>beautiful.</em></>}</h1>
+          <p className={styles.heroDescription}>{eugenePage
+            ? "Try the pottery wheel for the first time, handbuild a piece from clay, or share a wheel on a creative date night."
+            : <>Step into our {studio.label} studio. Slow down, try something new, and see what your hands can do.</>}</p>
+          <a href="#workshops" className={styles.primaryButton}>{eugenePage ? "Browse Eugene classes" : "Find your next class"} <ArrowRight size={18} aria-hidden="true" /></a>
+          <p className={styles.heroFootnote}>{eugenePage ? studio.address : "Pottery, glass, painting & more."}</p>
+          <CeramicIllustration kind="sprig" className={styles.heroSprig} />
+        </div>
         <div className={styles.heroPhoto}><Image src={heroPhoto.path} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} priority sizes="(min-width: 1400px) 740px, (min-width: 760px) 56vw, 100vw" style={{ objectPosition: heroPhoto.focalPosition }} /><span className={styles.heroCaption}><span />A moment at our {studio.label} studio</span></div>
       </section>
 
@@ -329,7 +349,37 @@ export default function HomePageClient({ initialData, initialCity = "chicago" }:
 
       <WeekCalendar liveAvailable={data.catalogState === "verified" && data.availabilityState === "verified"} activities={data.catalogState === "verified" && data.availabilityState === "verified" ? data.activities : []} city={city} now={currentTime} filter={filter} search={search} dateWindow={dateWindow} onCounts={setCalendarCounts} categories={categories} onClearFilters={resetSelection} />
 
-      <section className={styles.studios} id="our-studios" aria-label="Our studios">{(["chicago", "eugene"] as const).map(place => <article key={place}><MapPin size={19} aria-hidden="true" /><h3>{STUDIO_LOCATIONS[place].label}<span>{place === "chicago" ? "Pilsen, Illinois" : "Oregon"}</span></h3><p>{STUDIO_LOCATIONS[place].streetAddress}<br />{STUDIO_LOCATIONS[place].addressLocality}, {STUDIO_LOCATIONS[place].addressRegion} {STUDIO_LOCATIONS[place].postalCode}</p><button type="button" className={styles.textLink} onClick={() => { selectCity(place); document.getElementById("workshops")?.scrollIntoView({ behavior: "smooth" }); }}>Explore {STUDIO_LOCATIONS[place].label} <ArrowRight size={16} aria-hidden="true" /></button></article>)}</section>
+      {eugenePage ? (
+        <section className={styles.studios} id="our-studios" aria-label="Eugene studio information">
+          <article>
+            <MapPin size={19} aria-hidden="true" />
+            <h3>Visit the Eugene studio</h3>
+            <p>{studio.streetAddress}<br />{studio.addressLocality}, {studio.addressRegion} {studio.postalCode}</p>
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(studio.address)}`} className={styles.textLink}>Get directions <ArrowRight size={16} aria-hidden="true" /></a>
+          </article>
+          <article>
+            <CalendarDays size={19} aria-hidden="true" />
+            <h3>Plan your class</h3>
+            <p>Start with Cup Creations or Matcha Bowl for beginner wheel throwing. For two, choose Date Night on the Wheel. Each listing shows what your ticket covers.</p>
+            <a href="#workshops" className={styles.textLink}>See Eugene dates <ArrowRight size={16} aria-hidden="true" /></a>
+          </article>
+        </section>
+      ) : (
+        <section className={styles.studios} id="our-studios" aria-label="Our studios">{(["chicago", "eugene"] as const).map(place => (
+          <article key={place}>
+            <MapPin size={19} aria-hidden="true" />
+            <h3>{STUDIO_LOCATIONS[place].label}<span>{place === "chicago" ? "Pilsen, Illinois" : "Oregon"}</span></h3>
+            <p>{STUDIO_LOCATIONS[place].streetAddress}<br />{STUDIO_LOCATIONS[place].addressLocality}, {STUDIO_LOCATIONS[place].addressRegion} {STUDIO_LOCATIONS[place].postalCode}</p>
+            {place === "eugene" ? (
+              <Link href="/eugene#workshops" className={styles.textLink} onClick={() => {
+                if (city !== "eugene") trackCitySelection({ city: "eugene", previous_city: city, placement: "homepage", selection_source: "homepage_finder" });
+              }}>Explore Eugene <ArrowRight size={16} aria-hidden="true" /></Link>
+            ) : (
+              <button type="button" className={styles.textLink} onClick={() => { selectCity(place); document.getElementById("workshops")?.scrollIntoView({ behavior: "smooth" }); }}>Explore Chicago <ArrowRight size={16} aria-hidden="true" /></button>
+            )}
+          </article>
+        ))}</section>
+      )}
     </main>
     <footer className={styles.footer}><div className={styles.footerTop}><Link href="/" className={styles.brand}><BrandLogo className={styles.brandMark} /><span>Color Cocktail Factory<small>CREATE. CONNECT. UNWIND.</small></span></Link><nav aria-label="Footer navigation"><a href="#workshops">Find a class</a><Link href={`/gift-cards?city=${city}`}>Gift cards</Link><Link href={`/private-events?city=${city}`}>Private parties</Link><Link href="/blog">Studio journal</Link><a href="mailto:support@colorcocktailfactory.com">Get in touch</a></nav><CeramicIllustration kind="studio" className={styles.footerDrawing} /></div><div className={styles.footerBottom}><p>Made for making memories.</p><div><a href="https://www.instagram.com/colorcocktailfactory" target="_blank" rel="noopener noreferrer">Instagram</a><PrivacyPreferencesButton /></div></div></footer>
   </div>;
