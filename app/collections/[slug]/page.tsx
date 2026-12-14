@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
       canonical: `https://colorcocktailfactory.com/collections/${collection.slug}`
     },
     robots: {
-      index: collection.slug !== "adults-only"
+      index: true
     },
     openGraph: {
       title: `${collection.title} | Color Cocktail Factory`,
