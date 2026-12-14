@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import type { CityParam } from "./config";
 import { STUDIO_LOCATIONS } from "./locations";
+import { FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
 
 export const KIDS_PHOTO = "/images/classes/chicago-kids-wheel-hands.webp";
-export function kidsPagePhoto(_city?: CityParam, birthday = false) {
+export function kidsPagePhoto(city?: CityParam, birthday = false) {
+  if (city === "eugene" && !birthday) {
+    const photo = FIRST_POTTERY_PHOTOS.eugene;
+    return {
+      url: photo.path, width: photo.width, height: photo.height, wide: false,
+      alt: photo.alt,
+      caption: "Wheel throwing at the Eugene studio.",
+    };
+  }
   return {
     url: birthday ? "/images/classes/chicago-kids-bowl-on-bat.jpg" : KIDS_PHOTO,
     width: 1536, height: 1024, wide: false,
@@ -24,10 +33,14 @@ export function isKidsPath(path: string) {
 }
 export function kidsMetadata(city: CityParam, birthday: boolean): Metadata {
   const label = STUDIO_LOCATIONS[city].label;
-  const title = birthday ? `Kids Pottery Birthday Parties in ${label}` : `Kids Pottery Classes in ${label}`;
+  const eugeneClasses = city === "eugene" && !birthday;
+  const title = eugeneClasses ? "Kids Pottery Classes in Eugene, OR | Color Cocktail Factory"
+    : birthday ? `Kids Pottery Birthday Parties in ${label}` : `Kids Pottery Classes in ${label}`;
   const description = birthday
     ? `A little clay, a lot of birthday imagination. Kids pottery parties in ${city === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon"} from $350. Clay, tools and instruction included.`
-    : `Explore kids wheel throwing and creative clay classes in ${label}. See our proposed after-school schedule and sign up for class announcements.`;
+    : eugeneClasses
+      ? "Explore planned kids wheel throwing and clay handbuilding at our Eugene studio. See suggested ages, Pacific Time schedules, and how to get class updates."
+      : `Explore kids wheel throwing and creative clay classes in ${label}. See our proposed after-school schedule and sign up for class announcements.`;
   const url = `https://colorcocktailfactory.com/${city}/kids-${birthday ? "birthday-parties" : "pottery-classes"}`;
   const photo = kidsPagePhoto(city, birthday);
   const image = { url: photo.url, width: photo.width, height: photo.height, alt: photo.alt };

@@ -186,7 +186,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
   const restored = useRef(false);
   const studio = STUDIO_LOCATIONS[city];
   const heroPhoto = FIRST_POTTERY_PHOTOS[city];
-  const kidsHref = eugenePage ? "/eugene?category=kids#classes" : city === "chicago" ? "/kids" : "/?city=eugene&category=kids#classes";
+  const kidsHref = eugenePage ? "/eugene/kids-pottery-classes" : city === "chicago" ? "/kids" : "/?city=eugene&category=kids#classes";
 
   const resetSelection = () => { setFilter("All workshops"); setSearch(""); setDateWindow("any"); setBudget(false); setAudience("any"); setByobOnly(false); setSortBy("featured");  clearFilterParameters(); };
   const selectCity = useCallback((nextCity: HomepageCity, remember = true, source = "homepage_finder") => {
@@ -361,6 +361,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
             <CalendarDays size={19} aria-hidden="true" />
             <h3>Plan your class</h3>
             <p>Start with Cup Creations or Matcha Bowl for beginner wheel throwing. For two, choose <a className="underline underline-offset-4" href="/eugene/date-night-wheel">Date Night on the Wheel</a>. Each listing shows what your ticket covers.</p>
+            <p>For younger makers, see our <a className="underline underline-offset-4" href="/eugene/kids-pottery-classes">kids pottery classes in Eugene</a>.</p>
             <a href="#workshops" className={styles.textLink}>See Eugene dates <ArrowRight size={16} aria-hidden="true" /></a>
           </article>
         </section>

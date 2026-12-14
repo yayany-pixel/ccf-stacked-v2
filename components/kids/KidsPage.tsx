@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CityParam } from "@/lib/config";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { kidsPagePhoto, KIDS_SCHEDULE } from "@/lib/kids";
+import { breadcrumbJsonLd, faqJsonLd } from "@/lib/structuredData";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { KidsHeader, KidsLink } from "./KidsChrome";
 import KidsInquiryForm from "./KidsInquiryForm";
@@ -41,7 +42,84 @@ export function KidsHub() {
   </main><FamilyFooter /></div>;
 }
 
+function EugeneKidsClasses() {
+  const studio = STUDIO_LOCATIONS.eugene;
+  const schedule = KIDS_SCHEDULE.eugene;
+  const title = "Kids Pottery Classes in Eugene, Oregon";
+  const updatesEmail = "mailto:support@colorcocktailfactory.com?subject=Eugene%20kids%20pottery%20class%20updates";
+  const faq = [
+    { q: "When can I book a Eugene kids pottery class?", a: "Enrollment is still in planning. Please email us for updates. We’ll confirm dates, prices, and what’s included before registration opens." },
+    { q: "Does a parent or caregiver stay for class?", a: "Plan for a parent or caregiver to stay. For Clay Creatures, the proposed class includes a caregiver. Check with us about participation and space before enrolling." },
+    { q: "Can kids take their clay projects home?", a: "Unfired clay can be taken home as a decorative piece. If kiln firing is available for your session, we’ll explain the cost and pickup timing before you book." },
+    { q: "What should my child wear?", a: "Wear comfortable clothes that can get clay on them and closed-toe shoes. Tie back long hair for wheel throwing." },
+  ];
+
+  return (
+    <div className={styles.page}>
+      <main id="main-content" tabIndex={-1} className={styles.inner}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([
+          { name: "Eugene Studio", url: "https://colorcocktailfactory.com/eugene" },
+          { name: title, url: "https://colorcocktailfactory.com/eugene/kids-pottery-classes" },
+        ])) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)) }} />
+
+        <section className={styles.hero}>
+          <div>
+            <h1>{title}</h1>
+            <p className={styles.lede}>We’re planning beginner wheel throwing and clay handbuilding for children at our Eugene studio. Explore the two classes and get in touch for updates when enrollment opens.</p>
+            <div className={styles.actions}>
+              <a href="#inquiry" className={styles.button}>Get Eugene class updates</a>
+              <a href="/eugene/kids-birthday-parties" className={styles.secondary}>Eugene pottery birthdays</a>
+            </div>
+            <p className={styles.note}>{studio.address}</p>
+          </div>
+          <StudioPhoto city="eugene" />
+        </section>
+
+        <section className={styles.section}>
+          <h2>After-school wheel throwing and weekend clay</h2>
+          <p>These are proposed classes. The Eugene studio will confirm start dates, prices, and registration details once the schedule is ready.</p>
+          <div className={styles.grid}>
+            <article className={styles.card}>
+              <h3>Kids wheel throwing</h3>
+              <p>Suggested ages 9–13. In this 90-minute beginners’ class, kids will learn how to center clay and try shaping a small piece on the wheel with help from the instructor.</p>
+              <p><strong>Proposed time</strong><br />{schedule.day}, {schedule.time} {studio.timeZoneLabel}</p>
+            </article>
+            <article className={styles.card}>
+              <h3>Clay Creatures handbuilding</h3>
+              <p>Suggested ages 5–8 with a caregiver. Younger makers can pinch and press clay by hand to make a creature, then give it features and texture.</p>
+              <p><strong>Time under consideration</strong><br />Saturdays, 10:00–11:00 AM {studio.timeZoneLabel}</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="inquiry" className={`${styles.section} ${styles.split}`}>
+          <div>
+            <h2>Get updates for your child’s age group</h2>
+            <p>Have a parent or caregiver email the studio with the child’s age range and the class you’re interested in. We can also answer questions about participation, accessibility, or what to bring.</p>
+            <a className={styles.button} href={updatesEmail}>Email the Eugene studio</a>
+          </div>
+          <div className={styles.card}>
+            <h3>Find the Eugene studio</h3>
+            <p>{studio.streetAddress}<br />{studio.addressLocality}, {studio.addressRegion} {studio.postalCode}</p>
+            <p><a className="underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(studio.address)}`}>Get directions</a></p>
+            <p><a className="underline" href="/eugene">See all Eugene studio classes</a></p>
+          </div>
+        </section>
+
+        <section className={`${styles.section} ${styles.faq}`}>
+          <h2>Questions from parents and caregivers</h2>
+          {faq.map(item => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+        </section>
+      </main>
+      <FamilyFooter />
+    </div>
+  );
+}
+
 export function KidsCityPage({ city, birthday }: { city: CityParam; birthday: boolean }) {
+  if (city === "eugene" && !birthday) return <EugeneKidsClasses />;
+
   const location = STUDIO_LOCATIONS[city];
   const schedule = KIDS_SCHEDULE[city];
   const title = `Kids Pottery ${birthday ? "Birthday Parties" : "Classes"} in ${location.label}`;
