@@ -2748,7 +2748,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "overlayClass": "gradient-overlay-mud",
     "isPottery": true,
     "coversTwo": false,
-    "duration": "90–120 minutes",
+    "duration": "90 minutes",
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago only",

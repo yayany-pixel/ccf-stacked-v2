@@ -91,14 +91,15 @@ export const LOCATION_ADDRESSES: Record<CatalogLocation, string | null> = {
 };
 
 /**
- * One-off appointment types created for a single customer's booked private
- * event. They live in the same Acuity account as public classes but must never
- * be recommended. Add an ID here to hide a class from the assistant.
+ * Appointment types excluded from the website's public catalog and assistant.
+ * Acuity can retain these types for direct bookings or private events.
  */
 const MANUALLY_HIDDEN_IDS = new Set<string>([
   ...(process.env.CCF_AI_HIDDEN_CLASS_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean),
   // Exact one-off/group records not listed in any of the three public categories.
   "98918350", "100437609", "98097634", "98102179", "98407830", "98635104", "101141461",
+  // Live Online Watercolor is no longer listed on the website.
+  "97904869",
 ]);
 
 const CRAFT_KEYWORDS = [

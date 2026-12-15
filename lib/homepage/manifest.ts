@@ -2246,25 +2246,4 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "verifiedAt": "2026-10-05",
     "image": null
   },
-  {
-    "key": "online-online-watercolor",
-    "title": "Live Online Watercolor",
-    "description": "Explore watercolor with live guidance from your instructor.",
-    "acuityTitle": "Live Online Watercolor Class for All Levels with Feerozeh",
-    "appointmentTypeId": 97904869,
-    "calendarIds": [],
-    "city": "online",
-    "mode": "online",
-    "detailUrl": "/activities/online-cauldron",
-    "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=97904869",
-    "priority": 102,
-    "adultThemed": false,
-    "ageRestriction": null,
-    "beginnerFriendly": true,
-    "byob": null,
-    "eligibility": "needs-photo",
-    "reviewNote": "No suitable activity-specific approved photograph was available in the supplied folder.",
-    "verifiedAt": "2026-10-05",
-    "image": null
-  },
 ];
