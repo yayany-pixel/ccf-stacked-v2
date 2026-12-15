@@ -1739,14 +1739,14 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "title": "Paint Your Own Pottery",
     "navLabel": "Paint Your Own Pottery",
     "heroTitle": "Paint Your Own Pottery",
-    "heroDescription": "Choose colors and paint your own ceramic piece.",
-    "shortDescription": "Choose colors and paint your own ceramic piece.",
+    "heroDescription": "Paint and glaze a previously made pottery piece with guidance from a studio artist.",
+    "shortDescription": "Paint and glaze a previously made pottery piece.",
     "category": "mud-room",
     "categoryLabel": "Mud Room",
     "categoryIcon": "🏺",
     "categoryColorClass": "category-mud",
     "overlayClass": "gradient-overlay-mud",
-    "isPottery": true,
+    "isPottery": false,
     "coversTwo": false,
     "duration": "90–120 minutes",
     "ticketUnit": "per person",
@@ -1764,16 +1764,16 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Paint Your Own Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "Guided Painting & Glazing",
+        "body": "Choose your colors and get step-by-step guidance as you decorate your pottery piece."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Tools & Supplies",
+        "body": "Studio tools and supplies for painting and glazing are provided."
       }
     ],
     "included": [
-      "All required tools and materials",
+      "Painting and glazing tools and supplies",
       "Step-by-step artist instruction",
       "Studio cleanup handled by CCF staff"
     ],
@@ -1794,7 +1794,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       },
       {
         "q": "What should I wear?",
-        "a": "Wear comfortable clothes you don't mind getting dusty or splashed with clay. Clay washes out of most fabrics."
+        "a": "Wear comfortable clothes you don't mind getting paint or glaze on."
       },
       {
         "q": "Can I bring my own drinks?",
