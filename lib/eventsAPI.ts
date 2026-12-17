@@ -219,6 +219,9 @@ export async function studioMonthEvents(studio: Studio, range: { minDate: string
 // Only the full schedule is needed for discovery. Detail pages check live sales.
 async function discoverStudios(catalog: CatalogClass[], now: Date) {
   const months = studioMonths("eugene", now);
+  const central = studioMonths("chicago", now);
+  const finalMonth = central[central.length - 1];
+  if (finalMonth.month > months[months.length - 1].month) months.push(finalMonth);
   const slugs: string[] = [];
   async function worker() {
     for (let range; (range = months.shift());) {
