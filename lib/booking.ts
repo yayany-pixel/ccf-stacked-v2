@@ -1,4 +1,6 @@
+import { formatInTimeZone } from "date-fns-tz";
 import type { CatalogClass } from "@/lib/askccf/catalog";
+import { STUDIO_LOCATIONS } from "@/lib/locations";
 
 export const ACUITY_BOOKING_URL = "https://colorcocktailfactory.as.me/";
 export const ACUITY_SCHEDULER_PATH = "schedule/a8dfb300/";
@@ -126,8 +128,12 @@ export function eventBookingUrl(typeId: string | number, startISO: string, calen
   // The current Acuity scheduler drops legacy `datetime` query parameters on
   // redirect. Use its verified session URL so checkout retains the chosen time.
   const time = startISO.replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
-  const url = new URL(`${ACUITY_SCHEDULER_PATH}appointment/${typeId}/calendar/${calendarID}/datetime/${encodeURIComponent(time)}`, ACUITY_BOOKING_URL);
+  // Acuity can return Eugene slots with the Chicago account offset, but checkout reads the local clock time.
+  const timeZone = calendarID === STUDIO_BOOKING_CALENDARS.eugene ? STUDIO_LOCATIONS.eugene.timeZone : undefined;
+  const checkoutTime = timeZone ? formatInTimeZone(time, timeZone, "yyyy-MM-dd'T'HH:mm:ssXXX") : time;
+  const url = new URL(`${ACUITY_SCHEDULER_PATH}appointment/${typeId}/calendar/${calendarID}/datetime/${encodeURIComponent(checkoutTime)}`, ACUITY_BOOKING_URL);
   url.searchParams.set("appointmentTypeIds[]", String(typeId));
   url.searchParams.set("calendarIds", String(calendarID));
+  if (timeZone) url.searchParams.set("timezone", timeZone);
   return url.toString();
 }

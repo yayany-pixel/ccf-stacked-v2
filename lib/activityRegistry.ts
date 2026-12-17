@@ -28,6 +28,7 @@ export type ActivityDetail = {
   categoryColorClass: string;
   overlayClass: string;
   isPottery: boolean;
+  finishingIncluded?: boolean;
   coversTwo: boolean;
   coversNote?: string;
   duration: string;
@@ -3485,6 +3486,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "categoryColorClass": "category-romance",
     "overlayClass": "gradient-overlay-romance",
     "isPottery": true,
+    "finishingIncluded": true,
     "coversTwo": true,
     "coversNote": "One ticket covers two people",
     "duration": "90–120 minutes",
@@ -3506,6 +3508,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "included": [
       "All required tools and materials",
       "Step-by-step artist instruction",
+      "Kiln firing for the full set, including the chessboard and every piece",
+      "Clear glazing for the chessboard. The chess pieces stay unglazed.",
       "Studio cleanup handled by CCF staff"
     ],
     "practicalInfo": [

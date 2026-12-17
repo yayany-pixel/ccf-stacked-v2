@@ -351,8 +351,7 @@ export default function ActivityDetailView({
               </div>
             </section>
 
-            {/* Pottery Kiln & Glazing Section (Only for pottery workshops) */}
-            {activity.isPottery && !isDateNight && (
+            {activity.isPottery && !activity.finishingIncluded && !isDateNight && (
               <PotteryFinishingSection />
             )}
 

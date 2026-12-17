@@ -180,13 +180,13 @@ export const EUGENE_SPECIALTY_LANDINGS: Readonly<Record<string, EugeneLanding>> 
   "ceramic-chess": {
     heading: "Ceramic Chess Set Date Night in Eugene",
     title: "Make a Ceramic Chess Set for Two in Eugene, OR",
-    description: "Design and sculpt a ceramic chess set together in a two-hour Eugene pottery date night. One ticket covers two people and the pieces are fired for pickup.",
+    description: "Design and sculpt a ceramic chess set together in a two-hour Eugene pottery date night. One ticket covers two people and includes firing the full set and clear glazing the board.",
     photo: { path: "/images/classes/ceramic-chess-cobalt-porcelain.jpg", alt: "A cobalt-and-ivory ceramic chess set with a hand-sculpted knight" },
     appointment: workshops["ceramic-chess"].id,
     section: "Make a chess set with your own characters",
     details: [
       "Work as a pair to decide how the two sides will look, then shape the pieces in clay. Think about what makes each pawn, rook, or knight easy to recognize as you work.",
-      "One ticket covers two people. An instructor helps you with the clay, and beginners are welcome. The studio fires the finished pieces so you can pick up the set later.",
+      "Beginners are welcome, and an instructor will guide you through working with the clay. We fire the chessboard and every piece, then clear-glaze the board. The pieces stay unglazed. You’ll pick up the finished set later.",
     ],
     cards: [{ title: "More creative Eugene date nights", description: "Compare ceramic chess with a shared pottery wheel, Face Mugs, or watercolor.", slug: "date-night" }],
   },

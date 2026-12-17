@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
+import { STUDIO_BOOKING_CALENDARS } from "../lib/booking";
+import { buildEventsFromCatalog } from "../lib/eventsAPI";
 import { ACTIVITY_MANIFEST } from "../lib/homepage/manifest";
 import { buildHomepageData } from "../lib/homepage/data";
 import {
@@ -23,6 +25,19 @@ assert.equal(clockLabel(720, true), "12:00 PM");
 assert.equal(studioOffsetTime(Date.parse("2026-12-12T21:30:00Z"), "America/Chicago"), "2026-12-12T15:30:00-06:00");
 assert.equal(studioOffsetTime(Date.parse("2026-07-11T22:30:00Z"), "America/Chicago"), "2026-07-11T17:30:00-05:00");
 assert.equal(studioOffsetTime(Date.parse("2026-12-12T21:30:00Z"), "America/Los_Angeles"), "2026-12-12T13:30:00-08:00");
+
+const birdHouse = normalize({
+  id: 101444273, name: "Beginners Pottery: Clay Bird House - Eugene", active: true,
+  category: "Eugene Classes", calendarIDs: [STUDIO_BOOKING_CALENDARS.eugene],
+});
+const { events: eugeneEvents } = buildEventsFromCatalog([birdHouse], [{
+  appointmentTypeID: 101444273, calendarID: STUDIO_BOOKING_CALENDARS.eugene,
+  time: "2027-01-10T19:00:00-0600", duration: 150, slotsAvailable: 5,
+}], new Date("2027-01-09T12:00:00Z"));
+assert.equal(eugeneEvents.length, 1);
+const birdHouseCheckout = new URL(eugeneEvents[0].bookingUrl);
+assert.equal(decodeURIComponent(birdHouseCheckout.pathname.split("/datetime/")[1]), "2027-01-10T17:00:00-08:00");
+assert.equal(birdHouseCheckout.searchParams.get("timezone"), "America/Los_Angeles");
 
 // Spot counts travel with each session, in the same order.
 const now = new Date("2026-12-07T12:00:00Z");
