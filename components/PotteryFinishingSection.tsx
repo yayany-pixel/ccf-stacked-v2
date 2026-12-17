@@ -1,7 +1,7 @@
 import React from "react";
 import { PRICING } from "@/lib/constants";
 
-export default function PotteryFinishingSection() {
+export default function PotteryFinishingSection({ includesInstruction = true }: { includesInstruction?: boolean }) {
   return (
     <section className="my-12" aria-labelledby="pottery-finishing-title">
       <div className="rounded-2xl border border-border bg-white/[0.04] p-6 sm:p-8 backdrop-blur-sm">
@@ -9,7 +9,8 @@ export default function PotteryFinishingSection() {
           Optional Firing &amp; Glazing
         </h2>
         <p className="mt-3 text-base leading-relaxed text-primary/80">
-          Your workshop includes the instruction, clay, and tools needed for the experience. Firing and glazing are optional and are not included in the class price. At the end of your session, you can choose whether to have your piece professionally finished.
+          {includesInstruction ? "Your workshop includes the instruction, clay, and tools needed for the experience. " : ""}
+          Firing and glazing are optional and are not included in the class price. At the end of your session, you can choose whether to have your piece professionally finished.
         </p>
 
         <div className="mt-6 overflow-x-auto">

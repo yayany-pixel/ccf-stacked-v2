@@ -1,6 +1,6 @@
 /** Public events use the same Acuity catalog and availability as checkout. */
 import { studioMonths, type Studio, exclusiveEnd, eventDays, eventDateRange } from "./chicagoDates";
-import { getCatalog, getPublicClassSchedule } from "@/lib/askccf/catalog";
+import { getCatalog, getPublicClassSchedule, stripConflictingOpenStudioDuration } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { eventBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { buildHomepageData, workshopSlotTime, AVAILABILITY_WINDOW_DAYS } from "@/lib/homepage/data";
@@ -286,7 +286,11 @@ export async function getEventPage(slug: string) {
         if (canonical !== slug) return { event: null, classBookingUrl: "/events/" + canonical };
       }
       const availability = Date.parse(stored.startDate) <= Date.now() ? "closed" : "unconfirmed";
-      return { event: { ...stored, availability } satisfies NormalizedEvent, classBookingUrl: null };
+      const durationMinutes = (Date.parse(stored.endDate) - Date.parse(stored.startDate)) / 60000;
+      const description = stored.appointmentTypeId === 95911163
+        ? stripConflictingOpenStudioDuration(stored.description, durationMinutes)
+        : stored.description;
+      return { event: { ...stored, description, availability } satisfies NormalizedEvent, classBookingUrl: null };
     }
     await removeVerifiedEvent(slug, inventory.checkedAt).catch(error => console.error("Unpublished event cleanup failed", error));
   }

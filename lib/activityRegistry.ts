@@ -3270,8 +3270,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "title": "Open Studio Wheel Throwing",
     "navLabel": "Open Studio Wheel Throwing",
     "heroTitle": "Open Studio Wheel Throwing",
-    "heroDescription": "Spend dedicated studio time working on the pottery wheel.",
-    "shortDescription": "Spend dedicated studio time working on the pottery wheel.",
+    "heroDescription": "Practice wheel throwing at your own pace in Chicago. Previous wheel-throwing experience is required. Includes 5 lb of clay.",
+    "shortDescription": "Practice wheel throwing at your own pace in Chicago. Previous wheel-throwing experience is required. Includes 5 lb of clay.",
     "category": "mud-room",
     "categoryLabel": "Mud Room",
     "categoryIcon": "🏺",
@@ -3279,9 +3279,9 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "overlayClass": "gradient-overlay-mud",
     "isPottery": true,
     "coversTwo": false,
-    "duration": "90–120 minutes",
+    "duration": "90 minutes",
     "ticketUnit": "per person",
-    "beginnerFriendly": true,
+    "beginnerFriendly": false,
     "locationsOffered": "Chicago only",
     "image": {
       "filename": "Open Studio Wheel throwing.webp",
@@ -3295,18 +3295,17 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Open Studio Wheel Throwing",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "Independent Wheel Practice",
+        "body": "This session is for guests who have thrown on a pottery wheel before. Work at your own pace without instruction."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
+        "title": "Clay & Wheel Access",
+        "body": "Your reservation includes wheel access and 5 lb of clay."
       }
     ],
     "included": [
-      "All required tools and materials",
-      "Step-by-step artist instruction",
-      "Studio cleanup handled by CCF staff"
+      "Pottery wheel access",
+      "5 lb of clay"
     ],
     "practicalInfo": [
       {
@@ -3321,7 +3320,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "faqs": [
       {
         "q": "Do I need any previous experience?",
-        "a": "No! All of our workshops are structured to be beginner-friendly with step-by-step guidance from our resident artists."
+        "a": "Yes. You need previous wheel-throwing experience. Open Studio is self-directed and no instruction is provided."
       },
       {
         "q": "What should I wear?",
@@ -3340,19 +3339,19 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     ],
     "valueCards": [
       {
-        "label": "GUIDED",
-        "title": "Expert Support",
-        "body": "Hands-on coaching throughout the workshop."
+        "label": "SELF-DIRECTED",
+        "title": "Wheel Practice",
+        "body": "Use the wheel independently. Previous throwing experience is required."
       },
       {
-        "label": "ALL INCLUDED",
-        "title": "Materials Provided",
-        "body": "All studio tools and supplies ready for you."
+        "label": "CLAY INCLUDED",
+        "title": "5 lb of Clay",
+        "body": "Use your included clay to practice the forms and techniques you choose."
       },
       {
         "label": "RELAXED",
         "title": "BYOB Friendly",
-        "body": "Unwind with your favorite drinks and playlist."
+        "body": "Bring your own drinks. Guests must be 21+ to drink alcohol."
       }
     ],
     "adultThemed": false,
