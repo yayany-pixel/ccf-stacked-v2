@@ -82,7 +82,15 @@ export async function serveGiftAdImport(
         (row.amount_cents / 100).toFixed(2), "USD", `acuity:order:${row.order_id}`,
       ].map(escapeCsv).join(",");
     });
-    return new Response([headers, ...lines, ""].join("\r\n"), { headers: responseHeaders });
+    // Data Manager cannot discover the columns of a header-only CSV. Its
+    // dedicated reader uses a Record Type = purchase filter. An empty-feed
+    // marker has no ad click, conversion, time, value, currency or order ID.
+    const output = dataManager
+      ? [headers + ",Record Type", ...(lines.length
+        ? lines.map(line => line + ",purchase")
+        : [",,,,,,schema_only"])]
+      : [headers, ...lines];
+    return new Response([...output, ""].join("\r\n"), { headers: responseHeaders });
   } catch {
     // A failed data source must never look like a successful empty upload.
     return empty(503);
