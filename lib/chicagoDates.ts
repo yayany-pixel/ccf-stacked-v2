@@ -1,6 +1,11 @@
 import { localDateAndTime, validDate } from "./askccf/schedule";
 
 const day = 86_400_000;
+// Acuity excludes maxDate. Request the following midnight for an inclusive last date.
+export function exclusiveEnd(last: string) {
+  return new Date(Date.parse(last) + day).toISOString().slice(0, 10);
+}
+
 export const chicagoEnd = "2027-12-31";
 export function chicagoMonths(now = new Date()) {
   const today = localDateAndTime(now.toISOString(), "chicago").date;
