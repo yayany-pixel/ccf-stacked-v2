@@ -55,8 +55,8 @@ export async function removeVerifiedEvent(slug: string, checkedAt: Date) {
 export async function readUpcomingEventRefs(now: Date) {
   const sql = eventSql();
   if (!sql) return [];
-  return sql<{ slug: string; city: NormalizedEvent["city"]; appointmentTypeId: string; calendarId: string }>`
-    SELECT slug, event->>'city' AS city, event->>'appointmentTypeId' AS "appointmentTypeId",
+  return sql<{ slug: string; startDate: string; city: NormalizedEvent["city"]; appointmentTypeId: string; calendarId: string }>`
+    SELECT slug, event->>'startDate' AS "startDate", event->>'city' AS city, event->>'appointmentTypeId' AS "appointmentTypeId",
            event->>'calendarId' AS "calendarId"
     FROM public_workshop_events
     WHERE starts_at > ${now.toISOString()}::timestamptz
