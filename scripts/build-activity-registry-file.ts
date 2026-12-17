@@ -4,6 +4,28 @@ import { sections } from "../lib/config";
 
 const ready = ACTIVITY_MANIFEST.filter(a => a.eligibility === "ready");
 
+// These detail pages publish the finishing included in their Acuity listings.
+const includedFinishingBySlug: Record<string, { included: string[]; pickup?: string; faq?: { q: string; a: string } }> = {
+  "cauldron-pottery": {
+    included: ["Food-safe clear glaze for your cauldron"],
+    pickup: "Pick up your finished cauldron at the studio 30 days after your class.",
+  },
+  "handbuilt-vase": {
+    included: ["Basic glaze for your vase"],
+    pickup: "Pick up your vase during studio hours after 30 days. The studio holds pieces for 60 days after firing.",
+  },
+  "ceramic-chess": {
+    included: [
+      "Kiln firing for the full set, including the chessboard and every piece",
+      "Clear glazing for the chessboard. The chess pieces stay unglazed.",
+    ],
+    faq: {
+      q: "Can I add glazing to my chess pieces?",
+      a: "Clear glaze for the chessboard is included. The chess pieces stay unglazed, and there are no glazing add-ons for this workshop.",
+    },
+  },
+};
+
 // Explicit appointment-type admissions supported by the Acuity catalog audit.
 // Date-night marketing words and mentions of couples are not ticket policies.
 const confirmedTwoPersonIds = new Set([79006071, 91935746, 94058109, 95023345, 97861588, 94935292, 94932997, 94930972, 95894050]);
@@ -79,6 +101,7 @@ const registryEntries: Record<string, any> = {};
 for (const [slug, items] of groupedManifest.entries()) {
   const primary = items[0];
   const sec = sectionBySlug.get(slug);
+  const includedFinishing = includedFinishingBySlug[slug];
 
   const chicagoItem = items.find(i => i.city === "chicago");
   const eugeneItem = items.find(i => i.city === "eugene");
@@ -199,6 +222,7 @@ for (const [slug, items] of groupedManifest.entries()) {
     { label: "BYOB Friendly", text: isOnline ? "Enjoy your favorite drinks from the comfort of your home." : "Feel free to bring your favorite drinks. Must be 21+ for alcohol. Cups and openers are available in the studio." },
     { label: "Location", text: isOnline ? "Live online—join from home via video call with materials kit delivered." : (hasChicago && hasEugene ? "Offered in Chicago (1142 W. 18th St) and Eugene (3295 Cross St)." : (hasChicago ? "Studio located at 1142 W. 18th Street, Chicago, IL 60608." : "Studio located at 3295 Cross Street, Eugene, OR 97402.")) }
   ];
+  if (includedFinishing?.pickup) practicalInfoList.push({ label: "Pickup", text: includedFinishing.pickup });
 
   const faqsList = sec ? sec.faqs.map(f => ({
     q: f.q,
@@ -209,6 +233,7 @@ for (const [slug, items] of groupedManifest.entries()) {
     { q: "What should I wear?", a: isPottery ? "Wear comfortable clothes you don't mind getting dusty or splashed with clay. Clay washes out of most fabrics." : "Comfortable casual clothes are perfect." },
     { q: "Can I bring my own drinks?", a: "Yes, our adult evening sessions are BYOB friendly (21+ for alcohol)." }
   ];
+  if (includedFinishing?.faq) faqsList.unshift(includedFinishing.faq);
 
   registryEntries[slug] = {
     slug,
@@ -223,6 +248,7 @@ for (const [slug, items] of groupedManifest.entries()) {
     categoryColorClass,
     overlayClass,
     isPottery,
+    finishingIncluded: includedFinishing ? true : undefined,
     coversTwo,
     coversNote: coversTwo ? "One ticket covers two people" : ticketUnit === "per person" ? "One ticket admits one participant" : undefined,
     duration: independentPractice ? "90 minutes" : sec?.scheduleRows?.[0]?.time?.includes("min") ? sec.scheduleRows[0].time : "90–120 minutes",
@@ -232,7 +258,12 @@ for (const [slug, items] of groupedManifest.entries()) {
     image: primary.image,
     whatYouMake: title,
     theExperience: experienceList,
-    included: independentPractice ? ["Pottery wheel access", "5 lb of clay"] : ["All required tools and materials", "Step-by-step artist instruction", "Studio cleanup handled by CCF staff"],
+    included: independentPractice ? ["Pottery wheel access", "5 lb of clay"] : [
+      "All required tools and materials",
+      "Step-by-step artist instruction",
+      ...(includedFinishing?.included ?? []),
+      "Studio cleanup handled by CCF staff",
+    ],
     practicalInfo: practicalInfoList,
     faqs: faqsList,
     tags: sec ? sec.tags : [title, "Workshop", "Hands-on", "BYOB"],
@@ -336,6 +367,7 @@ export type ActivityDetail = {
   categoryColorClass: string;
   overlayClass: string;
   isPottery: boolean;
+  finishingIncluded?: boolean;
   coversTwo: boolean;
   coversNote?: string;
   duration: string;

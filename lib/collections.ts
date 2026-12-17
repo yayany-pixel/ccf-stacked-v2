@@ -103,7 +103,7 @@ export const COLLECTIONS: EventCollection[] = [
     benefits: [
       "Instructor feedback in guided pottery classes",
       "Professional non-toxic ceramic clay and studio pottery tools",
-      "Optional kiln firing ($10) and professional glazing (from $20) for durable food-safe finishes (~3-week turnaround)",
+      "Finishing options, what’s included, and pickup timing are listed for each workshop",
       "Independent Open Studio practice for guests with wheel-throwing experience"
     ],
     filterPattern: /pottery|wheel|ceramic|handbuild|clay|cauldron|mug|bowl|vase|ashtray|plate/i,

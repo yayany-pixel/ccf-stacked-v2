@@ -287,9 +287,18 @@ export async function getEventPage(slug: string) {
       }
       const availability = Date.parse(stored.startDate) <= Date.now() ? "closed" : "unconfirmed";
       const durationMinutes = (Date.parse(stored.endDate) - Date.parse(stored.startDate)) / 60000;
+      // Dated chess listings can outlive their Acuity inventory. When the
+      // appointment is still public, use its current copy and keep the
+      // session's original ticket, price, and schedule from the archive.
+      const currentChessDescription = stored.city === "Chicago" && /\bceramic chess set\b/i.test(stored.title)
+        ? inventory.catalog?.find(item =>
+          item.id === String(stored.appointmentTypeId) && item.location === "chicago" &&
+          item.calendarIds?.includes(stored.calendarId)
+        )?.description
+        : undefined;
       const description = stored.appointmentTypeId === 95911163
         ? stripConflictingOpenStudioDuration(stored.description, durationMinutes)
-        : stored.description;
+        : currentChessDescription || stored.description;
       return { event: { ...stored, description, availability } satisfies NormalizedEvent, classBookingUrl: null };
     }
     await removeVerifiedEvent(slug, inventory.checkedAt).catch(error => console.error("Unpublished event cleanup failed", error));
