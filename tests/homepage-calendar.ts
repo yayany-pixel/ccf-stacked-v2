@@ -149,3 +149,11 @@ for (const [accountTime, pacificTime] of [
   assert.equal(session.streetAddress, "3295 Cross Street");
   assert.equal(decodeURIComponent(new URL(session.bookingUrl).pathname.split("/datetime/")[1]), pacificTime);
 }
+
+const pacificBird = buildEventsFromCatalog([birdHouse], [{
+  appointmentTypeID: 101444273, calendarID: 14868019,
+  time: "2027-01-10T17:00:00-0800", duration: 150, slotsAvailable: 5,
+}], new Date("2027-01-09T12:00:00Z")).events[0];
+assert.equal(pacificBird.slug, "acuity-101444273-2027-01-11-1900");
+assert.equal(pacificBird.slug, eugeneEvents[0].slug);
+assert.equal(pacificBird.bookingUrl, eugeneEvents[0].bookingUrl);

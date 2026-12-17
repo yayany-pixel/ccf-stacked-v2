@@ -66,6 +66,15 @@ export function eventCategory(title: string): string {
   return "Creative Workshops";
 }
 
+// Acuity returns Pacific offsets when a calendar is selected, but the existing
+// dated URLs use the account's Central clock and the UTC calendar date.
+const accountClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "America/Chicago", hourCycle: "h23", hour: "2-digit", minute: "2-digit",
+});
+function eugeneSlug(typeId: number, start: Date) {
+  return `acuity-${typeId}-${start.toISOString().slice(0, 10)}-${accountClock.format(start).replace(":", "")}`;
+}
+
 /** Both the class gallery and session calendar derive from one snapshot. */
 export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicClassSlot[] | null, now = new Date(), daysAhead = AVAILABILITY_WINDOW_DAYS, includeUnavailable = false): { data: HomepageData; events: NormalizedEvent[] } {
   const data = buildHomepageData(catalog, slots, now, daysAhead);
@@ -80,7 +89,7 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
     const tz = item.city === "eugene" ? STUDIO_LOCATIONS.eugene.timeZone : STUDIO_LOCATIONS.chicago.timeZone;
     const studio = item.city === "online" ? null : STUDIO_LOCATIONS[item.city];
     const city = studio?.label ?? "Virtual";
-    const slug = `acuity-${item.appointmentTypeId}-${start.toISOString().slice(0, 10)}-${slot.time.replace(/\D/g, "").slice(8, 12)}`;
+    const slug = item.city === "eugene" ? eugeneSlug(item.appointmentTypeId, start) : `acuity-${item.appointmentTypeId}-${start.toISOString().slice(0, 10)}-${slot.time.replace(/\D/g, "").slice(8, 12)}`;
     const calendarId = Number(slot.calendarID);
     if (!Number.isSafeInteger(calendarId) || calendarId <= 0) continue;
     const id = `${slug}-${calendarId}`;
@@ -247,6 +256,7 @@ export async function getPublicEventSitemapUrls() {
     return [];
   });
   const fromArchive = known.filter(event => event.city !== "Virtual" &&
+    (event.city !== "Eugene" || event.slug === eugeneSlug(Number(event.appointmentTypeId), new Date(event.startDate))) &&
     stillPublic(inventory.publicCalendars, Number(event.appointmentTypeId), Number(event.calendarId)));
   const fromAcuity = inventory.events.filter(event => event.city !== "Virtual");
   return [...new Set([...studioSlugs, ...fromArchive.map(event => event.slug), ...fromAcuity.map(event => event.slug)])];
@@ -268,6 +278,10 @@ export async function getEventPage(slug: string) {
   });
   if (stored) {
     if (stillPublic(inventory.publicCalendars, stored.appointmentTypeId, stored.calendarId)) {
+      if (stored.city === "Eugene") {
+        const canonical = eugeneSlug(stored.appointmentTypeId, new Date(stored.startDate));
+        if (canonical !== slug) return { event: null, classBookingUrl: "/events/" + canonical };
+      }
       const availability = Date.parse(stored.startDate) <= Date.now() ? "closed" : "unconfirmed";
       return { event: { ...stored, availability } satisfies NormalizedEvent, classBookingUrl: null };
     }
