@@ -1450,7 +1450,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
   {
     "key": "chicago-open-studio",
     "title": "Open Studio Wheel Throwing",
-    "description": "Spend dedicated studio time working on the pottery wheel.",
+    "description": "Practice wheel throwing at your own pace in Chicago. Previous wheel-throwing experience is required. Includes 5 lb of clay.",
     "acuityTitle": "Open Studio Wheel throwing",
     "appointmentTypeId": 95911163,
     "calendarIds": [
@@ -1463,7 +1463,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "priority": 40,
     "adultThemed": false,
     "ageRestriction": null,
-    "beginnerFriendly": null,
+    "beginnerFriendly": false,
     "byob": null,
     "eligibility": "ready",
     "reviewNote": null,

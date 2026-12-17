@@ -95,6 +95,7 @@ for (const [slug, items] of groupedManifest.entries()) {
   else if (hasEugene) locationsOffered = "Eugene only";
 
   const isPottery = !isOnline && /pottery|wheel|clay|mug|bowl|vase|dildo|pussy|ashtray|cauldron|chess|pumpkin|lantern|ceramic/i.test(primary.title);
+  const independentPractice = slug === "open-studio";
   const coversTwo = items.every(item => ticketUnitFor(item) === "for two");
 
   let category: any = "mud-room";
@@ -174,7 +175,16 @@ for (const [slug, items] of groupedManifest.entries()) {
   const heroDescription = sec ? sec.heroDescription : primary.description;
   const shortDescription = primary.description;
 
-  const experienceList = [
+  const experienceList = independentPractice ? [
+    {
+      title: "Independent Wheel Practice",
+      body: "This session is for guests who have thrown on a pottery wheel before. Work at your own pace without instruction."
+    },
+    {
+      title: "Clay & Wheel Access",
+      body: "Your reservation includes wheel access and 5 lb of clay."
+    }
+  ] : [
     {
       title: "Guided Instruction & Atmosphere",
       body: `Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side.`
@@ -195,7 +205,7 @@ for (const [slug, items] of groupedManifest.entries()) {
     // Replace obsolete $5 firing references
     a: f.a.replace(/\$5\/item|\$5 per item/g, "optional bisque firing starts at $10/piece and glazing at $20/piece (approx. three-week turnaround)")
   })) : [
-    { q: "Do I need any previous experience?", a: "No! All of our workshops are structured to be beginner-friendly with step-by-step guidance from our resident artists." },
+    { q: "Do I need any previous experience?", a: independentPractice ? "Yes. You need previous wheel-throwing experience. Open Studio is self-directed and no instruction is provided." : "No! All of our workshops are structured to be beginner-friendly with step-by-step guidance from our resident artists." },
     { q: "What should I wear?", a: isPottery ? "Wear comfortable clothes you don't mind getting dusty or splashed with clay. Clay washes out of most fabrics." : "Comfortable casual clothes are perfect." },
     { q: "Can I bring my own drinks?", a: "Yes, our adult evening sessions are BYOB friendly (21+ for alcohol)." }
   ];
@@ -215,18 +225,22 @@ for (const [slug, items] of groupedManifest.entries()) {
     isPottery,
     coversTwo,
     coversNote: coversTwo ? "One ticket covers two people" : ticketUnit === "per person" ? "One ticket admits one participant" : undefined,
-    duration: sec?.scheduleRows?.[0]?.time?.includes("min") ? sec.scheduleRows[0].time : "90–120 minutes",
+    duration: independentPractice ? "90 minutes" : sec?.scheduleRows?.[0]?.time?.includes("min") ? sec.scheduleRows[0].time : "90–120 minutes",
     ticketUnit,
-    beginnerFriendly: true,
+    beginnerFriendly: !independentPractice,
     locationsOffered,
     image: primary.image,
     whatYouMake: title,
     theExperience: experienceList,
-    included: ["All required tools and materials", "Step-by-step artist instruction", "Studio cleanup handled by CCF staff"],
+    included: independentPractice ? ["Pottery wheel access", "5 lb of clay"] : ["All required tools and materials", "Step-by-step artist instruction", "Studio cleanup handled by CCF staff"],
     practicalInfo: practicalInfoList,
     faqs: faqsList,
     tags: sec ? sec.tags : [title, "Workshop", "Hands-on", "BYOB"],
-    valueCards: sec ? sec.valueCards : [
+    valueCards: independentPractice ? [
+      { label: "SELF-DIRECTED", title: "Wheel Practice", body: "Use the wheel independently. Previous throwing experience is required." },
+      { label: "CLAY INCLUDED", title: "5 lb of Clay", body: "Use your included clay to practice the forms and techniques you choose." },
+      { label: "RELAXED", title: "BYOB Friendly", body: "Bring your own drinks. Guests must be 21+ to drink alcohol." }
+    ] : sec ? sec.valueCards : [
       { label: "GUIDED", title: "Expert Support", body: "Hands-on coaching throughout the workshop." },
       { label: "ALL INCLUDED", title: "Materials Provided", body: "All studio tools and supplies ready for you." },
       { label: "RELAXED", title: "BYOB Friendly", body: "Unwind with your favorite drinks and playlist." }

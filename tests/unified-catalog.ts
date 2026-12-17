@@ -1,5 +1,6 @@
 import { workshopCover } from "../lib/homepage/photos";
 import assert from "node:assert/strict";
+import { getActivityDetailBySlug } from "../lib/activityRegistry";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
 import { activitiesForCity, buildHomepageData, formatNextSession, isPublicWorkshop, priceLabel } from "../lib/homepage/data";
 import { featuredClasses } from "../lib/homepage/featured";
@@ -73,6 +74,29 @@ for (const event of events.events) {
   assert.equal(event.title, card.title);
   assert.equal(eventImageSchema(event), new URL(event.imageUrl!, "https://colorcocktailfactory.com").href);
 }
+
+const openStudioDescription = "Includes 5 lbs of clay. And two hours on the wheel. No instruction will be given. Previous wheel experience is required.";
+const openStudio = item(95911163, "Open Studio Wheel throwing", { description: openStudioDescription, price: "25" });
+const openStudioSlot: PublicClassSlot = { appointmentTypeID: 95911163, calendarID: 12216179, time: "2026-12-07T18:00:00-0600", duration: 90, slotsAvailable: 5 };
+const openStudioListings = buildEventsFromCatalog([openStudio], [openStudioSlot], now);
+const openStudioCard = openStudioListings.data.activities[0];
+assert.equal(openStudioCard.beginnerFriendly, false);
+assert.equal(openStudioCard.durationMinutes, 90);
+assert.match(openStudioCard.listingDescription!, /5 lbs of clay\. No instruction/);
+assert.doesNotMatch(openStudioCard.listingDescription!, /two hours/i);
+assert.equal(openStudioListings.events[0].description, openStudioCard.listingDescription);
+assert.equal(openStudioListings.events[0].endDate, "2026-12-08T01:30:00.000Z");
+assert.equal(item(95911163, "Open Studio Wheel throwing", { duration: 120, description: openStudioDescription }).description, openStudioDescription);
+
+const openStudioDetail = getActivityDetailBySlug("open-studio")!;
+assert.equal(openStudioDetail.duration, "90 minutes");
+assert.equal(openStudioDetail.beginnerFriendly, false);
+assert.match(openStudioDetail.faqs[0].a, /self-directed.*no instruction/i);
+assert.doesNotMatch(openStudioDetail.included.join(" "), /instruction/i);
+const beginnerWheelDetail = getActivityDetailBySlug("beginner-wheel")!;
+assert.equal(beginnerWheelDetail.beginnerFriendly, true);
+assert.match(beginnerWheelDetail.included.join(" "), /instruction/i);
+
 const dateNightCatalog = [
   item(79006071, "Date Night on the Pottery Wheel - Chicago"),
   item(91935746, "Eugene Date Night On The Wheel", { category: "Eugene Classes", calendarIDs: [14868019] }),

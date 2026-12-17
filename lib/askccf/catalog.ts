@@ -305,6 +305,12 @@ export function normalize(type: AcuityType): CatalogClass {
     .replace(/1657\s+W\.?\s+Chicago\s+(?:Avenue|Ave)\.?/gi, STUDIO_LOCATIONS.chicago.streetAddress)
     .replace(/Eugene,?\s+OR\s+97401/gi, "Eugene, OR 97402");
 
+  // Open Studio's dated booking length comes from Acuity's duration field.
+  // Remove the legacy two-hour sentence if it contradicts that field.
+  if (Number(type.id) === 95911163 && typeof type.duration === "number" && type.duration > 0 && type.duration !== 120) {
+    description = description.replace(/(?:^|\s+)(?:And\s+)?two hours on the wheel\./gi, "");
+  }
+
   const oldDisclaimerRegex = /(?:Note:\s*This\s*session\s*focuses\s*on\s*learning\.?\s*While\s*we'll\s*do\s*our\s*best\s*to\s*help\s*you\s*create\s*a\s*piece,?\s*finished\s*bowls\s*are\s*not\s*guaranteed\.?\s*If\s*you\s*do\s*make\s*one,?\s*it\s*will\s*be\s*unfired\s*greenware—fragile\s*and\s*decorative\s*only\.?\s*)+/gi;
   const newDisclaimer = " Hands-on wheel experience: All clay and tools are included! Take home your air-dry creation the same day for decorative display, or opt for in-studio kiln firing & food-safe glazing during your visit.";
   description = description.replace(oldDisclaimerRegex, newDisclaimer);

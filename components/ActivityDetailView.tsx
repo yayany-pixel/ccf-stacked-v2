@@ -352,7 +352,7 @@ export default function ActivityDetailView({
             </section>
 
             {activity.isPottery && !activity.finishingIncluded && !isDateNight && (
-              <PotteryFinishingSection />
+              <PotteryFinishingSection includesInstruction={activity.slug !== "open-studio"} />
             )}
 
             {/* Key Practical Info Grid */}
