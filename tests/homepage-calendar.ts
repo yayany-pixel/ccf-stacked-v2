@@ -118,14 +118,14 @@ assert.equal(new URL(sessionBookingUrl(sessions[1], "chicago")).searchParams.get
 
 import { chicagoMonths, eventDateRange, eventDays, exclusiveEnd } from "../lib/chicagoDates";
 const months = chicagoMonths(beforeChess);
-assert.equal(months.length, 13);
+assert.equal(months.length, 19);
 assert.equal(exclusiveEnd(eventDateRange("2026-12-19", beforeChess)!.maxDate), "2026-12-20");
 assert.equal(exclusiveEnd("2027-12-31"), "2028-01-01");
 assert.equal(exclusiveEnd("2027-02-28"), "2027-03-01");
-assert.deepEqual(months.at(-1), { month: "2027-12", minDate: "2027-12-01", maxDate: "2027-12-31" });
+assert.deepEqual(months[12], { month: "2027-12", minDate: "2027-12-01", maxDate: "2027-12-31" });
 for (const [index, range] of months.entries()) {
   if (index) assert.equal(addDays(months[index - 1].maxDate, 1), range.minDate);
-  const offset = index >= 3 && index <= 10 ? "-0500" : "-0600";
+  const offset = index % 12 >= 3 && index % 12 <= 10 ? "-0500" : "-0600";
   const time = range.maxDate + "T20:30:00" + offset;
   const session = buildEventsFromCatalog([chess], [{ ...fullSchedule[0], time, slotsAvailable: 3 }], beforeChess, eventDays(beforeChess)).events[0];
   assert.equal(session.slug, "acuity-101260659-" + addDays(range.maxDate, 1) + "-2030");
@@ -157,3 +157,16 @@ const pacificBird = buildEventsFromCatalog([birdHouse], [{
 assert.equal(pacificBird.slug, "acuity-101444273-2027-01-11-1900");
 assert.equal(pacificBird.slug, eugeneEvents[0].slug);
 assert.equal(pacificBird.bookingUrl, eugeneEvents[0].bookingUrl);
+
+assert.equal(months.at(-1)?.maxDate, "2028-06-30");
+assert.equal(chicagoMonths(new Date("2028-01-19T12:00:00Z")).at(-1)?.maxDate, "2029-07-31");
+assert.equal(studioMonths("eugene", new Date("2027-08-01T15:00:00Z")).at(-1)?.maxDate, "2029-02-28");
+assert.equal(eventDateRange("2028-07-02", beforeChess), undefined);
+for (const [id, calendar, city] of [[120000001, 12216179, "Chicago"], [120000002, 14868019, "Eugene"]] as const) {
+  const offering = normalize({id, name: "New Clay Workshop", category: city + " Classes", active: true, calendarIDs: [calendar], price: "45"});
+  const slot = { appointmentTypeID: id, calendarID: calendar, time: "2028-02-29T18:00:00-0600", slotsAvailable: 7, duration: 120 };
+  const discover = (item: typeof offering) => buildEventsFromCatalog([item], [slot], beforeChess, eventDays(beforeChess), true).events;
+  assert.equal(discover(offering)[0].city, city);
+  assert.equal(discover(offering)[0].slug, "acuity-" + id + "-2028-03-01-1800");
+  assert.equal(discover({...offering, isPrivateSession:true}).length, 0);
+}
