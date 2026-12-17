@@ -1,12 +1,13 @@
 import MetaActivityView from "@/components/MetaActivityView";
 import { eventTimeZone } from "@/lib/locations";
-import { getCatalog, getClassById } from "@/lib/askccf/catalog";
+import { getCatalog } from "@/lib/askccf/catalog";
+import { cache } from "react";
 import { catalogBookingUrl } from "@/lib/booking";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import NextImage from "next/image";
-import { getEventBySlug, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
+import { getEventPage, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import GlassCard from "@/components/ui/GlassCard";
 import ButtonPill from "@/components/ui/ButtonPill";
@@ -15,25 +16,15 @@ import Reveal from "@/components/motion/Reveal";
 
 export const dynamic = 'force-dynamic';
 
-// Generate metadata for each event
+const loadEventPage = cache(getEventPage);
+const eventsOrigin = "https://colorcocktailfactory.com/events";
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   if (params.slug.startsWith("eventbrite-")) return { title: "Find Current Class Dates", robots: { index: false, follow: true } };
-  const event = await getEventBySlug(params.slug);
-
+  const { event, classBookingUrl } = await loadEventPage(params.slug);
   if (!event) {
-    const match = params.slug.match(/^acuity-(\d+)-/);
-    const item = match ? await getClassById(match[1]) : null;
-    if (item) {
-      return {
-        title: item.title,
-        description: item.description,
-        robots: { index: false, follow: true }
-      };
-    }
-    return {
-      title: "Class Schedule",
-      robots: { index: false, follow: false }
-    };
+    if (classBookingUrl) return { title: "Class Schedule", robots: { index: false, follow: true } };
+    notFound();
   }
 
   const images = eventImageSchema(event);
@@ -45,10 +36,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       description: event.description,
       images: images ? [images].flat() : ["/og-image.jpg"],
       type: "website",
-      url: `https://colorcocktailfactory.com/events/${event.slug}`
+      url: `${eventsOrigin}/${event.slug}`
     },
     alternates: {
-      canonical: `https://colorcocktailfactory.com/events/${event.slug}`
+      canonical: `${eventsOrigin}/${event.slug}`
     }
   };
 }
@@ -71,17 +62,14 @@ function generateEventSchema(event: NormalizedEvent) {
       "name": "Color Cocktail Factory",
       "url": "https://colorcocktailfactory.com"
     },
-    "offers": event.price !== null ? {
+    "offers": event.status === "scheduled" && event.price !== null &&
+      (event.availability === "bookable" || event.availability === "sold-out") ? {
       "@type": "Offer",
-      "url": event.bookingUrl,
+      "url": event.availability === "bookable" ? event.bookingUrl : `${eventsOrigin}/${event.slug}`,
       "price": event.price,
       "priceCurrency": event.currency,
-      "availability": "https://schema.org/InStock"
-    } : {
-      "@type": "Offer",
-      "url": event.bookingUrl,
-      "availability": "https://schema.org/InStock"
-    }
+      "availability": event.availability === "bookable" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+    } : undefined
   };
 }
 
@@ -128,19 +116,22 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
     const city = params.slug.includes("eugene") ? "eugene" : params.slug.includes("online") ? "online" : "chicago";
     redirect(catalogBookingUrl(await getCatalog(), city, params.slug));
   }
-  const event = await getEventBySlug(params.slug);
+  const { event, classBookingUrl } = await loadEventPage(params.slug);
   if (!event) {
-    const match = params.slug.match(/^acuity-(\d+)-/);
-    const item = match ? await getClassById(match[1]) : null;
-    if (item) redirect(item.bookingUrl);
+    if (classBookingUrl) redirect(classBookingUrl);
     notFound();
   }
 
   const eventSchema = generateEventSchema(event);
+  const bookingMessages = {
+    "sold-out": "This session is sold out.",
+    closed: "Registration is closed for this session.",
+    unconfirmed: "Booking availability is temporarily unconfirmed. Please check again shortly.",
+  };
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
-      <MetaActivityView id={event.slug} name={event.title} city={event.city === "Virtual" ? "online" : event.city.toLowerCase()} url={event.bookingUrl} price={event.currency === "USD" ? event.price ?? undefined : undefined} />
+      {event.availability === "bookable" && <MetaActivityView id={event.slug} name={event.title} city={event.city === "Virtual" ? "online" : event.city.toLowerCase()} url={event.bookingUrl} price={event.currency === "USD" ? event.price ?? undefined : undefined} />}
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -240,9 +231,11 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
                 </p>
               </div>
 
-              {/* Booking CTA */}
+              {event.availability !== "bookable" && (
+                <p className="mb-4 font-semibold text-primary" role="status">{bookingMessages[event.availability]}</p>
+              )}
               <div className="flex flex-col gap-4 sm:flex-row">
-                <BookingLink
+                {event.availability === "bookable" && <BookingLink
                   href={event.bookingUrl}
                   city={event.city}
                   classNameText={event.title}
@@ -250,12 +243,14 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
                   className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 flex-1 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                 >
                   Book This Event →
-                </BookingLink>
+                </BookingLink>}
                 <ButtonPill
-                  href={event.city === "Virtual" ? "/events?city=Virtual" : `/${event.city.toLowerCase()}`}
+                  href={event.availability === "bookable"
+                    ? event.city === "Virtual" ? "/events?city=Virtual" : `/${event.city.toLowerCase()}`
+                    : "/events?" + new URLSearchParams({ city: event.city, q: event.title }).toString()}
                   variant="secondary"
                 >
-                  More {event.city} Classes
+                  {event.availability === "bookable" ? `More ${event.city} Classes` : "See Other Dates"}
                 </ButtonPill>
               </div>
 

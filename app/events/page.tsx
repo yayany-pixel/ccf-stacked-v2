@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getEventsSnapshot, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
+import { getEventsSnapshot, type NormalizedEvent } from "@/lib/eventsAPI";
 import type { HomepageData } from "@/lib/homepage/types";
 import { ACUITY_EVENTS_HREF } from "@/lib/constants";
 import GlassCard from "@/components/ui/GlassCard";
@@ -36,7 +36,6 @@ export const metadata: Metadata = {
 
 /**
  * Server component that displays upcoming events from the public Acuity schedule
- * With proper JSON-LD structured data for SEO
  * Automatically revalidates every 60 seconds
  */
 export default async function EventsPage({ searchParams }: { searchParams: { city?: string; category?: string; page?: string; when?: string; byob?: string; audience?: string; budget?: string; q?: string } }) {
@@ -66,47 +65,11 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
   const currentPage = Math.min(pageCount, Math.max(1, requestedPage));
   const pageEvents = matchingEvents.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  // Generate JSON-LD for event list
-  const eventSchemas = pageEvents.map(event => ({
-    "@context": "https://schema.org",
-    "@type": "Event",
-    "name": event.title,
-    "description": event.description,
-    "startDate": event.startDate,
-    "endDate": event.endDate,
-    "eventStatus": "https://schema.org/EventScheduled",
-    "eventAttendanceMode": event.city === "Virtual" ? "https://schema.org/OnlineEventAttendanceMode" : "https://schema.org/OfflineEventAttendanceMode",
-    "location": eventLocationSchema(event),
-    "image": eventImageSchema(event) ?? "https://colorcocktailfactory.com/apple-touch-icon.png",
-    "organizer": {
-      "@type": "Organization",
-      "name": "Color Cocktail Factory",
-      "url": "https://colorcocktailfactory.com"
-    },
-    "offers": event.price !== null ? {
-      "@type": "Offer",
-      "url": event.bookingUrl,
-      "price": event.price,
-      "priceCurrency": event.currency,
-      "availability": "https://schema.org/InStock",
-      "validFrom": new Date().toISOString()
-    } : undefined
-  }));
-
   const now = new Date();
   const listedEvents = pageEvents.map(event => formatListedEvent(event, now));
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
-      {/* JSON-LD Structured Data */}
-      {!error && events && events.length > 0 && eventSchemas.map((schema, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
-        />
-      ))}
-
       {/* Header */}
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <Reveal variant="fade-up">
