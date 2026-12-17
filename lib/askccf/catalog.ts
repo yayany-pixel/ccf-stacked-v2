@@ -1,3 +1,4 @@
+import { exclusiveEnd } from "../chicagoDates";
 /**
  * Ask CCF — authoritative class catalog.
  *
@@ -609,7 +610,7 @@ export async function getPublicClassSchedule(daysAhead = 60, includeUnavailable 
   });
   if (range) {
     query.set("minDate", range.minDate);
-    query.set("maxDate", range.maxDate);
+    query.set("maxDate", exclusiveEnd(range.maxDate));
   }
   if (chicagoOnly) query.set("calendarID", "12216179");
   if (appointmentTypeId) query.set("appointmentTypeID", appointmentTypeId);

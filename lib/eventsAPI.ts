@@ -117,15 +117,33 @@ export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promis
   return snapshot.events;
 }
 
+// Available-only queries do extra work per occurrence. Split busy months
+// into short intervals without putting annual schedule reads on detail pages.
+async function getChicagoBookableSlots(range: { minDate: string; maxDate: string }) {
+  const day = 86_400_000;
+  const requests = [];
+  const end = Date.parse(range.maxDate);
+  for (let start = Date.parse(range.minDate); start <= end; start += 8 * day) {
+    const minDate = new Date(start).toISOString().slice(0, 10);
+    const maxDate = new Date(Math.min(end, start + 7 * day)).toISOString().slice(0, 10);
+    requests.push(getPublicClassSchedule(8, false, {
+      range: { minDate, maxDate }, chicagoOnly: true, timeoutMs: 12_000, revalidate: 60,
+    }));
+  }
+  return (await Promise.all(requests)).flat();
+}
+
 async function getPublicEventInventory(appointmentTypeId?: string, range?: { minDate: string; maxDate: string }, chicagoOnly = false) {
   const checkedAt = new Date();
-  const timeoutMs = range || appointmentTypeId ? 6_000 : 10_000;
+  const timeoutMs = appointmentTypeId ? 6_000 : 12_000;
   const days = range ? eventDays(checkedAt) : AVAILABILITY_WINDOW_DAYS;
   const bookingQuery = { appointmentTypeId, timeoutMs, range, chicagoOnly, revalidate: appointmentTypeId ? 0 : 30 };
   const scheduleQuery = { appointmentTypeId, timeoutMs, range, chicagoOnly, revalidate: appointmentTypeId ? 0 : 120 };
   const [catalogResult, bookable, schedule] = await Promise.allSettled([
     getCatalog({ fresh: Boolean(appointmentTypeId), timeoutMs }),
-    getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
+    chicagoOnly && range
+      ? getChicagoBookableSlots(range)
+      : getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
     getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, true, scheduleQuery),
   ]);
   const catalog = catalogResult.status === "fulfilled" ? catalogResult.value : null;
@@ -180,7 +198,7 @@ async function discoverChicago(catalog: CatalogClass[], now: Date) {
   async function worker() {
     for (let range; (range = months.shift());) {
       try {
-        const slots = await getPublicClassSchedule(31, true, { range, chicagoOnly: true, timeoutMs: 4500, revalidate: 900 });
+        const slots = await getPublicClassSchedule(31, true, { range, chicagoOnly: true, timeoutMs: 8500, revalidate: 900 });
         const events = buildEventsFromCatalog(catalog, slots, now, eventDays(now), true).events
           .filter(event => event.city === "Chicago");
         slugs.push(...events.map(event => event.slug));

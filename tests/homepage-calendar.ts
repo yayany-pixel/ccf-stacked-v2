@@ -116,9 +116,12 @@ assert.equal(evening[0].sessions.length, 2, "sold-out time shares the class tile
 
 assert.equal(new URL(sessionBookingUrl(sessions[1], "chicago")).searchParams.get("timezone"), "America/Chicago");
 
-import { chicagoMonths, eventDateRange, eventDays } from "../lib/chicagoDates";
+import { chicagoMonths, eventDateRange, eventDays, exclusiveEnd } from "../lib/chicagoDates";
 const months = chicagoMonths(beforeChess);
 assert.equal(months.length, 13);
+assert.equal(exclusiveEnd(eventDateRange("2026-12-19", beforeChess)!.maxDate), "2026-12-20");
+assert.equal(exclusiveEnd("2027-12-31"), "2028-01-01");
+assert.equal(exclusiveEnd("2027-02-28"), "2027-03-01");
 assert.deepEqual(months.at(-1), { month: "2027-12", minDate: "2027-12-01", maxDate: "2027-12-31" });
 for (const [index, range] of months.entries()) {
   if (index) assert.equal(addDays(months[index - 1].maxDate, 1), range.minDate);
