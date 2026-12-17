@@ -28,6 +28,8 @@ export async function saveVerifiedEvents(events: NormalizedEvent[]) {
       verified_at = EXCLUDED.verified_at,
       event = EXCLUDED.event
     WHERE EXCLUDED.verified_at > public_workshop_events.verified_at
+      AND (EXCLUDED.event - 'lastUpdated' - 'availability')
+        IS DISTINCT FROM (public_workshop_events.event - 'lastUpdated' - 'availability')
   `;
 }
 

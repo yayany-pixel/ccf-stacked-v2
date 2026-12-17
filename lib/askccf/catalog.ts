@@ -599,14 +599,19 @@ export type PublicClassSlot = {
 
 /** One bounded request covers the full date range and all public class types. */
 export async function getPublicClassSchedule(daysAhead = 60, includeUnavailable = false, {
-  appointmentTypeId, revalidate = 120, timeoutMs,
-}: { appointmentTypeId?: string; revalidate?: number; timeoutMs?: number } = {}): Promise<PublicClassSlot[]> {
+  appointmentTypeId, revalidate = 120, timeoutMs, range, chicagoOnly,
+}: { appointmentTypeId?: string; revalidate?: number; timeoutMs?: number; range?: { minDate: string; maxDate: string }; chicagoOnly?: boolean } = {}): Promise<PublicClassSlot[]> {
   const start = new Date();
   const end = new Date(start.getTime() + Math.min(Math.max(daysAhead, 1), 90) * 86400000);
   const query = new URLSearchParams({
     minDate: localDateAndTime(start.toISOString(), "eugene").date, maxDate: localDateAndTime(end.toISOString(), "chicago").date,
     includeUnavailable: String(includeUnavailable), includePrivate: "false",
   });
+  if (range) {
+    query.set("minDate", range.minDate);
+    query.set("maxDate", range.maxDate);
+  }
+  if (chicagoOnly) query.set("calendarID", "12216179");
   if (appointmentTypeId) query.set("appointmentTypeID", appointmentTypeId);
   const slots = await acuityFetch(`availability/classes?${query}`, revalidate, timeoutMs);
   if (!Array.isArray(slots)) throw new Error("acuity_unexpected_response");

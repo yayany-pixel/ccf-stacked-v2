@@ -115,3 +115,17 @@ assert.equal(calendarSessions(wrongStudio.activities, "chicago").length, 0);
 assert.equal(evening[0].sessions.length, 2, "sold-out time shares the class tile");
 
 assert.equal(new URL(sessionBookingUrl(sessions[1], "chicago")).searchParams.get("timezone"), "America/Chicago");
+
+import { chicagoMonths, eventDateRange, eventDays } from "../lib/chicagoDates";
+const months = chicagoMonths(beforeChess);
+assert.equal(months.length, 13);
+assert.deepEqual(months.at(-1), { month: "2027-12", minDate: "2027-12-01", maxDate: "2027-12-31" });
+for (const [index, range] of months.entries()) {
+  if (index) assert.equal(addDays(months[index - 1].maxDate, 1), range.minDate);
+  const offset = index >= 3 && index <= 10 ? "-0500" : "-0600";
+  const time = range.maxDate + "T20:30:00" + offset;
+  const session = buildEventsFromCatalog([chess], [{ ...fullSchedule[0], time, slotsAvailable: 3 }], beforeChess, eventDays(beforeChess)).events[0];
+  assert.equal(session.slug, "acuity-101260659-" + addDays(range.maxDate, 1) + "-2030");
+  assert.equal(eventDateRange(session.slug.slice(-15, -5), beforeChess)?.minDate, range.maxDate);
+  assert.equal(Date.parse(decodeURIComponent(new URL(session.bookingUrl).pathname.split("/").pop()!)), Date.parse(time));
+}

@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { chicagoMonths } from "@/lib/chicagoDates";
+import { chicagoMonthEvents } from "@/lib/eventsAPI";
+import { formatClassTime } from "@/lib/askccf/schedule";
+
+export const dynamic = "force-dynamic";
+
+type Props = { params: { month: string } };
+export function generateMetadata({ params }: Props) {
+  return { title: "Chicago workshops | " + params.month,
+    alternates: { canonical: "https://colorcocktailfactory.com/events/chicago/" + params.month },
+    robots: { index: false, follow: true } };
+}
+
+export default async function ChicagoMonth({ params }: Props) {
+  const range = chicagoMonths().find(item => item.month === params.month);
+  if (!range) notFound();
+  const events = await chicagoMonthEvents(range);
+  const title = new Date(range.minDate + "T12:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Chicago" });
+  return <main id="main-content" className="mx-auto max-w-4xl px-5 py-12">
+    <Link className="underline" href="/events">All upcoming events</Link>
+    <h1 className="my-5 font-serif text-4xl text-accent">Chicago workshops in {title}</h1>
+    <p>Pilsen studio · All times are local to Chicago.</p>
+    {!events ? <p className="my-6">The schedule is temporarily unavailable. Please try again shortly.</p>
+      : !events.length ? <p className="my-6">No upcoming public sessions are listed for this month yet.</p>
+      : <ul className="mt-6 divide-y divide-border">{events.map(event =>
+        <li key={event.slug} className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <div><time dateTime={event.startDate} className="text-sm">{formatClassTime(event.startDate, "chicago")}</time>
+            <h2 className="text-lg font-semibold"><Link prefetch={false} href={"/events/" + event.slug} className="underline">{event.title}</Link></h2>
+            {event.formattedPrice}</div>
+          {event.availability === "bookable" ? <a className="rounded-full border px-5 py-2" href={event.bookingUrl}>Book this session</a>
+            : <span>{event.availability === "sold-out" ? "Sold out" : event.availability === "closed" ? "Registration closed" : "Check availability"}</span>}
+        </li>)}</ul>}
+  </main>;
+}

@@ -1,4 +1,5 @@
 /** Public events use the same Acuity catalog and availability as checkout. */
+import { chicagoMonths, eventDays, eventDateRange } from "./chicagoDates";
 import { getCatalog, getPublicClassSchedule } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { eventBookingUrl } from "@/lib/booking";
@@ -116,11 +117,12 @@ export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promis
   return snapshot.events;
 }
 
-async function getPublicEventInventory(appointmentTypeId?: string) {
+async function getPublicEventInventory(appointmentTypeId?: string, range?: { minDate: string; maxDate: string }, chicagoOnly = false) {
   const checkedAt = new Date();
-  const timeoutMs = appointmentTypeId ? 6_000 : undefined;
-  const bookingQuery = { appointmentTypeId, timeoutMs, revalidate: appointmentTypeId ? 0 : 30 };
-  const scheduleQuery = { appointmentTypeId, timeoutMs, revalidate: appointmentTypeId ? 0 : 120 };
+  const timeoutMs = range || appointmentTypeId ? 6_000 : 10_000;
+  const days = range ? eventDays(checkedAt) : AVAILABILITY_WINDOW_DAYS;
+  const bookingQuery = { appointmentTypeId, timeoutMs, range, chicagoOnly, revalidate: appointmentTypeId ? 0 : 30 };
+  const scheduleQuery = { appointmentTypeId, timeoutMs, range, chicagoOnly, revalidate: appointmentTypeId ? 0 : 120 };
   const [catalogResult, bookable, schedule] = await Promise.allSettled([
     getCatalog({ fresh: Boolean(appointmentTypeId), timeoutMs }),
     getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
@@ -129,8 +131,8 @@ async function getPublicEventInventory(appointmentTypeId?: string) {
   const catalog = catalogResult.status === "fulfilled" ? catalogResult.value : null;
   const bookableSlots = bookable.status === "fulfilled" ? bookable.value : null;
   const scheduledSlots = schedule.status === "fulfilled" ? schedule.value : null;
-  const { data, events: openEvents } = buildEventsFromCatalog(catalog ?? [], bookableSlots, checkedAt);
-  const scheduledEvents = buildEventsFromCatalog(catalog ?? [], scheduledSlots, checkedAt, AVAILABILITY_WINDOW_DAYS, true).events;
+  const { data, events: openEvents } = buildEventsFromCatalog(catalog ?? [], bookableSlots, checkedAt, days);
+  const scheduledEvents = buildEventsFromCatalog(catalog ?? [], scheduledSlots, checkedAt, days, true).events;
   const events = mergeEventAvailability(scheduledEvents, openEvents, bookableSlots !== null);
   const publicCalendars = catalog === null ? null : new Map(data.activities
     .filter(item => item.bookingUrl && item.city !== "unknown")
@@ -161,16 +163,49 @@ function stillPublic(publicCalendars: Map<number, number[]> | null, typeId: numb
   return calendars !== undefined && (!calendars.length || calendars.includes(calendarId));
 }
 
+export async function chicagoMonthEvents(range: { minDate: string; maxDate: string }) {
+  const inventory = await getPublicEventInventory(undefined, range, true);
+  if (!inventory.catalog || !inventory.hasSchedule) return null;
+  const events = inventory.events.filter(event => event.city === "Chicago")
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  await saveVerifiedEvents(events).catch(error => console.error("Chicago archive write failed", error));
+  return events;
+}
+
+// Bound concurrency and isolate errors so a failed month never drops the rest.
+// Only the full schedule is needed for discovery. Detail pages check live sales.
+async function discoverChicago(catalog: CatalogClass[], now: Date) {
+  const months = chicagoMonths(now);
+  const slugs: string[] = [];
+  async function worker() {
+    for (let range; (range = months.shift());) {
+      try {
+        const slots = await getPublicClassSchedule(31, true, { range, chicagoOnly: true, timeoutMs: 4500, revalidate: 900 });
+        const events = buildEventsFromCatalog(catalog, slots, now, eventDays(now), true).events
+          .filter(event => event.city === "Chicago");
+        slugs.push(...events.map(event => event.slug));
+        await saveVerifiedEvents(events);
+      } catch (error) {
+        console.error("Chicago schedule refresh failed", range.month, error);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker));
+  return slugs;
+}
+
 export async function refreshPublicEventArchive() {
   const inventory = await getPublicEventInventory();
   if (!inventory.catalog || !inventory.hasSchedule) throw new Error("Acuity schedule unavailable");
+  const chicago = await discoverChicago(inventory.catalog, inventory.checkedAt);
   await saveVerifiedEvents(inventory.events);
   await removeUnpublishedEvents([...(inventory.publicCalendars?.keys() ?? [])], inventory.checkedAt);
-  return inventory.events.length;
+  return new Set([...chicago, ...inventory.events.map(event => event.slug)]).size;
 }
 
 export async function getPublicEventSitemapUrls() {
   const inventory = await getPublicEventInventory();
+  const chicago = inventory.catalog ? await discoverChicago(inventory.catalog, inventory.checkedAt) : [];
   // Keep a cold archive from depending on the first scheduled refresh.
   await saveVerifiedEvents(inventory.events).catch(error => console.error("Public events archive update failed", error));
   const known = await readUpcomingEventRefs(inventory.checkedAt).catch(error => {
@@ -180,13 +215,13 @@ export async function getPublicEventSitemapUrls() {
   const fromArchive = known.filter(event => event.city !== "Virtual" &&
     stillPublic(inventory.publicCalendars, Number(event.appointmentTypeId), Number(event.calendarId)));
   const fromAcuity = inventory.events.filter(event => event.city !== "Virtual");
-  return [...new Set([...fromArchive, ...fromAcuity].map(event => event.slug))];
+  return [...new Set([...chicago, ...fromArchive.map(event => event.slug), ...fromAcuity.map(event => event.slug)])];
 }
 
 export async function getEventPage(slug: string) {
-  const match = /^acuity-(\d+)-\d{4}-\d{2}-\d{2}-\d{4}$/.exec(slug);
+  const match = /^acuity-(\d+)-(\d{4}-\d{2}-\d{2})-\d{4}$/.exec(slug);
   if (!match) return { event: null, classBookingUrl: null };
-  const inventory = await getPublicEventInventory(match[1]);
+  const inventory = await getPublicEventInventory(match[1], eventDateRange(match[2]));
   const event = inventory.events.find(item => item.slug === slug);
   if (event) {
     await saveVerifiedEvents([event]).catch(error => console.error("Public event archive update failed", error));
