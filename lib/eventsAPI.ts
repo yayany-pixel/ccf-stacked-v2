@@ -6,7 +6,10 @@ import { buildHomepageData, workshopSlotTime, AVAILABILITY_WINDOW_DAYS } from "@
 import type { HomepageData } from "@/lib/homepage/types";
 import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
 import { workshopCover } from "@/lib/homepage/photos";
-import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
+import { formatWorkshopPrice } from "@/lib/workshopFilters";
+import { readUpcomingEventRefs, readVerifiedEvent, removeUnpublishedEvents, removeVerifiedEvent, saveVerifiedEvents } from "@/lib/eventArchive.server";
+
+export type EventAvailability = "bookable" | "sold-out" | "closed" | "unconfirmed";
 
 export type NormalizedEvent = {
   id: string;
@@ -31,7 +34,9 @@ export type NormalizedEvent = {
   currency: string;
   bookingUrl: string;
   category: string;
-  appointmentTypeId?: number;
+  appointmentTypeId: number;
+  calendarId: number;
+  availability: EventAvailability;
   kidsFamily?: boolean;
   isSeries?: boolean;
   adultThemed?: boolean;
@@ -61,23 +66,24 @@ export function eventCategory(title: string): string {
 }
 
 /** Both the class gallery and session calendar derive from one snapshot. */
-export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicClassSlot[] | null, now = new Date(), daysAhead = AVAILABILITY_WINDOW_DAYS): { data: HomepageData; events: NormalizedEvent[] } {
+export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicClassSlot[] | null, now = new Date(), daysAhead = AVAILABILITY_WINDOW_DAYS, includeUnavailable = false): { data: HomepageData; events: NormalizedEvent[] } {
   const data = buildHomepageData(catalog, slots, now, daysAhead);
   const classes = new Map(data.activities.map(item => [item.appointmentTypeId, item]));
   const events = new Map<string, NormalizedEvent>();
   for (const slot of slots ?? []) {
     const item = classes.get(Number(slot.appointmentTypeID));
     if (!item || !item.bookingUrl || item.city === "unknown") continue;
-    const time = workshopSlotTime(item, slot, now, daysAhead);
+    const time = workshopSlotTime(item, slot, now, daysAhead, includeUnavailable);
     if (!time) continue;
     const start = new Date(time);
     const tz = item.city === "eugene" ? STUDIO_LOCATIONS.eugene.timeZone : STUDIO_LOCATIONS.chicago.timeZone;
     const studio = item.city === "online" ? null : STUDIO_LOCATIONS[item.city];
     const city = studio?.label ?? "Virtual";
     const slug = `acuity-${item.appointmentTypeId}-${start.toISOString().slice(0, 10)}-${slot.time.replace(/\D/g, "").slice(8, 12)}`;
-    const id = `${slug}-${slot.calendarID}`;
-    const key = `${item.appointmentTypeId}:${city}:${start.toISOString()}`;
-    events.set(key, {
+    const calendarId = Number(slot.calendarID);
+    if (!Number.isSafeInteger(calendarId) || calendarId <= 0) continue;
+    const id = `${slug}-${calendarId}`;
+    events.set(slug, {
       id, slug, source: "acuity", title: item.title, description: item.listingDescription || item.description,
       startDate: start.toISOString(),
       endDate: new Date(start.getTime() + (Number(slot.duration) || item.durationMinutes || 90) * 60000).toISOString(),
@@ -88,8 +94,9 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
       secondaryImage: item.detailUrl === "/activities/date-night-wheel" || item.detailUrl === "/eugene/date-night-wheel" || item.detailUrl === "/activities/wheel-vase" || item.appointmentTypeId === 101410694
         ? item.secondaryImage : undefined,
       ticketUnit: item.priceUnit, formattedPrice: item.currentPrice === null ? null : formatWorkshopPrice(item.currentPrice, item.priceUnit),
-      currency: "USD", bookingUrl: eventBookingUrl(item.appointmentTypeId, time, Number(slot.calendarID)),
-      category: item.category ?? eventCategory(item.title), appointmentTypeId: item.appointmentTypeId,
+      currency: "USD", bookingUrl: eventBookingUrl(item.appointmentTypeId, time, calendarId),
+      category: item.category ?? eventCategory(item.title), appointmentTypeId: item.appointmentTypeId, calendarId,
+      availability: slot.slotsAvailable === 0 ? "sold-out" : includeUnavailable ? "unconfirmed" : "bookable",
       kidsFamily: item.kidsFamily, isSeries: item.isSeries, adultThemed: item.adultThemed, byob: Boolean(item.byob),
       status: "scheduled", lastUpdated: now.toISOString(),
     });
@@ -109,8 +116,105 @@ export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promis
   return snapshot.events;
 }
 
-export async function getEventBySlug(slug: string): Promise<NormalizedEvent | null> {
-  return (await getAllEvents()).find(event => event.slug === slug) ?? null;
+async function getPublicEventInventory(appointmentTypeId?: string) {
+  const checkedAt = new Date();
+  const timeoutMs = appointmentTypeId ? 6_000 : undefined;
+  const bookingQuery = { appointmentTypeId, timeoutMs, revalidate: appointmentTypeId ? 0 : 30 };
+  const scheduleQuery = { appointmentTypeId, timeoutMs, revalidate: appointmentTypeId ? 0 : 120 };
+  const [catalogResult, bookable, schedule] = await Promise.allSettled([
+    getCatalog({ fresh: Boolean(appointmentTypeId), timeoutMs }),
+    getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
+    getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, true, scheduleQuery),
+  ]);
+  const catalog = catalogResult.status === "fulfilled" ? catalogResult.value : null;
+  const bookableSlots = bookable.status === "fulfilled" ? bookable.value : null;
+  const scheduledSlots = schedule.status === "fulfilled" ? schedule.value : null;
+  const { data, events: openEvents } = buildEventsFromCatalog(catalog ?? [], bookableSlots, checkedAt);
+  const scheduledEvents = buildEventsFromCatalog(catalog ?? [], scheduledSlots, checkedAt, AVAILABILITY_WINDOW_DAYS, true).events;
+  const events = mergeEventAvailability(scheduledEvents, openEvents, bookableSlots !== null);
+  const publicCalendars = catalog === null ? null : new Map(data.activities
+    .filter(item => item.bookingUrl && item.city !== "unknown")
+    .map(item => [item.appointmentTypeId, item.calendarIds]));
+
+  return { checkedAt, events, publicCalendars, catalog, hasSchedule: bookableSlots !== null || scheduledSlots !== null };
+}
+
+export function mergeEventAvailability(scheduled: NormalizedEvent[], bookable: NormalizedEvent[], bookingFeedAvailable: boolean) {
+  const events = new Map(scheduled.map(event => [event.slug, {
+    ...event,
+    availability: event.availability === "unconfirmed" && bookingFeedAvailable ? "closed" as const : event.availability,
+  }]));
+  for (const event of bookable) {
+    const current = events.get(event.slug);
+    // The public schedulable feed gates booking. A confirmed zero-seat
+    // response for that same occurrence also takes precedence over an older open result.
+    if (!current || current.id !== event.id || current.availability !== "sold-out") {
+      events.set(event.slug, event);
+    }
+  }
+  return [...events.values()];
+}
+
+function stillPublic(publicCalendars: Map<number, number[]> | null, typeId: number, calendarId: number) {
+  if (!publicCalendars) return true;
+  const calendars = publicCalendars.get(typeId);
+  return calendars !== undefined && (!calendars.length || calendars.includes(calendarId));
+}
+
+export async function refreshPublicEventArchive() {
+  const inventory = await getPublicEventInventory();
+  if (!inventory.catalog || !inventory.hasSchedule) throw new Error("Acuity schedule unavailable");
+  await saveVerifiedEvents(inventory.events);
+  await removeUnpublishedEvents([...(inventory.publicCalendars?.keys() ?? [])], inventory.checkedAt);
+  return inventory.events.length;
+}
+
+export async function getPublicEventSitemapUrls() {
+  const inventory = await getPublicEventInventory();
+  // Keep a cold archive from depending on the first scheduled refresh.
+  await saveVerifiedEvents(inventory.events).catch(error => console.error("Public events archive update failed", error));
+  const known = await readUpcomingEventRefs(inventory.checkedAt).catch(error => {
+    console.error("Public events archive read failed", error);
+    return [];
+  });
+  const fromArchive = known.filter(event => event.city !== "Virtual" &&
+    stillPublic(inventory.publicCalendars, Number(event.appointmentTypeId), Number(event.calendarId)));
+  const fromAcuity = inventory.events.filter(event => event.city !== "Virtual");
+  return [...new Set([...fromArchive, ...fromAcuity].map(event => event.slug))];
+}
+
+export async function getEventPage(slug: string) {
+  const match = /^acuity-(\d+)-\d{4}-\d{2}-\d{2}-\d{4}$/.exec(slug);
+  if (!match) return { event: null, classBookingUrl: null };
+  const inventory = await getPublicEventInventory(match[1]);
+  const event = inventory.events.find(item => item.slug === slug);
+  if (event) {
+    await saveVerifiedEvents([event]).catch(error => console.error("Public event archive update failed", error));
+    return { event, classBookingUrl: null };
+  }
+
+  const stored = await readVerifiedEvent(slug, new Date()).catch(error => {
+    console.error("Public event archive read failed", error);
+    return null;
+  });
+  if (stored) {
+    if (stillPublic(inventory.publicCalendars, stored.appointmentTypeId, stored.calendarId)) {
+      const availability = Date.parse(stored.startDate) <= Date.now() ? "closed" : "unconfirmed";
+      return { event: { ...stored, availability } satisfies NormalizedEvent, classBookingUrl: null };
+    }
+    await removeVerifiedEvent(slug, inventory.checkedAt).catch(error => console.error("Unpublished event cleanup failed", error));
+  }
+  if (inventory.publicCalendars && !inventory.publicCalendars.has(Number(match[1]))) {
+    return { event: null, classBookingUrl: null };
+  }
+  if (!inventory.catalog || !inventory.hasSchedule) throw new Error("Acuity schedule unavailable");
+
+  // Preserve the existing route for expired sessions and legacy dated links.
+  const typeId = Number(match[1]);
+  const classBookingUrl = inventory.publicCalendars?.has(typeId)
+    ? inventory.catalog.find(item => Number(item.id) === typeId)?.bookingUrl ?? null
+    : null;
+  return { event: null, classBookingUrl };
 }
 
 export function eventImageSchema(event: Pick<NormalizedEvent, "imageUrl" | "secondaryImage">) {

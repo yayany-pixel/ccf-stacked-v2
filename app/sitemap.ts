@@ -4,8 +4,7 @@ import { getAllActivitySlugs } from "@/lib/activities";
 import { blogPosts, getPostUpdatedAt } from "@/lib/blogPosts";
 import { getAllAuthors } from "@/lib/authors";
 import { COLLECTIONS } from "@/lib/collections";
-import { catalogConfigured } from "@/lib/askccf/catalog";
-import { getAllEvents } from "@/lib/eventsAPI";
+import { getPublicEventSitemapUrls } from "@/lib/eventsAPI";
 import { EUGENE_LANDINGS } from "@/lib/eugeneLandings";
 
 export const revalidate = 300;
@@ -60,15 +59,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Publish the same rolling window and canonical slugs as the public calendar.
   const sessionPages: MetadataRoute.Sitemap = [];
-  if (catalogConfigured()) {
-    try {
-      const events = await getAllEvents();
-      const slugs = new Set(events.filter(event => event.city !== "Virtual").map(event => event.slug));
-      for (const slug of slugs) sessionPages.push({ url: `${base}/events/${slug}` });
-    } catch (error) {
-      // Keep the site's permanent pages discoverable during a booking service outage.
-      console.error("Event schedule unavailable for sitemap", error);
+  try {
+    for (const slug of await getPublicEventSitemapUrls()) {
+      sessionPages.push({ url: `${base}/events/${slug}` });
     }
+  } catch (error) {
+    console.error("Event schedule unavailable for sitemap", error);
   }
 
   // Activities index - high priority

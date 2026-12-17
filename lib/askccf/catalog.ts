@@ -152,17 +152,17 @@ export function catalogConfigured(): boolean {
   return authHeader() !== null;
 }
 
-async function acuityFetch(path: string, revalidate: number): Promise<unknown> {
+async function acuityFetch(path: string, revalidate: number, timeoutMs = 20_000): Promise<unknown> {
   const auth = authHeader();
   if (!auth) throw new Error("acuity_not_configured");
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${ACUITY_API}/${path}`, {
       headers: { Authorization: auth, Accept: "application/json" },
       signal: controller.signal,
-      next: { revalidate },
+      ...(revalidate === 0 ? { cache: "no-store" } : { next: { revalidate } }),
     });
     if (!res.ok) throw new Error(`acuity_http_${res.status}`);
     return await res.json();
@@ -358,8 +358,8 @@ export function normalize(type: AcuityType): CatalogClass {
  * ------------------------------------------------------------------ */
 
 /** All bookable, publicly-offered classes. Cached for 5 minutes. */
-export async function getCatalog(): Promise<CatalogClass[]> {
-  const typesRaw = (await acuityFetch("appointment-types", 300)) as AcuityType[];
+export async function getCatalog({ fresh = false, timeoutMs }: { fresh?: boolean; timeoutMs?: number } = {}): Promise<CatalogClass[]> {
+  const typesRaw = (await acuityFetch("appointment-types", fresh ? 0 : 300, timeoutMs)) as AcuityType[];
   if (!Array.isArray(typesRaw)) throw new Error("acuity_unexpected_response");
   const types = typesRaw;
   
@@ -598,14 +598,17 @@ export type PublicClassSlot = {
 };
 
 /** One bounded request covers the full date range and all public class types. */
-export async function getPublicClassSchedule(daysAhead = 60, includeUnavailable = false): Promise<PublicClassSlot[]> {
+export async function getPublicClassSchedule(daysAhead = 60, includeUnavailable = false, {
+  appointmentTypeId, revalidate = 120, timeoutMs,
+}: { appointmentTypeId?: string; revalidate?: number; timeoutMs?: number } = {}): Promise<PublicClassSlot[]> {
   const start = new Date();
   const end = new Date(start.getTime() + Math.min(Math.max(daysAhead, 1), 90) * 86400000);
   const query = new URLSearchParams({
-    minDate: start.toISOString().slice(0, 10), maxDate: end.toISOString().slice(0, 10),
+    minDate: localDateAndTime(start.toISOString(), "eugene").date, maxDate: localDateAndTime(end.toISOString(), "chicago").date,
     includeUnavailable: String(includeUnavailable), includePrivate: "false",
   });
-  const slots = await acuityFetch(`availability/classes?${query}`, 120);
+  if (appointmentTypeId) query.set("appointmentTypeID", appointmentTypeId);
+  const slots = await acuityFetch(`availability/classes?${query}`, revalidate, timeoutMs);
   if (!Array.isArray(slots)) throw new Error("acuity_unexpected_response");
   return slots as PublicClassSlot[];
 }

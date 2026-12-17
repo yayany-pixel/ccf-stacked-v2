@@ -1,0 +1,75 @@
+import { getDatabase } from "@netlify/database";
+import { connectionString } from "@/db";
+import type { NormalizedEvent } from "@/lib/eventsAPI";
+
+let database: ReturnType<typeof getDatabase> | undefined;
+
+function eventSql() {
+  const connection = connectionString();
+  if (!connection) return null;
+  database ??= getDatabase({ connectionString: connection });
+  return database.sql;
+}
+
+export async function saveVerifiedEvents(events: NormalizedEvent[]) {
+  if (!events.length) return;
+  const sql = eventSql();
+  if (!sql) return;
+
+  // An older refresh can finish after a more recent one.
+  await sql`
+    INSERT INTO public_workshop_events (slug, starts_at, ends_at, verified_at, event)
+    SELECT entry->>'slug', (entry->>'startDate')::timestamptz, (entry->>'endDate')::timestamptz,
+           (entry->>'lastUpdated')::timestamptz, entry
+    FROM jsonb_array_elements(${JSON.stringify(events)}::jsonb) AS entry
+    ON CONFLICT (slug) DO UPDATE SET
+      starts_at = EXCLUDED.starts_at,
+      ends_at = EXCLUDED.ends_at,
+      verified_at = EXCLUDED.verified_at,
+      event = EXCLUDED.event
+    WHERE EXCLUDED.verified_at > public_workshop_events.verified_at
+  `;
+}
+
+export async function readVerifiedEvent(slug: string, now: Date): Promise<NormalizedEvent | null> {
+  const sql = eventSql();
+  if (!sql) return null;
+  const [row] = await sql<{ event: NormalizedEvent }>`
+    SELECT event FROM public_workshop_events
+    WHERE slug = ${slug} AND ends_at > ${now.toISOString()}::timestamptz
+  `;
+  return row?.event ?? null;
+}
+
+export async function removeVerifiedEvent(slug: string, checkedAt: Date) {
+  const sql = eventSql();
+  if (!sql) return;
+  await sql`
+    DELETE FROM public_workshop_events
+    WHERE slug = ${slug} AND verified_at <= ${checkedAt.toISOString()}::timestamptz
+  `;
+}
+
+export async function readUpcomingEventRefs(now: Date) {
+  const sql = eventSql();
+  if (!sql) return [];
+  return sql<{ slug: string; city: NormalizedEvent["city"]; appointmentTypeId: string; calendarId: string }>`
+    SELECT slug, event->>'city' AS city, event->>'appointmentTypeId' AS "appointmentTypeId",
+           event->>'calendarId' AS "calendarId"
+    FROM public_workshop_events
+    WHERE starts_at > ${now.toISOString()}::timestamptz
+  `;
+}
+
+export async function removeUnpublishedEvents(visibleAppointmentTypeIds: number[], checkedAt: Date) {
+  const sql = eventSql();
+  if (!sql) return;
+  await sql`
+    DELETE FROM public_workshop_events
+    WHERE verified_at <= ${checkedAt.toISOString()}::timestamptz
+      AND (ends_at <= ${checkedAt.toISOString()}::timestamptz
+        OR (event->>'appointmentTypeId')::int NOT IN (
+          SELECT value::int FROM jsonb_array_elements_text(${JSON.stringify(visibleAppointmentTypeIds)}::jsonb)
+        ))
+  `;
+}
