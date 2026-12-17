@@ -28,11 +28,10 @@ async function readConversions(): Promise<Conversion[]> {
   `;
 }
 
-function validLogin(authorization: string | null, expectedHash: string): boolean {
+function validLogin(authorization: string | null, expectedHash: string, username: string): boolean {
   const encoded = /^Basic ([a-zA-Z0-9+/]+=*)$/i.exec(authorization ?? "")?.[1];
   if (!encoded) return false;
   const login = Buffer.from(encoded, "base64").toString("utf8");
-  const username = "google-ads:";
   if (!login.startsWith(username) || login.length === username.length) return false;
   const actual = createHash("sha256").update(login.slice(username.length)).digest();
   return timingSafeEqual(Buffer.from(expectedHash, "hex"), actual);
@@ -46,6 +45,7 @@ export async function serveGiftAdImport(
   request: Request,
   passwordHash: string | undefined,
   listConversions: () => Promise<Conversion[]> = readConversions,
+  dataManagerHash?: string,
 ): Promise<Response> {
   const responseHeaders = new Headers({
     "Cache-Control": "private, no-store",
@@ -59,8 +59,13 @@ export async function serveGiftAdImport(
     responseHeaders.set("Allow", "GET, HEAD");
     return empty(405);
   }
-  if (!passwordHash || !/^[a-f0-9]{64}$/i.test(passwordHash)) return empty(503);
-  if (!validLogin(request.headers.get("authorization"), passwordHash)) {
+  // Each reader has its own revocable secret. Neither receives database credentials.
+  const configured = (value?: string): value is string => !!value && /^[a-f0-9]{64}$/i.test(value);
+  if (!configured(passwordHash) && !configured(dataManagerHash)) return empty(503);
+  const auth = request.headers.get("authorization");
+  const original = configured(passwordHash) && validLogin(auth, passwordHash, "google-ads:");
+  const dataManager = configured(dataManagerHash) && validLogin(auth, dataManagerHash, "google-ads-gifts:");
+  if (!original && !dataManager) {
     responseHeaders.set("WWW-Authenticate", 'Basic realm="Google Ads gift card imports"');
     return empty(401);
   }
@@ -88,7 +93,8 @@ export default async function giftAdImport(request: Request, context: Context): 
   if (context.deploy.context !== "production") {
     return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
-  return serveGiftAdImport(request, Netlify.env.get("GIFT_AD_FEED_PASSWORD_SHA256"));
+  return serveGiftAdImport(request, Netlify.env.get("GIFT_AD_FEED_PASSWORD_SHA256"),
+    readConversions, Netlify.env.get("GIFT_AD_DATA_MANAGER_SHA256"));
 }
 
 export const config: Config = { path: "/google-ads/gift-card-purchases.csv" };
