@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { chicagoMonths } from "@/lib/chicagoDates";
-import { chicagoMonthEvents } from "@/lib/eventsAPI";
+import { studioMonthEvents } from "@/lib/eventsAPI";
 import { formatClassTime } from "@/lib/askccf/schedule";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export function generateMetadata({ params }: Props) {
 export default async function ChicagoMonth({ params }: Props) {
   const range = chicagoMonths().find(item => item.month === params.month);
   if (!range) notFound();
-  const events = await chicagoMonthEvents(range);
+  const events = await studioMonthEvents("chicago", range);
   const title = new Date(range.minDate + "T12:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Chicago" });
   return <main id="main-content" className="mx-auto max-w-4xl px-5 py-12">
     <Link className="underline" href="/events">All upcoming events</Link>

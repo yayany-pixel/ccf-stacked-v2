@@ -8,7 +8,12 @@ export function exclusiveEnd(last: string) {
 
 export const chicagoEnd = "2027-12-31";
 export function chicagoMonths(now = new Date()) {
-  const today = localDateAndTime(now.toISOString(), "chicago").date;
+  return studioMonths("chicago", now);
+}
+
+export type Studio = "chicago" | "eugene";
+export function studioMonths(studio: Studio, now = new Date()) {
+  const today = localDateAndTime(now.toISOString(), studio).date;
   const months = [];
   for (let first = today; first <= chicagoEnd;) {
     const [year, month] = first.split("-").map(Number);
@@ -30,5 +35,5 @@ export function eventDateRange(utcDate: string, now = new Date()) {
 }
 
 export function eventDays(now: Date) {
-  return Math.max(60, Math.ceil((Date.parse("2028-01-01T06:00:00Z") - now.getTime()) / day));
+  return Math.max(60, Math.ceil((Date.parse("2028-01-01T08:00:00Z") - now.getTime()) / day));
 }

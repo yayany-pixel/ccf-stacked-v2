@@ -132,3 +132,20 @@ for (const [index, range] of months.entries()) {
   assert.equal(eventDateRange(session.slug.slice(-15, -5), beforeChess)?.minDate, range.maxDate);
   assert.equal(Date.parse(decodeURIComponent(new URL(session.bookingUrl).pathname.split("/").pop()!)), Date.parse(time));
 }
+
+import { inStudioMonth } from "../lib/eventsAPI";
+import { studioMonths } from "../lib/chicagoDates";
+assert.equal(studioMonths("eugene", new Date("2027-01-01T07:00:00Z"))[0].month, "2026-12");
+for (const [accountTime, pacificTime] of [
+  ["2027-07-01T00:30:00-0500", "2027-06-30T22:30:00-07:00"],
+  ["2028-01-01T01:30:00-0600", "2027-12-31T23:30:00-08:00"],
+]) {
+  const session = buildEventsFromCatalog([birdHouse], [{
+    appointmentTypeID: 101444273, calendarID: 14868019, time: accountTime, duration: 90, slotsAvailable: 3,
+  }], beforeChess, eventDays(beforeChess)).events[0];
+  assert.ok(inStudioMonth(session, "eugene", pacificTime.slice(0, 7)));
+  assert.ok(!inStudioMonth(session, "chicago", pacificTime.slice(0, 7)));
+  assert.ok(!inStudioMonth(session, "eugene", accountTime.slice(0, 7)));
+  assert.equal(session.streetAddress, "3295 Cross Street");
+  assert.equal(decodeURIComponent(new URL(session.bookingUrl).pathname.split("/datetime/")[1]), pacificTime);
+}

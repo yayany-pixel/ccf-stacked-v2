@@ -1,8 +1,8 @@
 /** Public events use the same Acuity catalog and availability as checkout. */
-import { chicagoMonths, eventDays, eventDateRange } from "./chicagoDates";
+import { studioMonths, type Studio, exclusiveEnd, eventDays, eventDateRange } from "./chicagoDates";
 import { getCatalog, getPublicClassSchedule } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { eventBookingUrl } from "@/lib/booking";
+import { eventBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { buildHomepageData, workshopSlotTime, AVAILABILITY_WINDOW_DAYS } from "@/lib/homepage/data";
 import type { HomepageData } from "@/lib/homepage/types";
 import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
@@ -119,7 +119,7 @@ export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promis
 
 // Available-only queries do extra work per occurrence. Split busy months
 // into short intervals without putting annual schedule reads on detail pages.
-async function getChicagoBookableSlots(range: { minDate: string; maxDate: string }) {
+async function getStudioBookableSlots(calendarId: number, range: { minDate: string; maxDate: string }) {
   const day = 86_400_000;
   const requests = [];
   const end = Date.parse(range.maxDate);
@@ -127,22 +127,22 @@ async function getChicagoBookableSlots(range: { minDate: string; maxDate: string
     const minDate = new Date(start).toISOString().slice(0, 10);
     const maxDate = new Date(Math.min(end, start + 7 * day)).toISOString().slice(0, 10);
     requests.push(getPublicClassSchedule(8, false, {
-      range: { minDate, maxDate }, chicagoOnly: true, timeoutMs: 12_000, revalidate: 60,
+      range: { minDate, maxDate }, calendarId, timeoutMs: 12_000, revalidate: 60,
     }));
   }
   return (await Promise.all(requests)).flat();
 }
 
-async function getPublicEventInventory(appointmentTypeId?: string, range?: { minDate: string; maxDate: string }, chicagoOnly = false) {
+async function getPublicEventInventory(appointmentTypeId?: string, range?: { minDate: string; maxDate: string }, calendarId?: number) {
   const checkedAt = new Date();
   const timeoutMs = appointmentTypeId ? 6_000 : 12_000;
   const days = range ? eventDays(checkedAt) : AVAILABILITY_WINDOW_DAYS;
-  const bookingQuery = { appointmentTypeId, timeoutMs, range, chicagoOnly, revalidate: appointmentTypeId ? 0 : 30 };
-  const scheduleQuery = { appointmentTypeId, timeoutMs, range, chicagoOnly, revalidate: appointmentTypeId ? 0 : 120 };
+  const bookingQuery = { appointmentTypeId, timeoutMs, range, calendarId, revalidate: appointmentTypeId ? 0 : 30 };
+  const scheduleQuery = { appointmentTypeId, timeoutMs, range, calendarId, revalidate: appointmentTypeId ? 0 : 120 };
   const [catalogResult, bookable, schedule] = await Promise.allSettled([
     getCatalog({ fresh: Boolean(appointmentTypeId), timeoutMs }),
-    chicagoOnly && range
-      ? getChicagoBookableSlots(range)
+    calendarId && range
+      ? getStudioBookableSlots(calendarId, range)
       : getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
     getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, true, scheduleQuery),
   ]);
@@ -181,30 +181,46 @@ function stillPublic(publicCalendars: Map<number, number[]> | null, typeId: numb
   return calendars !== undefined && (!calendars.length || calendars.includes(calendarId));
 }
 
-export async function chicagoMonthEvents(range: { minDate: string; maxDate: string }) {
-  const inventory = await getPublicEventInventory(undefined, range, true);
+// The Acuity account uses Central dates. Include the next account day for
+// late Pacific sessions and trim to the exact local month before publishing.
+function accountRange(studio: Studio, range: { minDate: string; maxDate: string }) {
+  return studio === "eugene" ? { minDate: range.minDate, maxDate: exclusiveEnd(range.maxDate) } : range;
+}
+
+const monthFormatters = {
+  chicago: new Intl.DateTimeFormat("sv-SE", { timeZone: STUDIO_LOCATIONS.chicago.timeZone, year: "numeric", month: "2-digit" }),
+  eugene: new Intl.DateTimeFormat("sv-SE", { timeZone: STUDIO_LOCATIONS.eugene.timeZone, year: "numeric", month: "2-digit" }),
+};
+export function inStudioMonth(event: NormalizedEvent, studio: Studio, month: string) {
+  if (event.city !== STUDIO_LOCATIONS[studio].label) return false;
+  return monthFormatters[studio]
+    .format(new Date(event.startDate)) === month;
+}
+
+export async function studioMonthEvents(studio: Studio, range: { minDate: string; maxDate: string }) {
+  const inventory = await getPublicEventInventory(undefined, accountRange(studio, range), STUDIO_BOOKING_CALENDARS[studio]);
   if (!inventory.catalog || !inventory.hasSchedule) return null;
-  const events = inventory.events.filter(event => event.city === "Chicago")
+  const events = inventory.events.filter(event => inStudioMonth(event, studio, range.minDate.slice(0, 7)))
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  await saveVerifiedEvents(events).catch(error => console.error("Chicago archive write failed", error));
+  await saveVerifiedEvents(events).catch(error => console.error("Studio archive write failed", error));
   return events;
 }
 
 // Bound concurrency and isolate errors so a failed month never drops the rest.
 // Only the full schedule is needed for discovery. Detail pages check live sales.
-async function discoverChicago(catalog: CatalogClass[], now: Date) {
-  const months = chicagoMonths(now);
+async function discoverStudios(catalog: CatalogClass[], now: Date) {
+  const months = studioMonths("eugene", now);
   const slugs: string[] = [];
   async function worker() {
     for (let range; (range = months.shift());) {
       try {
-        const slots = await getPublicClassSchedule(31, true, { range, chicagoOnly: true, timeoutMs: 8500, revalidate: 900 });
+        const slots = await getPublicClassSchedule(31, true, { range: accountRange("eugene", range), timeoutMs: 12000, revalidate: 900 });
         const events = buildEventsFromCatalog(catalog, slots, now, eventDays(now), true).events
-          .filter(event => event.city === "Chicago");
+          .filter(event => event.city !== "Virtual" && inStudioMonth(event, event.city === "Chicago" ? "chicago" : "eugene", range.month));
         slugs.push(...events.map(event => event.slug));
         await saveVerifiedEvents(events);
       } catch (error) {
-        console.error("Chicago schedule refresh failed", range.month, error);
+        console.error("Studio schedule refresh failed", range.month, error);
       }
     }
   }
@@ -215,15 +231,15 @@ async function discoverChicago(catalog: CatalogClass[], now: Date) {
 export async function refreshPublicEventArchive() {
   const inventory = await getPublicEventInventory();
   if (!inventory.catalog || !inventory.hasSchedule) throw new Error("Acuity schedule unavailable");
-  const chicago = await discoverChicago(inventory.catalog, inventory.checkedAt);
+  const studioSlugs = await discoverStudios(inventory.catalog, inventory.checkedAt);
   await saveVerifiedEvents(inventory.events);
   await removeUnpublishedEvents([...(inventory.publicCalendars?.keys() ?? [])], inventory.checkedAt);
-  return new Set([...chicago, ...inventory.events.map(event => event.slug)]).size;
+  return new Set([...studioSlugs, ...inventory.events.map(event => event.slug)]).size;
 }
 
 export async function getPublicEventSitemapUrls() {
   const inventory = await getPublicEventInventory();
-  const chicago = inventory.catalog ? await discoverChicago(inventory.catalog, inventory.checkedAt) : [];
+  const studioSlugs = inventory.catalog ? await discoverStudios(inventory.catalog, inventory.checkedAt) : [];
   // Keep a cold archive from depending on the first scheduled refresh.
   await saveVerifiedEvents(inventory.events).catch(error => console.error("Public events archive update failed", error));
   const known = await readUpcomingEventRefs(inventory.checkedAt).catch(error => {
@@ -233,7 +249,7 @@ export async function getPublicEventSitemapUrls() {
   const fromArchive = known.filter(event => event.city !== "Virtual" &&
     stillPublic(inventory.publicCalendars, Number(event.appointmentTypeId), Number(event.calendarId)));
   const fromAcuity = inventory.events.filter(event => event.city !== "Virtual");
-  return [...new Set([...chicago, ...fromArchive.map(event => event.slug), ...fromAcuity.map(event => event.slug)])];
+  return [...new Set([...studioSlugs, ...fromArchive.map(event => event.slug), ...fromAcuity.map(event => event.slug)])];
 }
 
 export async function getEventPage(slug: string) {
