@@ -24,6 +24,29 @@ async function run() {
     assert.equal(await response.text(), "");
     assert.match(response.headers.get("Cache-Control") ?? "", /no-store/);
   }
+  const reader = "data-manager-local-fixture";
+  const readerHash = createHash("sha256").update(reader).digest("hex");
+  for (const [credential, method, expected] of [
+    ["google-ads-gifts:" + reader, "HEAD", 200],
+    ["google-ads-gifts:" + reader, "POST", 405],
+    ["google-ads-gifts:" + testPassword, "GET", 401],
+    ["google-ads:" + reader, "GET", 401],
+    ["google-ads:" + testPassword, "HEAD", 200],
+  ] as const) {
+    const res = await serveGiftAdImport(new Request(url, { headers: auth(credential), method }), hash, emptyRows, readerHash);
+    assert.equal(res.status, expected);
+    assert.equal(queried, false);
+  }
+  const dedicatedRequest = new Request(url, { headers: auth("google-ads-gifts:" + reader) });
+  assert.equal((await serveGiftAdImport(dedicatedRequest, hash, emptyRows)).status, 401);
+  const dataManagerHeader = csvHeader.trimEnd() + ",Record Type\r\n";
+  const noMatches = await serveGiftAdImport(dedicatedRequest, undefined, async () => [], readerHash);
+  assert.equal(await noMatches.text(), dataManagerHeader + ",,,,,,schema_only\r\n");
+  const confirmed = await serveGiftAdImport(dedicatedRequest, hash, async () => [{
+    order_id: "123", gclid: "test-click-id-only", purchased_at: "2026-11-01T01:01:02-05:00", amount_cents: 5075,
+  }], readerHash);
+  assert.equal(await confirmed.text(), dataManagerHeader +
+    "test-click-id-only,Paid gift card purchase (Acuity),2026-11-01 06:01:02+0000,50.75,USD,acuity:order:123,purchase\r\n");
   const unauthorized = await serveGiftAdImport(new Request(url), hash, emptyRows);
   assert.equal(unauthorized.status, 401);
   assert.match(unauthorized.headers.get("WWW-Authenticate") ?? "", /^Basic /);
