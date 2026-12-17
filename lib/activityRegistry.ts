@@ -77,6 +77,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "categoryColorClass": "category-mud",
     "overlayClass": "gradient-overlay-mud",
     "isPottery": true,
+    "finishingIncluded": true,
     "coversTwo": false,
     "duration": "90–120 minutes",
     "ticketUnit": "per person",
@@ -105,6 +106,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "included": [
       "All required tools and materials",
       "Step-by-step artist instruction",
+      "Food-safe clear glaze for your cauldron",
       "Studio cleanup handled by CCF staff"
     ],
     "practicalInfo": [
@@ -115,6 +117,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       {
         "label": "Location",
         "text": "Offered in Chicago (1142 W. 18th St) and Eugene (3295 Cross St)."
+      },
+      {
+        "label": "Pickup",
+        "text": "Pick up your finished cauldron at the studio 30 days after your class."
       }
     ],
     "faqs": [
@@ -2966,6 +2972,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "categoryColorClass": "category-mud",
     "overlayClass": "gradient-overlay-mud",
     "isPottery": true,
+    "finishingIncluded": true,
     "coversTwo": false,
     "duration": "90–120 minutes",
     "ticketUnit": "per person",
@@ -2994,6 +3001,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "included": [
       "All required tools and materials",
       "Step-by-step artist instruction",
+      "Basic glaze for your vase",
       "Studio cleanup handled by CCF staff"
     ],
     "practicalInfo": [
@@ -3004,6 +3012,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       {
         "label": "Location",
         "text": "Studio located at 1142 W. 18th Street, Chicago, IL 60608."
+      },
+      {
+        "label": "Pickup",
+        "text": "Pick up your vase during studio hours after 30 days. The studio holds pieces for 60 days after firing."
       }
     ],
     "faqs": [
@@ -3522,6 +3534,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       }
     ],
     "faqs": [
+      {
+        "q": "Can I add glazing to my chess pieces?",
+        "a": "Clear glaze for the chessboard is included. The chess pieces stay unglazed, and there are no glazing add-ons for this workshop."
+      },
       {
         "q": "Do I need any previous experience?",
         "a": "No! All of our workshops are structured to be beginner-friendly with step-by-step guidance from our resident artists."

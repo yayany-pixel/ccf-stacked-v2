@@ -96,6 +96,22 @@ assert.doesNotMatch(openStudioDetail.included.join(" "), /instruction/i);
 const beginnerWheelDetail = getActivityDetailBySlug("beginner-wheel")!;
 assert.equal(beginnerWheelDetail.beginnerFriendly, true);
 assert.match(beginnerWheelDetail.included.join(" "), /instruction/i);
+assert.equal(beginnerWheelDetail.finishingIncluded, undefined);
+
+const cauldronDetail = getActivityDetailBySlug("cauldron-pottery")!;
+assert.equal(cauldronDetail.finishingIncluded, true);
+assert.deepEqual(Object.keys(cauldronDetail.destinations).sort(), ["chicago", "eugene"]);
+assert.match(cauldronDetail.included.join(" "), /food-safe clear glaze/i);
+assert.match(cauldronDetail.practicalInfo.find(info => info.label === "Pickup")?.text ?? "", /30 days/);
+const handbuiltVaseDetail = getActivityDetailBySlug("handbuilt-vase")!;
+assert.equal(handbuiltVaseDetail.finishingIncluded, true);
+assert.deepEqual(Object.keys(handbuiltVaseDetail.destinations), ["chicago"]);
+assert.match(handbuiltVaseDetail.included.join(" "), /basic glaze/i);
+assert.match(handbuiltVaseDetail.practicalInfo.find(info => info.label === "Pickup")?.text ?? "", /30 days/);
+const chessDetail = getActivityDetailBySlug("ceramic-chess")!;
+assert.equal(chessDetail.finishingIncluded, true);
+assert.match(chessDetail.included.join(" "), /kiln firing.*every piece.*clear glazing.*pieces stay unglazed/i);
+assert.match(chessDetail.faqs.find(faq => faq.q.includes("glazing"))?.a ?? "", /no glazing add-ons/i);
 
 const dateNightCatalog = [
   item(79006071, "Date Night on the Pottery Wheel - Chicago"),

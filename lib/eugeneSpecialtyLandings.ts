@@ -47,7 +47,7 @@ export const EUGENE_SPECIALTY_LANDINGS: Readonly<Record<string, EugeneLanding>> 
     section: "Give a porcelain cauldron your own shape",
     details: [
       "Make a miniature porcelain cauldron, then decide what shape you want for the belly, opening, and handles. The instructor will guide you through the project, and beginners are welcome.",
-      "The booking listing includes a food-safe clear glaze. Your piece stays with the studio for finishing, with pickup expected about 30 days after class. Confirm the pickup window when you visit.",
+      "Food-safe clear glaze is included. Pick up your finished cauldron at the Eugene studio 30 days after your class.",
     ],
     cards: [{ title: "More Eugene Pottery Classes", description: "Compare handbuilding projects and see what you can make next.", slug: "handbuilding" }],
   },
