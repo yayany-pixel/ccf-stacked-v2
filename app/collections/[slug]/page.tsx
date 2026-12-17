@@ -153,7 +153,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-surface-secondary p-6">
-            <h3 className="font-serif text-lg font-bold text-accent">What’s Included in Every Ticket</h3>
+            <h3 className="font-serif text-lg font-bold text-accent">{collection.slug === "pottery" ? "What to Expect" : "What’s Included in Every Ticket"}</h3>
             <ul className="mt-4 space-y-3 text-sm text-primary/75">
               {collection.benefits.map((b, i) => (
                 <li key={i} className="flex items-start gap-2.5">

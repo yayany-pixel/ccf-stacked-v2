@@ -101,10 +101,10 @@ export const COLLECTIONS: EventCollection[] = [
     longDescription:
       "Our ceramics collection spans the full spectrum of pottery. Feel the rhythm of the pottery wheel as you center and pull clay into cups, matcha bowls, vases, and plates. Or explore sculptural handbuilding techniques like slab, coil, and pinch-forming to sculpt ceramic mugs, pipes & ashtrays, whimsical mushrooms, Halloween cauldrons, charcuterie boards, and custom pottery chess sets.",
     benefits: [
-      "Individual wheel stations with dedicated instructor feedback",
+      "Instructor feedback in guided pottery classes",
       "Professional non-toxic ceramic clay and studio pottery tools",
       "Optional kiln firing ($10) and professional glazing (from $20) for durable food-safe finishes (~3-week turnaround)",
-      "Both single-session intro workshops and open studio options"
+      "Independent Open Studio practice for guests with wheel-throwing experience"
     ],
     filterPattern: /pottery|wheel|ceramic|handbuild|clay|cauldron|mug|bowl|vase|ashtray|plate/i,
     seo: {
