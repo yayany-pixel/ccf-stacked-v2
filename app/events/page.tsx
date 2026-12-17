@@ -1,3 +1,4 @@
+import { chicagoMonths } from "@/lib/chicagoDates";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getEventsSnapshot, type NormalizedEvent } from "@/lib/eventsAPI";
@@ -84,6 +85,14 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
           </div>
         </Reveal>
 
+
+        {chicagoMonths(now).length > 0 && <nav aria-label="Chicago workshops by month" className="mb-8 text-center">
+          <h2 className="mb-3 font-serif text-2xl">Chicago workshops by month</h2>
+          <div className="flex flex-wrap justify-center gap-3">{chicagoMonths(now).map(({ month }) =>
+            <Link prefetch={false} key={month} href={"/events/chicago/" + month} className="rounded-full border border-border px-3 py-1 text-sm underline">
+              {new Date(month + "-01T12:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" })}
+            </Link>)}</div>
+        </nav>}
 
         {/* Error State */}
         {error && (
