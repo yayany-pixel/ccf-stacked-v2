@@ -7,15 +7,21 @@ Color Cocktail Factory's motto is "The future is handmade..." Classes are design
 Important interpretation notes:
 
 - Chicago and Eugene offerings, schedules, and prices may differ. Both use live Acuity booking. Chicago: 1142 W. 18th Street, Chicago, IL 60608. Eugene: 3295 Cross Street, Eugene, OR 97402.
-- Pricing policy: Live Acuity pricing is the authoritative single source of truth across all platforms. Every workshop detail page and booking modal reflects live ticket rates, verified coverage units ("per ticket", "for two", "per person"), and qualifying promotional discounts.
+- Check Acuity for final ticket prices and availability. A dated event listing does not guarantee open seats. Read the admission unit before calculating the price for a group.
 - Do not assume walk-in availability or same-day booking. Advance reservation is generally required.
 - Private events are quoted according to activity, date, location, and group size.
-- Pottery and fused-glass projects may require kiln firing and later studio pickup (approx. three-week turnaround). Do not promise same-day take-home unless the current activity page says so.
+- Pottery and fused-glass projects may require kiln firing and later studio pickup. Do not promise same-day take-home unless the current activity page says so.
 - BYOB availability depends on the class, event, participant age (21+ for alcohol), and location. Verify on the relevant page.
 - Online offerings use shipped or participant-supplied materials and are distinct from in-studio ceramic courses.
 - Color Cocktail Factory is a creative workshop business, not a pottery-supply store or an open-access membership studio.
 
-Last reviewed: October 10, 2026.
+## Live workshop resources
+
+- [Public workshop data](https://colorcocktailfactory.com/workshops.json) lists studio, current ticket price, admission unit, duration and Acuity calendar link. It does not report open seats.
+- [Compare Chicago workshops for two](https://colorcocktailfactory.com/chicago/workshops-for-two)
+- [Workshop calendar](https://colorcocktailfactory.com/events)
+- [Group pricing](https://colorcocktailfactory.com/group-pricing)
+- [Children and families](https://colorcocktailfactory.com/kids)
 
 ## Start Here
 

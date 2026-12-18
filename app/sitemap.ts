@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { sections } from "@/lib/config";
-import { getAllActivitySlugs } from "@/lib/activities";
+import { getAllActivitySlugs } from "@/lib/activityRegistry";
 import { blogPosts, getPostUpdatedAt } from "@/lib/blogPosts";
 import { getAllAuthors } from "@/lib/authors";
 import { COLLECTIONS } from "@/lib/collections";
@@ -81,7 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const activityPages: MetadataRoute.Sitemap = activitySlugs.map((slug) => ({
     url: `${base}/activities/${slug}`,
     changeFrequency: "weekly",
-    lastModified: new Date(),
+
     priority: 0.85
   }));
 
@@ -90,7 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     sections.map((s) => ({
       url: `${base}/${c}/${s.slug}`,
       changeFrequency: "weekly",
-      lastModified: new Date(),
+
       priority: 0.8
     }))
   );
@@ -169,8 +169,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   ];
 
-  return [
+  const pages: MetadataRoute.Sitemap = [
     ...["/kids", "/chicago/kids-birthday-parties", "/eugene/kids-birthday-parties", "/chicago/kids-pottery-classes", "/eugene/kids-pottery-classes"].map(path => ({ url: `${base}${path}`, changeFrequency: "weekly" as const, priority: 0.9 })),
+    { url: `${base}/chicago/workshops-for-two`, changeFrequency: "daily", priority: 0.85 },
     ...homepage, 
     ...cityHomes, 
     ...giftCards,
@@ -189,4 +190,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...authorPages,
     ...audiencePages
   ];
+  return Array.from(new Map(pages.map(page => [page.url, page])).values());
 }

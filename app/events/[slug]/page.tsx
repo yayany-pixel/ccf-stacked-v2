@@ -2,7 +2,7 @@ import MetaActivityView from "@/components/MetaActivityView";
 import { eventTimeZone } from "@/lib/locations";
 import { getCatalog } from "@/lib/askccf/catalog";
 import { cache } from "react";
-import { catalogBookingUrl } from "@/lib/booking";
+import { appointmentBookingUrl, catalogBookingUrl } from "@/lib/booking";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -44,6 +44,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
+function calendarLink(event: NormalizedEvent) {
+  return event.availability === "bookable" ? event.bookingUrl :
+    appointmentBookingUrl(event.appointmentTypeId, event.calendarId);
+}
+
 // Generate JSON-LD for single event
 function generateEventSchema(event: NormalizedEvent) {
   return {
@@ -62,13 +67,12 @@ function generateEventSchema(event: NormalizedEvent) {
       "name": "Color Cocktail Factory",
       "url": "https://colorcocktailfactory.com"
     },
-    "offers": event.status === "scheduled" && event.price !== null &&
-      (event.availability === "bookable" || event.availability === "sold-out") ? {
+    "offers": event.status === "scheduled" && event.price !== null ? {
       "@type": "Offer",
-      "url": event.availability === "bookable" ? event.bookingUrl : `${eventsOrigin}/${event.slug}`,
+      "url": calendarLink(event),
       "price": event.price,
       "priceCurrency": event.currency,
-      "availability": event.availability === "bookable" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+      "name": event.ticketUnit || "Workshop ticket",
     } : undefined
   };
 }
@@ -123,11 +127,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
   }
 
   const eventSchema = generateEventSchema(event);
-  const bookingMessages = {
-    "sold-out": "This session is sold out.",
-    closed: "Registration is closed for this session.",
-    unconfirmed: "Booking availability is temporarily unconfirmed. Please check again shortly.",
-  };
+
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
@@ -231,18 +231,16 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
                 </p>
               </div>
 
-              {event.availability !== "bookable" && (
-                <p className="mb-4 font-semibold text-primary" role="status">{bookingMessages[event.availability]}</p>
-              )}
+
               <div className="flex flex-col gap-4 sm:flex-row">
-                {event.availability === "bookable" && <BookingLink
-                  href={event.bookingUrl}
+                {event.status === "scheduled" && <BookingLink
+                  href={calendarLink(event)}
                   city={event.city}
                   classNameText={event.title}
                   classId={event.slug}
                   className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 flex-1 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
                 >
-                  Book This Event →
+                  Check dates &amp; availability on Acuity →
                 </BookingLink>}
                 <ButtonPill
                   href={event.availability === "bookable"
