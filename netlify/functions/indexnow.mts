@@ -5,7 +5,8 @@ import { getDatabase } from "@netlify/database";
 const host = "colorcocktailfactory.com";
 const key = "e9e1dfaf61b64c91a45abd7de802b699";
 export const config = { schedule: "20 6 * * *" };
-export default async function indexNow() {
+export default async function indexNow(_request: Request, context: {site: {id: string}}) {
+  if (context.site.id !== "59df13dc-1a2e-40e2-8a0c-20901ea6422e") return;
   if (process.env.NETLIFY_DEV || (process.env.CONTEXT && process.env.CONTEXT !== "production")) return;
   const connectionString = process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL ||
     process.env.NETLIFY_DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
