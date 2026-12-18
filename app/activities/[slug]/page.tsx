@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
@@ -167,7 +168,6 @@ export default async function ActivityPage({
         "category": activity.categoryLabel,
         "offers": {
           "@type": "Offer",
-          "availability": "https://schema.org/InStock",
           "priceCurrency": "USD",
           ...(primaryLivePrice !== null ? { price: primaryLivePrice } : {})
         }
@@ -236,6 +236,11 @@ export default async function ActivityPage({
           ].map(({ slug, title, description, city }) => ({ slug, title, description, city }))}
           initialCity={(searchParams?.city || searchParams?.location) === "eugene" ? "eugene" : (searchParams?.city || searchParams?.location) === "chicago" ? "chicago" : undefined}
         />
+        {activity.slug === "date-night-wheel" && (
+          <p className="mx-auto max-w-4xl px-6 py-8 text-center">
+            <Link className="font-semibold underline" href="/chicago/workshops-for-two">Compare Chicago workshops by total price for two</Link>
+          </p>
+        )}
       </main>
     </>
   );

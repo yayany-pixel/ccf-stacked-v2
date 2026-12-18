@@ -79,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/favicon.ico?v=20261006" sizes="16x16 32x32 48x48" />
         <link rel="icon" href="/favicon.png?v=20261006" type="image/png" sizes="64x64" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006" sizes="180x180" />
+        <link rel="alternate" type="application/json" title="Public workshop catalog" href="/workshops.json" />
         <link rel="describedby" href="/llms.txt" />
         <script
           dangerouslySetInnerHTML={{
