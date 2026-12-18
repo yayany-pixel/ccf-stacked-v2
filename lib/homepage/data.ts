@@ -136,7 +136,10 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
     const rawPrice = live?.pricing.price;
     const currentPrice = typeof rawPrice === "number" && Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : null;
     const promo = live ? getPromotionalOverride(definition.appointmentTypeId, now.getTime()) : null;
-    const priceUnit = unitFromCoverage(live?.pricing.covers);
+    // Tiny Jungle admission covers a child and participating adult; keep the live price.
+    const priceUnit = definition.appointmentTypeId === 101379213 && definition.city === "chicago"
+      ? "for two — one child and one adult" as const
+      : unitFromCoverage(live?.pricing.covers);
     const appliedPromo = promo && currentPrice === promo.promoPrice && promo.priceUnit === priceUnit ? promo : null;
     const formerPrice = appliedPromo && appliedPromo.regularPrice > appliedPromo.promoPrice
       ? { amount: appliedPromo.regularPrice, evidence: "Original verified price" } : null;

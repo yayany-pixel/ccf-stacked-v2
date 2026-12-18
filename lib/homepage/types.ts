@@ -2,7 +2,7 @@ import type { CityParam } from "@/lib/config";
 
 export type HomepageCity = CityParam;
 export type ActivityCity = HomepageCity | "online" | "unknown";
-export type TicketUnit = "per person" | "for two" | "per ticket";
+export type TicketUnit = "per person" | "for two" | "per ticket" | "for two — one child and one adult";
 
 export type ApprovedPhoto = {
   filename: string;

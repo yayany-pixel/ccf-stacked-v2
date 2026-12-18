@@ -14,7 +14,7 @@ type Workshop = { title: string; category?: string | null; kind?: string | null;
 export function isKidsFamily(w: Workshop): boolean {
   if (w.kidsFamily !== undefined) return w.kidsFamily;
   const id = Number(w.appointmentTypeId);
-  if ([101143700, 97799262].includes(id)) return true;
+  if ([101143700, 97799262, 101379213].includes(id)) return true;
   return /\b(?:kids?|children(?:'s)?|family|families|parent\s*(?:&|and|\+)\s*me|parent.child|toddler|little makers|first spin|touch.n.clay|playday|youth|teens?)\b/i.test(w.title + " " + (w.category || "")) && !isAdultOnly(w);
 }
 export function isAdultOnly(w: Workshop): boolean {
