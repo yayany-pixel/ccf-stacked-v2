@@ -7,6 +7,7 @@ import type { NormalizedEvent } from "@/lib/eventsAPI";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { formatWorkshopPrice } from "@/lib/workshopFilters";
 import BookingLink from "@/components/BookingLink";
+import Artwork from "./Artwork";
 import ShareClass from "./ShareClass";
 import s from "./Workshop.module.css";
 
@@ -90,12 +91,12 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
 
     <header className={s.hero}>
       <div className={s.heroArt}>
-        <Image src={skyline.url} width={skyline.width} height={skyline.height} alt={skyline.alt} priority unoptimized />
+        <Artwork painting={skyline} />
       </div>
       <div className={s.heroBody}>
         <p className={s.kicker}>BYOB paint &amp; sip <span>·</span> Pilsen, Chicago</p>
         <h1>Van Gogh<Stars /> <em>Visits Chicago</em></h1>
-        <p className={s.intro}>Give the Chicago skyline a <i>Starry Night</i> sky. A studio artist will guide you from the first outline to the last glowing window.</p>
+        <p className={s.intro}>Paint your own <i>Starry Night</i> over Chicago. A studio artist guides you from the first outline of the skyline to the last glowing window.</p>
         <div className={s.facts}>
           <strong>{price}</strong>
           {duration && <span>{duration % 60 === 0 ? duration / 60 + (duration === 60 ? " hour" : " hours") : duration + " min"}</span>}
@@ -118,7 +119,11 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
         <a href="#visit"><MapPin size={17} aria-hidden />{studio.streetAddress}, Pilsen</a>
       </div>
       {next ? <>
-        <p className={s.hint}>Choose a date to check availability in Acuity and book one seat.</p>
+        <p className={s.hint}>For one seat, choose a date below to check availability in Acuity.</p>
+        <div className={s.group}>
+          <UsersRound size={22} aria-hidden />
+          <p><strong>Two or more?</strong> <BookingLink {...booking} href={calendar} ctaLocation="Van Gogh group quantity">Set your quantity in Acuity <ArrowUpRight size={15} aria-hidden /></BookingLink> before choosing a date.</p>
+        </div>
         {Array.from(grouped, ([label, events]) => <div key={label} className={s.year}>
           <h3>{label}</h3>
           <ul className={s.dates}>
@@ -139,10 +144,6 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
             })}
           </ul>
         </div>)}
-        <div className={s.group}>
-          <UsersRound size={22} aria-hidden />
-          <p><strong>Coming together?</strong> <BookingLink {...booking} href={calendar} ctaLocation="Van Gogh group quantity">Open the class calendar <ArrowUpRight size={15} aria-hidden /></BookingLink> and set your quantity before choosing a date.</p>
-        </div>
       </> : <div className={s.fallback}>
         <p>For the latest dates and reservations, visit the class calendar.</p>
         <BookingLink {...booking} href={calendar} className={s.blue} ctaLocation="Van Gogh calendar">Check Acuity <ArrowUpRight size={18} aria-hidden /></BookingLink>
