@@ -20,7 +20,7 @@ const PICKS: FeaturedPick[] = [
   { title: "Date Night Pottery on the Wheel", chicago: 79006071, eugene: 91935746 },
   { title: "Wheel Club · Kids’ Wheel Throwing Series", chicago: "wheel-club" },
   { title: "Date Night Chix Pottery for Two", chicago: 97904101 },
-  { title: "Van Gogh Visits Chicago", chicago: 101137400 },
+  { title: "Van Gogh Visits Chicago", chicago: 101137400, detailHref: "/workshops/chicago/van-gogh" },
   { title: "Date Night Ceramic Chess Set", chicago: 101260659, eugene: 97861588 },
   { title: "Date Night Watercolor for Two", chicago: 94935292, detailHref: "/activities/date-night-watercolor?city=chicago" },
 ];

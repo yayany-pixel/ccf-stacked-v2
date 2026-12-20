@@ -13,6 +13,11 @@ type CoverActivity = {
 /** Lead with the approved class image where available. */
 export function workshopCover(activity: CoverActivity): ApprovedPhoto {
   const title = activity.acuityTitle || activity.title;
+  if (/^van gogh visits chicago\b/i.test(title.trim())) return {
+    filename: "chicago.webp", driveFileId: "", path: "/images/van-gogh/chicago.webp",
+    width: 1550, height: 873, focalPosition: "50% 50%",
+    alt: "Chicago’s skyline painted in blue and gold under a swirling starry sky",
+  };
   if (activity.detailUrl === "/activities/cauldron-pottery" || /^(?:Cauldron Pottery|Spin A Spell- Make your Own Clay Cauldron)$/i.test(title.trim())) return {
     filename: "ccf-original-cauldron-2025-cover.jpg",
     driveFileId: "1d3cpyJBfKuxInO-VVhlGQDvRCYQRdOdX",
