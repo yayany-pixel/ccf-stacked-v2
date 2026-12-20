@@ -1,0 +1,15 @@
+import { getDatabase } from "@netlify/database";
+export const dynamic="force-dynamic";
+// Aggregate receipts only. No submit operation, credentials or booking records.
+export async function GET(){
+  const db=getDatabase();
+  const results=await db.sql`
+    SELECT coalesce(e.event->>'city','Workshop pages') AS section, r.response_code,
+      count(*)::int AS submitted, max(r.accepted_at) AS last_accepted
+    FROM ccf_indexnow_receipts r LEFT JOIN public_workshop_events e ON r.path='/events/' || e.slug
+    WHERE r.path NOT LIKE '/events/%' OR e.starts_at>now()
+    GROUP BY 1,2 ORDER BY 1,2
+  `;
+  return Response.json({receipts:results,description:"IndexNow notifications, not indexed counts."},
+    {headers:{"X-Robots-Tag":"noindex","Cache-Control":"public, max-age=120"}});
+}

@@ -74,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-theme="cobalt-clay" className={ceramic.variable}>
       <head>
+        <meta name="msvalidate.01" content="4E1B1FCE1F72D7354602A175C578AF4A" />
         <meta name="theme-color" content="#254c88" />
         <meta name="facebook-domain-verification" content="mebaogz44r6k4onum9zlhduwf5r41e" />
         <link rel="icon" href="/favicon.ico?v=20261006" sizes="16x16 32x32 48x48" />
