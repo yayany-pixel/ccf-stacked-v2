@@ -10,6 +10,7 @@ export async function GET(){
     WHERE r.path NOT LIKE '/events/%' OR e.starts_at>now()
     GROUP BY 1,2 ORDER BY 1,2
   `;
-  return Response.json({receipts:results,description:"IndexNow notifications, not indexed counts."},
+  const [progress]=await db.sql`SELECT stage,updated_at FROM ccf_indexnow_progress WHERE id=1`;
+  return Response.json({progress,receipts:results,description:"IndexNow notifications, not indexed counts."},
     {headers:{"X-Robots-Tag":"noindex","Cache-Control":"no-store"}});
 }

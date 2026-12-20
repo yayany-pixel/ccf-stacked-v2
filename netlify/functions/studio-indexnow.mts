@@ -5,12 +5,17 @@ import { publicPages, notifyBing, keyLocation } from "../../lib/indexNow";
 import { indexNowKey } from "../../lib/indexNowKey";
 
 export default async function studioIndexNow() {
-  // Netlify triggers schedules only on published deploys. CONTEXT is a
-  // build setting and may be absent in the scheduled function runtime.
-  if (process.env.CONTEXT && process.env.CONTEXT !== "production") return;
+  // Netlify only triggers scheduled runs for published deploys.
+  const db=getDatabase();
+  async function mark(stage:string) {
+    console.info("Studio IndexNow",stage);
+    await db.sql`INSERT INTO ccf_indexnow_progress(id,stage,updated_at) VALUES(1,${stage},now())
+      ON CONFLICT(id) DO UPDATE SET stage=excluded.stage,updated_at=excluded.updated_at`;
+  }
+  await mark("Reading catalog");
   const { ids, pages } = publicPages(await getCatalog({fresh:true,timeoutMs:8000}));
   if (!ids.length) throw new Error("No public studio catalog");
-  const db = getDatabase();
+  await mark("Comparing public sessions");
   // Compare material content only. Poll timestamps and transient booking states
   // must never cause the full catalog to be posted again.
   const pending = await db.sql<{path:string;revision:string}>`
@@ -30,15 +35,19 @@ export default async function studioIndexNow() {
     WHERE r.revision IS DISTINCT FROM c.revision
     ORDER BY c.starts_at NULLS FIRST,c.path LIMIT 10000
   `;
-  if (!pending.length) { console.info("IndexNow already current",pages.length); return; }
+  if (!pending.length) { await mark("Up to date"); return new Response(null,{status:204}); }
+  await mark("Checking key file");
   const proof = await fetch(keyLocation,{signal:AbortSignal.timeout(5000)});
   if(!proof.ok || (await proof.text()).trim()!==indexNowKey) throw new Error("IndexNow verification file unavailable");
+  await mark("Submitting "+pending.length+" URLs");
   const code=await notifyBing(pending.map(row=>row.path));
+  await mark("Received HTTP "+code);
   await db.sql`
     INSERT INTO ccf_indexnow_receipts(path,revision,response_code)
     SELECT path,revision,${code} FROM jsonb_to_recordset(${JSON.stringify(pending)}::jsonb) AS p(path text,revision text)
     ON CONFLICT(path) DO UPDATE SET revision=excluded.revision,accepted_at=now(),response_code=excluded.response_code
   `;
-  console.info("IndexNow",code,pending.length);
+  await mark("Recorded "+pending.length+" receipts, HTTP "+code);
+  return new Response(null,{status:204});
 }
 export const config:Config={schedule:"*/5 * * * *"};
