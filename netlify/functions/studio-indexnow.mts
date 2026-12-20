@@ -5,7 +5,9 @@ import { publicPages, notifyBing, keyLocation } from "../../lib/indexNow";
 import { indexNowKey } from "../../lib/indexNowKey";
 
 export default async function studioIndexNow() {
-  if (process.env.CONTEXT !== "production") return;
+  // Netlify triggers schedules only on published deploys. CONTEXT is a
+  // build setting and may be absent in the scheduled function runtime.
+  if (process.env.CONTEXT && process.env.CONTEXT !== "production") return;
   const { ids, pages } = publicPages(await getCatalog({fresh:true,timeoutMs:8000}));
   if (!ids.length) throw new Error("No public studio catalog");
   const db = getDatabase();
@@ -28,7 +30,7 @@ export default async function studioIndexNow() {
     WHERE r.revision IS DISTINCT FROM c.revision
     ORDER BY c.starts_at NULLS FIRST,c.path LIMIT 10000
   `;
-  if (!pending.length) return;
+  if (!pending.length) { console.info("IndexNow already current",pages.length); return; }
   const proof = await fetch(keyLocation,{signal:AbortSignal.timeout(5000)});
   if(!proof.ok || (await proof.text()).trim()!==indexNowKey) throw new Error("IndexNow verification file unavailable");
   const code=await notifyBing(pending.map(row=>row.path));
@@ -39,4 +41,4 @@ export default async function studioIndexNow() {
   `;
   console.info("IndexNow",code,pending.length);
 }
-export const config:Config={schedule:"7,22,37,52 * * * *"};
+export const config:Config={schedule:"*/5 * * * *"};

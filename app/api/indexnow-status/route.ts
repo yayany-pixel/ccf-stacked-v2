@@ -11,5 +11,5 @@ export async function GET(){
     GROUP BY 1,2 ORDER BY 1,2
   `;
   return Response.json({receipts:results,description:"IndexNow notifications, not indexed counts."},
-    {headers:{"X-Robots-Tag":"noindex","Cache-Control":"public, max-age=120"}});
+    {headers:{"X-Robots-Tag":"noindex","Cache-Control":"no-store"}});
 }
