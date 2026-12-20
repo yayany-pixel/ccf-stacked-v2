@@ -1,10 +1,13 @@
-import type { Config } from "@netlify/functions";
+import type { Config, Context } from "@netlify/functions";
 import { getDatabase } from "@netlify/database";
 import { getCatalog } from "../../lib/askccf/catalog";
 import { publicPages, notifyBing, keyLocation } from "../../lib/indexNow";
 import { indexNowKey } from "../../lib/indexNowKey";
 
-export default async function studioIndexNow() {
+export default async function studioIndexNow(_request: Request, context: Context) {
+  // The same Git branch also deploys to a second Netlify project. Only the
+  // project hosting colorcocktailfactory.com should send notifications.
+  if (context.site.id !== "59df13dc-1a2e-40e2-8a0c-20901ea6422e") return new Response(null,{status:204});
   // Netlify only triggers scheduled runs for published deploys.
   const db=getDatabase();
   async function mark(stage:string) {
