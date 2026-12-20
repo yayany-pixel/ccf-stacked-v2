@@ -4,7 +4,8 @@ export const dynamic="force-dynamic";
 export async function GET(){
   const db=getDatabase();
   const results=await db.sql`
-    SELECT coalesce(e.event->>'city','Workshop pages') AS section, r.response_code,
+    SELECT CASE WHEN e.event->>'city'='Eugene' AND e.slug<>concat('acuity-',e.event->>'appointmentTypeId','-',to_char(e.starts_at AT TIME ZONE 'UTC','YYYY-MM-DD'),'-',to_char(e.starts_at AT TIME ZONE 'America/Chicago','HH24MI'))
+      THEN 'Legacy redirects' ELSE coalesce(e.event->>'city','Workshop pages') END AS section, r.response_code,
       count(*)::int AS submitted, max(r.accepted_at) AS last_accepted
     FROM ccf_indexnow_receipts r LEFT JOIN public_workshop_events e ON r.path='/events/' || e.slug
     WHERE r.path NOT LIKE '/events/%' OR e.starts_at>now()

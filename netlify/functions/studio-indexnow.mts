@@ -23,7 +23,11 @@ export default async function studioIndexNow() {
       SELECT '/events/' || slug AS path,
         md5((event - 'lastUpdated' - 'availability')::text) AS revision, starts_at
       FROM public_workshop_events
-      WHERE starts_at > now() AND event->>'city' IN ('Chicago','Eugene')
+      WHERE starts_at > now() AND (
+          (event->>'city'='Chicago' AND event->>'calendarId'='12216179')
+          OR (event->>'city'='Eugene' AND event->>'calendarId'='14868019'
+            AND slug=concat('acuity-',event->>'appointmentTypeId','-',to_char(starts_at AT TIME ZONE 'UTC','YYYY-MM-DD'),'-',to_char(starts_at AT TIME ZONE 'America/Chicago','HH24MI')))
+        )
         AND (event->>'appointmentTypeId')::int IN (
           SELECT value::int FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb)
         )
