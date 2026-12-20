@@ -1,3 +1,5 @@
+import { guides } from "@/lib/visibility";
+import { StudioGuide } from "@/components/StudioGuide";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { chicagoMonths } from "@/lib/chicagoDates";
@@ -8,17 +10,17 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: { month: string } };
 export function generateMetadata({ params }: Props) {
-  return { title: "Chicago workshops | " + params.month,
-    alternates: { canonical: "https://colorcocktailfactory.com/events/chicago/" + params.month },
-    robots: { index: false, follow: true } };
+  const label = Object.hasOwn(guides,params.month) ? guides[params.month as keyof typeof guides] : params.month;
+  return {title: "Chicago workshops | "+label, alternates:{canonical:"https://colorcocktailfactory.com/events/chicago/"+params.month}};
 }
 
 export default async function ChicagoMonth({ params }: Props) {
+  if (Object.hasOwn(guides,params.month)) return <StudioGuide city="chicago" view={params.month as keyof typeof guides}/>;
   const range = chicagoMonths().find(item => item.month === params.month);
   if (!range) notFound();
   const events = await studioMonthEvents("chicago", range);
   const title = new Date(range.minDate + "T12:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Chicago" });
-  return <main id="main-content" className="mx-auto max-w-4xl px-5 py-12">
+  return <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-5 py-12">
     <Link className="underline" href="/events">All upcoming events</Link>
     <h1 className="my-5 font-serif text-4xl text-accent">Chicago workshops in {title}</h1>
     <p>Pilsen studio · All times are local to Chicago.</p>

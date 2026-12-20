@@ -1,3 +1,5 @@
+import { sessionLabel, sessionTitle } from "@/lib/visibility";
+import { relatedSessions } from "@/lib/sessionLinks";
 import MetaActivityView from "@/components/MetaActivityView";
 import { eventTimeZone } from "@/lib/locations";
 import { getCatalog } from "@/lib/askccf/catalog";
@@ -28,12 +30,14 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 
   const images = eventImageSchema(event);
+  const title = sessionTitle(event);
+  const description = [title,event.streetAddress,event.formattedPrice,event.description].filter(Boolean).join(" · ").slice(0, 260);
   return {
-    title: event.title,
-    description: event.description,
+    title,
+    description,
     openGraph: {
-      title: event.title,
-      description: event.description,
+      title,
+      description,
       images: images ? [images].flat() : ["/og-image.jpg"],
       type: "website",
       url: `${eventsOrigin}/${event.slug}`
@@ -122,6 +126,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
     notFound();
   }
 
+  const others = await relatedSessions(event);
   const eventSchema = generateEventSchema(event);
   const bookingMessages = {
     "sold-out": "This session is sold out.",
@@ -186,6 +191,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
               {/* Title */}
               <h1 className="mb-4 font-serif text-3xl font-bold text-accent sm:text-4xl">
                 {event.title}
+                <span className="mt-2 block font-sans text-lg font-medium">{event.city === "Chicago" ? "Pilsen, Chicago" : event.city} · {sessionLabel(event)}</span>
               </h1>
 
               {/* Event Details */}
@@ -276,6 +282,12 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
             </Link>
           </div>
         </Reveal>
+        <nav aria-label="More workshop dates" className="my-8 space-y-4">
+          {event.detailUrl && <Link className="underline" href={event.detailUrl}>About {event.title} and all dates</Link>}
+          {others.length > 0 && <><h2 className="font-serif text-2xl">Other dates in {event.city}</h2>
+            <ul className="space-y-3">{others.map(other => <li key={other.slug}><Link prefetch={false} className="underline" href={"/events/"+other.slug}>{sessionLabel(other)}</Link></li>)}</ul></>}
+          {event.city !== "Virtual" && <Link className="block underline" href={"/events/"+event.city.toLowerCase()+"/week"}>This week in {event.city}</Link>}
+        </nav>
       </div>
     </main>
   );

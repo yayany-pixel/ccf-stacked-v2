@@ -75,3 +75,16 @@ export async function removeUnpublishedEvents(visibleAppointmentTypeIds: number[
         ))
   `;
 }
+
+export async function futureSessions(city:string, ids:number[], limit=1000) {
+  const sql=eventSql();
+  if(!sql || !ids.length) return [];
+  const rows=await sql<{event:NormalizedEvent}>`
+    SELECT event FROM public_workshop_events WHERE starts_at > NOW()
+      AND event->>'city' = ${city}
+      AND (event->>'appointmentTypeId')::int IN
+        (SELECT value::int FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb))
+    ORDER BY starts_at LIMIT ${limit}
+  `;
+  return rows.map(({event})=>event);
+}

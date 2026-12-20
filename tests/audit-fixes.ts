@@ -7,7 +7,7 @@ import {
   DENIED_PREFERENCES,
 } from "../lib/privacy";
 import { readPrivacyPreferences, savePrivacyPreferences, PRIVACY_COOKIE } from "../lib/privacy.server";
-import sitemap from "../app/sitemap";
+import sitemap from "../lib/sitePages";
 
 async function main() {
   assert.equal(parsePrivacyPreferences({ analytics: "yes", marketing: true }), null);

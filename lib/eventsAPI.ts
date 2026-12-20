@@ -15,6 +15,7 @@ export type EventAvailability = "bookable" | "sold-out" | "closed" | "unconfirme
 export type NormalizedEvent = {
   id: string;
   source: "acuity";
+  detailUrl?: string | null;
   title: string;
   description: string;
   startDate: string;
@@ -94,7 +95,7 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
     if (!Number.isSafeInteger(calendarId) || calendarId <= 0) continue;
     const id = `${slug}-${calendarId}`;
     events.set(slug, {
-      id, slug, source: "acuity", title: item.title, description: item.listingDescription || item.description,
+      id, slug, source: "acuity", detailUrl: item.detailUrl, title: item.title, description: item.listingDescription || item.description,
       startDate: start.toISOString(),
       endDate: new Date(start.getTime() + (Number(slot.duration) || item.durationMinutes || 90) * 60000).toISOString(),
       city, timeZone: tz, venueName: studio ? `Color Cocktail Factory — ${city}` : "Live online workshop",
@@ -142,7 +143,7 @@ async function getStudioBookableSlots(calendarId: number, range: { minDate: stri
   return (await Promise.all(requests)).flat();
 }
 
-async function getPublicEventInventory(appointmentTypeId?: string, range?: { minDate: string; maxDate: string }, calendarId?: number) {
+export async function getPublicEventInventory(appointmentTypeId?: string, range?: { minDate: string; maxDate: string }, calendarId?: number) {
   const checkedAt = new Date();
   const timeoutMs = appointmentTypeId ? 6_000 : 12_000;
   const days = range ? eventDays(checkedAt) : AVAILABILITY_WINDOW_DAYS;
@@ -222,14 +223,14 @@ async function discoverStudios(catalog: CatalogClass[], now: Date) {
   const central = studioMonths("chicago", now);
   const finalMonth = central[central.length - 1];
   if (finalMonth.month > months[months.length - 1].month) months.push(finalMonth);
-  const slugs: string[] = [];
+  const slugs: {slug:string; city:string; startDate:string}[] = [];
   async function worker() {
     for (let range; (range = months.shift());) {
       try {
         const slots = await getPublicClassSchedule(31, true, { range: accountRange("eugene", range), timeoutMs: 12000, revalidate: 900 });
         const events = buildEventsFromCatalog(catalog, slots, now, eventDays(now), true).events
           .filter(event => event.city !== "Virtual" && inStudioMonth(event, event.city === "Chicago" ? "chicago" : "eugene", range.month));
-        slugs.push(...events.map(event => event.slug));
+        slugs.push(...events.map(({slug,city,startDate}) => ({slug,city,startDate})));
         await saveVerifiedEvents(events);
       } catch (error) {
         console.error("Studio schedule refresh failed", range.month, error);
@@ -246,10 +247,10 @@ export async function refreshPublicEventArchive() {
   const studioSlugs = await discoverStudios(inventory.catalog, inventory.checkedAt);
   await saveVerifiedEvents(inventory.events);
   await removeUnpublishedEvents([...(inventory.publicCalendars?.keys() ?? [])], inventory.checkedAt);
-  return new Set([...studioSlugs, ...inventory.events.map(event => event.slug)]).size;
+  return new Set([...studioSlugs.map(e=>e.slug), ...inventory.events.map(event => event.slug)]).size;
 }
 
-export async function getPublicEventSitemapUrls() {
+export async function eventGroups() {
   const inventory = await getPublicEventInventory();
   const studioSlugs = inventory.catalog ? await discoverStudios(inventory.catalog, inventory.checkedAt) : [];
   // Keep a cold archive from depending on the first scheduled refresh.
@@ -262,7 +263,15 @@ export async function getPublicEventSitemapUrls() {
     (event.city !== "Eugene" || event.slug === eugeneSlug(Number(event.appointmentTypeId), new Date(event.startDate))) &&
     stillPublic(inventory.publicCalendars, Number(event.appointmentTypeId), Number(event.calendarId)));
   const fromAcuity = inventory.events.filter(event => event.city !== "Virtual");
-  return [...new Set([...studioSlugs, ...fromArchive.map(event => event.slug), ...fromAcuity.map(event => event.slug)])];
+  const buckets = new Map<string, Set<string>>();
+  for (const event of [...studioSlugs, ...fromArchive, ...fromAcuity]) {
+    const studio = event.city === "Chicago" ? "chicago" : "eugene";
+    const key = studio+"-"+monthFormatters[studio].format(new Date(event.startDate));
+    if (!buckets.has(key)) buckets.set(key,new Set());
+    buckets.get(key)!.add(event.slug);
+  }
+  if(!buckets.size) throw new Error("Public event inventory unavailable");
+  return Object.fromEntries([...buckets].map(([key,items])=>[key,[...items].sort()]));
 }
 
 export async function getEventPage(slug: string) {

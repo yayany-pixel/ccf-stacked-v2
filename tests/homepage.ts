@@ -59,7 +59,7 @@ for (const [city, activities] of [["chicago", chicago], ["eugene", eugene]] as c
 const firstSpin = chicago.find(activity => activity.key === "chicago-kids-wheel-throwing");
 assert.ok(firstSpin?.bookingUrl);
 assert.match(new URL(firstSpin.bookingUrl).pathname, new RegExp(`/appointment/101143700/calendar/${chicagoCalendar}$`));
-assert.equal(firstSpin?.detailUrl, "/activities/kids-wheel-throwing");
+assert.equal(firstSpin?.detailUrl, "/workshops/chicago/first-spin");
 assert.equal(getClassPhotoUrl(101143700), "/images/classes/chicago-kids-wheel-hands.webp");
 assert.ok(!eugene.some(activity => activity.key === firstSpin?.key));
 // Ordinary catalog prices must never create invented discounts or sale badges.

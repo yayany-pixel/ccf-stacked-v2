@@ -1,3 +1,4 @@
+import { workshopPath } from "../visibility";
 import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { ACTIVITY_MANIFEST } from "./manifest";
@@ -79,9 +80,11 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
     : [...new Set((live.calendarIds ?? []).map(Number))];
   const bookingUrl = catalogAppointmentBookingUrl({ ...live, location: city, calendarIds: assignedCalendars }, city);
   const localDetail = city === "eugene" ? eugeneWorkshopDetailPath(id, live.title) : null;
-  const linkedDetail = localDetail ?? (id === 101260659 || id === 97861588 ? "/activities/ceramic-chess"
+  const existingDetail = localDetail ?? (id === 101260659 || id === 97861588 ? "/activities/ceramic-chess"
     : id === 101260263 ? "/activities/cat-vase"
     : sameListing && override?.eligibility === "ready" ? override.detailUrl : null);
+  const linkedDetail = (city === "chicago" || city === "eugene") && (!existingDetail || id === 101143700)
+    ? workshopPath(city,id,live.title) : existingDetail;
   return {
     key: override?.key ?? `${city}-acuity-${id}`,
     title, acuityTitle: live.title,
@@ -190,7 +193,7 @@ export function groupChicagoWheelClub(activities: HomepageActivity[]): (Homepage
     flashSale: false,
     flashSaleLabel: null,
     durationMinutes: cohorts.every(cohort => cohort.durationMinutes === first.durationMinutes) ? first.durationMinutes : null,
-    detailUrl: null,
+    detailUrl: first.detailUrl,
     listingDescription: null,
     pickupNotes: [],
     filterSessions,

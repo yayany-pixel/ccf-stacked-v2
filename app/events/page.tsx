@@ -1,3 +1,4 @@
+import { guideNav } from "@/components/StudioGuide";
 import { studioMonths } from "@/lib/chicagoDates";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -90,6 +91,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
           const months = studioMonths(studio, now);
           const label = studio === "chicago" ? "Chicago" : "Eugene";
           return months.length > 0 && <nav key={studio} aria-label={label + " workshops by month"} className="mb-8 text-center">
+            {guideNav(studio)}
             <h2 className="mb-3 font-serif text-2xl">{label} workshops by month</h2>
             <div className="flex flex-wrap justify-center gap-3">{months.map(({ month }) =>
               <Link prefetch={false} key={month} href={"/events/" + studio + "/" + month} className="rounded-full border border-border px-3 py-1 text-sm underline">

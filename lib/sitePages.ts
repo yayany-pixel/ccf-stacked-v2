@@ -4,7 +4,7 @@ import { getAllActivitySlugs } from "@/lib/activities";
 import { blogPosts, getPostUpdatedAt } from "@/lib/blogPosts";
 import { getAllAuthors } from "@/lib/authors";
 import { COLLECTIONS } from "@/lib/collections";
-import { getPublicEventSitemapUrls } from "@/lib/eventsAPI";
+
 import { EUGENE_LANDINGS } from "@/lib/eugeneLandings";
 
 export const revalidate = 300;
@@ -57,16 +57,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   ];
 
-  // Publish the same rolling window and canonical slugs as the public calendar.
-  const sessionPages: MetadataRoute.Sitemap = [];
-  try {
-    for (const slug of await getPublicEventSitemapUrls()) {
-      sessionPages.push({ url: `${base}/events/${slug}` });
-    }
-  } catch (error) {
-    console.error("Event schedule unavailable for sitemap", error);
-  }
-
   // Activities index - high priority
   const activitiesIndex: MetadataRoute.Sitemap = [
     {
@@ -81,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const activityPages: MetadataRoute.Sitemap = activitySlugs.map((slug) => ({
     url: `${base}/activities/${slug}`,
     changeFrequency: "weekly",
-    lastModified: new Date(),
+
     priority: 0.85
   }));
 
@@ -90,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     sections.map((s) => ({
       url: `${base}/${c}/${s.slug}`,
       changeFrequency: "weekly",
-      lastModified: new Date(),
+
       priority: 0.8
     }))
   );
@@ -171,12 +161,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...["/kids", "/chicago/kids-birthday-parties", "/eugene/kids-birthday-parties", "/chicago/kids-pottery-classes", "/eugene/kids-pottery-classes"].map(path => ({ url: `${base}${path}`, changeFrequency: "weekly" as const, priority: 0.9 })),
-    ...homepage, 
-    ...cityHomes, 
+    ...homepage,
+    ...cityHomes,
     ...giftCards,
     ...privateEvents,
     ...eventsPage,
-    ...sessionPages,
+
     ...collectionsIndex,
     ...collectionPages,
     ...activitiesIndex,

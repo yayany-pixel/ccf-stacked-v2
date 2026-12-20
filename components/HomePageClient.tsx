@@ -56,7 +56,7 @@ function futureActivity(activity: HomepageActivity, now: number, dateWindow: str
 }
 function detailHref(activity: HomepageActivity, city: HomepageCity) {
   const path = activity.detailUrl;
-  if (path?.startsWith("/eugene/")) return path;
+  if (path?.startsWith("/workshops/") || path?.startsWith("/eugene/")) return path;
   if (!path) return activity.bookingUrl || `mailto:support@colorcocktailfactory.com?subject=${encodeURIComponent("Dates for " + activity.title)}`;
   return activity.city === "chicago" || activity.city === "eugene" ? `${path}?city=${activity.city}` : path;
 }

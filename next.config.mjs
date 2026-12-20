@@ -51,6 +51,7 @@ const nextConfig = {
   swcMinify: true,
   async rewrites() {
     return [
+      { source: '/sitemap-:key.xml', destination: '/maps/:key' },
       { source: '/chicago', destination: '/?city=chicago' },
     ];
   },
