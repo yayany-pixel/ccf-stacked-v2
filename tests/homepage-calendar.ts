@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
 import { STUDIO_BOOKING_CALENDARS } from "../lib/booking";
+import { filterListedEvents } from "../lib/eventListing";
 import { buildEventsFromCatalog, mergeEventAvailability } from "../lib/eventsAPI";
 import { ACTIVITY_MANIFEST } from "../lib/homepage/manifest";
-import { buildHomepageData } from "../lib/homepage/data";
+import { buildHomepageData, matchesHomepageFilter } from "../lib/homepage/data";
 import {
   TIME_BANDS, addDays, calendarActivities, calendarSessions, clockLabel, groupForBand, matchesCalendarQuery, mondayOf,
   sessionBookingUrl, studioOffsetTime, tilePrice, tileTitle, weekRange, weekday,
@@ -38,6 +39,21 @@ assert.equal(eugeneEvents.length, 1);
 const birdHouseCheckout = new URL(eugeneEvents[0].bookingUrl);
 assert.equal(decodeURIComponent(birdHouseCheckout.pathname.split("/datetime/")[1]), "2027-01-10T17:00:00-08:00");
 assert.equal(birdHouseCheckout.searchParams.get("timezone"), "America/Los_Angeles");
+
+const teaCup = normalize({
+  id: 101695652, name: "Date Night Tea Cup and Saucer", active: true,
+  category: "Chicago Classes", calendarIDs: [STUDIO_BOOKING_CALENDARS.chicago],
+});
+const { data: teaCupCatalog, events: teaCupEvents } = buildEventsFromCatalog([teaCup], [{
+  appointmentTypeID: 101695652, calendarID: STUDIO_BOOKING_CALENDARS.chicago,
+  time: "2027-01-02T11:20:00-0600", duration: 90, slotsAvailable: 2,
+}], new Date("2026-12-19T18:00:00Z"));
+assert.equal(teaCupEvents.length, 1);
+assert.equal(teaCupEvents[0].category, "Handbuilding");
+assert.ok(matchesHomepageFilter(teaCupCatalog.activities[0], "Pottery"));
+for (const category of ["Pottery", "Handbuilding"]) {
+  assert.deepEqual(filterListedEvents(teaCupEvents, "Chicago", category, { q: "tea cup" }), teaCupEvents);
+}
 
 // Preserve the existing Chicago chess URLs and the exact studio checkout times.
 const chess = normalize({

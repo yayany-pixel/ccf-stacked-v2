@@ -36,7 +36,7 @@ export function workshopCraft(w: Workshop): string {
   if (/soap holder|candle holder|lantern|chess set/.test(t)) return "Handbuilding";
   if (/soap|bath bomb/.test(t)) return "Soap & bath";
   if (/wheel|throwing|spin a spell|\bdate night on fire\b/.test(t)) return "Wheel throwing";
-  if (/hand.?build|clay|ceramic|pottery|porcelain|cauldron|mug|bowl|vase|dildo|ashtray|ghost pottey/.test(t)) return "Handbuilding";
+  if (/hand.?build|clay|ceramic|pottery|porcelain|cauldron|mug|bowl|vase|dildo|ashtray|ghost pottey|\btea\s*cup\s+(?:and|&)\s+saucer\b/.test(t)) return "Handbuilding";
   if (/glass|lamp/.test(t)) return "Glass & lamps";
   return "Other crafts";
 }
