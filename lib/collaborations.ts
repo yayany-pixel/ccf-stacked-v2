@@ -26,7 +26,6 @@ export const WORKSHOP_ORGANIZATIONS: Collaboration[] = [
 ];
 
 export const BOOKING_PARTNERS: Collaboration[] = [
-  { name: "Groupon", homepage: "https://www.groupon.com/", logo: "groupon.png" },
   { name: "Classpop!", homepage: "https://www.classpop.com/", logo: "classpop.png" },
   { name: "CourseHorse", homepage: "https://coursehorse.com/", logo: "coursehorse.png" },
 ];

@@ -1,12 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import BookingLink from "@/components/BookingLink";
 
 export interface BookingLinks {
-  rezclick?: string;
   eventbrite?: string;
   acuity?: string;
 }
@@ -33,7 +30,7 @@ export default function HomeTimesDrawer({
 }: HomeTimesDrawerProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const hasAnyLink = bookingLinks.rezclick || bookingLinks.eventbrite || bookingLinks.acuity;
+  const hasAnyLink = bookingLinks.eventbrite || bookingLinks.acuity;
 
   if (!hasAnyLink) return null;
 
@@ -70,35 +67,6 @@ export default function HomeTimesDrawer({
             Book via:
           </div>
           <div className="flex flex-wrap gap-3">
-            {/* Groupon/RezClick */}
-            {bookingLinks.rezclick ? (
-              <BookingLink
-                href={bookingLinks.rezclick}
-                city={city}
-                classNameText={classNameText}
-                classId={classId}
-                className="group flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 transition-all hover:border-border hover:bg-white/15 hover:shadow-lg hover:shadow-white/5"
-                ariaLabel="Book via Groupon (RezClick)"
-              >
-                <div className="relative h-7 w-7">
-                  <GrouponIcon />
-                </div>
-                <span className="text-xs font-semibold text-primary/90 group-hover:text-primary">
-                  Groupon
-                </span>
-              </BookingLink>
-            ) : (
-              <div
-                className="flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-4 py-2.5 opacity-40"
-                title="Link not set yet"
-              >
-                <div className="relative h-7 w-7">
-                  <GrouponIcon />
-                </div>
-                <span className="text-xs font-semibold text-primary/60">Groupon</span>
-              </div>
-            )}
-
             {/* Eventbrite */}
             {bookingLinks.eventbrite ? (
               <BookingLink
@@ -194,18 +162,6 @@ export default function HomeTimesDrawer({
 }
 
 // SVG Icons as components
-function GrouponIcon() {
-  return (
-    <svg viewBox="0 0 512 512" className="h-full w-full">
-      <rect fill="#53A318" width="512" height="512" rx="64" />
-      <path
-        fill="#FFF"
-        d="M152 368c-42 0-72-28-72-72v-80c0-44 30-72 72-72h48v48h-44c-16 0-24 8-24 24v80c0 16 8 24 24 24h44v48zm88 0v-224h48v96h64v-96h48v224h-48v-96h-64v96zm168 0v-224h48v176h64v48z"
-      />
-    </svg>
-  );
-}
-
 function EventbriteIcon() {
   return (
     <svg viewBox="0 0 512 512" className="h-full w-full">

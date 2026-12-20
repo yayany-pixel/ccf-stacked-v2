@@ -51,7 +51,7 @@ export default function FooterCollaborations() {
 
       <div className="mt-8">
         <h3 className="mb-4 text-center text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">Booking partners</h3>
-        <ul aria-label="Workshop booking partners" className="collaboration-grid mx-auto grid max-w-2xl grid-cols-1 gap-3 min-[360px]:grid-cols-3">
+        <ul aria-label="Workshop booking partners" className="collaboration-grid mx-auto grid max-w-md grid-cols-1 gap-3 min-[360px]:grid-cols-2">
           {BOOKING_PARTNERS.map((organization) => <OrganizationCard key={organization.name} organization={organization} />)}
         </ul>
       </div>
