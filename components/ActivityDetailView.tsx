@@ -110,7 +110,7 @@ export default function ActivityDetailView({
   const allowsByob = isStudioByob({ title: activity.title, category: activity.category, kidsFamily: familyClass, city: activity.locationsOffered === "Live online" ? "online" : preferredCity });
   const practicalInfo = activity.practicalInfo.filter(info => !/byob|drink|alcohol/i.test(info.label));
   const admissionUnit = pricing.variants?.length ? null :
-    (activity.slug === "glass-fusion" ? "per person" :
+    (activity.slug === "glass-fusion" || activity.slug === "paint-pottery" ? "per person" :
       isDateNight ? "for two" :
       (cityPrice ?? pricing.destinations.online)?.priceUnit);
   const admissionText = pricing.variants?.length ? "Varies by option" :

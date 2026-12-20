@@ -1746,8 +1746,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "title": "Paint Your Own Pottery",
     "navLabel": "Paint Your Own Pottery",
     "heroTitle": "Paint Your Own Pottery",
-    "heroDescription": "Paint and glaze a previously made pottery piece with guidance from a studio artist.",
-    "shortDescription": "Paint and glaze a previously made pottery piece.",
+    "heroDescription": "Spend 90 minutes in our Pilsen studio turning a ceramic piece into something unmistakably yours. Pick your colors, try a pattern, and get tips from a studio artist as you paint and glaze.",
+    "shortDescription": "Paint and glaze a previously made ceramic piece in a beginner-friendly Pilsen workshop.",
     "category": "mud-room",
     "categoryLabel": "Mud Room",
     "categoryIcon": "🏺",
@@ -1755,7 +1755,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "overlayClass": "gradient-overlay-mud",
     "isPottery": false,
     "coversTwo": false,
-    "duration": "90–120 minutes",
+    "duration": "90 minutes",
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago only",
@@ -1768,15 +1768,15 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "alt": "Pottery painting at the studio and examples of painted plates",
       "focalPosition": "50% 52%"
     },
-    "whatYouMake": "Paint Your Own Pottery",
+    "whatYouMake": "A ceramic piece decorated in your own colors and patterns",
     "theExperience": [
       {
-        "title": "Guided Painting & Glazing",
-        "body": "Choose your colors and get step-by-step guidance as you decorate your pottery piece."
+        "title": "Find a design you’ll love",
+        "body": "Try bold stripes, scattered dots, two-tone color blocks, or a small motif that means something to you. Your instructor can help you pick a palette and show you how to apply the glaze."
       },
       {
-        "title": "Tools & Supplies",
-        "body": "Studio tools and supplies for painting and glazing are provided."
+        "title": "Make it an outing",
+        "body": "Bring a friend or a date and see how differently you use the same colors. Coming solo? Settle in and spend the session working on a design at your own pace."
       }
     ],
     "included": [
@@ -1796,16 +1796,20 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     ],
     "faqs": [
       {
-        "q": "Do I need any previous experience?",
-        "a": "No! All of our workshops are structured to be beginner-friendly with step-by-step guidance from our resident artists."
+        "q": "Do I need any painting experience?",
+        "a": "No. Start with a simple pattern or a couple of colors. A studio artist can show you how to get started and help as you go."
+      },
+      {
+        "q": "Do I need to have a pottery piece already?",
+        "a": "This session is for painting and glazing previously made pottery. If you don’t have a piece or are unsure whether yours can be glazed here, check with the studio before booking."
       },
       {
         "q": "What should I wear?",
-        "a": "Wear comfortable clothes you don't mind getting paint or glaze on."
+        "a": "Wear comfortable clothes you don’t mind getting paint or glaze on."
       },
       {
         "q": "Can I bring my own drinks?",
-        "a": "Yes, our adult evening sessions are BYOB friendly (21+ for alcohol)."
+        "a": "Yes, the studio is BYOB. Alcohol is for guests 21 and over."
       }
     ],
     "tags": [
@@ -1816,19 +1820,19 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     ],
     "valueCards": [
       {
-        "label": "GUIDED",
-        "title": "Expert Support",
-        "body": "Hands-on coaching throughout the workshop."
+        "label": "DESIGN",
+        "title": "Pick a palette",
+        "body": "Go bold with contrasting colors or keep it simple with two shades you love."
       },
       {
-        "label": "ALL INCLUDED",
-        "title": "Materials Provided",
-        "body": "All studio tools and supplies ready for you."
+        "label": "GUIDANCE",
+        "title": "Get help as you paint",
+        "body": "Your artist can demonstrate brushwork and glaze application. Tools and supplies are ready at your seat."
       },
       {
-        "label": "RELAXED",
-        "title": "BYOB Friendly",
-        "body": "Unwind with your favorite drinks and playlist."
+        "label": "PILSEN",
+        "title": "Come solo or bring someone",
+        "body": "Make an afternoon of it or add it to a night out in the neighborhood."
       }
     ],
     "adultThemed": false,
