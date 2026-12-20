@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { chicagoMonths } from "@/lib/chicagoDates";
 import { studioMonthEvents } from "@/lib/eventsAPI";
 import { formatClassTime } from "@/lib/askccf/schedule";
+import { nextValentine, valentinesPath } from "@/lib/valentines";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,10 @@ export default async function ChicagoMonth({ params }: Props) {
     <Link className="underline" href="/events">All upcoming events</Link>
     <h1 className="my-5 font-serif text-4xl text-accent">Chicago workshops in {title}</h1>
     <p>Pilsen studio · All times are local to Chicago.</p>
+    {nextValentine().date.startsWith(params.month + "-") &&
+      <Link href={valentinesPath} prefetch={false} className="my-4 inline-block font-semibold text-rose-900 underline">
+        Valentine’s Night · See all February 14 classes
+      </Link>}
     {!events ? <p className="my-6">The schedule is temporarily unavailable. Please try again shortly.</p>
       : !events.length ? <p className="my-6">No upcoming public sessions are listed for this month yet.</p>
       : <ul className="mt-6 divide-y divide-border">{events.map(event =>

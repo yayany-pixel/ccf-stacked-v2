@@ -3,8 +3,14 @@ import { guides,matchesGuide,sessionLabel } from "@/lib/visibility";
 import { getPublicEventInventory } from "@/lib/eventsAPI";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import type { Studio } from "@/lib/chicagoDates";
+import { nextValentine, valentinesPath } from "@/lib/valentines";
 export function guideNav(city:Studio) {
-  return <div className="my-4 flex flex-wrap justify-center gap-3">{Object.entries(guides).map(([key,label])=>
+  return <div className="my-4 flex flex-wrap justify-center gap-3">
+    {city === "chicago" && nextValentine().inSeason &&
+      <Link prefetch={false} className="rounded-full border border-rose-800 bg-rose-50 px-4 py-2 font-semibold text-rose-900" href={valentinesPath}>
+        Valentine’s Night · Feb 14
+      </Link>}
+    {Object.entries(guides).map(([key,label])=>
     <Link key={key} prefetch={false} className="rounded-full border border-border px-4 py-2 underline" href={"/events/"+city+"/"+key}>{label}</Link>)}</div>;
 }
 export async function StudioGuide({city,view}:{city:Studio;view:keyof typeof guides}){

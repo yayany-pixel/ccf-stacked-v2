@@ -4,6 +4,7 @@ import { getAllActivitySlugs } from "@/lib/activities";
 import { blogPosts, getPostUpdatedAt } from "@/lib/blogPosts";
 import { getAllAuthors } from "@/lib/authors";
 import { COLLECTIONS } from "@/lib/collections";
+import { valentinesPath } from "@/lib/valentines";
 
 import { EUGENE_LANDINGS } from "@/lib/eugeneLandings";
 
@@ -50,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Events page - high priority (frequently updated)
   const eventsPage: MetadataRoute.Sitemap = [
+    { url: base + valentinesPath, changeFrequency: "daily", priority: 0.9 },
     {
       url: `${base}/events`,
       changeFrequency: "daily", // Events change frequently

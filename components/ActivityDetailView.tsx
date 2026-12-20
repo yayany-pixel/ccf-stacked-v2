@@ -15,6 +15,7 @@ import { isKidsFamily, isStudioByob } from "@/lib/workshopFilters";
 import type { ActivityPricing } from "@/lib/pricing";
 import type { CityParam } from "@/lib/config";
 import { getClassGiftingContext } from "@/lib/gifts";
+import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { trackEvent } from "@/lib/analytics";
 
 export type RelatedActivityWithPrice = ActivityDetail & {
@@ -397,7 +398,10 @@ export default function ActivityDetailView({
                     </div>
                     <div>
                       <div className="text-xs font-semibold uppercase tracking-wider text-primary/50">{info.label}</div>
-                      <div className="mt-1 text-sm text-primary/80 leading-relaxed">{info.text}</div>
+                      <div className="mt-1 text-sm text-primary/80 leading-relaxed">
+                        {activity.slug === "ceramic-chess" && info.label === "Location"
+                          ? STUDIO_LOCATIONS[preferredCity].address : info.text}
+                      </div>
                     </div>
                   </div>
                 ))}
