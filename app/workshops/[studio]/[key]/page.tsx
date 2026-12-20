@@ -13,6 +13,9 @@ import { formatWorkshopPrice } from "@/lib/workshopFilters";
 import { sessionLabel } from "@/lib/visibility";
 import { workshopCover } from "@/lib/homepage/photos";
 
+import VanGoghWorkshop, { workshopMetadata } from "@/components/van-gogh/Workshop";
+import { vanGoghId, vanGoghSessions } from "@/components/van-gogh/schedule";
+
 export const dynamic="force-dynamic";
 type Props={params:{studio:string;key:string}};
 const publicCatalog=unstable_cache(()=>getCatalog(),["workshop-catalog-v1"],{revalidate:300});
@@ -23,15 +26,22 @@ const load=cache(async(studio:string,key:string)=>{
   const items=buildHomepageData(catalog,null).activities.filter(a=>a.city===studio && a.bookingUrl && a.detailUrl===path);
   if(!items.length) notFound();
   const title=key==="wheel-club"?"Wheel Club · Four-week kids’ pottery course":items[0].title;
-  return {studio,items,catalog,title,location:STUDIO_LOCATIONS[studio],url:"https://colorcocktailfactory.com"+path} as const;
+  const isVanGogh = studio === "chicago" && key === "van-gogh" && items.length === 1 &&
+    items[0].appointmentTypeId === vanGoghId && /van gogh visits chicago/i.test(items[0].acuityTitle);
+  return {studio,items,catalog,title,isVanGogh,location:STUDIO_LOCATIONS[studio],url:"https://colorcocktailfactory.com"+path} as const;
 });
 export async function generateMetadata({params}:Props){
-  const {title,items,location,url}=await load(params.studio,params.key);
+  const {title,items,location,url,isVanGogh}=await load(params.studio,params.key);
+  if (isVanGogh) return workshopMetadata(url);
   return {title:title+" | "+location.label,description:items[0].description.slice(0,170),alternates:{canonical:url}};
 }
 export default async function Workshop({params}:Props){
-  const {studio,items,catalog,title,location,url}=await load(params.studio,params.key);
+  const {studio,items,catalog,title,location,url,isVanGogh}=await load(params.studio,params.key);
   const first=items[0], ids=items.map(a=>a.appointmentTypeId);
+  if (isVanGogh && first.bookingUrl) {
+    const sessions = await vanGoghSessions(catalog, new Date());
+    return <VanGoghWorkshop activity={first} calendar={first.bookingUrl} sessions={sessions} url={url} />;
+  }
   const now=new Date(), months=studioMonths(studio,now);
   const archived=await futureSessions(location.label,ids).catch(()=>[]);
   const slots=await getPublicClassSchedule(60,true,{timeoutMs:8000,
