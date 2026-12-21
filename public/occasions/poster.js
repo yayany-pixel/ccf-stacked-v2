@@ -58,7 +58,7 @@
     }).join("");
     show("picks",`<div class="panel"><p class="kicker">Special occasions</p><h2 id="heading">My picks</h2>
       ${items||"<p>Open an occasion and tap the heart on a workshop to save it here.</p>"}
-      <p class="mini">Saved on this device. Valentine’s Night has its own list. To join a waitlist, open a workshop and enter your email.</p>
+      <p class="mini">Saved on this device. Valentine’s Night has its own list. Open a workshop to see booking options.</p>
       <button type="button" class="pill" data-action="close">Keep exploring</button></div>`);
   }
   function project(id) {
@@ -70,12 +70,13 @@
     const item=project(id);
     if(!item)return;
     const {w,photo,mat}=item;
+    const booking=document.getElementById(id)?.querySelector("a[data-booking]");
     show("detail",`<div class="modalgrid" style="--mat:${mat}">
       <div class="modal-picture">${photo}</div>
       <div class="modal-copy"><div class="kicker">${esc(w.medium)} · Pilsen</div>
       <h2 id="heading">${esc(w.title)}</h2><p>${esc(w.detail)}</p>
-      <p class="mini">This workshop is in the works. Join the waitlist for an email if booking opens.</p>
-      <div class="row"><button type="button" class="pill join" data-action="join" data-id="${id}">Join the waitlist</button>
+      <p class="mini">${booking?esc(booking.dataset.booking):"This workshop is in the works. Join the waitlist for an email if booking opens."}</p>
+      <div class="row">${booking?booking.outerHTML:`<button type="button" class="pill join" data-action="join" data-id="${id}">Join the waitlist</button>`}
       <button type="button" class="pill save-wide" data-action="save" data-id="${id}">Save</button></div></div></div>`,true);
     syncPicks();
   }
@@ -124,7 +125,7 @@
     show("info",`<div class="panel"><p class="kicker">Color Cocktail Factory</p>
       <h2 id="heading">Visit us in Pilsen</h2><p>1142 W. 18th Street<br>Chicago, IL 60608</p>
       <p><a href="/events?city=chicago">See scheduled classes</a> · <a href="mailto:support@colorcocktailfactory.com">Email the studio</a></p>
-      <details open><summary>How do waitlists work?</summary><p>Choose a workshop and join with your email. We use interest to plan classes. If booking opens, we’ll send you a link. Your spot is only reserved once you book.</p></details>
+      <details open><summary>How do I reserve a spot?</summary><p>Choose Book now to check availability and reserve through Acuity. For workshops with a waitlist, leave your email for booking updates.</p></details>
       <details><summary>About the artwork</summary><p>The cutouts and project examples for these collections were created with AI. The cauldron photo comes from the studio. Each finished piece will look different.</p></details>
       <a class="pill" href="/special-occasions">All special occasions</a></div>`);
   }
@@ -145,7 +146,7 @@
     $$(".filter").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===group)));
     $("#empty").hidden=n>0;
     $("#shuffle").disabled=n===0;
-    $("#result").textContent=n+(events?" workshop idea":" occasion")+(n===1?"":"s");
+    $("#result").textContent=n+(events?" workshop":" occasion")+(n===1?"":"s");
   }
   function shuffle() {
     let visible=cards.filter(el=>!el.hidden);
