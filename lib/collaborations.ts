@@ -24,8 +24,3 @@ export const WORKSHOP_ORGANIZATIONS: Collaboration[] = [
   { name: "Brideside", homepage: "https://brideside.com/", logo: "brideside.png" },
   { name: "Panera Bread", homepage: "https://www.panerabread.com/", logo: "panera-bread.png" },
 ];
-
-export const BOOKING_PARTNERS: Collaboration[] = [
-  { name: "Classpop!", homepage: "https://www.classpop.com/", logo: "classpop.png" },
-  { name: "CourseHorse", homepage: "https://coursehorse.com/", logo: "coursehorse.png" },
-];

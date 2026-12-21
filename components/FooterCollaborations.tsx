@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { BOOKING_PARTNERS, WORKSHOP_ORGANIZATIONS, type Collaboration } from "@/lib/collaborations";
+import { WORKSHOP_ORGANIZATIONS, type Collaboration } from "@/lib/collaborations";
 
 function OrganizationCard({ organization }: { organization: Collaboration }) {
   return (
@@ -48,13 +48,6 @@ export default function FooterCollaborations() {
       <ul aria-label="Organizations that booked creative experiences" className="collaboration-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {WORKSHOP_ORGANIZATIONS.map((organization) => <OrganizationCard key={organization.name} organization={organization} />)}
       </ul>
-
-      <div className="mt-8">
-        <h3 className="mb-4 text-center text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">Booking partners</h3>
-        <ul aria-label="Workshop booking partners" className="collaboration-grid mx-auto grid max-w-md grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-          {BOOKING_PARTNERS.map((organization) => <OrganizationCard key={organization.name} organization={organization} />)}
-        </ul>
-      </div>
     </section>
   );
 }

@@ -296,7 +296,7 @@ export default function ArtClassesNearMePage() {
                       <ul className="ml-6 mt-3 list-disc space-y-1 text-primary/70">
                         <li>Search Google Maps for "pottery classes near me," "art studios near me," or "painting classes near me"</li>
                         <li>Check local community centers and parks & recreation departments</li>
-                        <li>Browse platforms like Eventbrite, ClassPass, or CourseHorse</li>
+                        <li>Check each studio’s website for upcoming classes and booking details</li>
                         <li>Follow studios on Instagram for schedule updates and special events</li>
                         <li>Ask at local art supply stores for recommendations</li>
                         <li>Look at city event calendars and tourism guides</li>
