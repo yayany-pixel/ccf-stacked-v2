@@ -60,21 +60,29 @@ function coverCard(ed:Edition) {
       <div class="row" aria-hidden="true"><span>${ed.slug==="christmas"?"Find a gift":ed.slug==="halloween"?"Enter the factory":"Explore workshops"}</span><span class="dotbtn">→</span></div></div>
     </article></li>`;
 }
+const liveWorkshops:Record<string,{date:string;ids:number[];times:string[]}> = {
+  "new-year":{date:"Friday, January 1, 2027",ids:[101838885,101838912,101838921,101838938,101838952,101838971],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
+};
 function workshopCard(ed:Edition,w:Workshop,i:number) {
   const id=ed.slug+"-"+(i+1);
   const mat=[ed.mat,"#fff5d8",ed.punch,"#d6e6ff","#ffd0be","#e4d7f9","#e2f1b5"][i];
   const group=w.recipient||w.medium;
+  const live=liveWorkshops[ed.slug];
+  const booking=live?.ids[i];
+  const fee=w.medium==="Pottery"?" Firing and glazing cost extra.":"";
+  const info=booking?live.date+" · "+live.times[i]+" CT · 90 min · $55 per person."+fee:"";
   const marker=w.recipient?"For "+w.recipient:(ed.slug==="halloween"?"Room ":ed.slug==="mothers-day"||ed.slug==="fathers-day"?"Exhibit ":"Workshop ")+"0"+(i+1);
   return `<li class="slot" data-group="${esc(group)}" id="${id}" style="--mat:${mat}">
     <article class="card">${frame(ed.slug,w.alt,i,w.medium)}
     <button type="button" class="heart" aria-pressed="false" data-action="save" data-id="${id}" aria-label="Save ${esc(w.title)}">${icon("heart")}</button>
-    <div class="cardcopy"><span class="micro">${esc(marker)}</span>
+    <div class="cardcopy"><span class="micro">${booking?esc(live.times[i]+" CT · 90 min · $55 per person"):esc(marker)}</span>
       <h2><button class="details" type="button" aria-haspopup="dialog" data-action="detail" data-id="${id}">${esc(w.title)}</button></h2>
-      <p>${esc(w.line)}</p><div class="more" aria-hidden="true">See project ${icon("plus")}</div>
-      <button type="button" class="pill join" data-action="join" data-id="${id}" aria-haspopup="dialog" aria-label="Join the waitlist for ${esc(w.title)}">Join the waitlist</button>
+      <p>${esc(w.line)}${booking&&fee?`<br><strong>${esc(fee.trim())}</strong>`:""}</p><div class="more" aria-hidden="true">See project ${icon("plus")}</div>
+      ${booking?`<a class="pill join" style="text-decoration:none;text-align:center;box-sizing:border-box" data-booking="${esc(info)}" aria-label="Book ${esc(w.title)}" href="https://colorcocktailfactory.as.me/?appointmentType=${booking}">Book now</a>`:`<button type="button" class="pill join" data-action="join" data-id="${id}" aria-haspopup="dialog" aria-label="Join the waitlist for ${esc(w.title)}">Join the waitlist</button>`}
     </div></article></li>`;
 }
 function controls(ed:Edition,c?:Collection) {
+  const schedule=liveWorkshops[ed.slug];
   const gift=ed.slug==="christmas";
   const groups=c?Array.from(new Set(c.events.map(w=>w.recipient||w.medium))):["Seasonal","Year-round"];
   return `<section class="discover" aria-label="${c?"Workshop ideas":"Browse special occasions"}">
@@ -84,10 +92,10 @@ function controls(ed:Edition,c?:Collection) {
    <div class="switches"><div class="moods" role="group" aria-label="${gift?"Gift recipient":c?"Filter by medium":"Filter occasions"}">
     ${["All",...groups].map((group,i)=>`<button type="button" class="filter" data-filter="${esc(group)}" aria-pressed="${i===0}">${esc(group)}</button>`).join("")}
    </div><button type="button" class="pill" id="shuffle" data-action="shuffle">${icon("dice")} Surprise me</button></div>
-   <p class="info-line" role="status"><span id="result">${c?c.events.length+" workshop ideas":all.length+" occasions"}</span> · ${c?"Join a waitlist for booking updates.":"Choose a theme to see its workshops."}</p>
+   <p class="info-line" role="status"><span id="result">${c?c.events.length+(schedule?" workshops":" workshop ideas"):all.length+" occasions"}</span> · ${schedule?esc(schedule.date+" · Chicago · All times Central"):c?"Join a waitlist for booking updates.":"Choose a theme to see its workshops."}</p>
    <div id="empty" hidden><p>No matches this time.</p><button type="button" class="plain" data-action="reset">Show everything</button></div>
    <ul class="board" id="board">${c?c.events.map((w,i)=>workshopCard(ed,w,i)).join("\n"):all.map(coverCard).join("\n")}</ul>
-   <noscript><p class="info-line">For the waitlist, <a href="mailto:support@colorcocktailfactory.com">email the studio</a> with your workshop choice.</p></noscript>
+   ${schedule?"":`<noscript><p class="info-line">For the waitlist, <a href="mailto:support@colorcocktailfactory.com">email the studio</a> with your workshop choice.</p></noscript>`}
   </section>`;
 }
 function end(ed:Edition) {
@@ -106,7 +114,7 @@ export function occasionPage(slug?:string) {
   if(!ed)return new Response("Occasion not found",{status:404});
   const c=collection(ed);
   const title=ed.title+(ed===hub?"": " · "+ed.when)+" | Chicago Art Workshops | Color Cocktail Factory";
-  const description=c?ed.subtitle+" Explore "+c.events.length+" "+ed.title+" workshop ideas in Pilsen, Chicago. Join a waitlist for booking updates.":
+  const description=liveWorkshops[ed.slug]?ed.title+" in Pilsen, Chicago on "+liveWorkshops[ed.slug].date+". Book a 90-minute workshop for $55 per person. Pottery firing and glazing cost extra.":c?ed.subtitle+" Explore "+c.events.length+" "+ed.title+" workshop ideas in Pilsen, Chicago. Join a waitlist for booking updates.":
     "Browse Chicago art workshops by holiday or occasion. Discover handmade gifts, date nights, pottery, painting and mosaics at Color Cocktail Factory in Pilsen.";
   const vars=`--canvas:${ed.canvas};--cherry:${ed.accent};--ruby:${ed.accent};--heading:${ed.headline};--punch:${ed.punch};--mat:${ed.mat};--size:${ed.size}`;
   const html=`<!doctype html>
@@ -121,10 +129,10 @@ export function occasionPage(slug?:string) {
 <link rel="preload" href="/valentine-2027/fonts/fraunces.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/valentine-2027/board.css">
 <link rel="stylesheet" href="/occasions/poster.css">
-<noscript><style>.switches,.lookup,.heart,.more,.join,.mail button,nav,footer button{display:none!important}button.details{pointer-events:none}</style></noscript>
+<noscript><style>.switches,.lookup,.heart,.more,button.join,.mail button,nav,footer button{display:none!important}button.details{pointer-events:none}</style></noscript>
 </head><body class="${ed.texture} ${ed===hub?"hub":"edition"}" style="${vars}">
 ${paper}${masthead(ed)}${controls(ed,c)}${end(ed)}
 <script type="application/json" id="collection">${JSON.stringify({slug:ed.slug,title:ed.title,index,prompts:c?.prompts,events:c?.events}).replace(/</g,"\\u003c")}</script>
-<script src="/occasions/poster.js"></script></body></html>`;
+<script src="/occasions/poster.js?v=booking1"></script></body></html>`;
   return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8"}});
 }
