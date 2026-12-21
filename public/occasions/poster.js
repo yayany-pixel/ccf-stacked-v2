@@ -126,7 +126,7 @@
       <h2 id="heading">Visit us in Pilsen</h2><p>1142 W. 18th Street<br>Chicago, IL 60608</p>
       <p><a href="/events?city=chicago">See scheduled classes</a> · <a href="mailto:support@colorcocktailfactory.com">Email the studio</a></p>
       <details open><summary>How do I reserve a spot?</summary><p>Choose Book now to check availability and reserve through Acuity. For workshops with a waitlist, leave your email for booking updates.</p></details>
-      <details><summary>About the artwork</summary><p>${location.pathname.replace(/\/+$/, "") === "/special-occasions/new-year" ? "These illustrations show project ideas. Your finished piece will be one of a kind." : "The cutouts and project examples for these collections were created with AI. The cauldron photo comes from the studio. Each finished piece will look different."}</p></details>
+      ${location.pathname.replace(/\/+$/, "") === "/special-occasions/new-year" ? "" : `<details><summary>About the artwork</summary><p>The cutouts and project examples for these collections were created with AI. The cauldron photo comes from the studio. Each finished piece will look different.</p></details>`}
       <a class="pill" href="/special-occasions">All special occasions</a></div>`);
   }
   function question() {
