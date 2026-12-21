@@ -106,7 +106,7 @@ function end(ed:Edition) {
   <div><h2 id="ps">${ed===hub?"In the mood to make?":"One for the table."}</h2>
   <p>${ed===hub?"See what’s on the calendar at our Pilsen studio.":esc(collection(ed)!.tagline)}</p>
   ${ed===hub?'<a class="pill" href="/events?city=chicago">See scheduled classes →</a>':'<button class="pill" type="button" data-action="note">Draw a conversation card</button>'}</div></section></main>
-  <footer>${logo}<p>1142 W. 18th Street &nbsp;·&nbsp; Chicago, IL 60608</p><button type="button" class="plain" data-action="info">Studio info &amp; artwork</button></footer>
+  <footer>${logo}<p>1142 W. 18th Street &nbsp;·&nbsp; Chicago, IL 60608</p><button type="button" class="plain" data-action="info">Studio info${ed.slug==="new-year"?"":" &amp; artwork"}</button></footer>
   </div>
   <dialog id="modal" aria-labelledby="heading"><button type="button" class="close" data-action="close" aria-label="Close dialog" autofocus>${icon("x")}</button><div id="inside"></div></dialog>`;
 }
@@ -134,6 +134,6 @@ export function occasionPage(slug?:string) {
 </head><body class="${ed.texture} ${ed===hub?"hub":"edition"}" style="${vars}">
 ${paper}${masthead(ed)}${controls(ed,c)}${end(ed)}
 <script type="application/json" id="collection">${JSON.stringify({slug:ed.slug,title:ed.title,index,prompts:c?.prompts,events:c?.events}).replace(/</g,"\\u003c")}</script>
-<script src="/occasions/poster.js?v=booking1"></script></body></html>`;
+<script src="/occasions/poster.js?v=${ed.slug==="new-year"?"studio2":"booking1"}"></script></body></html>`;
   return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8"}});
 }
