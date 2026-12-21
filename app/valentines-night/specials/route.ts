@@ -2,47 +2,47 @@ export const dynamic = 'force-static';
 
 // The poster is a self-contained document, independent of the site-wide theme.
 const events = [
- {id:'birds',title:'Lovebirds',sub:'Valentine’s Chix Pottery',type:'Pottery',at:'5:00 PM',mins:120,cost:75,mat:'#fff7e0',
+ {id:'birds',acuity:101837943,title:'Lovebirds',sub:'Valentine’s Chix Pottery',type:'Pottery',at:'5:00 PM',mins:120,cost:75,mat:'#fff7e0',
  img:'/valentine-2027/images/birds.webp',alt:'A pair of glazed clay hens with red hearts, touching beaks on a pink tabletop.',
  line:'Two little hens, two tiny dishes. Scoot them together and their beaks kiss.',
  story:'Give your hen a wild comb, a crooked little tail or your partner’s eyebrows. Shape the belly into a shallow dish, then slide the two birds together to see if they can land a kiss.',
  extra:'One hen each. Just the right size for rings, spare keys or a folded-up love note.'},
- {id:'letter',title:'Love Letters in Clay',type:'Pottery',at:'5:30 PM',mins:90,cost:95,mat:'#ffe784',
+ {id:'letter',acuity:101837968,title:'Love Letters in Clay',type:'Pottery',at:'5:30 PM',mins:90,cost:95,mat:'#ffe784',
  img:'/valentine-2027/images/letter.webp',alt:'Hands holding a handmade ceramic mug with a red love note written underneath.',
  line:'A love letter that survives 2,000 degrees. Hide yours on the bottom of a mug.',
  story:'Make a mug for the person sitting next to you. When they look away, turn it upside down and write the one line you want them to find with their morning coffee.',
  extra:'Firing and glazing are included. We’ll wrap the mugs separately so you can trade packages and read your letters for the first time at pickup.'},
- {id:'chess',title:'Checkmate, My Love',type:'Pottery',at:'6:00 PM',mins:120,cost:110,mat:'#c9d9ff',
+ {id:'chess',acuity:101837976,title:'Checkmate, My Love',type:'Pottery',at:'6:00 PM',mins:120,cost:110,mat:'#c9d9ff',
  img:'/valentine-2027/images/chess.webp',alt:'A handmade cherry-red ceramic king facing an ivory knight on a checkerboard.',
  line:'You make one side. They make the other. The dog can be a knight.',
  story:'Choose your colors, split the pieces and sculpt two rival kingdoms for one ceramic chess set. Put your cat on the throne or turn your first apartment into a rook.',
  extra:'Sign the board with your initials and the date. Firing is included for all pieces. The board gets a clear glaze only.'},
- {id:'scent',title:'What Does Love Smell Like?',type:'Candles',at:'6:30 PM',mins:90,cost:95,mat:'#ffd0c1',
+ {id:'scent',acuity:101837990,title:'What Does Love Smell Like?',type:'Candles',at:'6:30 PM',mins:90,cost:95,mat:'#ffd0c1',
  img:'/valentine-2027/images/scent.webp',alt:'Wax pouring into a red glass candle beside cherries and citrus.',
  line:'Turn a shared memory into a candle. Keep the name a secret until the swap.',
  story:'Pick a moment you can both picture. A rainy walk home. The hotel lobby in June. Now blend the scents that take you there and pour a candle for each other.',
  extra:'Write a name on the label and trade candles. See if they guess the memory before they read “The Morning We Missed Our Flight.”'},
- {id:'museum',title:'The Museum of Us',type:'Pottery',at:'7:00 PM',mins:120,cost:120,mat:'#ffb5ce',
+ {id:'museum',acuity:101837996,title:'The Museum of Us',type:'Pottery',at:'7:00 PM',mins:120,cost:120,mat:'#ffb5ce',
  img:'/valentine-2027/images/museum.webp',alt:'A tiny blue car, a dog and a pink house arranged on one ceramic plinth.',
  line:'How you met. A joke only you get. A dream for later. Three tiny sculptures, one museum.',
  story:'Maybe it started with a blue car. Maybe there’s a dog in the middle and a little pink house in your future. Sculpt your three objects together and arrange them on one clay pedestal.',
  extra:'Give your exhibition a title and write the little museum labels. The night ends with a gallery walk around everyone’s stories.'},
- {id:'city',title:'Van Gogh Falls in Love in Chicago',type:'Painting',at:'7:30 PM',mins:120,cost:99,mat:'#fff2bd',
+ {id:'city',acuity:101838000,title:'Van Gogh Falls in Love in Chicago',type:'Painting',at:'7:30 PM',mins:120,cost:99,mat:'#fff2bd',
  img:'/valentine-2027/images/city.webp',alt:'Two canvases that join into a swirling blue and gold night sky over Chicago.',
  line:'Two canvases. One windy sky. Find a spot along the lake to paint yourselves in.',
  story:'Put on your Van Gogh aprons. Vincent, played by a studio artist, is teaching tonight. Each of you paints half the Chicago skyline, then you meet at the middle with a swirl of yellow stars.',
  extra:'Add two tiny figures on the lakefront before you take your paintings home. Hang the canvases side by side to bring the city back together.'},
- {id:'portrait',title:'Paint Me Like One of Your French Girls',type:'Painting',at:'8:00 PM',mins:120,cost:89,mat:'#e2d4ff',
+ {id:'portrait',acuity:101838014,title:'Paint Me Like One of Your French Girls',type:'Painting',at:'8:00 PM',mins:120,cost:89,mat:'#e2d4ff',
  img:'/valentine-2027/images/portrait.webp',alt:'Two laughing painters holding up their brightly colored portraits of each other.',
  line:'Sit face to face. No peeking. The worse the portrait, the better the evening.',
  story:'Start with a blind contour drawing. Keep your eyes on their face while your hand finds its own way around the paper. Then bring that gloriously lopsided sketch to life in paint.',
  extra:'On the count of three, turn both portraits around. Clothes stay on. Artistic dignity is optional.'},
- {id:'heartbreak',title:'Love Stinks',sub:'Anti-Valentine’s Pottery',type:'Pottery',at:'8:30 PM',mins:90,cost:49,single:true,mat:'#ffdf72',
+ {id:'heartbreak',acuity:101838019,title:'Love Stinks',sub:'Anti-Valentine’s Pottery',type:'Pottery',at:'8:30 PM',mins:90,cost:49,single:true,mat:'#ffdf72',
  img:'/valentine-2027/images/heartbreak.webp',alt:'A red broken-heart ceramic trinket tray that spells out BYE.',
  line:'Bring a friend or come solo. Make a tiny trash can for your emotional baggage.',
  story:'We’re giving bad dates a better ending. Handbuild a red-flag vase, a broken-heart trinket tray or a little bin for the things you’re finally ready to throw away.',
  extra:'One person, one project. Bring your best breakup story if you feel like sharing. No date required.'},
- {id:'ghost',title:'Ghost',sub:'Pottery After Dark',type:'Pottery',at:'9:00 PM',mins:90,cost:110,mat:'#ffeadc',
+ {id:'ghost',acuity:101838030,title:'Ghost',sub:'Pottery After Dark',type:'Pottery',at:'9:00 PM',mins:90,cost:110,mat:'#ffeadc',
  img:'/valentine-2027/images/ghost.webp',alt:'Four hands shaping clay on a wheel in a candlelit studio.',
  line:'One wheel. Four hands. The last date of the night gets a little messy.',
  story:'We’ll turn the lights down and the music up. Take turns at the wheel before you try centering a piece together, hands over hands, by candlelight.',
@@ -61,7 +61,7 @@ function renderCard(e: (typeof events)[number], i: number) {
     '<h2><button type="button" class="details" data-event="'+e.id+'" aria-haspopup="dialog">'+e.title+'</button></h2>'+
     '<p>'+e.line+'</p><div class="row"><span class="price"><strong>$'+e.cost+'</strong> / '+unit+'</span>'+
     '<span class="see" aria-hidden="true">Details <span class="dotbtn">'+icon('plus')+'</span></span></div>'+
-    '<button type="button" class="pill join" data-join="'+e.id+'" aria-haspopup="dialog" aria-label="Join the waitlist for '+e.title+'">Join the waitlist</button>'+
+    '<a class="pill join" style="text-decoration:none;text-align:center;box-sizing:border-box" href="https://colorcocktailfactory.as.me/?appointmentType='+e.acuity+'" aria-label="Book '+e.title+'">Book now</a>'+
     '</div></article></li>\n';
 }
 
@@ -78,10 +78,10 @@ export function GET() {
 <meta property="og:title" content="Valentine’s Night at Color Cocktail Factory">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://colorcocktailfactory.com/valentines-night/specials">
-<meta property="og:description" content="Two little lovebirds, a secret message on a mug or four hands at one wheel. Join a waitlist for February 14 in Pilsen.">
+<meta property="og:description" content="Two little lovebirds, a secret message on a mug or four hands at one wheel. Book a workshop for February 14 in Pilsen.">
 <meta property="og:image" content="https://colorcocktailfactory.com/valentine-2027/images/birds.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Nine ways to fall in love with making things in Pilsen. Join a workshop waitlist for Valentine’s Night in Chicago on February 14, 2027.">
+<meta name="description" content="Nine ways to fall in love with making things in Pilsen. Book a workshop for Valentine’s Night in Chicago on February 14, 2027.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d31127' d='M16 29C-12 8 7-4 16 8C25-4 44 8 16 29'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/valentine-2027/board.css">
 </head>
@@ -132,12 +132,12 @@ export function GET() {
 </div>
 <button type="button" class="pill" id="shuffle" data-action="shuffle" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#dice"/></svg>Surprise me</button>
 </div>
-<p class="info-line">Join a waitlist for first notice when booking opens.<br>Times and prices are tentative. All times Central.</p>
+<p class="info-line">Book in Acuity for Sunday, February 14, 2027. All times Central.<br>One booking covers two guests except Love Stinks, which is per person.</p>
 <p class="screen-reader" id="status" aria-live="polite" aria-atomic="true"></p>
 <ul class="board" id="board" aria-label="Valentine’s Night workshops">
 ${events.map(renderCard).join('')}
 </ul>
-<noscript><p class="info-line">To join a waitlist, <a href="mailto:support@colorcocktailfactory.com?subject=Valentine%E2%80%99s%20Night%202027%20waitlist">email the studio</a> with the workshop title and time.</p><style>.heart,.see,.switches,.mail,nav,footer .plain,.join{display:none!important}.details{pointer-events:none}.info-line{margin-top:38px}</style></noscript>
+<noscript><style>.heart,.see,.switches,.mail,nav,footer .plain{display:none!important}.details{pointer-events:none}.info-line{margin-top:38px}</style></noscript>
 </section>
 <p class="schedule-link"><a href="/valentines-night#schedule">Browse all scheduled February 14 classes</a></p>
 <p class="schedule-link"><a href="/special-occasions">See all special occasions →</a></p>
@@ -157,7 +157,7 @@ ${events.map(renderCard).join('')}
 <div id="inside"></div>
 </dialog>
 <script type="application/json" id="workshop-data">${JSON.stringify(events).replace(/</g, '\\u003c')}</script>
-<script src="/valentine-2027/board.js"></script>
+<script src="/valentine-2027/booking.js"></script>
 </body>
 </html>
 `;
