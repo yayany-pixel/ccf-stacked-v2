@@ -61,6 +61,7 @@ function coverCard(ed:Edition) {
     </article></li>`;
 }
 const liveWorkshops:Record<string,{date:string;ids:number[];times:string[]}> = {
+  "galentines":{date:"Saturday, February 13, 2027",ids:[101840782,101840828,101840844,101840855,101840869,101840880],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
   "new-year":{date:"Friday, January 1, 2027",ids:[101838885,101838912,101838921,101838938,101838952,101838971],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
 };
 function workshopCard(ed:Edition,w:Workshop,i:number) {
