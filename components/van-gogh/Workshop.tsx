@@ -152,10 +152,7 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
 
     <section className={s.painting} id="painting" aria-labelledby="painting-title">
       <div className={s.pair}>
-        <div className={s.photos}>
-          <Image src="/images/classes/in-session/paint-night.webp" alt="A guest adding a yellow star with a fine brush at a studio easel." width={1000} height={1000} unoptimized />
-          <Image src="/images/van-gogh/stars.webp" alt="Another painter’s version with orange stars above the Chicago skyline." width={820} height={712} unoptimized />
-        </div>
+        <Image src="/images/van-gogh/pilsen-class.webp" alt="Painters at long tables in the Pilsen studio show their Chicago skylines beneath swirling blue skies." width={1448} height={1086} style={{ width: "100%", height: "auto", minWidth: 0 }} unoptimized />
         <div className={s.lesson}>
           <p className={s.kicker}>At the easel</p>
           <h2 id="painting-title">Same city.<br /><em>Different skies.</em></h2>
