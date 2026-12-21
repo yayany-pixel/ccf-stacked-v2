@@ -453,3 +453,9 @@
   .featuredGrid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(76%, 310px); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; }
   .featuredCard { scroll-snap-align: start; }
 }
+
+.home .occasionLink { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 24px; margin-top:16px; padding:16px 22px; border:1px solid #dfc5b1; border-radius:12px; background:#fff1d7; color:#263c70; font-size:14px; text-align:center; }
+.occasionLink .occasionTitle { font:700 25px/1.1 Georgia,serif; color:#922944; letter-spacing:-.04em; transform:rotate(-2deg); }
+.occasionLink strong { display:inline-flex; align-items:center; gap:6px; font-weight:650; text-decoration:underline; text-underline-offset:4px; }
+.home .occasionLink:hover { background:#ffe6bb; }
+@media (max-width:759px) { .home .occasionLink { flex-direction:column; font-size:13px; gap:10px; } }

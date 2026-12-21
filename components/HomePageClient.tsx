@@ -332,6 +332,14 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
         <div className={styles.heroPhoto}><Image src={heroPhoto.path} alt={heroPhoto.alt} width={heroPhoto.width} height={heroPhoto.height} priority sizes="(min-width: 1400px) 740px, (min-width: 760px) 56vw, 100vw" style={{ objectPosition: heroPhoto.focalPosition }} /><span className={styles.heroCaption}><span />A moment at our {studio.label} studio</span></div>
       </section>
 
+      {city === "chicago" && (
+        <a href="/special-occasions" className={styles.occasionLink} data-click-id="special-occasions">
+          <span className={styles.occasionTitle}>Special Occasions</span>
+          <span>From the Museum of Mom to the Haunted Factory</span>
+          <strong>Explore all themes <ArrowRight size={17} aria-hidden="true" /></strong>
+        </a>
+      )}
+
       <PartyRequest city={studio.label} href={partyHref} />
 
       <section id="workshops" className={styles.finder} aria-labelledby="finder-title">

@@ -140,6 +140,7 @@ ${events.map(renderCard).join('')}
 <noscript><p class="info-line">To join a waitlist, <a href="mailto:support@colorcocktailfactory.com?subject=Valentine%E2%80%99s%20Night%202027%20waitlist">email the studio</a> with the workshop title and time.</p><style>.heart,.see,.switches,.mail,nav,footer .plain,.join{display:none!important}.details{pointer-events:none}.info-line{margin-top:38px}</style></noscript>
 </section>
 <p class="schedule-link"><a href="/valentines-night#schedule">Browse all scheduled February 14 classes</a></p>
+<p class="schedule-link"><a href="/special-occasions">See all special occasions →</a></p>
 <section class="mail" aria-labelledby="postscript">
 <button type="button" class="mailpic" data-action="note" aria-haspopup="dialog" aria-label="Open the sealed Valentine"><img src="/valentine-2027/images/envelope.png" alt="A folded letter with a heart-shaped wax seal" width="780" height="554" style="height:auto" loading="lazy"></button>
 <div><h2 id="postscript">P.S. It’s for you.</h2><p>A sealed note for every table. One question to get you talking.</p><button type="button" class="pill" data-action="note" aria-haspopup="dialog">Open your Valentine</button></div>

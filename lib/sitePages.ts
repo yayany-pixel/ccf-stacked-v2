@@ -4,6 +4,7 @@ import { getAllActivitySlugs } from "@/lib/activities";
 import { blogPosts, getPostUpdatedAt } from "@/lib/blogPosts";
 import { getAllAuthors } from "@/lib/authors";
 import { COLLECTIONS } from "@/lib/collections";
+import { editions, hubPath } from "@/lib/occasions/editions";
 import { valentinesPath } from "@/lib/valentines";
 
 import { EUGENE_LANDINGS } from "@/lib/eugeneLandings";
@@ -51,6 +52,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Events page - high priority (frequently updated)
   const eventsPage: MetadataRoute.Sitemap = [
+    { url: base + hubPath, changeFrequency: "weekly", priority: 0.9 },
+    ...editions.map(({link}) => ({ url: base + link, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: base + valentinesPath, changeFrequency: "daily", priority: 0.9 },
     ...(Date.now() < Date.parse("2027-02-15T06:00:00Z") ? [{ url: base + valentinesPath + "/specials", changeFrequency: "weekly" as const, priority: 0.85 }] : []),
     {
