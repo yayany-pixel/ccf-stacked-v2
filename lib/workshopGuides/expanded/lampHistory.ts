@@ -7,8 +7,8 @@ type IllustratedSection = WorkshopGuideSection & {
 
 export const lampHistoryMeta = {
   updatedAt: "2026-12-20",
-  image: "/images/classes/in-session/lamp.webp",
-  imageAlt: "A hand fitting orange glass petals inside a border of cobalt beads on a Turkish mosaic lamp.",
+  image: "/images/cobalt-clay/mosaic-lamp.webp",
+  imageAlt: "Illustration of a glowing ivory mosaic lamp with an eight-pointed cobalt star and a pierced brass-colored cap.",
 };
 
 export const lampHistory = {
@@ -20,7 +20,7 @@ export const lampHistory = {
   category: "Mosaic Lamp Art",
   keywords: ["Turkish mosaic lamp history", "Islamic geometric patterns", "Venetian glass", "Ottoman lamps", "Turkish lamp workshop Chicago"],
   intro: [
-    "Look at the orange glass in the middle of the lamp. You might see a flower. Now follow the little blue beads around its edge. There’s a star hiding in the same design.",
+    "Look at the eight cobalt diamonds in the center of the lamp. Follow them outward from the middle and they open like flower petals. Trace their outer edges and the flower becomes an eight-pointed star.",
     "Which one did the maker plan first?",
     "That’s a useful question to take to a worktable in Pilsen. It’s also a way into the history of this lamp. The glass, the pattern and the way the light gets out each have a different story.",
   ],

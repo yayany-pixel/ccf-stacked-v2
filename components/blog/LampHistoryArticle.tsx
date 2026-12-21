@@ -64,7 +64,7 @@ export default function LampHistoryArticle({ post }: { post: BlogPost }) {
               <br />Updated <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
             </p>
           </div>
-          <Image src={getPostImage(post)} width={1000} height={1000} alt={getPostImageAlt(post)}
+          <Image src={getPostImage(post)} width={1000} height={750} alt={getPostImageAlt(post)}
             sizes="(max-width: 760px) 100vw, (max-width: 1160px) 48vw, 538px" priority />
         </header>
 
