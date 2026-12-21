@@ -52,6 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Events page - high priority (frequently updated)
   const eventsPage: MetadataRoute.Sitemap = [
     { url: base + valentinesPath, changeFrequency: "daily", priority: 0.9 },
+    ...(Date.now() < Date.parse("2027-02-15T06:00:00Z") ? [{ url: base + valentinesPath + "/specials", changeFrequency: "weekly" as const, priority: 0.85 }] : []),
     {
       url: `${base}/events`,
       changeFrequency: "daily", // Events change frequently

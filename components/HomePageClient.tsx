@@ -321,6 +321,11 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
             ? "Try the pottery wheel for the first time, handbuild a piece from clay, or share a wheel on a creative date night."
             : <>Step into our {studio.label} studio. Slow down, try something new, and see what your hands can do.</>}</p>
           <a href="#workshops" className={styles.primaryButton}>{eugenePage ? "Browse Eugene classes" : "Find your next class"} <ArrowRight size={18} aria-hidden="true" /></a>
+          {city === "chicago" && currentTime < Date.parse("2027-02-15T06:00:00Z") && (
+            <a className={styles.valentineLink} href="/valentines-night/specials" data-click-id="valentines-specials">
+              <span aria-hidden="true">♥</span> Valentine’s Night · Feb 14 <span>Join the waitlist</span>
+            </a>
+          )}
           <p className={styles.heroFootnote}>{eugenePage ? studio.address : "Pottery, glass, painting & more."}</p>
           <CeramicIllustration kind="sprig" className={styles.heroSprig} />
         </div>

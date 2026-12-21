@@ -57,6 +57,9 @@
 .hero h1 em { font-weight: 400; }
 .heroDescription { max-width: 350px; font-size: 15px; line-height: 1.65; margin-top: 24px !important; color: #536175; position: relative; z-index: 1; }
 .hero .primaryButton { margin-top: 25px; z-index: 1; }
+.home .valentineLink { display:inline-flex; position:relative; z-index:1; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px 7px; margin-top:14px; padding:10px 14px; border:1px solid #c78999; border-radius:20px; background:#ffdee2; color:#921b31; font-weight:700; font-size:14px; min-height:44px; line-height:1.35; }
+.valentineLink span:last-child { text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+.home .valentineLink:hover { background:#ffcad2; color:#760e21; }
 .heroFootnote { font-size: 11px; color: #65758a; margin-top: 15px !important; z-index: 1; }
 .heroSprig { position: absolute; width: 140px; height: 140px; bottom: -15px; right: -20px; color: #416494; opacity: .33; transform: rotate(-16deg); }
 .heroPhoto { position: relative; min-width: 0; }
