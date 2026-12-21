@@ -10,6 +10,7 @@ import { dildosGuides } from "./dildos";
 import { pussyGuides } from "./pussy";
 import { expandedWorkshopGuides } from "./expanded";
 import type { WorkshopGuide } from "./types";
+import { lampHistory, lampHistoryMeta } from "./expanded/lampHistory";
 
 export type { WorkshopGuide, WorkshopGuideSection, WorkshopGuideFAQ } from "./types";
 
@@ -62,6 +63,7 @@ export const workshopGuidePosts: BlogPost[] = workshopGuides.map((guide) => {
     date,
     image: activity?.image.path || undefined,
     imageAlt: activity?.image.alt || undefined,
+    ...(guide.slug === lampHistory.slug ? lampHistoryMeta : {}),
     category: guide.category,
     readTime: `${Math.max(3, Math.round(wordCount(guide) / 200))} min read`,
     keywords: guide.keywords,

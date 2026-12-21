@@ -7,6 +7,8 @@ import { getActivityDetailBySlug } from "@/lib/activityRegistry";
 import type { WorkshopGuide } from "@/lib/workshopGuides";
 import AuthorBio from "@/components/blog/AuthorBio";
 import RelatedArticles from "@/components/blog/RelatedArticles";
+import LampHistoryArticle from "./LampHistoryArticle";
+import { lampHistory } from "@/lib/workshopGuides/expanded/lampHistory";
 
 type Props = {
   post: BlogPost;
@@ -14,6 +16,7 @@ type Props = {
 };
 
 export default function WorkshopGuidePage({ post, guide }: Props) {
+  if (guide.slug === lampHistory.slug) return <LampHistoryArticle post={post} />;
   const activity = getActivityDetailBySlug(guide.activitySlug);
   const author = getAuthorBySlug(post.authorSlug);
   const activityHref = `/activities/${guide.activitySlug}${guide.city ? `?city=${guide.city}` : ""}`;

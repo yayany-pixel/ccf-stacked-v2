@@ -16,13 +16,15 @@ export type GuideIdea = {
   answer: string;
 };
 
+type EditorialEntry = GuideIdea | WorkshopGuide;
+
 export type ActivityEditorialSeries = {
   activitySlug: string;
   category: string;
   city: "chicago" | "eugene" | null;
   /** Five workshop-specific notes that are rotated across articles, not repeated wholesale. */
   notes: [string, string, string, string, string];
-  ideas: [GuideIdea, GuideIdea, GuideIdea, GuideIdea, GuideIdea];
+  ideas: [EditorialEntry, EditorialEntry, EditorialEntry, EditorialEntry, EditorialEntry];
 };
 
 function locationLabel(city: ActivityEditorialSeries["city"]): string {
@@ -101,6 +103,8 @@ export function buildActivityEditorialGuides(series: ActivityEditorialSeries): W
   }
 
   return series.ideas.map((idea, index) => {
+    // Fully authored guides already contain their own sections and FAQs.
+    if ("intro" in idea) return idea;
     const noteA = series.notes[index];
     const noteB = series.notes[(index + 2) % 5];
     const uniqueDetail = idea.sections[0].text.split(/[.!?]/)[0].trim();
