@@ -63,6 +63,9 @@ function coverCard(ed:Edition) {
 const liveWorkshops:Record<string,{date:string;ids:number[];times:string[]}> = {
   "st-patricks-day":{date:"Saturday, March 13, 2027",ids:[101857987,101857996,101858000,101858002,101858008,101858018],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
   "secret-garden":{date:"Saturday, March 27, 2027",ids:[101858901,101858908,101858915,101858916,101858923,101858927],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
+  "mothers-day":{date:"Saturday, May 8, 2027",ids:[101859533,101859535,101859543,101859552,101859555,101859573],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
+  "fathers-day":{date:"Saturday, June 19, 2027",ids:[101859536,101859544,101859553,101859556,101859574,101859577],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
+  "pride":{date:"Saturday, June 26, 2027",ids:[101859537,101859545,101859554,101859557,101859575,101859578],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
   "galentines":{date:"Saturday, February 13, 2027",ids:[101840782,101840828,101840844,101840855,101840869,101840880],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
   "new-year":{date:"Friday, January 1, 2027",ids:[101838885,101838912,101838921,101838938,101838952,101838971],times:["11 AM","11 AM","1 PM","1 PM","3 PM","3 PM"]},
 };
@@ -72,7 +75,7 @@ function workshopCard(ed:Edition,w:Workshop,i:number) {
   const group=w.recipient||w.medium;
   const live=liveWorkshops[ed.slug];
   const booking=live?.ids[i];
-  const fee=w.medium==="Pottery"?" Firing and glazing cost extra.":"";
+  const fee=ed.slug==="fathers-day" && w.title==="Checkmate, Dad" ? " Firing included. Only the board gets clear glaze. Book one seat per person." : w.medium==="Pottery"?" Firing and glazing cost extra.":"";
   const info=booking?live.date+" · "+live.times[i]+" CT · 90 min · $55 per person."+fee:"";
   const marker=w.recipient?"For "+w.recipient:(ed.slug==="halloween"?"Room ":ed.slug==="mothers-day"||ed.slug==="fathers-day"?"Exhibit ":"Workshop ")+"0"+(i+1);
   return `<li class="slot" data-group="${esc(group)}" id="${id}" style="--mat:${mat}">
@@ -117,7 +120,7 @@ export function occasionPage(slug?:string) {
   if(!ed)return new Response("Occasion not found",{status:404});
   const c=collection(ed);
   const title=ed.title+(ed===hub?"": " · "+ed.when)+" | Chicago Art Workshops | Color Cocktail Factory";
-  const description=liveWorkshops[ed.slug]?ed.title+" in Pilsen, Chicago on "+liveWorkshops[ed.slug].date+". Book a 90-minute workshop for $55 per person. Pottery firing and glazing cost extra.":c?ed.subtitle+" Explore "+c.events.length+" "+ed.title+" workshop ideas in Pilsen, Chicago. Join a waitlist for booking updates.":
+  const description=liveWorkshops[ed.slug]?ed.title+" in Pilsen, Chicago on "+liveWorkshops[ed.slug].date+". Book a 90-minute workshop for $55 per person."+(ed.slug==="fathers-day"?" Chess set firing is included. Other pottery firing and glazing cost extra.":" Pottery firing and glazing cost extra."):c?ed.subtitle+" Explore "+c.events.length+" "+ed.title+" workshop ideas in Pilsen, Chicago. Join a waitlist for booking updates.":
     "Browse Chicago art workshops by holiday or occasion. Discover handmade gifts, date nights, pottery, painting and mosaics at Color Cocktail Factory in Pilsen.";
   const vars=`--canvas:${ed.canvas};--cherry:${ed.accent};--ruby:${ed.accent};--heading:${ed.headline};--punch:${ed.punch};--mat:${ed.mat};--size:${ed.size}`;
   const html=`<!doctype html>
