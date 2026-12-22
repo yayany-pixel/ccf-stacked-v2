@@ -62,7 +62,7 @@ ID: 79188019, Price: 20.00, Name: Mushroom Pottery - Chicago
 ID: 79188691, Price: 35.00, Name: Pussy Pottery - Chicago
 ID: 79182319, Price: 55.00, Name: Mosaic Creations - Chicago
 ID: 79183146, Price: 55.00, Name: Glass Fusion - Chicago
-ID: 79374537, Price: 45.00, Name: Hanging Turkish Mosaic Lamp - Chicago
+ID: 79374537, Price: 60.00, Name: Hanging Turkish Mosaic Lamp - Chicago
 ID: 79374003, Price: 37.00, Name: Wine Glass Painting - Chicago
 ID: 79188910, Price: 65.00, Name: Bonsai for Beginners: Hands-On Workshop - Chicago
 ID: 79189013, Price: 35.00, Name: Terrarium Workshop - Chicago
