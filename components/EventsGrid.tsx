@@ -189,13 +189,14 @@ function EventResults({ events: initialEvents, totalEvents, cityOptions, categor
             {(selectedCity !== "all" || selectedCategory !== "all" || (filters.when && filters.when !== "any") || filters.byob === "1" || filters.budget === "1" || (filters.audience && filters.audience !== "any") || filters.q) && <button type="button" onClick={() => router.push("/events", { scroll: false })} className="text-sm font-semibold underline">Clear filters</button>}
           </div>
           {filters.budget === "1" && <p className="text-sm text-primary/70">Under $40 is based on the displayed booking price; check admission details before booking.</p>}
-          {/* Category Filter */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-primary/80">Category</label>
+          <div role="group" aria-label="Class type">
+            <div className="mb-2 text-sm font-semibold text-primary/80">Class type</div>
             <div className="flex flex-wrap gap-2">
               {categories.map(category => (
                 <button
                   key={category}
+                  type="button"
+                  aria-pressed={selectedCategory === category}
                   onClick={() => updateFilter("category", category)}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     selectedCategory === category

@@ -5,6 +5,7 @@ import { filterListedEvents } from "../lib/eventListing";
 import { buildEventsFromCatalog, mergeEventAvailability } from "../lib/eventsAPI";
 import { ACTIVITY_MANIFEST } from "../lib/homepage/manifest";
 import { buildHomepageData, matchesHomepageFilter } from "../lib/homepage/data";
+import { CLASS_FILTERS, matchesClassFilter } from "../lib/workshopFilters";
 import {
   TIME_BANDS, addDays, calendarActivities, calendarSessions, clockLabel, groupForBand, matchesCalendarQuery, mondayOf,
   sessionBookingUrl, studioOffsetTime, tilePrice, tileTitle, weekRange, weekday,
@@ -54,6 +55,46 @@ assert.ok(matchesHomepageFilter(teaCupCatalog.activities[0], "Pottery"));
 for (const category of ["Pottery", "Handbuilding"]) {
   assert.deepEqual(filterListedEvents(teaCupEvents, "Chicago", category, { q: "tea cup" }), teaCupEvents);
 }
+
+// Seasonal names use the activity described in Acuity on both the homepage and Events.
+const seasonal = [
+  [101838030, "Ghost — Pottery After Dark", "Share one pottery wheel and shape the clay together.", "Wheel throwing"],
+  [98180179, "Halloween Ghost Pottey!", "Make your own adorable clay ghost!", "Handbuilding"],
+  [101838938, "First Cup of the Year", "Try the pottery wheel and make a cup for your first good habit.", "Wheel throwing"],
+  [101859544, "Father’s Day in Chicago — Checkmate, Dad", "Make a shared ceramic chess set together and paint it with colored slip.", "Handbuilding"],
+  [101838885, "The Vision Board Plate", "Paint the year you want on a ceramic plate.", "Pottery painting"],
+  [101840782, "Galentine’s Day — Paint Your Best Friend | Chicago", "Paint each other in outrageous colors.", "Painting"],
+  [101838912, "Light a Little Intention", "Try fragrance notes in pairs, blend a candle for the hour you want.", "Candles"],
+  [101858018, "Chicago Turns Green — A Tiny Patch of Luck", "Plant a miniature shamrock garden in a glass globe.", "Plants"],
+  [101859545, "Pride in Chicago — Catch a Rainbow", "Layer translucent glass strips to make a Pride flag for your window.", "Glass & lamps"],
+  [96649100, "Charcuterie Board Make And Paint", "Make the board, paint it, and leave it for firing.", "Handbuilding"],
+] as const;
+const chicagoCalendar = STUDIO_BOOKING_CALENDARS.chicago;
+const { data: seasonalCatalog, events: seasonalEvents } = buildEventsFromCatalog(
+  seasonal.map(([id, name, description]) => normalize({
+    id, name, description, active: true, category: "Chicago Classes", calendarIDs: [chicagoCalendar],
+  })),
+  seasonal.map(([appointmentTypeID]) => ({
+    appointmentTypeID, calendarID: chicagoCalendar, time: "2027-02-14T17:00:00-0600", duration: 90, slotsAvailable: 2,
+  })),
+  new Date("2026-12-22T18:00:00Z"),
+);
+for (const [id, name, , category] of seasonal) {
+  const card = seasonalCatalog.activities.find(activity => activity.appointmentTypeId === id);
+  assert.ok(card, name);
+  assert.equal(card.category, category, name);
+  assert.ok(matchesHomepageFilter(card, category), name);
+  assert.ok(filterListedEvents(seasonalEvents, "Chicago", category, {}).some(event => event.appointmentTypeId === id), name);
+}
+const ghostEvent = seasonalEvents.find(event => event.appointmentTypeId === 101838030)!;
+assert.deepEqual(filterListedEvents([ghostEvent], "Chicago", "Pottery", {}), [ghostEvent]);
+assert.deepEqual(filterListedEvents([ghostEvent], "Chicago", "Handbuilding", {}), []);
+const potteryPaintingEvent = seasonalEvents.find(event => event.appointmentTypeId === 101838885)!;
+for (const category of ["Pottery", "Painting"]) {
+  assert.deepEqual(filterListedEvents([potteryPaintingEvent], "Chicago", category, {}), [potteryPaintingEvent]);
+}
+assert.ok(!CLASS_FILTERS.some(category => /^Other crafts$/i.test(category)));
+assert.ok(matchesClassFilter({ title: "Seasonal showcase", category: "Other crafts" }, "Other crafts"));
 
 // Preserve the existing Chicago chess URLs and the exact studio checkout times.
 const chess = normalize({

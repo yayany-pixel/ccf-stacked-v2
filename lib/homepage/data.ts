@@ -8,7 +8,7 @@ import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKIN
 import { getPromotionalOverride } from "@/lib/promotions";
 import { DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "@/lib/workshopPhotos";
 import { eugeneWorkshopDetailPath } from "@/lib/eugeneWorkshopRoutes";
-import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, matchesClassFilter, workshopCraft, unitFromCoverage, formatWorkshopPrice } from "@/lib/workshopFilters";
+import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, matchesClassFilter, workshopCraft, unitFromCoverage, formatWorkshopPrice, WORKSHOP_FILTERS } from "@/lib/workshopFilters";
 
 export const AVAILABILITY_WINDOW_DAYS = 60;
 export const WHEEL_CLUB_KEY = "chicago-wheel-club";
@@ -146,7 +146,7 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
     const appliedPromo = promo && currentPrice === promo.promoPrice && promo.priceUnit === priceUnit ? promo : null;
     const formerPrice = appliedPromo && appliedPromo.regularPrice > appliedPromo.promoPrice
       ? { amount: appliedPromo.regularPrice, evidence: "Original verified price" } : null;
-    const classification = { ...definition, title: live?.title ?? definition.acuityTitle, category: live?.category, kind: live?.kind };
+    const classification = { ...definition, title: live?.title ?? definition.acuityTitle, description: live?.description ?? definition.description, category: live?.category, kind: live?.kind };
     return {
       ...definition, bookingUrl: verifiedBooking ? definition.bookingUrl : null, detailUrl: verifiedBooking ? definition.detailUrl : null, category: workshopCraft(classification),
       secondaryImage: SECONDARY_PHOTOS[definition.appointmentTypeId],
@@ -284,19 +284,8 @@ export const HOMEPAGE_FILTERS = [
   "All workshops",
   "Under $40",
   "21+ Adults Only",
-  "Date night",
-  "Pottery",
-  "Glass & lamps",
-  "Wheel throwing",
-  "Handbuilding",
-  "Candles",
-  "Painting",
-  "Plants",
+  ...WORKSHOP_FILTERS,
   "Online",
-  "Kids & families",
-  "Class series",
-  "Soap & bath",
-  "Other crafts",
 ] as const;
 export type HomepageFilter = typeof HOMEPAGE_FILTERS[number];
 

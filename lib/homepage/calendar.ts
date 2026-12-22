@@ -192,13 +192,14 @@ export function studioOffsetTime(ms: number, timeZone: string): string {
 export const CRAFT_GLAZE: Record<string, { name: string; tint: string; edge: string; dot: string }> = {
   "Wheel throwing": { name: "Pottery wheel", tint: "#f6ebe4", edge: "#e2c6b6", dot: "#b4643f" },
   Handbuilding: { name: "Handbuilding", tint: "#e8f0eb", edge: "#c3d7ca", dot: "#4f8a73" },
+  "Pottery painting": { name: "Pottery painting", tint: "#efedf7", edge: "#d4cee8", dot: "#6858a8" },
   Painting: { name: "Painting", tint: "#efedf7", edge: "#d4cee8", dot: "#6858a8" },
   "Glass & lamps": { name: "Glass & lamps", tint: "#e8eff8", edge: "#c5d4e8", dot: "#254c88" },
   Plants: { name: "Plants", tint: "#edf2e4", edge: "#cfdbbb", dot: "#5b7c34" },
   Candles: { name: "Candles", tint: "#f7f0df", edge: "#e4d3aa", dot: "#a17a24" },
   "Soap & bath": { name: "Soap & bath", tint: "#f6ebf1", edge: "#e2c9d7", dot: "#9c5a79" },
-  "Other crafts": { name: "Other crafts", tint: "#f1f1ec", edge: "#dad9cf", dot: "#77756a" },
+  "Creative workshop": { name: "Creative workshop", tint: "#f1f1ec", edge: "#dad9cf", dot: "#77756a" },
 };
 export function craftGlaze(activity: HomepageActivity) {
-  return CRAFT_GLAZE[workshopCategory(activity)] ?? CRAFT_GLAZE["Other crafts"];
+  return CRAFT_GLAZE[workshopCategory(activity)] ?? CRAFT_GLAZE["Creative workshop"];
 }

@@ -1,5 +1,15 @@
 // Shared customer-facing classification and date rules for class cards and event sessions.
-export const CLASS_FILTERS = ["All classes", "Pottery", "Date night", "Wheel throwing", "Handbuilding", "Glass & lamps", "Candles", "Painting", "Plants", "Soap & bath", "Kids & families", "Class series", "Other crafts"] as const;
+const WORKSHOP_CRAFTS = ["Wheel throwing", "Handbuilding", "Pottery painting", "Painting", "Glass & lamps", "Candles", "Plants", "Soap & bath", "Creative workshop"] as const;
+type WorkshopCraft = (typeof WORKSHOP_CRAFTS)[number];
+export const WORKSHOP_FILTERS = ["Pottery", "Wheel throwing", "Handbuilding", "Pottery painting", "Painting", "Glass & lamps", "Candles", "Plants", "Soap & bath", "Date night", "Kids & families", "Class series"] as const;
+export const CLASS_FILTERS = ["All classes", ...WORKSHOP_FILTERS] as const;
+// Keep bookmarked filters and older event category values working.
+const CATEGORY_ALIASES = new Map<string, WorkshopCraft>([
+  ["Glass Art", "Glass & lamps"], ["Mosaics", "Glass & lamps"], ["Turkish Lamps", "Glass & lamps"],
+  ["Candle Making", "Candles"], ["Bonsai", "Plants"], ["Terrariums", "Plants"], ["Watercolor", "Painting"],
+  ["Pottery Painting", "Pottery painting"], ["Wheel Throwing", "Wheel throwing"], ["Soap & Bath", "Soap & bath"],
+  ["Other crafts", "Creative workshop"], ["Creative Workshops", "Creative workshop"],
+]);
 export const DATE_FILTERS = [
   { value: "any", label: "Any date" }, { value: "today", label: "Today" },
   { value: "tomorrow", label: "Tomorrow" }, { value: "weekend", label: "This weekend" },
@@ -10,7 +20,7 @@ export const AUDIENCE_FILTERS = [
   { value: "online", label: "Live online" },
 ] as const;
 
-type Workshop = { title: string; category?: string | null; kind?: string | null; appointmentTypeId?: number | string; key?: string; adultThemed?: boolean; minimumAge?: number | null; mode?: string; city?: string; isSeries?: boolean; kidsFamily?: boolean; byob?: boolean | null };
+type Workshop = { title: string; description?: string | null; category?: string | null; kind?: string | null; appointmentTypeId?: number | string; key?: string; adultThemed?: boolean; minimumAge?: number | null; mode?: string; city?: string; isSeries?: boolean; kidsFamily?: boolean; byob?: boolean | null };
 export function isKidsFamily(w: Workshop): boolean {
   if (w.kidsFamily !== undefined) return w.kidsFamily;
   const id = Number(w.appointmentTypeId);
@@ -26,19 +36,34 @@ export function isClassSeries(w: Workshop): boolean {
 export function isStudioByob(w: Workshop): boolean {
   return !isKidsFamily(w) && w.mode !== "online" && !/^(?:virtual|online)$/i.test(w.city || "");
 }
-export function workshopCraft(w: Workshop): string {
+function craftFromDescription(description: string): WorkshopCraft {
+  // Look for the activity guests do. A material mentioned in passing can belong to a different craft.
+  if (/\bfused glass\b|\blayer\b[^.!?]{0,70}\bglass\b/i.test(description)) return "Glass & lamps";
+  if (/\bplant\b[^.!?]{0,85}\b(?:garden|terrarium)\b/i.test(description)) return "Plants";
+  if (/\b(?:blend|pour|make)\b[^.!?]{0,80}\b(?:wax|candles?(?!\s+holders?))\b/i.test(description)) return "Candles";
+  if (/\bhand[ -]?build(?:ing)?\b|\bclay sculptures?\b|\b(?:sculpt|shape|build|press|design|create|join|make)\b[^.!?]{0,90}\b(?:clay|pinch pots|ceramic chess set)\b/i.test(description)) return "Handbuilding";
+  if (/\bpaint\b[^.!?]{0,90}\bceramic (?:plate|mug|piece)\b|\bceramic (?:plate|mug|piece)\b[^.!?]{0,90}\bpaint\b/i.test(description)) return "Pottery painting";
+  if (/\bpaint\b/i.test(description)) return "Painting";
+  return "Creative workshop";
+}
+
+export function workshopCraft(w: Workshop): WorkshopCraft {
   const t = w.title.toLowerCase();
+  const description = w.description ?? "";
   // More specific media take precedence over generic project nouns.
   if (/turkish.*lamp|mosaic|glass fusion|fused glass|glass art/.test(t)) return "Glass & lamps";
-  if (/water\s*color|wine glass.*paint|sip\s*(?:&|and)\s*paint|van gogh|paint (?:night|your own pottery|pottery)|painting|draw/.test(t) && !/wheel|handbuild|make and paint|make & paint/.test(t)) return "Painting";
+  if (/\bpaint (?:your own )?pottery\b|\bpottery painting\b/.test(t) && !/wheel|hand.?build/.test(t)) return "Pottery painting";
+  if (/water\s*color|wine glass.*paint|sip\s*(?:&|and)\s*paint|van gogh|paint night|painting|draw/.test(t) && !/wheel|handbuild|make and paint|make & paint/.test(t)) return "Painting";
   if (/bonsai|terrarium/.test(t)) return "Plants";
   if (/candle making|make.*candle(?! holder)/.test(t)) return "Candles";
-  if (/soap holder|candle holder|lantern|chess set/.test(t)) return "Handbuilding";
+  if (/soap holder|candle holder|lantern|chess set|\bcharcuterie board\b/.test(t)) return "Handbuilding";
   if (/soap|bath bomb/.test(t)) return "Soap & bath";
   if (/wheel|throwing|spin a spell|\bdate night on fire\b/.test(t)) return "Wheel throwing";
+  // An explicit wheel activity takes precedence over a generic pottery title.
+  if (!/hand.?build/.test(t) && /\b(?:try|share|use|work on)\b[^.!?]{0,35}\bpottery wheel\b/i.test(description)) return "Wheel throwing";
   if (/hand.?build|clay|ceramic|pottery|porcelain|cauldron|mug|bowl|vase|dildo|ashtray|ghost pottey|\btea\s*cup\s+(?:and|&)\s+saucer\b/.test(t)) return "Handbuilding";
   if (/glass|lamp/.test(t)) return "Glass & lamps";
-  return "Other crafts";
+  return craftFromDescription(description);
 }
 export function matchesClassFilter(w: Workshop, filter: string): boolean {
   if (filter === "all" || filter === "All classes" || filter === "All workshops") return true;
@@ -47,11 +72,12 @@ export function matchesClassFilter(w: Workshop, filter: string): boolean {
   if (filter === "Date night") return /date[\s-]*night/i.test(w.title);
   if (filter === "21+ Adults Only") return isAdultOnly(w);
   if (filter === "Online") return w.mode === "online" || /^(?:online|virtual)$/i.test(w.city || "");
-  const c = w.category && ["Glass & lamps", "Painting", "Plants", "Candles", "Handbuilding", "Soap & bath", "Wheel throwing", "Other crafts"].includes(w.category) ? w.category : workshopCraft(w);
-  if (filter === "Pottery") return c === "Wheel throwing" || c === "Handbuilding" || /paint (?:your own )?pottery/i.test(w.title);
-  // Old event URLs remain usable while the UI uses the shared labels.
-  const aliases: Record<string, string> = { "Glass Art":"Glass & lamps", "Mosaics":"Glass & lamps", "Turkish Lamps":"Glass & lamps", "Candle Making":"Candles", "Bonsai":"Plants", "Terrariums":"Plants", "Watercolor":"Painting", "Pottery Painting":"Painting", "Wheel Throwing":"Wheel throwing", "Soap & Bath":"Soap & bath", "Creative Workshops":"Other crafts" };
-  return c === (aliases[filter] || filter);
+  const savedCategory = w.category ? CATEGORY_ALIASES.get(w.category) ?? w.category : "";
+  const craft = (WORKSHOP_CRAFTS as readonly string[]).includes(savedCategory) ? savedCategory : workshopCraft(w);
+  const requested = CATEGORY_ALIASES.get(filter) ?? filter;
+  if (requested === "Pottery") return craft === "Wheel throwing" || craft === "Handbuilding" || craft === "Pottery painting";
+  if (requested === "Painting") return craft === "Painting" || craft === "Pottery painting";
+  return craft === requested;
 }
 function localDay(ms: number, zone: string): number {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, year:"numeric", month:"numeric", day:"numeric" }).formatToParts(ms);

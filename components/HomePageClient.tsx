@@ -21,7 +21,7 @@ import { narrowHomepageVariants } from "@/lib/homepage/selection";
 import { featuredClasses } from "@/lib/homepage/featured";
 import { workshopCover } from "@/lib/homepage/photos";
 import { homepageClockTime } from "@/lib/homepage/clock";
-import { DATE_FILTERS, matchesWorkshopDate, isAdultOnly } from "@/lib/workshopFilters";
+import { CLASS_FILTERS, DATE_FILTERS, matchesWorkshopDate, isAdultOnly } from "@/lib/workshopFilters";
 import type { HomepageActivity, HomepageCity, HomepageData } from "@/lib/homepage/types";
 import { trackEvent, trackBeginCheckout, trackCardView, trackCardSelect, trackCitySelection, metaContent } from "@/lib/analytics";
 import { trackMetaViewContent } from "@/lib/metaPixel";
@@ -30,21 +30,12 @@ import styles from "./HomePageClient.module.css";
 
 const editorial = localFont({ src: "../public/fonts/cormorant-garamond-latin.woff2", display: "swap", variable: "--font-ceramic", weight: "300 700" });
 const PAGE_SIZE = 8; // Retains analytics position batches while the shelf scrolls natively.
-const categories = [
-  { label: "All classes", value: "All workshops", icon: "studio" },
-  { label: "Pottery", value: "Pottery", icon: "mug" },
-  { label: "Date night", value: "Date night", icon: "date-night" },
-  { label: "Wheel throwing", value: "Wheel throwing", icon: "wheel" },
-  { label: "Handbuilding", value: "Handbuilding", icon: "handbuilding" },
-  { label: "Glass & lamps", value: "Glass & lamps", icon: "lamp" },
-  { label: "Candles", value: "Candles", icon: "candle" },
-  { label: "Painting", value: "Painting", icon: "paint" },
-  { label: "Plants", value: "Plants", icon: "plant" },
-  { label: "Soap & bath", value: "Soap & bath", icon: "studio" },
-  { label: "Kids & families", value: "Kids & families", icon: "kids" },
-  { label: "Class series", value: "Class series", icon: "calendar" },
-  { label: "Other crafts", value: "Other crafts", icon: "studio" },
-] as const;
+const categoryIcons = {
+  "All classes": "studio", Pottery: "mug", "Wheel throwing": "wheel", Handbuilding: "handbuilding",
+  "Pottery painting": "paint", Painting: "paint", "Glass & lamps": "lamp", Candles: "candle", Plants: "plant",
+  "Soap & bath": "studio", "Date night": "date-night", "Kids & families": "kids", "Class series": "calendar",
+} as const;
+const categories = CLASS_FILTERS.map(label => ({ label, value: label === "All classes" ? "All workshops" as const : label, icon: categoryIcons[label] }));
 
 function clearLiveDetails(activity: HomepageActivity): HomepageActivity {
   return { ...activity, currentPrice: null, formerPrice: null, flashSale: false, flashSaleLabel: null, nextAvailability: null, upcomingSessions: [], filterSessions: [], filterSpots: [], calendarSlots: [], availabilityState: "unavailable", bookingVariants: activity.bookingVariants?.map(clearLiveDetails) };
