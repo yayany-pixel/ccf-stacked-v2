@@ -682,7 +682,7 @@ function buildChicagoDenominationCoverage(amount: number): {
     case 50:
       return {
         coverageSummary:
-          "Covers 1 guest in any $39–$45 Chicago workshop (including Wheel Throwing for Beginners at $45, Paint Pottery at $39, Wine Glass Painting at $40, Candle Making, Terrarium, Soap Making, Cat Vase, or Hanging Turkish Lamp at $45) with $5–$11 remaining balance. Does not cover a $55 workshop (such as Date Night for Two, Mug & Bowl, Mosaic, or Glass Fusion) or $85 Bonsai without paying the difference at checkout.",
+          "Covers 1 guest in any $39–$45 Chicago workshop (including Wheel Throwing for Beginners at $45, Paint Pottery at $39, Wine Glass Painting at $40, Candle Making, Terrarium, Soap Making, or Cat Vase at $45) with $5–$11 remaining balance. The $60 Hanging Turkish Mosaic Lamp costs $10 more than this card covers. Does not cover a $55 workshop (such as Date Night for Two, Mug & Bowl, Mosaic, or Glass Fusion) or $85 Bonsai without paying the difference at checkout.",
         coversCompleteClass: true,
       };
     case 100:
@@ -1332,7 +1332,7 @@ export const GIFT_FAQS: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "Does a dollar-value gift card guarantee a full class, or might there be a balance due?",
-    a: "Dollar-value certificates apply their exact dollar amount as monetary credit toward eligible workshops. In Chicago, a $50 Gift Card covers one $39–$45 per-person class (such as Paint Pottery at $39, Wine Glass Painting at $40, or Beginner Wheel, Candle Making, Terrarium, or Hanging Turkish Lamp at $45) with $5–$11 remaining on the code. Workshops priced at $55 (such as Date Night on the Pottery Wheel for Two, Ceramic Mug & Bowl, Mosaic, or Glass Fusion) or $85 (Bonsai) require either a $100+ gift card or paying the $5–$35 difference at checkout.",
+    a: "Dollar-value certificates apply their exact dollar amount as monetary credit toward eligible workshops. In Chicago, a $50 Gift Card covers one $39–$45 per-person class (such as Paint Pottery at $39, Wine Glass Painting at $40, or Beginner Wheel, Candle Making, or Terrarium at $45) with $5–$11 remaining on the code. For the $60 Hanging Turkish Mosaic Lamp, a $50 card leaves $10 to pay at checkout. Workshops priced at $55 (such as Date Night on the Pottery Wheel for Two, Ceramic Mug & Bowl, Mosaic, or Glass Fusion) or $85 (Bonsai) require either a $100+ gift card or paying the $5–$35 difference at checkout.",
   },
   {
     q: "What is included in a pottery class, and what costs extra?",
