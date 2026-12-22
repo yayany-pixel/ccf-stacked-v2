@@ -201,8 +201,8 @@ const COUPLE_PATTERNS: RegExp[] = [
 export function derivePricing(name: string, description: string, price: string | undefined, appointmentTypeId?: number | string): PricingInfo {
   const value = price != null && price !== "" ? Number.parseFloat(price) : null;
   const numeric = value != null && Number.isFinite(value) ? value : null;
-  // Owner-confirmed admission for this exact appointment type; retain live Acuity price.
-  if (String(appointmentTypeId) === "79183146") {
+  // Owner-confirmed admission for these appointment types; retain live Acuity price.
+  if (["79183146", "79374537"].includes(String(appointmentTypeId))) {
     const money = numeric != null ? "$" + numeric.toFixed(2).replace(/\.00$/, "") : "price not published";
     return {
       price: numeric, currency: "USD", unit: "per_ticket", covers: 1,
