@@ -84,6 +84,13 @@ export async function futureSessions(city:string, ids:number[], limit=1000) {
       AND event->>'city' = ${city}
       AND (event->>'appointmentTypeId')::int IN
         (SELECT value::int FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb))
+      -- Legacy Eugene aliases use Pacific clock times and redirect to the
+      -- same session. Filter before LIMIT while preserving inbound redirects.
+      AND (event->>'city' <> 'Eugene' OR slug = concat(
+        'acuity-', event->>'appointmentTypeId', '-',
+        to_char(starts_at AT TIME ZONE 'UTC', 'YYYY-MM-DD'), '-',
+        to_char(starts_at AT TIME ZONE 'America/Chicago', 'HH24MI')
+      ))
     ORDER BY starts_at LIMIT ${limit}
   `;
   return rows.map(({event})=>event);
