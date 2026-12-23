@@ -52,6 +52,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/wheel-throwing-series" className="hover:text-accent transition">Chicago wheel throwing series</Link>
+              </li>
+              <li>
                 <Link href="/eugene" className="hover:text-accent transition">
                   Eugene, Oregon
                 </Link>
