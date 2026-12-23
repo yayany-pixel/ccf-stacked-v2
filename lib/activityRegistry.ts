@@ -1,4 +1,4 @@
-import { CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
+import { WATERCOLOR_COVER, CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 
 /**
  * Centralized Activity Registry
@@ -2099,15 +2099,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago only",
-    "image": {
-      "filename": "Water Color For Beginners.webp",
-      "driveFileId": "1GujlQ9QUHvUdMFJJoh_ajjyWdg-Yj9yC",
-      "path": "/images/classes/approved-44--Yj9yC-1250486ab1dc.webp",
-      "width": 940,
-      "height": 705,
-      "alt": "Watercolor flowers beside a watercolor palette and brushes",
-      "focalPosition": "50% 50%"
-    },
+    "image": WATERCOLOR_COVER,
     "whatYouMake": "Watercolor for Beginners",
     "theExperience": [
       {
@@ -3614,15 +3606,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "for two",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Date Night Watercolor Painting for Two - Chicago.webp",
-      "driveFileId": "1pG8c-BNS5LsGxlAILx-fZZgM4rPKrRG-",
-      "path": "/images/classes/approved-11-PKrRG--1250486ab1dc.webp",
-      "width": 940,
-      "height": 705,
-      "alt": "Watercolor flowers beside a watercolor palette and brushes",
-      "focalPosition": "50% 50%"
-    },
+    "image": WATERCOLOR_COVER,
     "whatYouMake": "Date Night Watercolor for Two",
     "theExperience": [
       {
@@ -4916,15 +4900,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Water Color For Beginners.webp",
-      "driveFileId": "1GujlQ9QUHvUdMFJJoh_ajjyWdg-Yj9yC",
-      "path": "/images/classes/approved-44--Yj9yC-1250486ab1dc.webp",
-      "width": 940,
-      "height": 705,
-      "alt": "Watercolor flowers beside a watercolor palette and brushes",
-      "focalPosition": "50% 50%"
-    },
+    "image": WATERCOLOR_COVER,
     "whatYouMake": "Paper & Pigment",
     "theExperience": [
       {

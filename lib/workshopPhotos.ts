@@ -2,6 +2,16 @@ import type { ApprovedPhoto } from "./homepage/types";
 import type { CityParam } from "./config";
 import classCovers from "./homepage/class-cover-photos.json";
 
+export const WATERCOLOR_COVER: ApprovedPhoto = {
+  "filename": "ccf-blue-mountains.jpg",
+  "driveFileId": "15Q017C9Mqcrz0jqCXoW-8CGkas3j9-em",
+  "path": "/images/classes/ccf-blue-mountains.jpg",
+  "width": 1200,
+  "height": 900,
+  "alt": "Blue mountain ridges and a pine forest painted in watercolor beside a paint palette",
+  "focalPosition": "50% 50%"
+};
+
 export const WHEEL_VASE_PHOTOS = {
   primary: {
     filename: "ccf-wheel-vase-cover.webp",
@@ -82,6 +92,7 @@ const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
 
 /** Return the approved artwork for the listed class, before technique-based fallbacks. */
 export function approvedWorkshopCover(title: string, city?: string): ApprovedPhoto | undefined {
+  if (/\bwater[\s-]*colou?rs?\b|paper\s*&\s*pigment/i.test(title)) return WATERCOLOR_COVER;
   if (/\bhand.?buil(?:d|t).*\bvase\b/i.test(title) && (city === "eugene" || /\beugene\b/i.test(title))) {
     return classCovers.eugeneVase;
   }

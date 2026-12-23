@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EUGENE_WORKSHOPS } from "./eugeneWorkshopRoutes";
 import { EUGENE_SPECIALTY_LANDINGS } from "./eugeneSpecialtyLandings";
 import { EUGENE_STUDIO_LANDINGS } from "./eugeneStudioLandings";
-import { DATE_NIGHT_PHOTOS, FACE_MUGS_COVER, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
+import { WATERCOLOR_COVER, DATE_NIGHT_PHOTOS, FACE_MUGS_COVER, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 
 type Card = { title: string; description: string; slug: string };
 type Photo = { path: string; alt: string; focalPosition?: string };
@@ -108,7 +108,7 @@ export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
     heading: "Saturday Watercolor Club in Eugene",
     title: "Saturday Watercolor Club in Eugene, OR",
     description: "Join Yahya and Feeroozeh for beginner-friendly Saturday watercolor classes in Eugene. Practice color mixing, washes, and layering with a new painting.",
-    photo: { path: "/images/classes/eugene-watercolor-club-74a3306e083a.webp", alt: "Artwork for the Eugene Saturday Watercolor Club" },
+    photo: WATERCOLOR_COVER,
     appointment: EUGENE_WORKSHOPS["saturday-watercolor-club"].id,
     section: "Paint alongside two instructors",
     details: [

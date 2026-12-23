@@ -1,6 +1,6 @@
 import type { EugeneLanding } from "./eugeneLandings";
 import { EUGENE_WORKSHOPS as workshops } from "./eugeneWorkshopRoutes";
-import { FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
+import { WATERCOLOR_COVER, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
 
 const clayTable = {
   path: "/images/classes/approved-23-oFSphW-833640afcace.webp",
@@ -10,10 +10,7 @@ const paintNight = {
   path: "/images/classes/vip-date-night-painting.png",
   alt: "Two guests paint snowy branches and birds at studio easels",
 };
-const watercolor = {
-  path: "/images/classes/approved-12-FB2XmA-1250486ab1dc.webp",
-  alt: "Painted watercolor flowers beside brushes and a palette",
-};
+const watercolor = WATERCOLOR_COVER;
 const wineGlass = {
   path: "/images/classes/approved-50-DEuF4h-622409207453.webp",
   alt: "Colorfully painted wine glasses",

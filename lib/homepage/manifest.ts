@@ -1,4 +1,4 @@
-import { CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "../workshopPhotos";
+import { WATERCOLOR_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
 export const CHICAGO_KIDS_WHEEL_CALENDAR = "/book/chicago/kids-wheel-throwing";
@@ -136,24 +136,8 @@ export const APPROVED_PHOTOS: ApprovedPhoto[] = [
     "alt": "Hands shaping a tall clay vessel on a pottery wheel",
     "focalPosition": "52% 65%"
   },
-  {
-    "filename": "Date Night Watercolor Painting for Two - Chicago.webp",
-    "driveFileId": "1pG8c-BNS5LsGxlAILx-fZZgM4rPKrRG-",
-    "path": "/images/classes/approved-11-PKrRG--1250486ab1dc.webp",
-    "width": 940,
-    "height": 705,
-    "alt": "Watercolor flowers beside a watercolor palette and brushes",
-    "focalPosition": "50% 50%"
-  },
-  {
-    "filename": "Date Night Watercolor Painting for Two - Eugene.webp",
-    "driveFileId": "1JPYwvGbQTLtgs53G-8xmIxa-tcFB2XmA",
-    "path": "/images/classes/approved-12-FB2XmA-1250486ab1dc.webp",
-    "width": 940,
-    "height": 705,
-    "alt": "Watercolor flowers beside a watercolor palette and brushes",
-    "focalPosition": "50% 50%"
-  },
+  WATERCOLOR_COVER,
+  WATERCOLOR_COVER,
   {
     "filename": "Date Night: Make Your Own Ceramic Chess Set ♟️.webp",
     "driveFileId": "1tH32y2VynWe1KrhuygbBMcARm7zfKHQr",
@@ -417,15 +401,7 @@ export const APPROVED_PHOTOS: ApprovedPhoto[] = [
     "alt": "A finished painting of colorful birds on tree branches",
     "focalPosition": "50% 50%"
   },
-  {
-    "filename": "Water Color For Beginners.webp",
-    "driveFileId": "1GujlQ9QUHvUdMFJJoh_ajjyWdg-Yj9yC",
-    "path": "/images/classes/approved-44--Yj9yC-1250486ab1dc.webp",
-    "width": 940,
-    "height": 705,
-    "alt": "Watercolor flowers beside a watercolor palette and brushes",
-    "focalPosition": "50% 50%"
-  },
+  WATERCOLOR_COVER,
   FIRST_POTTERY_PHOTOS.chicago,
   {
     "filename": "Wheel Throwing for Beginners -Cup Creations.webp",

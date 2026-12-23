@@ -1,3 +1,4 @@
+import { WATERCOLOR_COVER } from "../workshopPhotos";
 import type { HomepageActivity } from "./types";
 import { workshopCraft } from "@/lib/workshopFilters";
 
@@ -20,6 +21,7 @@ const art = (name: string, subject: string): WorkshopArtwork => ({
 
 export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | null {
   const key = activity.key.replace(/^(chicago|eugene|online)-/, "");
+  if (/water-?colou?r|paper-pigment/i.test(key) || /\bwater[\s-]*colou?rs?\b/i.test(activity.title)) return WATERCOLOR_COVER;
   if (/turkish-lamp/.test(key)) return art("mosaic-lamp", "a blue and white glass mosaic lamp");
   if (/cat-vase/.test(key)) return art("cat-vase", "a handbuilt cat vase with cobalt details");
   if (/cauldron/.test(key)) return art("cauldron", "a white ceramic cauldron with blue botanical brushwork");
@@ -51,7 +53,6 @@ export function workshopArtwork(activity: HomepageActivity): WorkshopArtwork | n
     height: 700,
   };
   if (/paint-pottery/.test(key)) return art("painting", "a white ceramic plate painted with cobalt leaves");
-  if (/watercolor/.test(key)) return art("watercolor", "a cobalt botanical watercolor on paper");
   if (/mushroom/.test(key)) return art("mushroom", "handbuilt ceramic mushrooms with blue botanical details");
   if (key === "clay-pumpkin") return art("pumpkin", "a white ceramic pumpkin lantern with cobalt decoration");
   if (key === "charcuterie-board") return art("charcuterie-divided-platter", "a divided handbuilt clay platter with a small dip bowl and cobalt brush marks");

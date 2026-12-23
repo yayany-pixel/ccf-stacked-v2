@@ -6,7 +6,7 @@ import type { ActivityDefinition, ApprovedPhoto, HomepageActivity, HomepageCity,
 import { fromZonedTime } from "date-fns-tz";
 import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { getPromotionalOverride } from "@/lib/promotions";
-import { DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "@/lib/workshopPhotos";
+import { WATERCOLOR_COVER, DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "@/lib/workshopPhotos";
 import { eugeneWorkshopDetailPath } from "@/lib/eugeneWorkshopRoutes";
 import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, matchesClassFilter, workshopCraft, unitFromCoverage, formatWorkshopPrice, WORKSHOP_FILTERS } from "@/lib/workshopFilters";
 
@@ -47,6 +47,7 @@ export function isPublicWorkshop(item: CatalogClass, now = Date.now()): boolean 
 }
 
 function cardPhoto(live: CatalogClass, override?: ActivityDefinition): ApprovedPhoto {
+  if (/\bwater[\s-]*colou?rs?\b/i.test(live.title)) return WATERCOLOR_COVER;
   if (override?.image) return override.image;
   const path = live.imageUrl;
   if (path && (/^\/(?!\/)/.test(path) || /^https:\/\/cdn-s\.acuityscheduling\.com\/appointmentType-/i.test(path))) {
