@@ -69,9 +69,9 @@ export default function Series(props:Props){
         <Link className={styles.button} href={link(t.slug)}>Explore {t.day} →</Link>
       </article>)}</div> : <>
         <h2>{session ? session.month+" 2027" : "Choose a month"}</h2>
-        <p>One registration covers all four evenings. Each month starts a new group. Dates are tentative until booking opens. Email us to request a registration update.</p>
+        <p>One registration covers all four evenings. Each month starts a new group. Use the booking button to register in Acuity.</p>
         {rows.map(s=><div key={s.slug} className={styles.row}>
-          <div><strong>{session ? s.month : <Link href={link(s.level)+"/"+s.slug}>{s.month} 2027 →</Link>}</strong><p>{s.dates}</p></div>
+          <div><strong>{session ? s.month : <Link href={link(s.level)+"/"+s.slug}>{s.month} 2027 →</Link>}</strong><p>{s.dates}</p>{s.month==="November" && s.level==="intermediate" && <p>No class on Thanksgiving. The November group finishes December 2.</p>}</div>
           {s.closed ? <b>Registration closed</b> : s.enabled && s.id ? <a className={styles.button} href={"https://colorcocktailfactory.as.me/?appointmentType="+s.id}>Book {s.month} · $189</a> : <a href={"mailto:info@colorcocktailfactory.com?subject="+encodeURIComponent(s.month+" 2027 "+track.title+" wheel series")}>Ask about {s.month} →</a>}
         </div>)}
         {session && <p><Link href={link(track.slug)}>See all {track.title.toLowerCase()} dates →</Link></p>}
