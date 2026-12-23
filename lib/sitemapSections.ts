@@ -20,6 +20,35 @@ export async function section(key:string) {
       if(group===key) urls.set(entry.url,entry.lastModified?new Date(entry.lastModified).toISOString():"");
     }
     if(key==="workshops"){
+      for(const path of [
+  "/wheel-throwing-series",
+  "/wheel-throwing-series/chicago/beginner",
+  "/wheel-throwing-series/chicago/intermediate",
+  "/wheel-throwing-series/chicago/beginner/january-2027",
+  "/wheel-throwing-series/chicago/intermediate/january-2027",
+  "/wheel-throwing-series/chicago/beginner/february-2027",
+  "/wheel-throwing-series/chicago/intermediate/february-2027",
+  "/wheel-throwing-series/chicago/beginner/march-2027",
+  "/wheel-throwing-series/chicago/intermediate/march-2027",
+  "/wheel-throwing-series/chicago/beginner/april-2027",
+  "/wheel-throwing-series/chicago/intermediate/april-2027",
+  "/wheel-throwing-series/chicago/beginner/may-2027",
+  "/wheel-throwing-series/chicago/intermediate/may-2027",
+  "/wheel-throwing-series/chicago/beginner/june-2027",
+  "/wheel-throwing-series/chicago/intermediate/june-2027",
+  "/wheel-throwing-series/chicago/beginner/july-2027",
+  "/wheel-throwing-series/chicago/intermediate/july-2027",
+  "/wheel-throwing-series/chicago/beginner/august-2027",
+  "/wheel-throwing-series/chicago/intermediate/august-2027",
+  "/wheel-throwing-series/chicago/beginner/september-2027",
+  "/wheel-throwing-series/chicago/intermediate/september-2027",
+  "/wheel-throwing-series/chicago/beginner/october-2027",
+  "/wheel-throwing-series/chicago/intermediate/october-2027",
+  "/wheel-throwing-series/chicago/beginner/november-2027",
+  "/wheel-throwing-series/chicago/intermediate/november-2027",
+  "/wheel-throwing-series/chicago/beginner/december-2027",
+  "/wheel-throwing-series/chicago/intermediate/december-2027"
+]) urls.set(base+path,"");
       const activities=buildHomepageData(await getCatalog(),null).activities;
       for(const a of activities) if(a.bookingUrl && a.detailUrl?.startsWith("/workshops/")) urls.set(base+a.detailUrl,"");
     }
