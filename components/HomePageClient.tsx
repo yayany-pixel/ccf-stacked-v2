@@ -314,7 +314,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
           <a href="#workshops" className={styles.primaryButton}>{eugenePage ? "Browse Eugene classes" : "Find your next class"} <ArrowRight size={18} aria-hidden="true" /></a>
           {city === "chicago" && currentTime < Date.parse("2027-02-15T06:00:00Z") && (
             <a className={styles.valentineLink} href="/valentines-night/specials" data-click-id="valentines-specials">
-              <span aria-hidden="true">♥</span> Valentine’s Night · Feb 14 <span>Join the waitlist</span>
+              <span aria-hidden="true">♥</span> Valentine’s Night · Feb 14
             </a>
           )}
           <p className={styles.heroFootnote}>{eugenePage ? studio.address : "Pottery, glass, painting & more."}</p>

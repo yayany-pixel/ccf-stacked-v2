@@ -71,7 +71,7 @@ export default async function ValentinesNight() {
           </h1>
           <p className={styles.lede}>Make a mug for your favorite person. If it leans a little, tell them it’s reaching for theirs.</p>
           {date === "2027-02-14" && <a className={styles.specials} href="/valentines-night/specials">
-            <span aria-hidden="true">♥</span> 9 Valentine’s specials · Join the waitlist
+            <span aria-hidden="true">♥</span> View 9 Valentine’s specials
           </a>}
           <div className={styles.actions}>
             <a className={styles.primary} href="#schedule">See the full day <ArrowDown size={17}/></a>

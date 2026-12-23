@@ -1,7 +1,7 @@
 // Shared customer-facing classification and date rules for class cards and event sessions.
 const WORKSHOP_CRAFTS = ["Wheel throwing", "Handbuilding", "Pottery painting", "Painting", "Glass & lamps", "Candles", "Plants", "Soap & bath", "Creative workshop"] as const;
 type WorkshopCraft = (typeof WORKSHOP_CRAFTS)[number];
-export const WORKSHOP_FILTERS = ["Pottery", "Wheel throwing", "Handbuilding", "Pottery painting", "Painting", "Glass & lamps", "Candles", "Plants", "Soap & bath", "Date night", "Kids & families", "Class series"] as const;
+export const WORKSHOP_FILTERS = ["Date night", "Pottery", "Wheel throwing", "Handbuilding", "Pottery painting", "Painting", "Glass & lamps", "Candles", "Plants", "Soap & bath", "Kids & families", "Class series"] as const;
 export const CLASS_FILTERS = ["All classes", ...WORKSHOP_FILTERS] as const;
 // Keep bookmarked filters and older event category values working.
 const CATEGORY_ALIASES = new Map<string, WorkshopCraft>([
