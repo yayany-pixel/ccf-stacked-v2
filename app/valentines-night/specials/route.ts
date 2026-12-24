@@ -157,7 +157,7 @@ ${events.map(renderCard).join('')}
 <div id="inside"></div>
 </dialog>
 <script type="application/json" id="workshop-data">${JSON.stringify(events).replace(/</g, '\\u003c')}</script>
-<script src="/valentine-2027/booking.js"></script>
+<script src="/valentine-2027/booking.js?v=credits2"></script>
 </body>
 </html>
 `;

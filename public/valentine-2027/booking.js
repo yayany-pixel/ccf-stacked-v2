@@ -87,7 +87,7 @@ function info(){
  '<p>Picture a studio full of candlelight, sealed notes and clay-stained hands. Bring your date, your best friend or just yourself.</p>'+
  '<p>Eight workshops are priced for two. Love Stinks is priced per person, so you can come solo or with friends.</p>'+
  '<p><strong>How to book</strong><br>Select Book now to check availability in Acuity. Your reservation is complete when you receive confirmation.</p>'+
- '<details><summary>About the artwork</summary><p class="mini">The hand collage and nine workshop images are original AI-generated illustrations of these workshops.</p>'+
+ '<details><summary>About the artwork</summary><p class="mini">The collage and nine illustrations show ideas for each workshop. Your piece will look different.</p>'+
  '<p class="mini">Public-domain artwork includes Vincent van Gogh’s <a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg">The Starry Night</a> (1889), via Wikimedia Commons, and <a target="_blank" rel="noopener noreferrer" href="https://openclipart.org/detail/171051/valentines-day---love-letter-2-by-gnokii-171051">Valentines Day – Love Letter 2</a> by gnokii, via Openclipart (CC0).</p>'+
  '<p class="mini">Set in Fraunces, DM Sans and Caveat, used under the SIL Open Font License.</p></details></section>','info');
 }

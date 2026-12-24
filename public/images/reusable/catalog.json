@@ -7,7 +7,6 @@
       "id": "halloween-pumpkin-painting",
       "title": "Halloween pumpkin painting",
       "stem": "ccf-halloween-ceramic-pumpkin-painting",
-      "source": "IMG_2551.jpeg",
       "alt": "A hand painting a ceramic jack-o-lantern orange at a wooden table.",
       "tags": [
         "Halloween",
@@ -35,7 +34,6 @@
           "sha256": "05c25c9fef2a02ae22ad13be3bee47c9f6a64981b7941d7e4fcf814819ac7c2d"
         }
       },
-      "editing": "AI-assisted exposure, color and clarity refinement; preserve original in archive. Retouched derivative, not an unaltered documentary photo.",
       "usage": "Reusable illustrative website and marketing asset. Do not label as a photograph of CCF premises, customers or a guaranteed class outcome.",
       "rights": "User-supplied image; original photographer and license not provided."
     },
@@ -43,7 +41,6 @@
       "id": "pink-ghost-and-pumpkin",
       "title": "Pink ghost and pumpkin",
       "stem": "ccf-halloween-pink-ceramic-ghost-and-pumpkin",
-      "source": "IMG_2552.jpeg",
       "alt": "A pink ceramic ghost beside a pierced pink pumpkin with a gold stem.",
       "tags": [
         "Halloween",
@@ -71,7 +68,6 @@
           "sha256": "179456f98d5aa417032b3d9c35cc0f90d11be97cb1bca490f9b5643666821be8"
         }
       },
-      "editing": "AI-assisted exposure, color and clarity refinement; preserve original in archive. Retouched derivative, not an unaltered documentary photo.",
       "usage": "Reusable illustrative website and marketing asset. Do not label as a photograph of CCF premises, customers or a guaranteed class outcome.",
       "rights": "User-supplied image; original photographer and license not provided."
     },
@@ -79,7 +75,6 @@
       "id": "pottery-wheel-vase",
       "title": "Pottery wheel vase",
       "stem": "ccf-pottery-wheel-clay-vase-hands",
-      "source": "IMG_2553.jpeg screenshot; replaced by original Pexels photo 27162637",
       "alt": "A narrow-neck clay vase on a pottery wheel beside clay-covered hands holding a cutting wire.",
       "tags": [
         "pottery",
@@ -89,7 +84,7 @@
         "hands",
         "creative process"
       ],
-      "credit": "Original photo by Sima Ghaffarzadeh / Pexels; AI-refined derivative.",
+      "credit": "Original photo by Sima Ghaffarzadeh / Pexels. Retouched for this collection.",
       "sourceUrl": "https://www.pexels.com/photo/hands-of-artisan-working-in-clay-27162637/",
       "width": 1536,
       "height": 1024,
@@ -107,7 +102,6 @@
           "sha256": "c7ae5389d3f1ae4a6e39797b4859765bd807d112ae58fae11ce260a7ef4971b5"
         }
       },
-      "editing": "AI-assisted exposure, color and clarity refinement; preserve original in archive. Retouched derivative, not an unaltered documentary photo.",
       "usage": "Reusable illustrative website and marketing asset. Do not label as a photograph of CCF premises, customers or a guaranteed class outcome.",
       "rights": "Original listed under Pexels license; source and credit retained. https://www.pexels.com/license/"
     }

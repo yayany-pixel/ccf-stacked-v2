@@ -139,6 +139,6 @@ export function occasionPage(slug?:string) {
 </head><body class="${ed.texture} ${ed===hub?"hub":"edition"}" style="${vars}">
 ${paper}${masthead(ed)}${controls(ed,c)}${end(ed)}
 <script type="application/json" id="collection">${JSON.stringify({slug:ed.slug,title:ed.title,index,prompts:c?.prompts,events:c?.events}).replace(/</g,"\\u003c")}</script>
-<script src="/occasions/poster.js?v=${ed.slug==="new-year"?"studio2":"booking1"}"></script></body></html>`;
+<script src="/occasions/poster.js?v=credits2"></script></body></html>`;
   return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8"}});
 }

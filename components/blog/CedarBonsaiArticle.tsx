@@ -42,7 +42,7 @@ export default function CedarBonsaiArticle({ post }: { post: BlogPost }) {
               sizes="(max-width: 1024px) 100vw, 976px"
               className="h-auto w-full rounded-2xl border border-border"
             />
-            <figcaption className="mt-3 text-center text-xs leading-5 text-primary/50">A warrior-inspired bonsai against misty mountains. AI-generated ink-and-watercolor illustration.</figcaption>
+            <figcaption className="mt-3 text-center text-xs leading-5 text-primary/50">A cedar bonsai against misty mountains, illustrated in ink and watercolor tones.</figcaption>
           </figure>
 
           <div className="mx-auto max-w-3xl space-y-6 text-lg leading-8 text-primary/85 sm:leading-9">

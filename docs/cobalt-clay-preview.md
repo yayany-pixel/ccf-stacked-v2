@@ -17,7 +17,7 @@ Porcelain white (#fcfbf7), cobalt (#254c88), blue ink (#183459), a small amount 
 
 ## Artwork
 
-21 generated images, 1000 × 750 WebP, with their exact prompts in `public/images/cobalt-clay/artwork-prompts.json`. They are explicitly presented as creative inspiration; expanded details identify the AI-created nature. They do not promise a specific finished piece or included firing/glazing. Unfired wheel pieces remain unglazed, live plants remain green, glass remains translucent. Fifteen original code-native drawings are in `components/homepage/CeramicIllustration.tsx`.
+21 generated images, 1000 × 750 WebP, with their exact prompts in `docs/image-provenance/artwork-prompts.json`. They are explicitly presented as creative inspiration; expanded details identify the AI-created nature. They do not promise a specific finished piece or included firing/glazing. Unfired wheel pieces remain unglazed, live plants remain green, glass remains translucent. Fifteen original code-native drawings are in `components/homepage/CeramicIllustration.tsx`.
 
 ## Behavior
 
