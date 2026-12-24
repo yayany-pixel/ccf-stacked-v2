@@ -14,10 +14,10 @@ function StudioPhoto({ city, birthday = false }: { city?: CityParam; birthday?: 
   return <figure><div className={photo.wide ? `${styles.photo} ${styles.wideClassPhoto}` : styles.photo}><Image src={photo.url} alt={photo.alt} width={photo.width} height={photo.height} priority sizes="(max-width: 760px) 100vw, 50vw" /></div><figcaption className={styles.caption}>{photo.caption}</figcaption></figure>;
 }
 function FinishedBowlPhoto() {
-  return <figure className={styles.bowlPhoto}><Image src="/images/classes/chicago-kids-bowl-on-bat.jpg" alt="A child holding a freshly thrown clay bowl on a pottery bat, with their face outside the frame" width={1536} height={1024} sizes="(max-width: 760px) 100vw, 50vw" /><figcaption className={styles.caption}>AI-created class illustration of a freshly thrown bowl.</figcaption></figure>;
+  return <figure className={styles.bowlPhoto}><Image src="/images/classes/chicago-kids-bowl-on-bat.jpg" alt="A child holding a freshly thrown clay bowl on a pottery bat, with their face outside the frame" width={1536} height={1024} sizes="(max-width: 760px) 100vw, 50vw" /></figure>;
 }
 function KidsWheelPhotos() {
-  return <div className={styles.cardPhotos} role="region" aria-label="Kids wheel throwing photos. Scroll for the second image." tabIndex={0}><figure><Image src="/images/classes/chicago-kids-wheel-throwing.webp" alt="Four children practicing at pottery wheels in a spacious studio" width={1774} height={887} sizes="(max-width: 760px) 100vw, 50vw" /><figcaption className={styles.caption}>AI-created class illustration. Scroll for the finished bowl.</figcaption></figure><FinishedBowlPhoto /></div>;
+  return <div className={styles.cardPhotos} role="region" aria-label="Kids wheel throwing photos. Scroll for the second image." tabIndex={0}><figure><Image src="/images/classes/chicago-kids-wheel-throwing.webp" alt="Four children practicing at pottery wheels in a spacious studio" width={1774} height={887} sizes="(max-width: 760px) 100vw, 50vw" /></figure><FinishedBowlPhoto /></div>;
 }
 function FamilyFooter() {
   return <footer className={styles.footer}><div className={styles.footerInner}><p>Color Cocktail Factory<br /><small>Creativity is shareable.</small></p><nav aria-label="Family footer"><Link href="/kids">Kids &amp; Birthdays</Link><a href="mailto:support@colorcocktailfactory.com">Contact the studio</a><Link href="/">CCF home</Link><PrivacyPreferencesButton /></nav></div></footer>;
