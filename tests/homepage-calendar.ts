@@ -227,3 +227,18 @@ for (const [id, calendar, city] of [[120000001, 12216179, "Chicago"], [120000002
   assert.equal(discover(offering)[0].slug, "acuity-" + id + "-2028-03-01-1800");
   assert.equal(discover({...offering, isPrivateSession:true}).length, 0);
 }
+
+// A four-week course has one enrollment date even when Acuity returns four lessons.
+const febCourse = normalize({
+  id: 101897840, name: "Chicago Beginner Wheel Throwing Series | February 2027", active: true,
+  category: "Chicago Classes", type: "series", calendarIDs: [STUDIO_BOOKING_CALENDARS.chicago],
+});
+const febLessons = ["02", "09", "16", "23"].map(day => ({
+  appointmentTypeID: 101897840, calendarID: STUDIO_BOOKING_CALENDARS.chicago,
+  time: `2027-02-${day}T18:30:00-0600`, duration: 120, slotsAvailable: 10,
+}));
+const febData = buildHomepageData([febCourse], febLessons, new Date("2027-01-05T12:00:00Z"));
+const febStarts = calendarSessions(febData.activities, "chicago");
+assert.deepEqual(febStarts.map(session => session.date), ["2027-02-02"]);
+assert.equal(sessionBookingUrl(febStarts[0], "chicago"), febStarts[0].activity.bookingUrl);
+assert.equal(calendarSessions(buildHomepageData([febCourse], febLessons, new Date("2027-02-06T12:00:00Z")).activities, "chicago").length, 0);

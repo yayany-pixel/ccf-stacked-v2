@@ -99,12 +99,12 @@ export function dayLabel(day: string, long = true): string {
 
 /* ---------- classes ---------- */
 
-/** Bookable, in-studio, single-session classes for one studio. Lamp variants
+/** Bookable, in-studio, classes and series starts for one studio. Lamp variants
  *  stay separate here: each has its own price and booking page. */
 export function calendarActivities(activities: HomepageActivity[], city: HomepageCity): HomepageActivity[] {
   return activities.filter(activity =>
     activity.city === city && activity.mode === "in-person" && activity.eligibility === "ready" &&
-    activity.offeringState === "active" && Boolean(activity.bookingUrl) && !activity.isSeries &&
+    activity.offeringState === "active" && Boolean(activity.bookingUrl) &&
     (activity.calendarSlots?.length ?? activity.filterSessions?.length ?? 0) > 0,
   );
 }
@@ -121,7 +121,10 @@ export function calendarSessions(activities: HomepageActivity[], city: HomepageC
   const sessions: CalendarSession[] = [];
   for (const activity of calendarActivities(activities, city)) {
     const slots = activity.calendarSlots ?? (activity.filterSessions ?? []).map((time, index) => ({ time, calendarId: activity.calendarIds[0], spots: activity.filterSpots?.[index] ?? null }));
+    const firstLesson = activity.isSeries
+      ? Math.min(...slots.map(slot => Date.parse(slot.time)).filter(Number.isFinite)) : null;
     slots.forEach(slot => {
+      if (firstLesson !== null && Date.parse(slot.time) !== firstLesson) return;
       const iso = slot.time;
       if (slot.calendarId !== STUDIO_BOOKING_CALENDARS[city]) return;
       const ms = Date.parse(iso);
@@ -169,6 +172,7 @@ export function tilePrice(activity: HomepageActivity): string {
 
 /** Acuity's scheduler keeps a chosen time only on its session URL. */
 export function sessionBookingUrl(session: CalendarSession, city: HomepageCity): string {
+  if (session.activity.isSeries && session.activity.bookingUrl) return session.activity.bookingUrl;
   const calendar = session.calendarId;
   const zone = STUDIO_LOCATIONS[city].timeZone;
   const url = new URL(eventBookingUrl(session.activity.appointmentTypeId, studioOffsetTime(session.ms, zone), calendar));

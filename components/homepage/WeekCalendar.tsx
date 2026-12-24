@@ -25,8 +25,7 @@ type Props = {
   search: string;
   liveAvailable?: boolean;
   dateWindow?: string;
-  onCounts?: (counts: Record<string, number>) => void;
-  categories?: readonly { value: string }[];
+  focusFirst?: boolean;
   onClearFilters: () => void;
 };
 
@@ -34,7 +33,7 @@ const TABS_AHEAD = 4;
 const isDateNight = (activity: HomepageActivity) => matchesClassFilter(activity, "Date night");
 const spotsText = (spots: number | null) => spots === 0 ? "Sold out" : spots === null ? "Check availability" : spots <= LOW_SPOTS ? `${spots} ${spots === 1 ? "spot" : "spots"} left` : `${spots} open`;
 
-export default function WeekCalendar({ activities, city, now, filter, search, liveAvailable = true, dateWindow = "any", onCounts, categories, onClearFilters }: Props) {
+export default function WeekCalendar({ activities, city, now, filter, search, liveAvailable = true, dateWindow = "any", focusFirst = false, onClearFilters }: Props) {
   const studio = STUDIO_LOCATIONS[city];
   const today = studioClock(now, studio.timeZone);
   const currentMonday = mondayOf(today.date);
@@ -48,7 +47,11 @@ export default function WeekCalendar({ activities, city, now, filter, search, li
     return last > currentMonday ? mondayOf(last) : currentMonday;
   }, [all, today.date, currentMonday]);
 
-  const [week, setWeek] = useState(currentMonday);
+  const [manualWeek, setWeek] = useState<string | null>(null);
+  // Date and search restrictions have already been applied to matched.
+  const first = focusFirst ? matched.find(s => s.spots !== null && s.spots > 0)
+    ?? matched.find(s => s.spots === null) : undefined;
+  const week = manualWeek ?? (first ? mondayOf(first.date) : currentMonday);
   const [openPast, setOpenPast] = useState<Set<string>>(() => new Set());
   const [monthOpen, setMonthOpen] = useState(false);
   const [popMonth, setPopMonth] = useState(currentMonday.slice(0, 7));
@@ -61,9 +64,6 @@ export default function WeekCalendar({ activities, city, now, filter, search, li
   const tabs = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
-  // A new studio, or a week that has slipped into the past, starts on this week.
-  useEffect(() => { setWeek(currentMonday); setOpenPast(new Set()); }, [city]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (week < currentMonday) setWeek(currentMonday); }, [week, currentMonday]);
 
   const shownWeek = week < currentMonday ? currentMonday : week > lastMonday ? lastMonday : week;
   const weekEnd = addDays(shownWeek, 6);
@@ -82,14 +82,9 @@ export default function WeekCalendar({ activities, city, now, filter, search, li
   const columns = days.map(day => day.collapsed ? "var(--past-column)" : "minmax(var(--day-column), 1fr)").join(" ");
   const bands = TIME_BANDS;
 
-  useEffect(() => {
-    if (!onCounts || !categories) return;
-    const weekSessions = live.filter(s => s.date >= shownWeek && s.date <= weekEnd && s.spots !== 0);
-    onCounts(Object.fromEntries(categories.map(category => [category.value, weekSessions.filter(s => matchesCalendarQuery(s.activity, category.value, words)).length])));
-  }, [live, shownWeek, weekEnd, words, onCounts, categories]);
 
-  const filtered = filter !== "All workshops" || words.length > 0;
-  const filterName = words.length ? `“${search.trim()}”` : filter === "Date night" ? "date night" : filter.toLowerCase();
+  const filtered = filter !== "All workshops" || words.length > 0 || dateWindow !== "any";
+  const filterName = words.length ? `“${search.trim()}”` : filter === "All workshops" ? "matching" : filter === "Class series" ? "series" : filter.toLowerCase();
   const weekWord = shownWeek === currentMonday ? "This week" : shownWeek === addDays(currentMonday, 7) ? "Next week" : `The week of ${weekRange(shownWeek)}`;
 
   /* ---------- scrolling ---------- */
@@ -103,14 +98,16 @@ export default function WeekCalendar({ activities, city, now, filter, search, li
   useEffect(() => {
     const node = scroller.current;
     if (!node) return;
-    if (node.scrollWidth > node.clientWidth + 2 && shownWeek === currentMonday) {
+    if (!manualWeek && first && node.scrollWidth > node.clientWidth + 2) {
+      scrollToDay(Math.max(0, days.findIndex(day => day.date === first.date)), false);
+    } else if (node.scrollWidth > node.clientWidth + 2 && shownWeek === currentMonday) {
       const index = days.findIndex(day => day.today);
       scrollToDay(Math.max(0, index - 1), false);
     } else node.scrollLeft = 0;
     syncHead();
     const active = tabs.current?.querySelector<HTMLElement>("[aria-selected='true']");
     if (active && tabs.current) tabs.current.scrollLeft = active.offsetLeft - tabs.current.offsetLeft - 8;
-  }, [shownWeek, city]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shownWeek, city, first?.date, manualWeek]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { addEventListener("resize", syncHead); return () => removeEventListener("resize", syncHead); }, [syncHead]);
 
   const chooseWeek = (next: string, source: string) => {
@@ -140,11 +137,11 @@ export default function WeekCalendar({ activities, city, now, filter, search, li
   }, [matched]);
 
   /* ---------- class panel ---------- */
-  const sheetSessions = useMemo(() => !sheet ? [] : live.filter(session =>
-    session.activity.appointmentTypeId === sheet.id && session.date >= shownWeek && session.date <= addDays(shownWeek, 13)), [sheet, live, shownWeek]);
+  const sheetSessions = useMemo(() => !sheet ? [] : matched.filter(session =>
+    session.activity.appointmentTypeId === sheet.id && session.date >= shownWeek && session.date <= addDays(shownWeek, 13)), [sheet, matched, shownWeek]);
   const sheetActivity = sheetSessions[0]?.activity ?? all.find(session => session.activity.appointmentTypeId === sheet?.id)?.activity;
   const openSheet = (activity: HomepageActivity, date: string, from: HTMLElement) => {
-    const pool = live.filter(session => session.activity.appointmentTypeId === activity.appointmentTypeId && session.date >= shownWeek && session.date <= addDays(shownWeek, 13));
+    const pool = matched.filter(session => session.activity.appointmentTypeId === activity.appointmentTypeId && session.date >= shownWeek && session.date <= addDays(shownWeek, 13));
     setPicked((pool.find(session => session.date === date && session.spots !== 0) ?? pool.find(session => session.spots !== 0))?.id ?? null);
     setSheet({ id: activity.appointmentTypeId, date, from });
     trackEvent("homepage_calendar_class_open", { city, class_name: activity.title, appointment_type_id: String(activity.appointmentTypeId), class_category: workshopCategory(activity), class_date: date });
@@ -187,7 +184,7 @@ export default function WeekCalendar({ activities, city, now, filter, search, li
     </button>;
   };
 
-  const nextMatch = inWeek.length ? null : matched.find(session => session.date > weekEnd);
+  const nextMatch = inWeek.length ? null : matched.find(session => session.date > weekEnd && session.spots !== 0);
   const totalLeft = inWeek.filter(session => session.spots !== 0).length;
   const nextWeek = addDays(shownWeek, 7);
 
@@ -369,7 +366,7 @@ function ClassPanel({ activity, sessions, date, picked, onPick, city, closeRef, 
               classId={activity.analyticsContentId ?? String(activity.appointmentTypeId)} appointmentTypeId={String(activity.appointmentTypeId)}
               displayedPrice={activity.currentPrice ?? undefined} classCategory={workshopCategory(activity)} ctaLocation="Homepage class calendar"
               ariaLabel={`Book ${activity.title} on ${dayLabel(chosen.date)} at ${clockLabel(chosen.start, true)}`}>
-              Book {dayLabel(chosen.date, false)} at {clockLabel(chosen.start, true)} <ArrowRight size={17} aria-hidden="true" />
+              {activity.isSeries ? "Book series starting " : "Book "}{dayLabel(chosen.date, false)} at {clockLabel(chosen.start, true)} <ArrowRight size={17} aria-hidden="true" />
             </BookingLink>
           : sessions.some(session => session.spots !== 0) && activity.bookingUrl ? <BookingLink href={activity.bookingUrl} target="_self" className={styles.book} city={city} classNameText={activity.title}
               classId={activity.analyticsContentId ?? String(activity.appointmentTypeId)} appointmentTypeId={String(activity.appointmentTypeId)}

@@ -3,7 +3,8 @@ import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { ACTIVITY_MANIFEST } from "./manifest";
 import type { ActivityDefinition, ApprovedPhoto, HomepageActivity, HomepageCity, HomepageData } from "./types";
-import { fromZonedTime } from "date-fns-tz";
+import { sessions as wheelCourses } from "../../app/wheel-throwing-series/[[...path]]/sessions";
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { WATERCOLOR_COVER, DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "@/lib/workshopPhotos";
@@ -73,7 +74,7 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
   const sameListing = Boolean(override && normalizedTitle(override.acuityTitle) === normalizedTitle(live.title));
   // A renamed/re-purposed Acuity listing retains its ID; stale marketing wording
   // and static detail routes must not override a changed product.
-  const title = sameListing && override ? override.title : live.title;
+  const title = (sameListing && override ? override.title : live.title).replace(/&(?:amp;)+/gi, "&");
   const marketing = sameListing && override?.eligibility === "ready" ? override.description : "";
   const safeMarketing = marketing && !/\$\s*\d|\b(?:one|1|two|2|single)\s+(?:ticket|registration)|\bper (?:person|ticket|couple)\b/i.test(marketing);
   const calendarIds = city === "chicago" || city === "eugene"
@@ -114,6 +115,18 @@ export function workshopSlotTime(activity: Pick<ActivityDefinition, "appointment
   return hasOffset ? slot.time : date.toISOString();
 }
 
+// Acuity can list each lesson as a slot. Only the cohort start accepts enrollment.
+const wheelStartDates = new Map(wheelCourses.filter(course => course.enabled && !course.closed).map(course => {
+  const [, month, day] = course.dates.match(/, ([A-Za-z]+) (\d+)/) ?? [];
+  return [Number(course.id), month + " " + day + " " + course.slug.slice(-4)] as const;
+}));
+function courseStart(activity: ActivityDefinition) {
+  const known = wheelStartDates.get(activity.appointmentTypeId);
+  if (known) return known;
+  const club = activity.acuityTitle.match(/^Wheel Club\b.*?\|\s*([A-Za-z]+) (\d+).*?, (\d{4})/i);
+  return club ? club[1].slice(0, 3) + " " + club[2] + " " + club[3] : null;
+}
+
 export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicClassSlot[] | null, now = new Date(), daysAhead = AVAILABILITY_WINDOW_DAYS): HomepageData {
   const classes = new Map((catalog ?? []).filter(item => isPublicWorkshop(item, now.getTime())).map(item => [Number(item.id), item]));
   // Preserve the studio's curated order, but append every newly published
@@ -129,13 +142,15 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
   const activities: HomepageActivity[] = definitions.map(definition => {
     const live = classes.get(definition.appointmentTypeId);
     const verifiedBooking = Boolean(live && definition.bookingUrl);
+    const start = courseStart(definition);
+    const isStart = (time: string) => !start || formatInTimeZone(new Date(time), STUDIO_LOCATIONS.chicago.timeZone, "MMM d yyyy") === start;
     const times = [...new Set((slots ?? []).flatMap(slot => {
       const time = verifiedBooking ? workshopSlotTime(definition, slot, now, daysAhead) : null;
-      return time ? [time] : [];
+      return time && isStart(time) ? [time] : [];
     }))].sort((a,b) => Date.parse(a) - Date.parse(b));
     const calendarSlots = [...new Map((slots ?? []).flatMap(slot => {
       const time = verifiedBooking ? workshopSlotTime(definition, slot, now, daysAhead, true) : null;
-      return time ? [[`${time}:${slot.calendarID}`, { time, calendarId: Number(slot.calendarID), spots: slot.slotsAvailable }] as const] : [];
+      return time && isStart(time) ? [[`${time}:${slot.calendarID}`, { time, calendarId: Number(slot.calendarID), spots: slot.slotsAvailable }] as const] : [];
     })).values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
     const rawPrice = live?.pricing.price;
     const currentPrice = typeof rawPrice === "number" && Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : null;
@@ -147,7 +162,7 @@ export function buildHomepageData(catalog: CatalogClass[] | null, slots: PublicC
     const appliedPromo = promo && currentPrice === promo.promoPrice && promo.priceUnit === priceUnit ? promo : null;
     const formerPrice = appliedPromo && appliedPromo.regularPrice > appliedPromo.promoPrice
       ? { amount: appliedPromo.regularPrice, evidence: "Original verified price" } : null;
-    const classification = { ...definition, title: live?.title ?? definition.acuityTitle, description: live?.description ?? definition.description, category: live?.category, kind: live?.kind };
+    const classification = { ...definition, title: (live?.title ?? definition.acuityTitle).replace(/&(?:amp;)+/gi, "&"), description: live?.description ?? definition.description, category: live?.category, kind: live?.kind };
     return {
       ...definition, bookingUrl: verifiedBooking ? definition.bookingUrl : null, detailUrl: verifiedBooking ? definition.detailUrl : null, category: workshopCraft(classification),
       secondaryImage: SECONDARY_PHOTOS[definition.appointmentTypeId],
