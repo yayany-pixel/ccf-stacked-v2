@@ -12,7 +12,13 @@ import type { HomepageCity } from "@/lib/homepage/types";
 import styles from "../HomePageClient.module.css";
 
 export default function FeaturedClasses({ classes, city, now }: { classes: FeaturedClass[]; city: HomepageCity; now: number }) {
-  if (!classes.length) return null;
+  const showFirstCup = city === "chicago" && now >= Date.parse("2026-12-23T00:00:00-06:00")
+    && now < Date.parse("2027-01-01T14:30:00-06:00");
+  // This studio reservation has no public booking slot in the active catalog.
+  const cards: (FeaturedClass | "first-cup")[] = classes.filter(({ activity }) =>
+    !showFirstCup || ![101137400, 101838938].includes(activity.appointmentTypeId));
+  if (showFirstCup) cards.splice(1, 0, "first-cup");
+  if (!cards.length) return null;
   return (
     <section className={styles.featured} aria-labelledby="featured-title" data-click-section="featured-classes">
       <div className={styles.resultsHeading}>
@@ -20,7 +26,26 @@ export default function FeaturedClasses({ classes, city, now }: { classes: Featu
         <a href="#classes" className={styles.textLink} data-click-id="all-classes">See all classes <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
       <div className={styles.featuredGrid} role="group" aria-label="Featured class cards" tabIndex={0}>
-        {classes.map(({ activity, title, detailHref }, index) => {
+        {cards.map((card, index) => {
+          if (card === "first-cup") return (
+            <article key="first-cup" className={styles.featuredCard} data-appointment-id="101838938">
+              <div className={styles.featuredPhoto}>
+                <div role="img" aria-label="Orange striped ceramic cup on a pottery wheel"
+                  style={{ position: "absolute", inset: 0, background: "url(/occasions/new-year.webp) 0 100% / 300% 200% no-repeat" }} />
+                <span style={{ position: "absolute", top: 12, left: 12, padding: "6px 13px", borderRadius: 24,
+                  background: "#842917", color: "white", fontSize: 14, fontWeight: 700 }}>Sold out</span>
+              </div>
+              <div className={styles.featuredBody}>
+                <h3>First Cup of the Year</h3>
+                <p>New Year’s Day · Fri, Jan 1 · 1 PM CST</p>
+                <div className={styles.featuredAction}>
+                  <strong>$55</strong>
+                  <span style={{ fontSize: 13, paddingBlock: 12 }}>Reserved by the studio</span>
+                </div>
+              </div>
+            </article>
+          );
+          const { activity, title, detailHref } = card;
           const photo = workshopCover(activity);
           const location = activity.city === "chicago" || activity.city === "eugene" ? activity.city : city;
           const appointmentId = activity.bookingVariantIds && activity.bookingVariantIds.length > 1
