@@ -83,6 +83,24 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "what-happens-when-your-hands-are-busy-and-your-phone-is-not",
+    title: "What Happens When Your Hands Are Busy and Your Phone Is Not",
+    description: "On attention, boredom, and the small inconvenience of having clay all over your fingers.",
+    authorSlug: FOUNDER_AUTHOR_SLUG,
+    author: "Yahya Moosavi",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    date: "2026-12-23",
+    category: "The Thinking Hand",
+    readTime: "5 min read",
+    image: "/images/classes/chicago-kids-wheel-hands.webp",
+    imageAlt: "Clay-covered hands shaping a bowl on a spinning pottery wheel.",
+    keywords: ["pottery and attention", "screen time", "boredom and creativity", "working with clay"],
+    city: null,
+    relatedActivitySlugs: ["beginner-wheel", "handbuilding"],
+    relatedPostSlugs: ["how-to-make-a-pinch-pot-ring-dish", "how-to-make-a-clay-shadow-postcard"],
+  },
+  {
     slug: "how-to-make-a-clay-shadow-postcard",
     title: "How to Make a Shadow Postcard With Clay and Two Pencils",
     description: "Shape a little clay sculpture, move a lamp, and trace two shadows in colored pencil to make a postcard. Follow the illustrated four-step guide.",

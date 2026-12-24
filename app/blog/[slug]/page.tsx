@@ -6,6 +6,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import ButtonPill from "@/components/ui/ButtonPill";
 import Reveal from "@/components/motion/Reveal";
 import BlogPostSchema from "@/components/blog/BlogPostSchema";
+import BusyHandsArticle from "@/components/blog/BusyHandsArticle";
 import PinchPotArticle from "@/components/blog/PinchPotArticle";
 import ShadowPostcardArticle from "@/components/blog/ShadowPostcardArticle";
 import PotteryDryingArticle from "@/components/blog/PotteryDryingArticle";
@@ -121,6 +122,7 @@ export default function BlogPostPage({ params }: Props) {
 }
 
 function renderBlogPostContent(slug: string, post: BlogPost) {
+  if (slug === "what-happens-when-your-hands-are-busy-and-your-phone-is-not") return <BusyHandsArticle post={post} />;
   if (slug === "how-to-make-a-clay-shadow-postcard") return <ShadowPostcardArticle post={post} />;
   if (slug === "how-to-make-a-pinch-pot-ring-dish") return <PinchPotArticle post={post} />;
   if (slug === "why-pottery-cracks-while-drying") return <PotteryDryingArticle post={post} />;
