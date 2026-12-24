@@ -30,8 +30,23 @@ export default function FeaturedClasses({ classes, city, now }: { classes: Featu
           if (card === "first-cup") return (
             <article key="first-cup" className={styles.featuredCard} data-appointment-id="101838938">
               <div className={styles.featuredPhoto}>
-                <div role="img" aria-label="Orange striped ceramic cup on a pottery wheel"
-                  style={{ position: "absolute", inset: 0, background: "url(/occasions/new-year.webp) 0 100% / 300% 200% no-repeat" }} />
+                {/* The cup occupies the bottom-left 512px square. Extend only the blue edges. */}
+                <svg role="img" aria-label="Orange striped ceramic cup on a pottery wheel"
+                  viewBox="-112 536 718 350" preserveAspectRatio="xMidYMid slice"
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+                  <defs>
+                    <image id="first-cup-sheet" href="/occasions/new-year.webp" width="1536" height="1024" />
+                  </defs>
+                  <svg x="-112" y="536" width="113" height="350" viewBox="0 536 8 350" preserveAspectRatio="none" overflow="hidden">
+                    <use href="#first-cup-sheet" />
+                  </svg>
+                  <svg x="0" y="536" width="511" height="350" viewBox="0 536 511 350" overflow="hidden">
+                    <use href="#first-cup-sheet" />
+                  </svg>
+                  <svg x="510" y="536" width="96" height="350" viewBox="504 536 6 350" preserveAspectRatio="none" overflow="hidden">
+                    <use href="#first-cup-sheet" />
+                  </svg>
+                </svg>
                 <span style={{ position: "absolute", top: 12, left: 12, padding: "6px 13px", borderRadius: 24,
                   background: "#842917", color: "white", fontSize: 14, fontWeight: 700 }}>Sold out</span>
               </div>
@@ -39,8 +54,7 @@ export default function FeaturedClasses({ classes, city, now }: { classes: Featu
                 <h3>First Cup of the Year</h3>
                 <p>New Year’s Day · Fri, Jan 1 · 1 PM CST</p>
                 <div className={styles.featuredAction}>
-                  <strong>$55</strong>
-                  <span style={{ fontSize: 13, paddingBlock: 12 }}>Reserved by the studio</span>
+                  <strong style={{ display: "flex", alignItems: "center", minHeight: 44 }}>$55</strong>
                 </div>
               </div>
             </article>
