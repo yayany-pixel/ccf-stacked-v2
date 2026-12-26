@@ -83,6 +83,24 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "psychology-of-having-something-to-look-forward-to",
+    title: "The Psychology of Having Something to Look Forward To",
+    description: "Why does having something to look forward to feel so good? A potter explores how a Wednesday plan with a friend can brighten Monday morning.",
+    authorSlug: FOUNDER_AUTHOR_SLUG,
+    author: "Yahya Moosavi",
+    publishedAt: "2026-12-25",
+    updatedAt: "2026-12-25",
+    date: "2026-12-25",
+    category: "Psychology & Everyday Creativity",
+    readTime: "4 min read",
+    image: "/images/blog/handmade-mug-at-color-cocktail-factory.jpg",
+    imageAlt: "A hand holds a freshly made mug with a generous loop handle above a table of clay cups and bowls.",
+    keywords: ["having something to look forward to", "savoring through anticipation", "The Art of Ordinary Life", "weekday pottery classes", "handbuilding", "Pilsen", "Eugene"],
+    city: null,
+    relatedActivitySlugs: ["mug-and-bowl", "handbuilding"],
+    relatedPostSlugs: ["what-happens-when-your-hands-are-busy-and-your-phone-is-not", "how-to-make-a-pinch-pot-ring-dish"],
+  },
+  {
     slug: "what-happens-when-your-hands-are-busy-and-your-phone-is-not",
     title: "What Happens When Your Hands Are Busy and Your Phone Is Not",
     description: "On attention, boredom, and the small inconvenience of having clay all over your fingers.",
