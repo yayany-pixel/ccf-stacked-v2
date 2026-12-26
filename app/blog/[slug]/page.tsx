@@ -16,6 +16,7 @@ import ColonowareArticle from "@/components/blog/ColonowareArticle";
 import CedarBonsaiArticle from "@/components/blog/CedarBonsaiArticle";
 import HalloweenPotteryArticle from "@/components/blog/HalloweenPotteryArticle";
 import WatercolorIdeasArticle from "@/components/blog/WatercolorIdeasArticle";
+import GlassblowingArticle from "@/components/blog/GlassblowingArticle";
 import MosaicFishArticle from "@/components/blog/MosaicFishArticle";
 import WorkshopGuidePage from "@/components/blog/WorkshopGuidePage";
 import LocalFeaturePage from "@/components/blog/LocalFeaturePage";
@@ -139,6 +140,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   if (slug === "japanese-warrior-cedar-bonsai") return <CedarBonsaiArticle post={post} />;
 
   if (slug === "easy-watercolor-painting-ideas") return <WatercolorIdeasArticle />;
+  if (slug === "what-is-glass-blowing-beginners") return <GlassblowingArticle />;
   if (slug === "mosaic-art-for-beginners") return <MosaicFishArticle />;
 
   const discovery = getLocalDiscoveryGuideBySlug(slug);

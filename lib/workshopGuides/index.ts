@@ -84,6 +84,14 @@ export const workshopGuidePosts: BlogPost[] = workshopGuides.map((guide) => {
       imageAlt: "A hand places an orange mosaic tile at the edge of a board beside a sketch of a fish.",
     } : {}),
     keywords: guide.keywords,
+    ...(guide.slug === "what-is-glass-blowing-beginners" ? {
+      seoTitle: "Glassblowing for Beginners | How a Bubble Becomes a Drinking Glass",
+      updatedAt: "2026-12-26",
+      readTime: "9 min read",
+      image: "/images/blog/glassblowing/social-cover.jpg",
+      imageAlt: "A glowing orange bubble on a blowpipe beside a speckled drinking glass with ice and lemon.",
+      keywords: ["glassblowing for beginners", "how glass is blown", "blowpipe", "punty", "pontil mark", "glass annealing"],
+    } : {}),
     city: guide.city,
     relatedActivitySlugs: [guide.activitySlug],
     relatedPostSlugs: getWorkshopGuidesForActivity(guide.activitySlug)
