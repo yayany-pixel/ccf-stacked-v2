@@ -1,5 +1,5 @@
 import type { BlogPost } from "../blogPosts";
-import { DEFAULT_AUTHOR_SLUG } from "../authors";
+import { DEFAULT_AUTHOR_SLUG, FOUNDER_AUTHOR_SLUG } from "../authors";
 import { getActivityDetailBySlug } from "../activityRegistry";
 import { wineGlassGuides } from "./wineGlass";
 import { mosaicGuides } from "./mosaic";
@@ -66,6 +66,15 @@ export const workshopGuidePosts: BlogPost[] = workshopGuides.map((guide) => {
     ...(guide.slug === lampHistory.slug ? lampHistoryMeta : {}),
     category: guide.category,
     readTime: `${Math.max(3, Math.round(wordCount(guide) / 200))} min read`,
+    ...(guide.slug === "mosaic-art-for-beginners" ? {
+      seoTitle: "Mosaic Art for Beginners: Why the Last Tile Won’t Fit",
+      authorSlug: FOUNDER_AUTHOR_SLUG,
+      author: "Yahya Moosavi",
+      updatedAt: "2026-12-25",
+      readTime: "9 min read",
+      image: "/images/blog/mosaic-fish/social-cover.jpg",
+      imageAlt: "A hand places an orange mosaic tile at the edge of a board beside a sketch of a fish.",
+    } : {}),
     keywords: guide.keywords,
     city: guide.city,
     relatedActivitySlugs: [guide.activitySlug],

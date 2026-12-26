@@ -3,8 +3,8 @@ import type { WorkshopGuide } from "./types";
 export const mosaicGuides: WorkshopGuide[] = [
   {
     "slug": "mosaic-art-for-beginners",
-    "title": "Mosaic Art for Beginners: Everything You Need to Know Before Your First Project",
-    "description": "Learn the basics of mosaic layouts, tile spacing, adhesives, grouting, and what to expect in a beginner mosaic class.",
+    "title": "Mosaic Art for Beginners",
+    "description": "Make a six-inch fish mosaic with 100 precut tiles. Use the tile-spacing calculator, follow the illustrated steps and print the full-size fish pattern.",
     "activitySlug": "mosaic",
     "city": null,
     "category": "Mosaic Art",
