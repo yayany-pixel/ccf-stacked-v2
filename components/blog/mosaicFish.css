@@ -203,3 +203,6 @@
 .mosaic-article-root .mosaic-content:not([data-interactive]) :is(.controls,.slide,.calc){display:none}
 .mosaic-article-root .titlezone{padding-top:clamp(1.6rem,4vw,3rem)}
 @media(max-width:750px){.mosaic-article-root .cover{max-width:none}}
+.mosaic-article-root .mosaic-pin{max-width:254px;margin:2rem auto 0;text-align:center}
+.mosaic-article-root .mosaic-pin img{width:100%;height:auto}
+.mosaic-article-root .mosaic-pin figcaption{text-align:center}
