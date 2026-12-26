@@ -15,6 +15,7 @@ import PotteryDryingArticle from "@/components/blog/PotteryDryingArticle";
 import ColonowareArticle from "@/components/blog/ColonowareArticle";
 import CedarBonsaiArticle from "@/components/blog/CedarBonsaiArticle";
 import HalloweenPotteryArticle from "@/components/blog/HalloweenPotteryArticle";
+import WatercolorIdeasArticle from "@/components/blog/WatercolorIdeasArticle";
 import MosaicFishArticle from "@/components/blog/MosaicFishArticle";
 import WorkshopGuidePage from "@/components/blog/WorkshopGuidePage";
 import LocalFeaturePage from "@/components/blog/LocalFeaturePage";
@@ -96,7 +97,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: image,
           alt: imageAlt,
           width: 1200,
-          height: 630,
+          height: post.slug === "easy-watercolor-painting-ideas" ? 900 : 630,
         },
       ],
     },
@@ -137,6 +138,7 @@ function renderBlogPostContent(slug: string, post: BlogPost) {
   }
   if (slug === "japanese-warrior-cedar-bonsai") return <CedarBonsaiArticle post={post} />;
 
+  if (slug === "easy-watercolor-painting-ideas") return <WatercolorIdeasArticle />;
   if (slug === "mosaic-art-for-beginners") return <MosaicFishArticle />;
 
   const discovery = getLocalDiscoveryGuideBySlug(slug);

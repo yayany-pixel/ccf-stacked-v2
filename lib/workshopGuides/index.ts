@@ -66,6 +66,14 @@ export const workshopGuidePosts: BlogPost[] = workshopGuides.map((guide) => {
     ...(guide.slug === lampHistory.slug ? lampHistoryMeta : {}),
     category: guide.category,
     readTime: `${Math.max(3, Math.round(wordCount(guide) / 200))} min read`,
+    ...(guide.slug === "easy-watercolor-painting-ideas" ? {
+      seoTitle: "10 Easy Watercolor Painting Ideas for Beginners",
+      description: "Paint foggy hills, two tulips, a white sail and seven more beginner watercolors. Follow a Chicago studio demonstration and print the one-page practice sheet.",
+      updatedAt: "2026-12-26",
+      readTime: "12 min read",
+      image: "/images/blog/watercolor-ideas/cover.jpg",
+      imageAlt: "A watercolor of misty blue mountains and dark pines beside a well-used paint box.",
+    } : {}),
     ...(guide.slug === "mosaic-art-for-beginners" ? {
       seoTitle: "Mosaic Art for Beginners: Why the Last Tile Won’t Fit",
       authorSlug: FOUNDER_AUTHOR_SLUG,
