@@ -83,6 +83,25 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "what-teaching-pottery-taught-me-about-people",
+    title: "Whose Bowl Is It?",
+    seoTitle: "Whose Bowl Is It? | 12 Years of Teaching Pottery",
+    description: "After twelve years at the pottery wheel, Color Cocktail Factory founder Yahya Moosavi reflects on nervous beginners and the delicate business of helping.",
+    authorSlug: FOUNDER_AUTHOR_SLUG,
+    author: "Yahya Moosavi",
+    publishedAt: "2026-12-26",
+    updatedAt: "2026-12-26",
+    date: "2026-12-26",
+    category: "Studio Stories",
+    readTime: "5 min read",
+    image: "/images/classes/wheel-throwing-for-beginners-90d2f8c6bb29.jpeg",
+    imageAlt: "Students in aprons working side by side at the pottery wheels in our Pilsen studio.",
+    keywords: ["teaching pottery", "beginner pottery class", "pottery wheel", "Yahya Moosavi", "The Art of Ordinary Life", "Pilsen", "Chicago"],
+    city: null,
+    relatedActivitySlugs: ["beginner-wheel", "date-night-wheel"],
+    relatedPostSlugs: ["psychology-of-having-something-to-look-forward-to", "what-happens-when-your-hands-are-busy-and-your-phone-is-not"],
+  },
+  {
     slug: "psychology-of-having-something-to-look-forward-to",
     title: "The Psychology of Having Something to Look Forward To",
     description: "Why does having something to look forward to feel so good? A potter explores how a Wednesday plan with a friend can brighten Monday morning.",
