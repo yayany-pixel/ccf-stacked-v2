@@ -218,7 +218,8 @@ export default async function handler(req: Request): Promise<Response> {
     // No platform may link a payment to a later visit. Do not fall back to
     // legacy marketing fields if a supplied reference fails validation.
     const eligible = bookingReference && paidAt >= bookingReference.issuedAt - 60 ? bookingReference : null;
-    const match = rawReference == null ? acuityMetaMatch(appointment, env) : eligible?.meta;
+    const match = rawReference == null ? acuityMetaMatch(appointment, env)
+      : env("META_ACUITY_REFERENCE_DEDUP_VERIFIED") === "true" ? eligible?.meta : undefined;
     let metaResult = metaEnabled ? "no_match" : "disabled";
     if (metaEnabled && match?.client_user_agent && nowSeconds - paidAt <= 7 * 86400) {
       try {

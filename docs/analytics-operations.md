@@ -117,3 +117,13 @@ After the workflow publishes this revision, repeat desktop/mobile checks on the 
 
 No private environment value was added to a public variable or written into the repository.
 
+
+## Checkout matching and calendar coverage, December 2026
+
+The server checks the saved privacy choice when issuing and redeeming the booking reference. A reference can carry an approved advertising match independently of analytics. Existing references continue to work. New public classes and the current Eugene calendar are checked against the live public catalog when the older class list does not contain the booking. The exact class, calendar and studio must agree. A 422 response still requires review. Never infer a sale from an outbound link.
+
+For each newly claimed paid appointment the purchase handler emits a single `[CCF checkout]` diagnostic after GA transport. Compare counts for `match=session`, `client_only`, `missing`, `unavailable`, `later_reference`, and `marketing_only`. A missing reference can be a direct scheduler visit or a visitor who chose to decline analytics. Unavailable includes expired, invalid, or revoked references. The same status is carried in the GA4 parameter `booking_match`. Transport acceptance does not establish ad credit.
+
+Keep `META_ACUITY_REFERENCE_DEDUP_VERIFIED` unset until browser and server Purchase deduplication is proven on the same dataset. The existing browser integration was reporting purchases without verified deduplication. In Test Events, verify the browser sends Purchase with the exact event ID `purchase:acuity:<appointment-id>` used by the server and that one payment produces one counted event. If the provider cannot send the same ID, verify a single-source cutover before enabling the additional path. Do not send historical purchases. This switch does not enable any other CAPI setting. The server checks both the original advertising permission and the current saved preference before using an existing first-party Meta cookie.
+
+For live acceptance, use an actual paid, consenting visit. Confirm the intended class and calendar, the presence of the internal field without copying its value, one verified payment, and a single GA4 transaction with the correct amount and original session. Compare with Google Ads after reporting settles. Treat the appointment as one order regardless of party size.

@@ -112,6 +112,9 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
     assert(!helpers.openBookingReference(await issueMeta(),secret,now).meta);
     preferences={analytics:true,marketing:true};
     assert(!helpers.openBookingReference(await issueMeta({...ids,marketing:false}),secret,now).meta);
+    assert(!helpers.openBookingReference(await issueMeta(),secret,now).meta,
+      'the new match must stay off until browser and server deduplication is verified');
+    config.META_ACUITY_REFERENCE_DEDUP_VERIFIED='true';
     config.META_CAPI_VALIDATED_PIXEL_ID='998';
     assert(!helpers.openBookingReference(await issueMeta(),secret,now).meta);
     config.META_CAPI_VALIDATED_PIXEL_ID='999';
@@ -208,6 +211,10 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
     for (const opts of [{marketing:false},{paid:'no'},{paymentAge:3600}]) {
       const f=webhook({reference:combined,...opts});await f.request();assert.equal(f.metaSent.length,0);
     }
+    config.META_ACUITY_REFERENCE_DEDUP_VERIFIED='false';
+    const blocked=webhook({reference:combined});await blocked.request();
+    assert.equal(blocked.metaSent.length,0);assert.equal(blocked.sent.length,1);
+    config.META_ACUITY_REFERENCE_DEDUP_VERIFIED='true';
     const adOnly=webhook({reference:combined,analytics:false});await adOnly.request();
     assert.equal(adOnly.metaSent.length,1);assert.equal(adOnly.sent[0].events[0].params.session_id,undefined);
     const missing=webhook({reference:null});await missing.request();assert.equal(missing.sent[0].events[0].params.booking_match,'missing');

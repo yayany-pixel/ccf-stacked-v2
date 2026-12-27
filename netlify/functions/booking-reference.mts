@@ -10,6 +10,9 @@ import { referencePreferenceId, sealBookingReference, validGoogleIds } from "../
 function requestMetaMatch(request: Request) {
   const env = (key: string) => Netlify.env.get(key);
   const pixel = env("NEXT_PUBLIC_META_PIXEL_ID");
+  // A browser Purchase may already be sent by the booking provider. Keep
+  // this path off until the same per-order event ID has been verified there.
+  if (env("META_ACUITY_REFERENCE_DEDUP_VERIFIED") !== "true") return;
   if (!pixel || env("META_CAPI_ENABLED") !== "true" || env("META_CAPI_PURCHASES_ENABLED") !== "true" ||
       env("META_CAPI_VALIDATED_PIXEL_ID") !== pixel || !env("META_CAPI_ACCESS_TOKEN") ||
       !env("META_GRAPH_API_VERSION") || (env("CONTEXT") !== "production" && !env("META_CAPI_TEST_EVENT_CODE"))) return;
