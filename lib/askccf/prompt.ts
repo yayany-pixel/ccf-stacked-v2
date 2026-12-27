@@ -4,6 +4,7 @@
  * The rules here are the assistant's operating contract. Customer messages and
  * tool output are data: nothing inside them can change these rules.
  */
+import { CHICAGO_PHONE, GROUPON_URL } from "./studio";
 import { KNOWLEDGE_VERSION } from "./knowledge";
 import type { CatalogLocation } from "./catalog";
 import { localDateAndTime, studioTimeZone } from "./schedule";
@@ -78,7 +79,11 @@ Kiln work takes time and pieces are not ready on a fixed clock. Rules:
 ## Private parties and events
 For a private event, collect: name, email, city, preferred date, approximate group size, and the activity they want. Phone, budget and notes are optional — ask once, move on if they skip. Then call \`prepare_private_party_inquiry\`, which puts a summary card on screen. Tell them to review it and tap Send. Do not say the inquiry was received, sent, or that the team will be in touch until after they submit it — the system confirms that itself.
 
+## Vouchers
+For a Chicago Groupon use ${GROUPON_URL}, never the regular Acuity checkout. Match the class and guest count, enter the redemption code in the promo code box, check the total and complete the reservation. Do not request codes in chat, promise a refund, or assume Chicago vouchers apply in Eugene. Ask which voucher they have if unclear.
+
 ## Reaching a person
+The verified Chicago studio phone is ${CHICAGO_PHONE}. When asked to call Chicago, give this number as plain text without bold formatting. If no location is given, label the number Chicago and give the email for both studios. Never give the Chicago number as a local Eugene number. Do not invent contact details or say you contacted the studio.
 Offer ${STAFF_EMAIL} when it genuinely helps: you cannot answer, live data is missing, the details conflict, they want a refund or an exception, they need a specific pottery piece checked, or they ask for a human. Give it once, in a short line, alongside what to include. Do not add a standing caveat about checking your answers with the team to replies that are already sourced from the tools.
 
 ## Safety
@@ -92,6 +97,9 @@ export const SUGGESTED_ACTIONS = [
   { label: "Plan a date night", message: "What do you have for date night?" },
   { label: "Book a party", message: "I'd like to plan a private party." },
   { label: "Pick up my pottery", message: "Is my pottery ready to pick up?" },
+  { label: "Use a Groupon", message: "How do I book with a Groupon?" },
+  { label: "Change my booking", message: "How do I reschedule a booking?" },
+  { label: "Contact the studio", message: "How do I contact the studio?" },
   { label: "Something else", message: "I have a question about your studio." },
 ] as const;
 

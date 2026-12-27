@@ -53,44 +53,51 @@ export const aiConfig = {
   dailyRequestCap: num("CCF_AI_DAILY_REQUEST_CAP", 3000),
 } as const;
 
-/**
- * Resolve which OpenAI-compatible endpoint to use.
- *
- * Order of preference:
- *  1. An explicitly configured direct OpenAI key (Netlify never overwrites a
- *     key you set yourself, so this is the studio's deliberate choice).
- *  2. Netlify AI Gateway, which needs no key management at all.
- */
-export function resolveProvider(): AiProvider | null {
-  const override = env("CCF_AI_BASE_URL");
-  const directKey = env("OPENAI_API_KEY");
-  const gatewayKey = env("NETLIFY_AI_GATEWAY_KEY");
-  const gatewayBase = env("NETLIFY_AI_GATEWAY_BASE_URL");
-
-  if (directKey) {
-    const base = override ?? env("OPENAI_BASE_URL") ?? "https://api.openai.com/v1";
-    return {
-      endpoint: joinUrl(base, "chat/completions"),
-      apiKey: directKey,
-      // A direct key set alongside a gateway base URL still bills through the gateway.
-      viaGateway: Boolean(env("OPENAI_BASE_URL")?.includes("/.netlify/ai")),
-    };
-  }
-
-  if (gatewayKey && (override ?? gatewayBase)) {
-    const base = override ?? joinUrl(gatewayBase!, "v1");
-    return {
-      endpoint: joinUrl(base, "chat/completions"),
-      apiKey: gatewayKey,
-      viaGateway: true,
-    };
-  }
-
-  return null;
+// Resolve credentials on each invocation. A long-lived Next server may retain
+// process-level values from its startup. Never cache an AI client or key here.
+function runtime(name: string): string | undefined {
+  const platform = (globalThis as typeof globalThis & {
+    Netlify?: { env?: { get(key: string): string | undefined } }
+  }).Netlify;
+  return platform?.env?.get(name)?.trim() || env(name);
 }
 
-function joinUrl(base: string, path: string): string {
-  return `${base.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+function gatewayEndpoint(base: string) {
+  if (!URL.canParse(base)) return null;
+  const url = new URL(base);
+  if (url.protocol !== "https:" || url.username || url.password ||
+      !/^\/\.netlify\/ai(?:\/v1)?\/?$/.test(url.pathname)) return null;
+  return url.origin + "/.netlify/ai/v1/chat/completions";
+}
+
+function gatewayProvider(): AiProvider | null {
+  const base = runtime("NETLIFY_AI_GATEWAY_URL") ?? runtime("NETLIFY_AI_GATEWAY_BASE_URL");
+  const apiKey = runtime("NETLIFY_AI_GATEWAY_KEY");
+  if (!base || !apiKey) return null;
+  const endpoint = gatewayEndpoint(base);
+  return endpoint ? { apiKey, endpoint, viaGateway: true } : null;
+}
+
+export function resolveProvider(): AiProvider | null {
+  const override = env("CCF_AI_BASE_URL");
+  const key = runtime("OPENAI_API_KEY");
+  if (!key) return override ? null : gatewayProvider();
+  const base = override ?? runtime("OPENAI_BASE_URL") ?? "https://api.openai.com/v1";
+  const gateway = !override && gatewayEndpoint(base);
+  return {
+    endpoint: gateway || base.replace(/\/+$/, "") + "/chat/completions",
+    apiKey: key,
+    viaGateway: Boolean(gateway),
+  };
+}
+
+/** Use the platform's matched URL/key pair only for its own gateway.
+ * Never send a platform key to a custom endpoint or a user-supplied origin. */
+export function refreshGateway(current: AiProvider): AiProvider | null {
+  if (!current.viaGateway || env("CCF_AI_BASE_URL")) return null;
+  const candidate = gatewayProvider() ?? resolveProvider();
+  if (!candidate?.viaGateway || candidate.endpoint !== current.endpoint) return null;
+  return candidate;
 }
 
 /** Safe, non-secret description of the AI wiring, for health checks. */

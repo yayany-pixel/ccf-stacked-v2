@@ -9,6 +9,7 @@ import { currentPrivacyPreferences, OPEN_PRIVACY_EVENT, PRIVACY_EVENT } from "@/
 import ClassCards from "./ClassCards";
 import InquiryCard from "./InquiryCard";
 import ReplyText from "./ReplyText";
+import { SUPPORT_EMAIL as STAFF_EMAIL } from "@/lib/askccf/studio";
 import type { ChatMessage, ChatResponse, InquiryResponse } from "./types";
 
 /** Must match OPENING_MESSAGE in lib/askccf/prompt.ts: the server filters this
@@ -20,10 +21,11 @@ const SUGGESTIONS = [
   { label: "Plan a date night", message: "What do you have for date night?" },
   { label: "Book a party", message: "I'd like to plan a private party." },
   { label: "Pick up my pottery", message: "Is my pottery ready to pick up?" },
+  { label: "Use a Groupon", message: "How do I book with a Groupon?" },
+  { label: "Change my booking", message: "How do I reschedule a booking?" },
+  { label: "Contact the studio", message: "How do I contact the studio?" },
   { label: "Something else", message: "I have a question about your studio." },
 ];
-
-const STAFF_EMAIL = "support@colorcocktailfactory.com";
 
 const SESSION_KEY = "ask-ccf:session";
 const MESSAGES_KEY = "ask-ccf:messages";

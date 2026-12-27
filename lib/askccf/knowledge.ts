@@ -15,6 +15,8 @@
  * See docs/ask-ccf.md for the full staff guide.
  */
 
+import { CHICAGO_PHONE, GROUPON_CALENDAR, GROUPON_URL, SUPPORT_EMAIL } from "./studio";
+
 export type KnowledgeCity = "chicago" | "eugene" | "online" | "all";
 
 export type KnowledgeEntry = {
@@ -33,9 +35,27 @@ export type KnowledgeEntry = {
 };
 
 /** Bumped whenever the set of entries below changes. */
-export const KNOWLEDGE_VERSION = "2026-09-17";
+export const KNOWLEDGE_VERSION = "2026-12-26";
 
 export const knowledgeBase: KnowledgeEntry[] = [
+  {
+    id: "contact-studio",
+    title: "Phone and email for the studio",
+    topics: ["call", "contact", "contact number", "phone", "phone number", "telephone", "email", "reach", "human"],
+    cities: ["all"],
+    content: `Chicago studio phone: ${CHICAGO_PHONE}. Both studios: ${SUPPORT_EMAIL}. Do not describe the Chicago number as a local Eugene number. For booking help, include city, class and date in the email, not in the chat.`,
+    source: "https://colorcocktailfactory.com/private-events",
+    verifiedOn: "2026-12-26",
+  },
+  {
+    id: "chicago-groupon",
+    title: "Chicago Groupon reservations",
+    topics: ["groupon", "voucher", "redemption", "promo code", "redeem groupon"],
+    cities: ["chicago"],
+    content: `Chicago Groupons require a reservation at ${GROUPON_URL} or the full picture calendar ${GROUPON_CALENDAR}. Choose the exact eligible class and guest count, enter the Groupon redemption code in the promo code box, check the total and finish checkout for a confirmation email. Never collect the code in chat. For an expired or rejected code contact ${SUPPORT_EMAIL}. No promises about validity or extensions.`,
+    source: GROUPON_URL,
+    verifiedOn: "2026-12-26",
+  },
   {
     id: "about-ccf",
     title: "What Color Cocktail Factory is",
@@ -52,10 +72,9 @@ export const knowledgeBase: KnowledgeEntry[] = [
     topics: ["location", "address", "where", "directions", "parking", "pilsen", "chicago", "eugene", "studio"],
     cities: ["all"],
     content:
-      "Chicago studio: 1142 W. 18th Street, Chicago, IL 60608 (Pilsen). Eugene studio: 3295 Cross Street, Eugene, OR 97402. These are the only studio addresses. Chicago and Eugene run different class line-ups, schedules and prices.",
-    source: "https://colorcocktailfactory.com/chicago, /eugene, Acuity calendar records",
-    verifiedOn: "2026-09-17",
-    conflict: "Eugene addresses differ across current booking confirmations. A universal Eugene address has not been confirmed. Chicago's published address is unaffected.",
+      "Chicago studio: 1142 W. 18th Street, Chicago, IL 60608 (Pilsen). Eugene studio: 3295 Cross Street, Eugene, OR 97402. Check the booking confirmation before traveling. Chicago has street parking.",
+    source: "Studio location records, /chicago, /eugene and the Chicago RezClick visitor guide",
+    verifiedOn: "2026-12-26",
   },
   {
     id: "hours",
@@ -75,11 +94,9 @@ export const knowledgeBase: KnowledgeEntry[] = [
     topics: ["book", "booking", "reserve", "reservation", "tickets", "checkout", "pay", "payment", "sign up"],
     cities: ["all"],
     content:
-      "Classes are booked and paid for on CCF's Acuity Scheduling portal at https://colorcocktailfactory.as.me/ — each class has its own booking page. Advance reservation is generally required. Payment and final confirmation always happen in that checkout, never in this chat. Seats are only held once checkout is completed.",
+      "For Chicago Groupons, use the separate Groupon instructions. Standard classes are booked and paid for on CCF's Acuity Scheduling portal at https://colorcocktailfactory.as.me/ — each class has its own booking page. Advance reservation is generally required. Payment and final confirmation always happen in that checkout, never in this chat. Seats are only held once checkout is completed.",
     source: "https://colorcocktailfactory.as.me/, /public/llms.txt",
-    verifiedOn: "2026-09-12",
-    conflict:
-      "The site header's generic 'Book a Class' button for Chicago still points at a RezClick calendar (lib/links.ts), while llms.txt and the class listings use Acuity. Always use the per-class Acuity link returned by class search, and flag the RezClick link to staff.",
+    verifiedOn: "2026-12-26",
   },
   {
     id: "pricing-units",
@@ -117,11 +134,11 @@ export const knowledgeBase: KnowledgeEntry[] = [
     topics: ["age", "ages", "kids", "child", "children", "family", "minor", "how old", "teen"],
     cities: ["all"],
     content:
-      "For private events CCF offers age-appropriate activities for kids as young as 6 — handbuilding pottery, painting and simple mosaics are the usual picks — and parent supervision is required for children under 10. Public class listings do not all state a minimum age, so for a specific public class, check that class's page or ask staff rather than assuming. BYOB is 21+ regardless of the class.",
-    source: "https://colorcocktailfactory.com/private-events FAQ",
-    verifiedOn: "2026-09-12",
+      "The kids page at https://colorcocktailfactory.com/kids suggests Clay Creatures for ages 5–8 with a caregiver and Kids Wheel Throwing for ages 9–13. These are suggestions for kids programs, not admission rules for regular classes. For private events CCF offers age-appropriate activities for kids as young as 6 — handbuilding pottery, painting and simple mosaics are the usual picks — and parent supervision is required for children under 10. Public class listings do not all state a minimum age, so for a specific public class, check that class's page or ask staff rather than assuming. BYOB is 21+ regardless of the class.",
+    source: "https://colorcocktailfactory.com/kids and /private-events FAQ",
+    verifiedOn: "2026-12-26",
     conflict:
-      "Only the private-events page states an age floor (6, supervision under 10). No public-class age policy is published, so age questions about a specific public class must go to staff.",
+      "For regular public classes without a stated minimum, ask staff about the specific session before booking.",
   },
   {
     id: "pickup-general",

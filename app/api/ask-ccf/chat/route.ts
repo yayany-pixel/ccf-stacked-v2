@@ -10,6 +10,9 @@ import { aiConfig, providerStatus, resolveProvider } from "@/lib/askccf/config";
 import { buildSystemPrompt, extractClassTag, OPENING_MESSAGE, tidyReply } from "@/lib/askccf/prompt";
 import { runTool, toolDefinitions, type InquiryDraft, type ToolContext } from "@/lib/askccf/tools";
 import { toCardShape, requestedActivity, type CatalogClass, type CatalogLocation } from "@/lib/askccf/catalog";
+import { studioAnswer, offlineHelp } from "@/lib/askccf/support";
+import { BOOKING_PORTAL, SUPPORT_EMAIL as STAFF_EMAIL } from "@/lib/askccf/studio";
+import { modelRequest, ModelError } from "@/lib/askccf/model.server";
 import { recordChatReview } from "@/lib/askccf/chatReview.server";
 import type { PrivateChatTopic } from "@/lib/askccf/reviewText";
 import { correctScheduleWeekdays } from "@/lib/askccf/schedule";
@@ -40,11 +43,6 @@ type ApiMessage =
   | { role: "system" | "user"; content: string }
   | { role: "assistant"; content: string | null; tool_calls?: RawToolCall[] }
   | { role: "tool"; tool_call_id: string; content: string };
-
-const BOOKING_PORTAL = "https://colorcocktailfactory.as.me/";
-const STAFF_EMAIL = "support@colorcocktailfactory.com";
-
-const FALLBACK_TEXT = `I can't reach my studio data right now. You can browse everything and book at ${BOOKING_PORTAL} — or email ${STAFF_EMAIL} and the team will help.`;
 
 const CONTROL_CHARS = /[\u0000-\u0008\u000b-\u001f\u007f]/g;
 
@@ -112,11 +110,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const provider = resolveProvider();
-  if (!provider) {
-    return unavailable("not_configured", FALLBACK_TEXT);
-  }
-
   // --- Usage controls: durable wherever the database is available ---------
   const hour = new Date().toISOString().slice(0, 13);
   const [ipLimit, sessionLimit] = await Promise.all([
@@ -133,9 +126,31 @@ export async function POST(request: Request) {
     );
   }
 
+  const previousReply = history.at(-1)?.role === "assistant" ? history.at(-1)?.content ?? "" : "";
+  // Withhold contact-form answers even when this turn is still collecting details.
+  let privateTopic: PrivateChatTopic | null = /\b(?:your|provide|share|include)\b[^.!?]*\b(?:name|surname)\b[^.!?]*\b(?:email|phone)\b/i.test(previousReply)
+    ? "party_inquiry" : null;
+  const sendReply = async (result: { state: "ok" | "timeout" | "error"; reply: string } & Record<string, unknown>, status = 200) => {
+    const reviewSaved = await recordChatReview(request, payload.saveForReview === true, {
+      sessionId, city: siteCity, pagePath, message: rawMessage, reply: result.reply,
+      outcome: result.state, privateTopic,
+    });
+    return NextResponse.json({ ...result, reviewSaved }, { status, headers: { "Cache-Control": "private, no-store" } });
+  };
+
+  const quick = privateTopic ? null : studioAnswer(rawMessage, siteCity, history);
+  if (quick) {
+    await recordUsage({ model: "studio-guide", viaGateway: false, promptTokens: 0, completionTokens: 0 });
+    return sendReply({ state: "ok", reply: quick, cards: [], source: "studio-guide" });
+  }
+
+  const fallback = offlineHelp(rawMessage, siteCity, history);
+  const provider = resolveProvider();
+  if (!provider) return unavailable("not_configured", fallback);
+
   const dailyReservation = await reserveDailyRequest(aiConfig.dailyRequestCap);
   if (dailyReservation === "unavailable") {
-    return unavailable("usage_store_unavailable", FALLBACK_TEXT);
+    return unavailable("usage_store_unavailable", fallback);
   }
   if (dailyReservation === "limited") {
     return unavailable(
@@ -157,20 +172,9 @@ export async function POST(request: Request) {
     { role: "user", content: rawMessage },
   ];
 
-  const turnDeadline = Date.now() + aiConfig.turnBudgetMs;
+  const turnDeadline = Date.now() + Math.min(aiConfig.turnBudgetMs, 50_000);
   const seenClasses = new Map<string, CatalogClass>();
   let draft: InquiryDraft | null = null;
-  const previousReply = history.at(-1)?.role === "assistant" ? history.at(-1)?.content ?? "" : "";
-  // Withhold contact-form answers even when this turn is still collecting details.
-  let privateTopic: PrivateChatTopic | null = /\b(?:your|provide|share|include)\b[^.!?]*\b(?:name|surname)\b[^.!?]*\b(?:email|phone)\b/i.test(previousReply)
-    ? "party_inquiry" : null;
-  const sendReply = async (result: { state: "ok" | "timeout" | "error"; reply: string } & Record<string, unknown>, status = 200) => {
-    const reviewSaved = await recordChatReview(request, payload.saveForReview === true, {
-      sessionId, city: siteCity, pagePath, message: rawMessage, reply: result.reply,
-      outcome: result.state, privateTopic,
-    });
-    return NextResponse.json({ ...result, reviewSaved }, { status, headers: { "Cache-Control": "private, no-store" } });
-  };
   let promptTokens = 0;
   let completionTokens = 0;
 
@@ -179,12 +183,12 @@ export async function POST(request: Request) {
       const remaining = turnDeadline - Date.now();
       if (remaining <= 1_000) break;
 
-      const completion = await callModel(
-        provider,
+      const completion = await modelRequest<Completion>(provider, {
+        model: aiConfig.model,
+        max_completion_tokens: aiConfig.maxOutputTokens,
         messages,
-        remaining,
-        round >= aiConfig.maxToolRounds,
-      );
+        ...(round >= aiConfig.maxToolRounds ? {} : { tools: toolDefinitions, tool_choice: "auto" }),
+      }, Math.min(aiConfig.requestTimeoutMs, remaining));
       promptTokens += completion.usage?.prompt_tokens ?? 0;
       completionTokens += completion.usage?.completion_tokens ?? 0;
 
@@ -240,6 +244,7 @@ export async function POST(request: Request) {
         .filter((found): found is CatalogClass => Boolean(found))
         .map(toCardShape);
 
+      if (!text && !cards.length && !draft) break;
       await recordUsage({
         model: aiConfig.model,
         promptTokens,
@@ -249,7 +254,7 @@ export async function POST(request: Request) {
 
       return sendReply({
         state: "ok",
-        reply: text.length > 0 ? text : FALLBACK_TEXT,
+        reply: text || (draft ? "Review the details below and tap Send when you’re ready." : "Here are the matching classes."),
         cards,
         draft,
         degraded:
@@ -267,14 +272,15 @@ export async function POST(request: Request) {
     });
     return sendReply({
       state: "timeout",
-      reply: `That one is taking me longer than it should. Ask me again in a simpler way, or browse the full schedule at ${BOOKING_PORTAL}.`,
+      reply: fallback,
       cards: [],
       draft,
       retryable: true,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error("[AskCCF] chat failed:", error instanceof Error ? error.name : "Unknown error");
+    // Only a fixed category and numeric HTTP code, never provider text or the conversation.
+    console.error("[AskCCF] chat failed", error instanceof ModelError ? error.status : "unexpected");
     await recordUsage({
       model: aiConfig.model,
       promptTokens,
@@ -286,9 +292,7 @@ export async function POST(request: Request) {
     return sendReply(
       {
         state: timedOut ? "timeout" : "error",
-        reply: timedOut
-          ? `That took too long on my end. Ask me again and I'll have another go — or browse everything at ${BOOKING_PORTAL}.`
-          : FALLBACK_TEXT,
+        reply: fallback,
         retryable: true,
       },
       503,
@@ -300,43 +304,6 @@ type Completion = {
   choices?: Array<{ message?: { content?: string | null; tool_calls?: RawToolCall[] } }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number };
 };
-
-async function callModel(
-  provider: { endpoint: string; apiKey: string },
-  messages: ApiMessage[],
-  remainingMs: number,
-  finalRound: boolean,
-): Promise<Completion> {
-  const controller = new AbortController();
-  const timeout = setTimeout(
-    () => controller.abort(),
-    Math.max(1_000, Math.min(aiConfig.requestTimeoutMs, remainingMs)),
-  );
-  try {
-    const response = await fetch(provider.endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${provider.apiKey}`,
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model: aiConfig.model,
-        max_completion_tokens: aiConfig.maxOutputTokens,
-        messages,
-        // On the last allowed round the model must answer in words, not tools.
-        ...(finalRound ? {} : { tools: toolDefinitions, tool_choice: "auto" }),
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`model_http_${response.status}`);
-    }
-    return (await response.json()) as Completion;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
 
 /** Non-secret readiness check, useful when verifying a deploy. */
 export async function GET() {
