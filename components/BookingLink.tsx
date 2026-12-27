@@ -2,6 +2,7 @@
 
 import { type ReactNode, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { currentPrivacyPreferences } from '@/lib/privacy';
 import { trackBeginCheckout } from '@/lib/analytics';
 import { useCTATracking } from '@/lib/analyticsHooks';
 import { bookingReferenceHref, referenceRevision, subscribeBookingReference } from '@/lib/bookingReference';
@@ -49,11 +50,11 @@ function getAttributedHref(rawHref: string): string {
   if (typeof window === "undefined" || !rawHref.startsWith("http")) return rawHref;
   try {
     const url = new URL(rawHref);
-    if (!url.hostname.includes("as.me") && !url.hostname.includes("acuityscheduling.com")) {
+    if (url.origin !== "https://colorcocktailfactory.as.me" || url.username || url.password || !currentPrivacyPreferences().marketing) {
       return rawHref;
     }
     const currentParams = new URLSearchParams(window.location.search);
-    const trackingKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"];
+    const trackingKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
     for (const key of trackingKeys) {
       const val = currentParams.get(key);
       if (val && !url.searchParams.has(key) && !/@|%40/i.test(val)) {

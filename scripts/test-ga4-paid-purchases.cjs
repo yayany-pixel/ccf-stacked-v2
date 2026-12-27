@@ -20,6 +20,7 @@ function fixture({ paid = 'yes', canceled = false, amount = 55, paymentAmount = 
     Date: class extends Date { static now() { return now; } },
     Netlify: { env: { get: key => env[key] } },
     ACTIVITY_MANIFEST: [{ appointmentTypeId: 79006071, calendarIds: [12216179], city: 'chicago', title: 'Date Night for Two' }],
+    STUDIO_BOOKING_CALENDARS: { chicago: 12216179, eugene: 14868019 }, getCatalog:async()=>[],
     acuityMetaMatch: () => null, console,
     resolveBookingReference: async () => null, appointmentReference: () => null,
     purchaseReferenceParams: () => ({}), privacyStore: { read: async () => null },

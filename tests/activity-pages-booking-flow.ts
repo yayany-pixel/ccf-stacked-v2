@@ -44,7 +44,9 @@ function testActivityPagesAndBookingFlow() {
     "date-night-watercolor",
     "vip-date-night-painting",
     "matcha-bowl",
-    "cup-creations"
+    "cup-creations",
+    "ceramic-chess",
+    "cat-vase"
   ];
 
   for (const slug of dualCitySlugs) {
@@ -88,7 +90,7 @@ function testActivityPagesAndBookingFlow() {
     assert.equal(detail.destinations.online, undefined, `${slug} must NOT offer Online`);
   }
 
-  const eugeneOnlySlugs = ["date-night-terrarium", "ceramic-chess", "vip-date-night-bonsai", "duck-soap-holder"];
+  const eugeneOnlySlugs = ["date-night-terrarium", "vip-date-night-bonsai", "duck-soap-holder"];
   for (const slug of eugeneOnlySlugs) {
     const detail = getActivityDetailBySlug(slug)!;
     assert.equal(detail.locationsOffered, "Eugene only", `${slug} must be Eugene only`);
@@ -172,12 +174,18 @@ function testActivityPagesAndBookingFlow() {
   // 9. Test Manifest detailUrls point to /activities/
   console.log("9. Checking manifest detailUrls...");
   for (const item of readyManifest) {
+    // Fat Belly Mugs uses a direct registration and a live workshop page.
+    if (item.appointmentTypeId === 96474464 && item.detailUrl === null) {
+      assert.equal(item.city, "chicago");
+      assert.equal(item.bookingUrl, "https://colorcocktailfactory.as.me/?appointmentType=96474464");
+      continue;
+    }
     assert.ok(
       item.detailUrl?.startsWith("/activities/"),
       `Manifest item ${item.key} detailUrl must point to /activities/, got ${item.detailUrl}`
     );
   }
-  console.log(`✓ All ${readyManifest.length} ready manifest activities lead to activity detail pages.\n`);
+  console.log(`✓ All ${readyManifest.length} ready manifest activities have a detail page or verified direct registration.\n`);
 
   console.log("=================================================");
   console.log("ALL ACTIVITY PAGES & BOOKING FLOW CHECKS PASSED!");
