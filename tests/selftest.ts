@@ -70,8 +70,9 @@ assert.ok(
 );
 const spinASpell = knowledgeBase.find((entry) => entry.id === "spin-a-spell");
 assert.ok(
-  spinASpell?.content.includes("colorcocktailfactory.as.me/spinaspell"),
-  "the verified Spin a Spell link is recorded",
+  spinASpell?.source.includes("95588506 (Chicago)") && spinASpell.source.includes("96657402 (Eugene)") &&
+    !spinASpell.content.includes("colorcocktailfactory.as.me/spinaspell"),
+  "Spin a Spell uses separate studio listings instead of the old shared booking link",
 );
 
 // Class cards render only from ids the server validated, so the tag must parse.
@@ -101,6 +102,9 @@ assert.deepEqual(
     "Plan a date night",
     "Book a party",
     "Pick up my pottery",
+    "Use a Groupon",
+    "Change my booking",
+    "Contact the studio",
     "Something else",
   ],
   "suggested actions match the approved list",

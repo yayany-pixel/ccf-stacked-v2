@@ -11,6 +11,7 @@ import { exclusiveEnd } from "../chicagoDates";
  * Server-only: never import this from a client component.
  */
 
+import { ACTIVITY_REGISTRY } from "@/lib/activityRegistry";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
@@ -550,8 +551,27 @@ export async function getClassTimes(id: string, daysAhead = 45, location: Catalo
     .sort((a, b) => a.startISO.localeCompare(b.startISO));
 }
 
+/** The studio publishes explicit ticket coverage for these date-night listings.
+ * Only fill a missing unit when live title, ID, studio and calendar all agree.
+ * This affects Cleo's answers and cards only, never the live price. */
+export function chatPricing(c: CatalogClass): PricingInfo {
+  if (c.pricing.covers != null || (c.location !== "chicago" && c.location !== "eugene")) return c.pricing;
+  for (const slug of ["date-night-candle", "date-night-wheel"]) {
+    const details = ACTIVITY_REGISTRY[slug];
+    const dest = details?.destinations[c.location];
+    if (!details?.coversTwo || !details.coversNote || dest?.priceUnit !== "for two" ||
+        String(dest.appointmentTypeId) !== c.id || dest.verifiedTitle?.toLowerCase() !== c.title.toLowerCase() ||
+        !c.calendarIds?.includes(STUDIO_BOOKING_CALENDARS[c.location])) continue;
+    const amount = c.pricing.price == null ? "" : `$${c.pricing.price} per ticket. `;
+    return { ...c.pricing, unit: "per_couple", covers: 2, evidence: details.coversNote,
+      summary: amount + details.coversNote + "." };
+  }
+  return c.pricing;
+}
+
 /** Compact shape handed to the model — small, factual, no HTML. */
 export function toToolShape(c: CatalogClass) {
+  const pricing = chatPricing(c);
   return {
     class_id: c.id,
     title: c.title,
@@ -564,10 +584,10 @@ export function toToolShape(c: CatalogClass) {
     enrollment_conditions: c.enrollmentNotes,
     upcoming_matching_times: c.matchingTimes?.slice(0, 8).map((t) => ({ starts_at: t.startISO, display_time: t.localeTime, booking_slots_available: t.seatsAvailable })),
     max_group_size: c.maxGroupSize,
-    price_usd: c.pricing.price,
-    price_unit: c.pricing.unit,
-    ticket_covers_people: c.pricing.covers,
-    pricing_statement: c.pricing.summary,
+    price_usd: pricing.price,
+    price_unit: pricing.unit,
+    ticket_covers_people: pricing.covers,
+    pricing_statement: pricing.summary,
     byob_mentioned_in_listing: c.byob,
     pickup_notes_from_listing: c.pickupNotes.slice(0, 3),
     booking_url: c.bookingUrl,
@@ -581,16 +601,17 @@ export function toToolShape(c: CatalogClass) {
 
 /** Card payload for the chat UI — images and links only from live data. */
 export function toCardShape(c: CatalogClass) {
+  const pricing = chatPricing(c);
   return {
     id: c.id,
     title: c.title,
     location: c.location,
     locationLabel: c.locationLabel,
     craft: c.craft,
-    priceUsd: c.pricing.price,
-    priceUnit: c.pricing.unit,
-    ticketCovers: c.pricing.covers,
-    pricingSummary: c.pricing.summary,
+    priceUsd: pricing.price,
+    priceUnit: pricing.unit,
+    ticketCovers: pricing.covers,
+    pricingSummary: pricing.summary,
     durationMinutes: c.durationMinutes,
     nextLocaleTime: c.nextLocaleTime ?? null,
     enrollmentNotes: c.enrollmentNotes,
