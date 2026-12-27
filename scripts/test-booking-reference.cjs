@@ -21,7 +21,8 @@ function load(file, names, injected = {}) {
     '\nglobalThis.exports = {' + names.join(',') + '};', context);
   return context.exports;
 }
-const openAIHelpers = load('lib/openaiEvents.ts', ['openAIAttribution']);
+const openAIHelpers = { ...load('lib/openaiEvents.ts', ['openAIAttribution']),
+  ...load('lib/metaEvents.ts', ['parseMetaMatch']) };
 const helpers = load('lib/bookingReference.server.ts', ['validGoogleIds', 'sealBookingReference',
   'openBookingReference', 'resolveBookingReference', 'appointmentReference', 'purchaseReferenceParams',
   'referencePreferenceId', 'bookingRedirectUrl'], openAIHelpers);
@@ -95,10 +96,45 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
     assert.equal(helpers.openBookingReference(data.reference,secret,now).marketing,false);
   });
 
+  const config = {ACUITY_API_KEY:secret,ACUITY_GA4_REFERENCE_FIELD_ID:fieldId,
+    META_CAPI_ENABLED:'true',META_CAPI_PURCHASES_ENABLED:'true',META_CAPI_ACCESS_TOKEN:'fixture',
+    META_GRAPH_API_VERSION:'v26.0',NEXT_PUBLIC_META_PIXEL_ID:'999',META_CAPI_VALIDATED_PIXEL_ID:'999',CONTEXT:'production'};
+  const metaApi = load('netlify/functions/booking-reference.mts', ['handler'], {
+    Netlify:{env:{get:key=>config[key]}}, ...helpers, ...openAIHelpers,
+    privacyStore:{read:async()=>preferences},readPayload:async req=>req.json(),
+  });
+  const metaHeaders = {cookie:'ccf_privacy='+preferenceId+'; _fbp=fb.1.1793235000123.123456; _fbc=fb.1.1793235000123.fixture',
+    'user-agent':'Example Browser'};
+  const issueMeta = async (body = ids) => (await (await metaApi.handler(request(body,metaHeaders))).json()).reference;
+  let combined;
+  await check('Meta match requires both consent and enabled validated destination, with no readable cookie IDs', async()=>{
+    preferences={analytics:true,marketing:false};
+    assert(!helpers.openBookingReference(await issueMeta(),secret,now).meta);
+    preferences={analytics:true,marketing:true};
+    assert(!helpers.openBookingReference(await issueMeta({...ids,marketing:false}),secret,now).meta);
+    assert(!helpers.openBookingReference(await issueMeta(),secret,now).meta,
+      'the new match must stay off until browser and server deduplication is verified');
+    config.META_ACUITY_REFERENCE_DEDUP_VERIFIED='true';
+    config.META_CAPI_VALIDATED_PIXEL_ID='998';
+    assert(!helpers.openBookingReference(await issueMeta(),secret,now).meta);
+    config.META_CAPI_VALIDATED_PIXEL_ID='999';
+    const spoof=await (await metaApi.handler(request({...ids,meta:{fbp:'fb.1.1793235000123.123456'}}))).json();
+    assert(!helpers.openBookingReference(spoof.reference,secret,now).meta);
+    combined=await issueMeta();
+    assert(!combined.includes('fb.1.'));
+    assert.equal(helpers.openBookingReference(combined,secret,now).meta.client_user_agent,'Example Browser');
+    const revoked=await helpers.resolveBookingReference(combined,secret,now,async()=>({analytics:true,marketing:false}));
+    assert.equal(revoked.meta,undefined);assert.equal(revoked.clientId,ids.clientId);
+    preferences={analytics:false,marketing:true};
+    const adOnly=helpers.openBookingReference(await issueMeta(),secret,now);
+    assert.equal(adOnly.clientId,'');assert.equal(adOnly.meta.fbc,'fb.1.1793235000123.fixture');
+    assert.equal(await helpers.resolveBookingReference(combined,secret,now,async()=>({analytics:false,marketing:false})),null);
+  });
+
   let browserPrefs = {analytics:false,marketing:false}, fetches = 0, googleReads = 0;
   const client = load('lib/bookingReference.ts', ['decorateBookingUrl','bookingReferenceHref','refreshBookingReference'], {
     currentPrivacyPreferences:()=>browserPrefs, PRIVACY_EVENT:'fixture-consent',
-    browserOpenAIAttribution:()=>undefined, OPENAI_READY:'fixture-ready', document:{cookie:''},
+    metaMatchContext:()=>null, browserOpenAIAttribution:()=>undefined, OPENAI_READY:'fixture-ready', document:{cookie:''},
     process:{env:{NEXT_PUBLIC_GA_ID_1:'G-TEST'}}, clearTimeout, setTimeout,
     window:{location:{origin:'https://fixture.invalid'},setTimeout,gtag:(_cmd,_id,field,cb)=>{
       googleReads++; cb(field==='client_id'?original.clientId:original.sessionId);
@@ -111,7 +147,7 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
   });
   await check('consented browser links carry only the encrypted reference and preserve appointment/date choices', async () => {
     browserPrefs = {analytics:true,marketing:true}; await client.refreshBookingReference();
-    assert.equal(googleReads,3); assert.equal(fetches,1);
+    assert.equal(googleReads,2); assert.equal(fetches,1);
     const href = client.bookingReferenceHref('https://colorcocktailfactory.as.me/?appointmentType=79006071&datetime=2026-11-01T18%3A00');
     const url = new URL(href); assert.equal(url.searchParams.get('field:'+fieldId),token);
     assert.equal(url.searchParams.get('appointmentType'),'79006071'); assert.equal(url.searchParams.get('datetime'),'2026-11-01T18:00');
@@ -120,15 +156,25 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
     browserPrefs = {analytics:false,marketing:false}; assert.equal(new URL(client.bookingReferenceHref(href)).searchParams.has('field:'+fieldId),false);
   });
 
-  function webhook({paid='yes',marketing=true,analytics=true,reference=token,paymentAge=60}={}) {
-    const sent=[],ledger=new Set();
+  await check('stale click IDs are removed and external lookalikes never receive a booking token',()=>{
+    const url=new URL(client.bookingReferenceHref('https://colorcocktailfactory.as.me/?gclid=x&_gl=y&fbclid=z&calendarID=123'));
+    assert.equal(url.search,'?calendarID=123');
+    for(const raw of ['https://colorcocktailfactory.as.me.evil.invalid/','https://colorcocktailfactory.as.me:444/','https://user@colorcocktailfactory.as.me/'])
+      assert.equal(client.decorateBookingUrl(raw,{reference:token,fieldId},'https://fixture.invalid'),raw);
+  });
+
+  function webhook({paid='yes',marketing=true,analytics=true,reference=token,paymentAge=60,typeId=79006071,calendarId=12216179,catalog=[]}={}) {
+    const sent=[],metaSent=[],ledger=new Set();
     const meta = fs.readFileSync(path.join(root,'lib/metaCapi.server.ts'),'utf8');
     const verifier = meta.match(/export function verifiedPaymentTime\([\s\S]*?\n\}/)[0].replace('export ','');
     const context = { ...helpers, ...openAIHelpers, privacyStore:{read:async()=>({analytics,marketing})},
-      Netlify:{env:{get:key=>({GA4_PURCHASES_ENABLED:'true',NEXT_PUBLIC_GA_ID_1:'G-TEST',GA4_API_SECRET:'fixture',
+      Netlify:{env:{get:key=>({...config,GA4_PURCHASES_ENABLED:'true',NEXT_PUBLIC_GA_ID_1:'G-TEST',GA4_API_SECRET:'fixture',
         ACUITY_CURRENCY:'USD',ACUITY_USER_ID:'fixture',ACUITY_API_KEY:secret,ACUITY_GA4_REFERENCE_FIELD_ID:fieldId})[key]}},
-      ACTIVITY_MANIFEST:[{appointmentTypeId:79006071,calendarIds:[12216179],city:'chicago',title:'Date Night'}],
-      acuityMetaMatch:()=>null,
+      STUDIO_BOOKING_CALENDARS:{chicago:12216179,eugene:14868019}, getCatalog:async()=>catalog,
+      ACTIVITY_MANIFEST:[{appointmentTypeId:79006071,calendarIds:[12216179],city:'chicago',title:'Date Night'},
+        {appointmentTypeId:91935746,calendarIds:[13582962],city:'eugene',title:'Date Night'}],
+      acuityMetaMatch:()=>null,classCategory:()=> 'workshop', capiDependencies:()=>({}),
+      sendMetaConversion:async event=>{metaSent.push(event);return 'sent';},
       sql:(strings,...values)=>({strings:strings.join('?'),values}), getDb:()=>({execute:async query=>{
         if(!query.strings.startsWith('insert')) return {rows:[]};
         const id=query.values[0]; if(ledger.has(id))return {rows:[]}; ledger.add(id);return {rows:[{transaction_id:id}]};
@@ -136,16 +182,43 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
       fetch:async(url,options)=>{
         if(url.includes('/mp/collect')) {sent.push(JSON.parse(options.body));return new Response(null,{status:204});}
         if(url.endsWith('/payments'))return Response.json([{transactionID:'fixture-payment',amount:55,created:new Date((now-paymentAge)*1000).toISOString()}]);
-        return Response.json({paid,canceled:false,amountPaid:55,appointmentTypeID:79006071,calendarID:12216179,
+        return Response.json({paid,canceled:false,amountPaid:55,appointmentTypeID:typeId,calendarID:calendarId,
           forms:[{values:[{fieldID:Number(fieldId),value:reference}]}]});
       },
     };
     const scope=vm.createContext({Request,Response,URLSearchParams,Buffer,AbortSignal,Date:Clock,console,...crypto,...context});
     vm.runInContext(strip(fs.readFileSync(path.join(root,'netlify/functions/ga4-webhook.mts'),'utf8'))+'\n'+stripTypeScriptTypes(verifier)+'\nglobalThis.handler=handler;',scope);
-    return {sent,request:async()=>{const raw='action=changed&id=123';return scope.handler(new Request('https://fixture.invalid/webhook',{
+    return {sent,metaSent,request:async()=>{const raw='action=changed&id=123';return scope.handler(new Request('https://fixture.invalid/webhook',{
       method:'POST',body:raw,headers:{'x-acuity-signature':crypto.createHmac('sha256',secret).update(raw).digest('base64')},
     }));}};
   }
+  await check('current Eugene calendar and new classes need an exact public catalog match',async()=>{
+    for(const [typeId,calendarId,location] of [[91935746,14868019,'eugene'],[101260659,12216179,'chicago'],[101260263,14868019,'eugene']]){
+      const item={id:String(typeId),calendarIds:[calendarId],location,title:'Workshop',isPrivateSession:false};
+      const f=webhook({typeId,calendarId,catalog:[item]});
+      assert.equal((await f.request()).status,200);assert.equal(f.sent[0].events[0].params.city,location);
+      for(const catalog of [[],[item,item],[{...item,isPrivateSession:true}],[{...item,location:'unknown'}],[{...item,calendarIds:[]}]]){
+        const failed=webhook({typeId,calendarId,catalog});assert.equal((await failed.request()).status,422);
+        assert.equal(failed.sent.length,0);assert.equal(failed.metaSent.length,0);
+      }
+    }
+  });
+  await check('payment corroboration, marketing revocation, and GA session matching stay independent',async()=>{
+    const matched=webhook({reference:combined});await matched.request();
+    assert.equal(matched.metaSent.length,1); assert.equal(matched.metaSent[0].eventId,'purchase:acuity:123');
+    assert.equal(matched.metaSent[0].data.value,55);assert.equal(matched.sent[0].events[0].params.booking_match,'session');
+    assert(!JSON.stringify(matched.sent).includes('fb.1.'));
+    for (const opts of [{marketing:false},{paid:'no'},{paymentAge:3600}]) {
+      const f=webhook({reference:combined,...opts});await f.request();assert.equal(f.metaSent.length,0);
+    }
+    config.META_ACUITY_REFERENCE_DEDUP_VERIFIED='false';
+    const blocked=webhook({reference:combined});await blocked.request();
+    assert.equal(blocked.metaSent.length,0);assert.equal(blocked.sent.length,1);
+    config.META_ACUITY_REFERENCE_DEDUP_VERIFIED='true';
+    const adOnly=webhook({reference:combined,analytics:false});await adOnly.request();
+    assert.equal(adOnly.metaSent.length,1);assert.equal(adOnly.sent[0].events[0].params.session_id,undefined);
+    const missing=webhook({reference:null});await missing.request();assert.equal(missing.sent[0].events[0].params.booking_match,'missing');
+  });
   await check('verified paid appointment matches real client/session and sends one purchase only',async()=>{
     const f=webhook();assert.equal((await f.request()).status,200);assert.equal(f.sent.length,1);
     const payload=f.sent[0];assert.equal(payload.client_id,original.clientId);assert.equal(payload.events[0].params.session_id,Number(original.sessionId));

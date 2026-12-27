@@ -76,6 +76,7 @@ const adLanding = "https://colorcocktailfactory.com/activities/date-night-wheel"
   "&ccf_booking_ref=private-reference&field:19375784=private-reference";
 trackPageView(adLanding);
 const adPageView = calls.filter((x) => x[1] === "page_view").at(-1);
+assert.equal(adPageView[2].page_path, "/activities/date-night-wheel");
 const reportedLanding = new URL(adPageView[2].page_location);
 assert.equal(reportedLanding.searchParams.get("gbraid"), "ios-app-id");
 assert.equal(reportedLanding.searchParams.get("wbraid"), "ios-web-id");
@@ -120,3 +121,29 @@ assert.doesNotThrow(() =>
 console.log(
   "Analytics unit checks passed: payloads, booking ID, PII removal, page-view deduplication, absent tag safety.",
 );
+
+// All featured workshops and activity pages must preserve their own destination,
+// including dates, group booking parameters, and studio selection.
+import { ACTIVITY_MANIFEST } from "../lib/homepage/manifest";
+import { getAllActivityDetails } from "../lib/activityRegistry";
+import { decorateBookingUrl } from "../lib/bookingReference";
+const origin = "https://colorcocktailfactory.com";
+const fixture = { reference: "ccf1." + "x".repeat(120), fieldId: "19375784", refreshAt: Date.now()+60000,
+  marketing: false, analytics: true, contextKey: "", googleReady: true };
+const destinations = new Set([
+  ...ACTIVITY_MANIFEST.map(item => item.bookingUrl),
+  ...getAllActivityDetails().flatMap(item => Object.values(item.destinations).map(dest => dest?.bookingUrl)),
+  "https://colorcocktailfactory.as.me/schedule/a8dfb300/?appointmentTypeIds[]=101137400&appointmentTypeIds[]=101142705&calendarIds=12216179",
+  "https://colorcocktailfactory.as.me/schedule/a8dfb300/appointment/101260659/calendar/12216179/datetime/2026-12-19T15:30:00-06:00",
+]);
+for (const href of destinations) {
+  if (!href) continue;
+  const original = new URL(href, origin);
+  const target = new URL(decorateBookingUrl(href, fixture, origin), origin);
+  const field = original.origin === origin ? "ccf_booking_ref" : "field:19375784";
+  assert.equal(target.searchParams.get(field), fixture.reference, href);
+  target.searchParams.delete(field);
+  assert.equal(target.pathname, original.pathname);
+  assert.deepEqual([...target.searchParams], [...original.searchParams]);
+}
+console.log("Verified booking destinations:", [...destinations].filter(Boolean).length);

@@ -1,8 +1,29 @@
+import { parseMetaMatch } from "../../lib/metaEvents";
 import { openAIAttribution } from "../../lib/openaiEvents";
 import type { Config } from "@netlify/functions";
 import { privacyStore } from "../../lib/privacy.server";
 import { payloadError, readPayload } from "../../lib/askccf/security";
 import { referencePreferenceId, sealBookingReference, validGoogleIds } from "../../lib/bookingReference.server";
+
+// Match only existing cookies from a consented first-party request. Do not
+// collect attribution for a dataset that has not been enabled and validated.
+function requestMetaMatch(request: Request) {
+  const env = (key: string) => Netlify.env.get(key);
+  const pixel = env("NEXT_PUBLIC_META_PIXEL_ID");
+  // A browser Purchase may already be sent by the booking provider. Keep
+  // this path off until the same per-order event ID has been verified there.
+  if (env("META_ACUITY_REFERENCE_DEDUP_VERIFIED") !== "true") return;
+  if (!pixel || env("META_CAPI_ENABLED") !== "true" || env("META_CAPI_PURCHASES_ENABLED") !== "true" ||
+      env("META_CAPI_VALIDATED_PIXEL_ID") !== pixel || !env("META_CAPI_ACCESS_TOKEN") ||
+      !env("META_GRAPH_API_VERSION") || (env("CONTEXT") !== "production" && !env("META_CAPI_TEST_EVENT_CODE"))) return;
+  const cookie = request.headers.get("cookie") || "";
+  const match = parseMetaMatch({
+    consent: "granted", client_user_agent: request.headers.get("user-agent"),
+    fbp: cookie.match(/(?:^|;)\s*_fbp=([^;]+)/)?.[1],
+    fbc: cookie.match(/(?:^|;)\s*_fbc=([^;]+)/)?.[1],
+  });
+  return match?.client_user_agent ? match : undefined;
+}
 
 /** Issues an opaque reference only. It cannot report purchases or accept revenue. */
 export default async function handler(request: Request): Promise<Response> {
@@ -26,11 +47,18 @@ export default async function handler(request: Request): Promise<Response> {
     const marketing = preferences.marketing && data.marketing === true;
     const openai = marketing ? openAIAttribution(data.openai) : undefined;
     const google = preferences.analytics && validGoogleIds(data.clientId, data.sessionId, now);
-    if (!google && !openai) return json({ reference: null });
-    const reference = sealBookingReference({
+    const meta = marketing ? requestMetaMatch(request) : undefined;
+    if (!google && !openai && !meta) return json({ reference: null });
+    const fields = {
       clientId: google ? data.clientId as string : "", sessionId: google ? data.sessionId as string : "",
       preferenceId, marketing, issuedAt: now, ...(openai ? { openai } : {}),
-    }, secret);
+    };
+    let reference = sealBookingReference({ ...fields, meta }, secret);
+    // A large optional match must not crowd out existing analytics or booking options.
+    if (meta && reference.length > 1500) {
+      if (!google && !openai) return json({ reference: null });
+      reference = sealBookingReference(fields, secret);
+    }
     return json({ reference, fieldId, refreshAt: (now + 20 * 60) * 1000 });
   } catch (error) {
     if (error instanceof SyntaxError) return json({ error: "invalid_json" }, 400);

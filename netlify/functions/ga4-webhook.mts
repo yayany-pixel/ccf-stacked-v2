@@ -8,6 +8,8 @@ import { classCategory } from "../../lib/analyticsIdentity";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { getDb } from "../../db/index";
+import { getCatalog } from "../../lib/askccf/catalog";
+import { STUDIO_BOOKING_CALENDARS } from "../../lib/booking";
 import { ACTIVITY_MANIFEST } from "../../lib/homepage/manifest";
 import { appointmentReference, purchaseReferenceParams, resolveBookingReference } from "../../lib/bookingReference.server";
 import { privacyStore } from "../../lib/privacy.server";
@@ -167,73 +169,30 @@ export default async function handler(req: Request): Promise<Response> {
       return new Response("Verified payment amount unavailable", {
         status: 202,
       });
-    const activity = ACTIVITY_MANIFEST.find(
-      (a) =>
-        a.appointmentTypeId === Number(appointment.appointmentTypeID) &&
-        (a.calendarIds.length === 0 ||
-          a.calendarIds.includes(Number(appointment.calendarID))),
-    );
-    if (!activity || activity.city === "unknown")
-      return new Response("Class mapping requires review", { status: 422 });
-    const transactionId = `acuity:${id}`;
-    let metaResult = metaEnabled ? "no_match" : "disabled";
-    const match = acuityMetaMatch(appointment, env);
-    if (metaEnabled && match?.client_user_agent) {
-      try {
-        const paymentsResponse = await fetch(
-          `https://acuityscheduling.com/api/v1/appointments/${id}/payments`,
-          {
-            headers: {
-              Authorization:
-                "Basic " + Buffer.from(`${user}:${apiKey}`).toString("base64"),
-            },
-            signal: AbortSignal.timeout(5000),
-          },
-        );
-        const payments = paymentsResponse.ok
-          ? await paymentsResponse.json()
-          : null;
-        const paymentTime = verifiedPaymentTime(payments, amount);
-        if (paymentTime !== null) {
-          metaResult = await sendMetaConversion(
-            {
-              name: "Purchase",
-              eventId: `purchase:${transactionId}`,
-              eventTime: paymentTime,
-              sourceUrl: "https://colorcocktailfactory.com/",
-              match,
-              data: {
-                content_name: activity.title,
-                content_ids: [String(activity.appointmentTypeId)],
-                content_type: "product",
-                content_category: classCategory(activity.title),
-                value: amount,
-                currency: "USD",
-                num_items: 1,
-                city: activity.city,
-                booking_provider: "acuity",
-                appointment_type_id: String(activity.appointmentTypeId),
-              },
-            },
-            capiDependencies(env),
-          );
-        } else {
-          metaResult = "review";
+    const typeId = Number(appointment.appointmentTypeID);
+    const calendarId = Number(appointment.calendarID);
+    const saved = ACTIVITY_MANIFEST.find(a => a.appointmentTypeId === typeId);
+    let activity: { appointmentTypeId: number; title: string; city: string } | undefined;
+    if (saved && saved.city !== "unknown" &&
+        (saved.calendarIds.includes(calendarId) || (saved.calendarIds.length === 0 &&
+          (saved.city === "online" || STUDIO_BOOKING_CALENDARS[saved.city] === calendarId)))) {
+      activity = saved;
+    } else {
+      // The static list predates new classes and the Eugene calendar move.
+      // Only a current public class on the exact studio calendar may fill a gap.
+      const city = calendarId === STUDIO_BOOKING_CALENDARS.chicago ? "chicago"
+        : calendarId === STUDIO_BOOKING_CALENDARS.eugene ? "eugene" : null;
+      if (city && Number.isSafeInteger(typeId) && typeId > 0 && (!saved || saved.city === city)) {
+        const catalog = await getCatalog({ fresh: true, timeoutMs: 4500 });
+        const matches = catalog.filter(c => c.id === String(typeId) && c.location === city &&
+          !c.isPrivateSession && c.calendarIds?.includes(calendarId));
+        if (matches.length === 1 && matches[0].title && !/[@\r\n]/.test(matches[0].title)) {
+          activity = { appointmentTypeId: typeId, city, title: saved?.title || matches[0].title.slice(0, 100) };
         }
-      } catch {
-        metaResult = "review";
-      } // Meta must not suppress verified GA4 delivery.
+      }
     }
-    if (metaResult === "review" || metaResult === "invalid") {
-      console.warn("[Meta CAPI] Verified booking requires reporting review", {
-        transaction_id: transactionId,
-        status: metaResult,
-      });
-    }
-    if (!gaEnabled)
-      return new Response(`Meta delivery: ${metaResult}`, {
-        status: metaResult === "review" ? 502 : 200,
-      });
+    if (!activity) return new Response("Class mapping requires review", { status: 422 });
+    const transactionId = `acuity:${id}`;
     // A later booking edit is not a new sale. Verify the payment transactions
     // and retain the provider payment time for GA4's 72-hour delivery window.
     const paymentResponse = await fetch(
@@ -252,16 +211,60 @@ export default async function handler(req: Request): Promise<Response> {
     const nowSeconds = Math.floor(Date.now() / 1000);
     if (paidAt === null || paidAt > nowSeconds)
       return new Response("Verified payment time unavailable", { status: 202 });
+    const rawReference = appointmentReference(appointment, env("ACUITY_GA4_REFERENCE_FIELD_ID"));
+    const bookingReference = await resolveBookingReference(
+      rawReference, apiKey, nowSeconds, id => privacyStore.read(id),
+    );
+    // No platform may link a payment to a later visit. Do not fall back to
+    // legacy marketing fields if a supplied reference fails validation.
+    const eligible = bookingReference && paidAt >= bookingReference.issuedAt - 60 ? bookingReference : null;
+    const match = rawReference == null ? acuityMetaMatch(appointment, env)
+      : env("META_ACUITY_REFERENCE_DEDUP_VERIFIED") === "true" ? eligible?.meta : undefined;
+    let metaResult = metaEnabled ? "no_match" : "disabled";
+    if (metaEnabled && match?.client_user_agent && nowSeconds - paidAt <= 7 * 86400) {
+      try {
+        metaResult = await sendMetaConversion(
+          {
+            name: "Purchase",
+            eventId: `purchase:${transactionId}`,
+            eventTime: paidAt,
+            sourceUrl: "https://colorcocktailfactory.com/",
+            match,
+            data: {
+              content_name: activity.title,
+              content_ids: [String(activity.appointmentTypeId)],
+              content_type: "product",
+              content_category: classCategory(activity.title),
+              value: amount,
+              currency: "USD",
+              num_items: 1,
+              city: activity.city,
+              booking_provider: "acuity",
+              appointment_type_id: String(activity.appointmentTypeId),
+            },
+          },
+          capiDependencies(env),
+        );
+      } catch {
+        metaResult = "review";
+      }
+    }
+    if (metaResult === "review" || metaResult === "invalid") {
+      console.warn("[Meta CAPI] Verified booking requires reporting review", {
+        transaction_id: transactionId,
+        status: metaResult,
+      });
+    }
+    if (!gaEnabled)
+      return new Response(`Meta delivery: ${metaResult}`, {
+        status: metaResult === "review" ? 502 : 200,
+      });
     if (nowSeconds - paidAt > 72 * 60 * 60)
       return new Response("Historical payment; not a new purchase", { status: 202 });
-    const bookingReference = await resolveBookingReference(
-      appointmentReference(appointment, env("ACUITY_GA4_REFERENCE_FIELD_ID")),
-      apiKey, nowSeconds, id => privacyStore.read(id),
-    );
-    // An authenticated provider record supplies this reference, never a public
-    // purchase request. Consent is checked again before matching to the visitor.
-    const matchedReference = bookingReference?.clientId && paidAt >= bookingReference.issuedAt - 60
-      ? bookingReference : null;
+    const matchedReference = eligible?.clientId ? eligible : null;
+    const session = purchaseReferenceParams(matchedReference, paidAt, nowSeconds);
+    const attribution = session.session_id ? "session" : matchedReference ? "client_only"
+      : !rawReference ? "missing" : !bookingReference ? "unavailable" : !eligible ? "later_reference" : "marketing_only";
     const db = getDb();
     // Atomic insert prevents concurrent deliveries. Ambiguous sends are held for
     // operator reconciliation, never automatically replayed into double revenue.
@@ -289,7 +292,8 @@ export default async function handler(req: Request): Promise<Response> {
             {
               name: "purchase",
               params: {
-                ...purchaseReferenceParams(matchedReference, paidAt, nowSeconds),
+                ...session,
+                booking_match: attribution,
                 transaction_id: transactionId,
                 value: amount,
                 currency: "USD",
@@ -316,6 +320,9 @@ export default async function handler(req: Request): Promise<Response> {
     await db.execute(
       sql`update analytics_purchases set status=${result.ok ? "sent" : "review"},updated_at=now() where transaction_id=${transactionId}`,
     );
+    // One bounded, non-identifying diagnostic per claimed appointment. No token,
+    // cookie, customer, transaction ID, price or URL is included.
+    console.info(`[CCF checkout] match=${attribution} meta=${metaResult} ga=${result.ok ? "accepted" : "review"}`);
     return new Response(
       result.ok
         ? "Accepted by GA transport; reporting requires GA validation"

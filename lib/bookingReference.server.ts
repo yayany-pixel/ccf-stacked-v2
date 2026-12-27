@@ -1,4 +1,5 @@
 /** SERVER ONLY: authenticated encryption keeps GA identifiers out of booking URLs. */
+import { parseMetaMatch, type MetaMatchContext } from "./metaEvents";
 import { openAIAttribution, type OpenAIAttribution } from "./openaiEvents";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
 
@@ -11,6 +12,7 @@ export type BookingReference = {
   marketing: boolean;
   issuedAt: number;
   openai?: OpenAIAttribution;
+  meta?: MetaMatchContext;
 };
 export type ReferencePreferences = { analytics: boolean; marketing: boolean };
 
@@ -29,7 +31,9 @@ export function sealBookingReference(reference: BookingReference, secret: string
   const cipher = createCipheriv("aes-256-gcm", key(secret), iv);
   cipher.setAAD(AAD);
   const plain = JSON.stringify([reference.clientId, reference.sessionId, reference.preferenceId,
-    reference.marketing, reference.issuedAt, ...(reference.openai ? [reference.openai] : [])]);
+    reference.marketing, reference.issuedAt,
+    ...(reference.marketing && reference.meta ? [reference.openai ?? null, reference.meta] :
+      reference.marketing && reference.openai ? [reference.openai] : [])]);
   const encrypted = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
   return "ccf1." + Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
 }
@@ -44,13 +48,15 @@ export function openBookingReference(token: unknown, secret: string, now: number
     const data: unknown = JSON.parse(Buffer.concat([
       cipher.update(bytes.subarray(28)), cipher.final(),
     ]).toString("utf8"));
-    if (!Array.isArray(data) || (data.length !== 5 && data.length !== 6)) return null;
-    const [clientId, sessionId, preferenceId, marketing, issuedAt, rawOpenAI] = data;
+    if (!Array.isArray(data) || (data.length < 5 || data.length > 7)) return null;
+    const [clientId, sessionId, preferenceId, marketing, issuedAt, rawOpenAI, rawMeta] = data;
+    const meta = marketing === true && rawMeta ? parseMetaMatch(rawMeta) : null;
     const openai = marketing === true ? openAIAttribution(rawOpenAI) : undefined;
-    if ((!validGoogleIds(clientId, sessionId, now) && !(clientId === "" && sessionId === "" && openai)) || typeof preferenceId !== "string" ||
+    if ((!validGoogleIds(clientId, sessionId, now) && !(clientId === "" && sessionId === "" && (openai || meta?.client_user_agent))) || typeof preferenceId !== "string" ||
       !/^[a-f0-9]{64}$/.test(preferenceId) || typeof marketing !== "boolean" ||
       !Number.isInteger(issuedAt) || issuedAt > now + 60 || now - issuedAt > REFERENCE_MAX_AGE) return null;
-    return { clientId, sessionId, preferenceId, marketing, issuedAt, ...(openai ? { openai } : {}) };
+    return { clientId, sessionId, preferenceId, marketing, issuedAt, ...(openai ? { openai } : {}),
+      ...(meta?.client_user_agent ? { meta } : {}) };
   } catch { return null; }
 }
 
@@ -68,12 +74,14 @@ export async function resolveBookingReference(
   if (!reference) return null;
   try {
     const preferences = await readPreferences(reference.preferenceId);
-    if (!preferences || (!preferences.analytics && !(preferences.marketing && reference.marketing && reference.openai))) return null;
+    if (!preferences) return null;
     const marketing = reference.marketing && preferences.marketing;
+    if (!(preferences.analytics && reference.clientId) && !(marketing && (reference.openai || reference.meta))) return null;
     return { ...reference,
       clientId: preferences.analytics ? reference.clientId : "",
       sessionId: preferences.analytics ? reference.sessionId : "",
       marketing, openai: marketing ? reference.openai : undefined,
+      meta: marketing ? reference.meta : undefined,
     };
   } catch { return null; } // A missing/revoked preference never creates an attribution match.
 }
@@ -109,9 +117,9 @@ export async function bookingRedirectUrl(
     url.searchParams.set(`field:${fieldId}`, token!);
     const sourceUrl = new URL(request.url);
     const gl = sourceUrl.searchParams.get("_gl");
-    if (gl) url.searchParams.set("_gl", gl);
+    if (gl && reference.clientId) url.searchParams.set("_gl", gl);
     const gclid = sourceUrl.searchParams.get("gclid");
-    if (gclid) url.searchParams.set("gclid", gclid);
+    if (gclid && reference.marketing && /^[A-Za-z0-9_-]{1,256}$/.test(gclid)) url.searchParams.set("gclid", gclid);
     return url.toString();
   } catch { return destination; }
 }

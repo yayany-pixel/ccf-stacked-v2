@@ -174,7 +174,7 @@ export function trackPageView(path: string) {
   lastPage = cycle;
   trackEvent("page_view", {
     page_location: clean,
-    page_path: path,
+    page_path: new URL(clean, "https://colorcocktailfactory.com").pathname,
     page_referrer: safeUrl(document.referrer),
   });
 }

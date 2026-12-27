@@ -1,5 +1,6 @@
 "use client";
 import Script from "next/script";
+import { GOOGLE_BOOKING_READY } from "@/lib/bookingReference";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { reportWebVitals, trackPageView, safeUrl } from "@/lib/analytics";
@@ -80,7 +81,8 @@ function GoogleAnalyticsInner() {
     <Script
       id="google-tag"
       src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`}
-      strategy="lazyOnload"
+      strategy="afterInteractive"
+      onReady={() => { window.dispatchEvent(new Event(GOOGLE_BOOKING_READY)); }}
     />
   ) : null;
 }
