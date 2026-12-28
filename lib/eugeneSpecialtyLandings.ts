@@ -1,7 +1,7 @@
 import { APPROVED_MUG_AND_BOWL } from "./workshopPhotos";
 import type { EugeneLanding } from "./eugeneLandings";
 import { EUGENE_WORKSHOPS as workshops } from "./eugeneWorkshopRoutes";
-import { WATERCOLOR_COVER, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
+import { CHARCUTERIE_BOARD_PHOTO, WATERCOLOR_COVER, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
 
 const clayTable = {
   path: "/images/classes/approved-23-oFSphW-833640afcace.webp",
@@ -153,7 +153,7 @@ export const EUGENE_SPECIALTY_LANDINGS: Readonly<Record<string, EugeneLanding>> 
     heading: "Make a Ceramic Charcuterie Board in Eugene",
     title: "Ceramic Charcuterie Board Workshop in Eugene, OR",
     description: "Shape and paint a ceramic charcuterie board in a guided Eugene pottery workshop. The class listing includes a food-safe clear glaze.",
-    photo: { path: "/images/classes/approved-15-GUmXbp-c93bf2f3ff95.webp", alt: "Fruit and cheese arranged on a ceramic serving board" },
+    photo: CHARCUTERIE_BOARD_PHOTO,
     appointment: workshops["charcuterie-board"].id,
     section: "Build and paint a serving board",
     details: [

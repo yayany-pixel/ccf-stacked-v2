@@ -3,6 +3,7 @@ import type { CityParam } from "./config";
 import classCovers from "./homepage/class-cover-photos.json";
 import processPhotos from "./homepage/process-photos.json";
 
+export const CHARCUTERIE_BOARD_PHOTO: ApprovedPhoto = classCovers.charcuterieBoard;
 const approvedProjectPhoto = (filename: string, alt: string): ApprovedPhoto => ({
   filename, driveFileId: "", path: "/images/classes/" + filename,
   width: 1536, height: 1024, focalPosition: "50% 50%", alt,
@@ -106,7 +107,7 @@ const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
   [/\b(?:paint (?:your own )?pottery|pottery painting (?:&|and) glazing)\b/i, classCovers.potteryPainting],
   [/\b(?:live online pottery course|learn pottery at home)\b/i, classCovers.onlinePottery],
   [/\bhand.?buil(?:d|t).*\bvase\b/i, classCovers.handbuiltVase],
-  [/\bcharcuterie board\b/i, classCovers.charcuterieBoard],
+  [/\bcharcuterie board\b/i, CHARCUTERIE_BOARD_PHOTO],
   [/\bceramic (?:hanging )?planter\b/i, classCovers.planter],
   [/\bghost tic[\s-]tac[\s-]toe\b/i, classCovers.ghostGame],
   [/\b(?:online.*cauldron|cauldron.*online)\b/i, classCovers.onlineCauldron],

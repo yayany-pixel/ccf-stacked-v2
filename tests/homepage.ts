@@ -23,6 +23,11 @@ for (const city of ["chicago", "eugene"] as const) {
 assert.notEqual(getClassPhotoUrl(94930972), DATE_NIGHT_PROFILE_PHOTOS.primary.path);
 assert.equal(dateNight.secondaryImage?.path, DATE_NIGHT_PROFILE_PHOTOS.secondary.path);
 assert.ok(existsSync(`public${DATE_NIGHT_PROFILE_PHOTOS.secondary.path}`));
+for (const id of [96649100, 98845998]) {
+  const listing = ACTIVITY_MANIFEST.find(item => item.appointmentTypeId === id)!;
+  assert.equal(getClassPhotoUrl(id), "/images/cobalt-clay/charcuterie-divided-platter.webp");
+  assert.equal(workshopCover(listing).path, getClassPhotoUrl(id));
+}
 assert.equal(getClassPhotoUrl(101142705), "/images/classes/spring-blossoms-chicago.webp");
 for (const photo of [
   ...Object.values(ACTIVITY_REGISTRY).map(activity => activity.image),
