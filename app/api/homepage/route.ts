@@ -1,9 +1,13 @@
 import { getHomepageData } from "@/lib/homepage/server";
 
-export const revalidate = 120;
+// Only complete snapshots may be cached. A failed first request must not
+// become a static response that every visitor receives on their next retry.
+export const revalidate = 0;
 
 export async function GET() {
-  return Response.json(await getHomepageData(), {
-    headers: { "Cache-Control": "public, max-age=60, s-maxage=120" },
+  const data = await getHomepageData();
+  const complete = data.catalogState === "verified" && data.availabilityState === "verified";
+  return Response.json(data, {
+    headers: { "Cache-Control": complete ? "public, max-age=60, s-maxage=120" : "no-store" },
   });
 }

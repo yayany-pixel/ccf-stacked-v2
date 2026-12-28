@@ -651,6 +651,22 @@ export async function getPublicClassSchedule(daysAhead = 60, includeUnavailable 
   return slots as PublicClassSlot[];
 }
 
+// Available-only queries do extra work per occurrence. Split busy months
+// into short intervals without putting annual schedule reads on detail pages.
+export async function getBookableSlotsInRange(range: { minDate: string; maxDate: string }, calendarId?: number) {
+  const day = 86_400_000;
+  const requests = [];
+  const end = Date.parse(range.maxDate);
+  for (let start = Date.parse(range.minDate); start <= end; start += 8 * day) {
+    const minDate = new Date(start).toISOString().slice(0, 10);
+    const maxDate = new Date(Math.min(end, start + 7 * day)).toISOString().slice(0, 10);
+    requests.push(getPublicClassSchedule(8, false, {
+      range: { minDate, maxDate }, calendarId, timeoutMs: 12_000, revalidate: 60,
+    }));
+  }
+  return (await Promise.all(requests)).flat();
+}
+
 export async function getChicagoPaintingMonth(month: string) {
   const [year, monthNumber] = month.split("-").map(Number);
   const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
