@@ -1,6 +1,6 @@
 /** Public events use the same Acuity catalog and availability as checkout. */
 import { studioMonths, type Studio, exclusiveEnd, eventDays, eventDateRange } from "./chicagoDates";
-import { getCatalog, getPublicClassSchedule, stripConflictingOpenStudioDuration } from "@/lib/askccf/catalog";
+import { getBookableSlotsInRange, getCatalog, getPublicClassSchedule, stripConflictingOpenStudioDuration } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { eventBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { buildHomepageData, workshopSlotTime, AVAILABILITY_WINDOW_DAYS } from "@/lib/homepage/data";
@@ -127,22 +127,6 @@ export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promis
   return snapshot.events;
 }
 
-// Available-only queries do extra work per occurrence. Split busy months
-// into short intervals without putting annual schedule reads on detail pages.
-async function getStudioBookableSlots(calendarId: number, range: { minDate: string; maxDate: string }) {
-  const day = 86_400_000;
-  const requests = [];
-  const end = Date.parse(range.maxDate);
-  for (let start = Date.parse(range.minDate); start <= end; start += 8 * day) {
-    const minDate = new Date(start).toISOString().slice(0, 10);
-    const maxDate = new Date(Math.min(end, start + 7 * day)).toISOString().slice(0, 10);
-    requests.push(getPublicClassSchedule(8, false, {
-      range: { minDate, maxDate }, calendarId, timeoutMs: 12_000, revalidate: 60,
-    }));
-  }
-  return (await Promise.all(requests)).flat();
-}
-
 export async function getPublicEventInventory(appointmentTypeId?: string, range?: { minDate: string; maxDate: string }, calendarId?: number) {
   const checkedAt = new Date();
   const timeoutMs = appointmentTypeId ? 6_000 : 12_000;
@@ -152,7 +136,7 @@ export async function getPublicEventInventory(appointmentTypeId?: string, range?
   const [catalogResult, bookable, schedule] = await Promise.allSettled([
     getCatalog({ fresh: Boolean(appointmentTypeId), timeoutMs }),
     calendarId && range
-      ? getStudioBookableSlots(calendarId, range)
+      ? getBookableSlotsInRange(range, calendarId)
       : getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
     getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, true, scheduleQuery),
   ]);
