@@ -1,3 +1,4 @@
+import { APPROVED_PROJECT_PHOTOS } from "@/lib/workshopPhotos";
 import { workshopCraft } from "@/lib/workshopFilters";
 import { EUGENE_MOTHERS_DAY_PHOTOS, approvedWorkshopCover, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PROFILE_PHOTOS } from "@/lib/workshopPhotos";
 import type { ApprovedPhoto } from "./types";
@@ -14,6 +15,7 @@ type CoverActivity = {
 /** Lead with the approved class image where available. */
 export function workshopCover(activity: CoverActivity): ApprovedPhoto {
   const title = activity.acuityTitle || activity.title;
+  if (activity.appointmentTypeId && APPROVED_PROJECT_PHOTOS[activity.appointmentTypeId]) return APPROVED_PROJECT_PHOTOS[activity.appointmentTypeId];
   if (activity.city === "eugene" && activity.appointmentTypeId && /\bmother['’]?s? day\b/i.test(title)) {
     const photo = EUGENE_MOTHERS_DAY_PHOTOS[activity.appointmentTypeId];
     if (photo) return photo;

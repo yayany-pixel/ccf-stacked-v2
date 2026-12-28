@@ -1,3 +1,4 @@
+import { APPROVED_CLAY_BIRDHOUSE } from "./workshopPhotos";
 import type { Metadata } from "next";
 import { EUGENE_WORKSHOPS } from "./eugeneWorkshopRoutes";
 import { EUGENE_SPECIALTY_LANDINGS } from "./eugeneSpecialtyLandings";
@@ -150,7 +151,7 @@ export const EUGENE_LANDINGS: Readonly<Record<string, EugeneLanding>> = {
     heading: "Make a Clay Birdhouse in Eugene",
     title: "Clay Birdhouse Pottery Workshop in Eugene, OR",
     description: "Build and paint a ceramic birdhouse in one beginner-friendly pottery workshop at Color Cocktail Factory in Eugene, Oregon.",
-    photo: { path: "https://cdn-s.acuityscheduling.com/appointmentType-thumb-101444273.jpg?1797010357", alt: "Ceramic birdhouse from the workshop listing" },
+    photo: APPROVED_CLAY_BIRDHOUSE,
     appointment: EUGENE_WORKSHOPS["clay-birdhouse"].id,
     section: "Build and paint your birdhouse",
     details: [
