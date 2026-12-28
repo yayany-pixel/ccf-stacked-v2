@@ -1,4 +1,4 @@
-import { CHARCUTERIE_BOARD_PHOTO, EUGENE_MOTHERS_DAY_PHOTOS, WATERCOLOR_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "../workshopPhotos";
+import { APPROVED_PROJECT_PHOTOS, CHARCUTERIE_BOARD_PHOTO, EUGENE_MOTHERS_DAY_PHOTOS, WATERCOLOR_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
 export const CHICAGO_KIDS_WHEEL_CALENDAR = "/book/chicago/kids-wheel-throwing";
@@ -663,7 +663,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "eligibility": "ready",
     "reviewNote": null,
     "verifiedAt": "2026-10-05",
-    "image": APPROVED_PHOTOS[4]
+    "image": APPROVED_PROJECT_PHOTOS[79186725]
   },
   {
     "key": "eugene-mug-and-bowl",
@@ -686,7 +686,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "eligibility": "ready",
     "reviewNote": null,
     "verifiedAt": "2026-10-05",
-    "image": APPROVED_PHOTOS[22]
+    "image": APPROVED_PROJECT_PHOTOS[90210750]
   },
   {
     "key": "chicago-terrarium",

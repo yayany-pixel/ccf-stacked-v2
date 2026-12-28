@@ -1,3 +1,4 @@
+import { APPROVED_PROJECT_PHOTOS } from "@/lib/workshopPhotos";
 import { workshopPath } from "../visibility";
 import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
@@ -7,7 +8,7 @@ import { sessions as wheelCourses } from "../../app/wheel-throwing-series/[[...p
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { getPromotionalOverride } from "@/lib/promotions";
-import { WATERCOLOR_COVER, DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS, MUG_AND_BOWL_PHOTO } from "@/lib/workshopPhotos";
+import { WATERCOLOR_COVER, DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "@/lib/workshopPhotos";
 import { eugeneWorkshopDetailPath } from "@/lib/eugeneWorkshopRoutes";
 import { isKidsFamily, isClassSeries, isStudioByob, isAdultOnly, matchesClassFilter, workshopCraft, unitFromCoverage, formatWorkshopPrice, WORKSHOP_FILTERS } from "@/lib/workshopFilters";
 
@@ -27,8 +28,6 @@ export const SECONDARY_PHOTOS: Readonly<Record<number, ApprovedPhoto & { contain
   94782880: { ...WHEEL_VASE_PHOTOS.secondary, contain: true },
   101410694: { ...WHEEL_VASE_PHOTOS.secondary, contain: true },
   79181599: { filename: "cat-vase-studio-couple.webp", driveFileId: "", path: "/images/classes/cat-vase-studio-couple.webp", alt: "Two studio guests holding their handbuilt clay cat vases", width: 1536, height: 1404, focalPosition: "50% 50%", contain: true },
-  79186725: { ...MUG_AND_BOWL_PHOTO, contain: true },
-  90210750: { ...MUG_AND_BOWL_PHOTO, contain: true },
 };
 
 function privateOrNonWorkshop(title: string, category = "") {
@@ -48,6 +47,8 @@ export function isPublicWorkshop(item: CatalogClass, now = Date.now()): boolean 
 }
 
 function cardPhoto(live: CatalogClass, override?: ActivityDefinition): ApprovedPhoto {
+  const approved = APPROVED_PROJECT_PHOTOS[Number(live.id)];
+  if (approved) return approved;
   if (/\bwater[\s-]*colou?rs?\b/i.test(live.title)) return WATERCOLOR_COVER;
   if (override?.image) return override.image;
   const path = live.imageUrl;

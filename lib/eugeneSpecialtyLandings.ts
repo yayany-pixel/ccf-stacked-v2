@@ -1,3 +1,4 @@
+import { APPROVED_MUG_AND_BOWL } from "./workshopPhotos";
 import type { EugeneLanding } from "./eugeneLandings";
 import { EUGENE_WORKSHOPS as workshops } from "./eugeneWorkshopRoutes";
 import { CHARCUTERIE_BOARD_PHOTO, WATERCOLOR_COVER, FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
@@ -68,7 +69,7 @@ export const EUGENE_SPECIALTY_LANDINGS: Readonly<Record<string, EugeneLanding>> 
     heading: "Handbuild a Ceramic Mug and Bowl in Eugene",
     title: "Ceramic Mug and Bowl Handbuilding Class in Eugene, OR",
     description: "Make a clay mug and bowl by hand at Color Cocktail Factory in Eugene. Materials are provided for this guided beginner pottery class.",
-    photo: clayTable,
+    photo: APPROVED_MUG_AND_BOWL,
     appointment: workshops["mug-and-bowl"].id,
     section: "Shape two everyday forms by hand",
     details: [

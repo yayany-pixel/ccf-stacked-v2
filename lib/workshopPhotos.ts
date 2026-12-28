@@ -4,6 +4,21 @@ import classCovers from "./homepage/class-cover-photos.json";
 import processPhotos from "./homepage/process-photos.json";
 
 export const CHARCUTERIE_BOARD_PHOTO: ApprovedPhoto = classCovers.charcuterieBoard;
+const approvedProjectPhoto = (filename: string, alt: string): ApprovedPhoto => ({
+  filename, driveFileId: "", path: "/images/classes/" + filename,
+  width: 1536, height: 1024, focalPosition: "50% 50%", alt,
+});
+
+export const APPROVED_MUG_AND_BOWL = approvedProjectPhoto("mug-and-bowl-approved-2026.webp", "A handbuilt clay mug with fern impressions beside a small scalloped bowl on a teal background");
+export const APPROVED_CLAY_BIRDHOUSE = approvedProjectPhoto("clay-birdhouse-approved-2026.webp", "A cream ceramic birdhouse with a red roof, small perch and blue painted leaves");
+export const APPROVED_SNOWMAN = approvedProjectPhoto("snowman-candle-holder-approved-2026.webp", "A ceramic snowman candle holder with a blue hat, red scarf and glowing star cutouts");
+
+/** Approved December 28, 2026 for the exact Chicago and Eugene classes. */
+export const APPROVED_PROJECT_PHOTOS: Readonly<Record<number, ApprovedPhoto>> = {
+  79186725: APPROVED_MUG_AND_BOWL, 90210750: APPROVED_MUG_AND_BOWL,
+  101441454: APPROVED_CLAY_BIRDHOUSE, 101444273: APPROVED_CLAY_BIRDHOUSE,
+  102054754: APPROVED_SNOWMAN, 102055067: APPROVED_SNOWMAN,
+};
 
 export const MUG_AND_BOWL_PHOTO: ApprovedPhoto = {
   filename: "mug-bowl-creative-inspiration.webp",
@@ -81,6 +96,9 @@ export const BUNNY_CUP_COVER: ApprovedPhoto = {
 };
 
 const classCoverRules: ReadonlyArray<readonly [RegExp, ApprovedPhoto]> = [
+  [/^(?:Eugene[:\s-]+)?(?:Handbuilding\s+)?Ceramic Mug and a Bowl(?:\s*[-–—]\s*(?:Chicago|Eugene))?$/i, APPROVED_MUG_AND_BOWL],
+  [/\bclay bird\s*house\b/i, APPROVED_CLAY_BIRDHOUSE],
+  [/\bsnowman candle holder\b/i, APPROVED_SNOWMAN],
   [/\bbunny cups?\b/i, BUNNY_CUP_COVER],
   [/\bface[\s-]+mugs?\b/i, FACE_MUGS_COVER],
   [/\bcat vases for two\b/i, classCovers.catVasesForTwo],

@@ -1,4 +1,4 @@
-import { CHARCUTERIE_BOARD_PHOTO, WATERCOLOR_COVER, CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
+import { APPROVED_MUG_AND_BOWL, CHARCUTERIE_BOARD_PHOTO, WATERCOLOR_COVER, CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 
 /**
  * Centralized Activity Registry
@@ -547,15 +547,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Ceramic Mug and a Bowl - Chicago.webp",
-      "driveFileId": "1WtKmP1ivyyj2SBnF1N1FlXOfKB9-c5wW",
-      "path": "/images/classes/approved-05-9-c5wW-833640afcace.webp",
-      "width": 1084,
-      "height": 813,
-      "alt": "A participant handbuilding pottery at a clay-covered studio table",
-      "focalPosition": "60% 50%"
-    },
+    "image": APPROVED_MUG_AND_BOWL,
     "whatYouMake": "Ceramic Mug and a Bowl",
     "theExperience": [
       {

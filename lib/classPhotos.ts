@@ -1,3 +1,4 @@
+import { APPROVED_PROJECT_PHOTOS } from "@/lib/workshopPhotos";
 import type { ActivityDetail } from "./activityRegistry";
 import type { CityParam } from "./config";
 import { WATERCOLOR_COVER, approvedWorkshopCover, CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, SPRING_BLOSSOMS_PHOTO, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
@@ -31,6 +32,7 @@ const calendarPhotos: Readonly<Record<string, string>> = {
 /** Keep photo assignments tied to the exact booking ID. */
 export function getClassPhotoUrl(appointmentTypeId: string | number): string | null {
   const id = String(appointmentTypeId);
+  if (APPROVED_PROJECT_PHOTOS[Number(id)]) return APPROVED_PROJECT_PHOTOS[Number(id)].path;
   const activity = ACTIVITY_MANIFEST.find(item => String(item.appointmentTypeId) === id);
   return activity?.image?.path ?? calendarPhotos[id] ?? null;
 }
