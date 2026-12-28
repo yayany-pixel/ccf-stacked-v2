@@ -25,11 +25,11 @@ async function checkStudio(page, url, studio, zone, address, calendarId) {
 
   // Pick an available date if today’s schedule is empty. Booking links must
   // keep the chosen studio’s calendar, studio time and the selected day.
-  const bookableToday = section.locator('a[href*="/datetime/"]');
-  if (!(await bookableToday.count())) {
-    await section.locator("[data-date][data-has-classes]:not([disabled])").first().click();
-  }
-  const link = section.locator('a[href*="/datetime/"]').first();
+  const links = section.locator('a[href*="/datetime/"]');
+  const availableDates = section.locator("[data-date][data-has-classes]:not([disabled])");
+  await links.first().or(availableDates.first()).first().waitFor({ timeout: 40000 });
+  if (!(await links.count())) await availableDates.first().click();
+  const link = links.first();
   await link.waitFor();
   const parsed = new URL(await link.getAttribute("href"));
   assert.match(parsed.pathname, new RegExp(`/appointment/\\d+/calendar/${calendarId}/datetime/`));
