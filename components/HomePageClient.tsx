@@ -16,7 +16,8 @@ import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivities, WHEEL_CLUB_KEY, type HomepageFilter } from "@/lib/homepage/data";
-import { studioPickRank, workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
+import { eugeneHomepageCards, homepageRank } from "@/lib/homepage/eugene";
+import { workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
 import { narrowHomepageVariants } from "@/lib/homepage/selection";
 import { featuredClasses } from "@/lib/homepage/featured";
 import { workshopCover } from "@/lib/homepage/photos";
@@ -268,10 +269,11 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
     return () => { active = false; controller?.abort(); window.clearInterval(interval); document.removeEventListener("visibilitychange", refresh); };
   }, [eugenePage]);
 
+  const gallery = useMemo(() => city === "eugene" ? eugeneHomepageCards(data, currentTime) : data.activities, [city, data, currentTime]);
   const activities = useMemo(() => {
     const time = currentTime;
     const query = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const all = activitiesForCity(data.activities, city)
+    const all = activitiesForCity(gallery, city)
       .filter(activity => activity.city === city)
       .map(activity => narrowHomepageVariants(activity, filter, query, time, dateWindow, budget))
       .filter((activity): activity is HomepageActivity => activity !== null)
@@ -286,9 +288,9 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
     });
     if (sortBy === "price") matches.sort((a, b) => (a.currentPrice ?? Infinity) - (b.currentPrice ?? Infinity) || a.priority - b.priority);
     else if (sortBy === "soonest") matches.sort((a, b) => (a.nextAvailability ? Date.parse(a.nextAvailability) : Infinity) - (b.nextAvailability ? Date.parse(b.nextAvailability) : Infinity) || a.priority - b.priority);
-    else matches.sort((a, b) => studioPickRank(a) - studioPickRank(b) || a.priority - b.priority);
+    else matches.sort((a, b) => homepageRank(a) - homepageRank(b) || a.priority - b.priority);
     return matches;
-  }, [data, city, filter, search, budget, audience, byobOnly, dateWindow, sortBy, currentTime]);
+  }, [gallery, city, filter, search, budget, audience, byobOnly, dateWindow, sortBy, currentTime]);
   const [selection, setSelection] = useState(0);
   const showSoonest = () => {
     setSortBy("soonest");
@@ -300,7 +302,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
     (!byobOnly || activity.byob)
   ), [data.activities, budget, audience, byobOnly]);
   const visible = activities;
-  const featured = useMemo(() => featuredClasses(data.activities, city, currentTime), [data, city, currentTime]);
+  const featured = useMemo(() => featuredClasses(gallery, city, currentTime), [gallery, city, currentTime]);
   const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || byobOnly || audience !== "any";
   const changeFilter = (value: HomepageFilter) => { setFilter(value); showSoonest(); clearFilterParameters(); trackEvent("homepage_filter_selected", { city, placement: "homepage", class_category: value }); };
 
@@ -361,6 +363,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
         {budget && <p className={styles.filterNote}>Under $40 is based on the displayed booking price; check the admission details before booking.</p>}
         {(refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable") && <p className={styles.dataNote}>Some live details are taking a little longer. Open a class to check current prices and dates.</p>}
         {activities.length ? <ClassCarousel count={activities.length} resetKey={`${selection}:${city}:${filter}:${search}:${dateWindow}:${sortBy}:${budget}:${audience}:${byobOnly}`}>{visible.map((activity, index) => <ActivityCard key={`${city}:${activity.key}`} activity={activity} position={index + 1} city={city} now={currentTime} />)}</ClassCarousel> : <div className={styles.empty}><CeramicIllustration kind="sprig" /><h3>A little more room to explore.</h3><p>No classes match these choices right now. Try another date or clear a filter.</p>{filter === "Class series" && <p><Link href="/pottery-membership">Explore our online pottery course and enrollment information</Link>.</p>}{city === "chicago" && filter === "Kids & families" && <p><Link href="/kids">Explore children’s workshops and family activities</Link>.</p>}<button type="button" className={styles.outlineButton} onClick={resetSelection}>See all {studio.label} classes <ArrowRight size={16} aria-hidden="true" /></button></div>}
+        {city === "eugene" && <Link href="/events?city=eugene#workshop-catalog-heading" className={styles.textLink}>All Eugene workshops, including those without dates <ArrowRight size={16} aria-hidden="true" /></Link>}
         <p role="status" className="sr-only">{announcement}</p>
       </section>
 

@@ -1,3 +1,4 @@
+import { eugeneHomepageCards, homepageRank } from "../lib/homepage/eugene";
 import { workshopCover } from "../lib/homepage/photos";
 import assert from "node:assert/strict";
 import { getActivityDetailBySlug } from "../lib/activityRegistry";
@@ -168,6 +169,34 @@ assert.equal(resolveCatalogAppointment([replacement, item(123456798, kids.title)
 const conflict = item(98334198, "Eugene Duck Soap holder", { category:"Eugene Classes", calendarIDs:[12216179] });
 assert.equal(catalogAppointmentBookingUrl(conflict), null);
 assert.equal(catalogAppointmentBookingUrl({ ...conflict, calendarIds: [] }), null);
+// The homepage can be curated without deleting unscheduled workshops from Events.
+const eugeneItem = (id: number, name: string) => item(id, name, { category: "Eugene Classes", calendarIDs: [14868019] });
+const eugeneSelection = buildHomepageData([
+  eugeneItem(92719840, "Mothers Day Wheel Share"),
+  eugeneItem(92719951, "Mothers Day Wheel Throwing for Beginners"),
+  eugeneItem(92720069, "Eugene: Mothers Day Pottery Hand-building"),
+  eugeneItem(98908868, "Oogie Boogie Candle Holder"),
+  eugeneItem(93539343, "Eugene Wheel Throwing for Beginners: Cup creations"),
+  eugeneItem(101260263, "Cat Vase Making - Eugene"),
+  eugeneItem(123456795, "New Eugene workshop"),
+  glass,
+], [93539343, 101260263, 123456795, 98908868, 92720069].map(id => ({
+  appointmentTypeID: id, calendarID: 14868019, time: "2026-12-09T18:00:00-0800",
+  duration: 90, slotsAvailable: id === 98908868 ? 0 : 5,
+})), now);
+const liveCards = eugeneHomepageCards(eugeneSelection, now.getTime()).sort((a, b) => homepageRank(a) - homepageRank(b));
+assert.deepEqual(liveCards.map(a => a.appointmentTypeId), [101260263, 93539343, 123456795]);
+assert.deepEqual(eugeneHomepageCards(eugeneSelection, Date.parse("2026-12-10T03:00:00Z")), []);
+assert.equal(activitiesForCity(eugeneSelection.activities, "eugene").length, 7);
+const backup = eugeneHomepageCards({ ...eugeneSelection, availabilityState: "unavailable" }, now.getTime());
+assert.deepEqual(backup.map(a => a.appointmentTypeId).sort(), [101260263, 93539343]);
+const offlinePicks = eugeneHomepageCards(buildHomepageData(null, null, now), now.getTime());
+assert.ok(offlinePicks.length && offlinePicks.every(a => !/mother|oogie/i.test(a.title) && !a.bookingUrl));
+const holiday = eugeneSelection.activities.filter(a => /mothers day/i.test(a.title));
+assert.equal(holiday.length, 3);
+assert.ok(holiday.every(a => !a.bookingUrl && a.image?.path === workshopCover(a).path));
+assert.deepEqual(holiday.map(a => workshopCover(a).filename), ["eugene-wheel.webp", "wheel-bowl.webp", "mug-bowl-creative-inspiration.webp"]);
+
 const noRegistration = item(96478474, "Water Color for beginners", { category:"Eugene Classes", calendarIDs:[14868019] });
 assert.equal(catalogAppointmentBookingUrl(noRegistration), null);
 assert.equal(buildHomepageData([noRegistration], [], now).activities[0].bookingUrl, null);

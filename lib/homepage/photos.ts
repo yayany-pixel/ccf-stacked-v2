@@ -1,9 +1,10 @@
 import { workshopCraft } from "@/lib/workshopFilters";
-import { approvedWorkshopCover, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PROFILE_PHOTOS } from "@/lib/workshopPhotos";
+import { EUGENE_MOTHERS_DAY_PHOTOS, approvedWorkshopCover, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PROFILE_PHOTOS } from "@/lib/workshopPhotos";
 import type { ApprovedPhoto } from "./types";
 import photos from "./process-photos.json";
 
 type CoverActivity = {
+  appointmentTypeId?: number;
   title: string;
   acuityTitle?: string;
   city?: string;
@@ -13,6 +14,10 @@ type CoverActivity = {
 /** Lead with the approved class image where available. */
 export function workshopCover(activity: CoverActivity): ApprovedPhoto {
   const title = activity.acuityTitle || activity.title;
+  if (activity.city === "eugene" && activity.appointmentTypeId && /\bmother['’]?s? day\b/i.test(title)) {
+    const photo = EUGENE_MOTHERS_DAY_PHOTOS[activity.appointmentTypeId];
+    if (photo) return photo;
+  }
   if (/^van gogh visits chicago\b/i.test(title.trim())) return {
     filename: "chicago.webp", driveFileId: "", path: "/images/van-gogh/chicago.webp",
     width: 1550, height: 873, focalPosition: "50% 50%",
