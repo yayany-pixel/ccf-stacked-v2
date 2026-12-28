@@ -1,4 +1,4 @@
-import { WATERCOLOR_COVER, CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
+import { CHARCUTERIE_BOARD_PHOTO, WATERCOLOR_COVER, CAT_VASE_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "./workshopPhotos";
 
 /**
  * Centralized Activity Registry
@@ -2855,15 +2855,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "ticketUnit": "per person",
     "beginnerFriendly": true,
     "locationsOffered": "Chicago & Eugene",
-    "image": {
-      "filename": "Charcuterie Board Make And Paint.webp",
-      "driveFileId": "1v0FlW6PrKA5r_dok6WSSXmLVyUJv3ZHw",
-      "path": "/images/classes/approved-06-Jv3ZHw-c93bf2f3ff95.webp",
-      "width": 984,
-      "height": 738,
-      "alt": "A decorated ceramic serving board arranged with food",
-      "focalPosition": "50% 55%"
-    },
+    "image": CHARCUTERIE_BOARD_PHOTO,
     "whatYouMake": "Make & Paint a Charcuterie Board",
     "theExperience": [
       {
