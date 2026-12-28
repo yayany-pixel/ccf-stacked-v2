@@ -52,6 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Events page - high priority (frequently updated)
   const eventsPage: MetadataRoute.Sitemap = [
+    { url: base + "/online-terrarium-workshop", changeFrequency: "weekly", priority: 0.85 },
     { url: base + hubPath, changeFrequency: "weekly", priority: 0.9 },
     ...editions.map(({link}) => ({ url: base + link, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: base + valentinesPath, changeFrequency: "daily", priority: 0.9 },
