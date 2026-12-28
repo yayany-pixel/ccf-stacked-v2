@@ -1,3 +1,4 @@
+import WorkshopFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
 import { guideNav } from "@/components/StudioGuide";
 import { studioMonths } from "@/lib/chicagoDates";
 import type { Metadata } from "next";
@@ -86,6 +87,8 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
           </div>
         </Reveal>
 
+
+        {selectedCity === "Virtual" && <WorkshopFeature />}
 
         {(["chicago", "eugene"] as const).map(studio => {
           const months = studioMonths(studio, now);

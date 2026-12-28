@@ -1,3 +1,4 @@
+import WorkshopFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
 import StudioSymbol from "@/components/StudioSymbol";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import { workshopCover } from "@/lib/homepage/photos";
@@ -103,7 +104,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
               {collection.subtitle}
             </p>
 
-            {/* Studio Address Badges */}
+            {collection.slug === "online" ? <WorkshopFeature /> : (
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-primary/70">
               <span className="rounded-full border border-border bg-surface-secondary px-3 py-1.5">
                 🏛️ <strong>Chicago Studio:</strong> {STUDIO_LOCATIONS.chicago.streetAddress}, Pilsen
@@ -112,6 +113,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                 🌲 <strong>Eugene Studio:</strong> {STUDIO_LOCATIONS.eugene.streetAddress}, OR
               </span>
             </div>
+            )}
           </div>
         </div>
       </div>
