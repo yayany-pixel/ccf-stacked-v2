@@ -1,75 +1,132 @@
-const { chromium } = require('playwright');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const root = process.env.CCF_BASE_URL || 'http://127.0.0.1:8891';
-(async () => {
- const browser = await chromium.launch({ channel: 'chrome', headless: true });
- const results = [];
- const cityContext = await browser.newContext();
- await cityContext.addInitScript(() => localStorage.setItem('preferredCity', 'eugene'));
- const cityPage = await cityContext.newPage();
- await cityPage.goto(root + '/eugene?city=chicago');
- await cityPage.getByRole('heading', { name: 'Discover classes in Eugene', exact: true }).waitFor();
- await cityPage.getByRole('button', { name: /^Pottery(?: \(\d+\))?$/ }).click();
- assert.equal(new URL(cityPage.url()).pathname, '/eugene', 'the dedicated page keeps its URL after hydration');
- assert.equal(await cityPage.locator('link[rel="canonical"]').getAttribute('href'), 'https://colorcocktailfactory.com/eugene');
- assert.match(await cityPage.getByRole('heading', { level: 1 }).innerText(), /Pottery classes\s+in Eugene/);
- await cityPage.goto(root + '/');
- await cityPage.getByRole('heading', { name: 'Discover classes in Chicago', exact: true }).waitFor();
- assert.equal(await cityPage.locator('link[rel="canonical"]').getAttribute('href'), 'https://colorcocktailfactory.com/');
- assert.equal(await cityPage.getByRole('link', { name: 'Explore Eugene' }).getAttribute('href'), '/eugene#workshops');
- await cityContext.close();
- for (const width of [1440, 768, 390, 375]) {
-  console.log("Checking viewport", width);
-  const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: "reduce" });
-  if (process.env.CCF_CALENDAR_SNAPSHOT) await context.route('**/api/homepage', route => route.fulfill({ json: JSON.parse(fs.readFileSync(process.env.CCF_CALENDAR_SNAPSHOT)) }));
-  const page = await context.newPage();
-  const errors=[]; page.on('pageerror', error=>errors.push(error.message));
-  await page.goto(root + '/?city=chicago', { waitUntil: 'networkidle' });
-  const calendar = page.locator('#class-calendar');
-  await calendar.locator('[data-click-id="calendar-class"]').first().waitFor();
-  await page.getByRole('tab', { name: 'Next week', exact: true }).click();
-  await calendar.scrollIntoViewIfNeeded();
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), 'page does not overflow horizontally');
-  assert.equal(await page.getByRole('heading', { name: 'Discover classes in Chicago', exact:true }).count(),1);
-  const order = await page.evaluate(() => ['workshops','featured-title','classes','private-party','class-calendar','our-studios'].map(id=>document.getElementById(id)?.getBoundingClientRect().top));
-  assert.ok(order.every((n,i)=>i===0||n>order[i-1]), JSON.stringify(order));
-  const columns = await calendar.locator('[class*="column_"]').evaluateAll(nodes => nodes.map(n=>({x:n.getBoundingClientRect().x, width:n.getBoundingClientRect().width, display:getComputedStyle(n).display})));
-  assert.equal(columns.length,7);
-  if(width<760) {assert.ok(Math.abs(columns[0].width-width*.44)<2); assert.equal(columns[0].display,'flex');}
-  const groups = await calendar.locator('[class*="cell_"]').evaluateAll(nodes=>nodes.map(n=>({y:n.getBoundingClientRect().y, columns:getComputedStyle(n).gridTemplateColumns})));
-  if(width>=760) assert.ok(Math.abs(groups[0].y-groups[3].y)<2,'desktop time bands align');
-  if(process.env.CCF_SCREENSHOT_DIR){fs.mkdirSync(process.env.CCF_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:`${process.env.CCF_SCREENSHOT_DIR}/calendar-${width}.png`});}
-  await calendar.locator('[data-click-id="calendar-class"]').first().click();
-  const dialog=page.getByRole('dialog',{name:/./});
-  await dialog.waitFor();
-  if(process.env.CCF_SCREENSHOT_DIR)await page.screenshot({path:`${process.env.CCF_SCREENSHOT_DIR}/panel-${width}.png`});
-  const book=dialog.locator('a[href*="/datetime/"]');
-  assert.equal(await book.count(),1);
-  const href=await book.getAttribute('href');
-  const parsed=new URL(href); assert.match(parsed.pathname,/\/appointment\/\d+\/calendar\/12216179\/datetime\//);
-  assert.ok(parsed.searchParams.get('appointmentTypeIds[]')); assert.equal(parsed.searchParams.get('timezone'),'America/Chicago');
-  const box=await dialog.boundingBox();
-  if(width>=900) assert.ok(Math.abs(box.x-(width-460))<2); else assert.ok(Math.abs(box.width-width)<2);
-  console.log("Panel checked", width);
-  await page.keyboard.press('Escape'); await dialog.waitFor({state:'hidden'});
-  await calendar.locator('[data-click-id="calendar-month"]').click();
-  await page.getByRole('dialog',{name:'Choose a week'}).waitFor();
-  await page.keyboard.press('Escape');
-  await page.locator('#class-search').fill('no-such-workshop-zz');
-  await calendar.getByRole('heading',{name:/No /}).waitFor();
-  await page.locator('#class-search').fill('');
-  await page.getByRole('tab',{name:'This week',exact:true}).click();
-  if(width>=1000){const wide=await calendar.locator('[class*="cell_"]').evaluateAll(nodes=>nodes.some(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length===2));assert.ok(wide,'wide current-week days use two-up tiles');}
-  const collapsed=calendar.getByRole('button',{name:/Show .*\(past\)/});
-  if(await collapsed.count()){const count=await collapsed.count();await calendar.locator('[class*="scroller_"]').evaluate(n=>n.scrollLeft=0);await calendar.scrollIntoViewIfNeeded();await collapsed.first().click();assert.equal(await collapsed.count(),count-1);}
-  await page.getByRole('combobox',{name:'Studio',exact:true}).selectOption('eugene');
-  await calendar.getByRole('heading',{name:/in Eugene/}).waitFor();
-  const wrongCity=await calendar.locator('[data-click-id="calendar-class"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-appointment-id')));
-  assert.equal(errors.length,0,errors.join('\n'));
-  results.push({width,columns:columns.map(c=>Math.round(c.width)),href,eugeneTiles:wrongCity.length,errors});
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
 
-  await context.close();
- }
- await browser.close(); console.log(JSON.stringify(results,null,2));
-})().catch(error=>{console.error(error);process.exit(1);});
+const origin = process.env.CCF_BASE_URL || "http://127.0.0.1:8891";
+const snapshot = process.env.CCF_CALENDAR_SNAPSHOT && JSON.parse(fs.readFileSync(process.env.CCF_CALENDAR_SNAPSHOT));
+const screenshotDir = process.env.CCF_SCREENSHOT_DIR;
+
+async function checkStudio(page, url, studio, zone, address, calendarId) {
+  await page.goto(origin + url);
+  const section = page.locator("#class-calendar");
+  await section.getByRole("heading", { name: studio + " class calendar", exact: true }).waitFor();
+  assert.ok((await section.getByRole("link", { name: address }).count()) === 1);
+  if (snapshot) await section.locator("[data-date][data-has-classes]").first().waitFor();
+  const today = section.locator('[aria-current="date"]');
+  const todayDate = await today.getAttribute("data-date");
+  assert.equal(await today.getAttribute("aria-pressed"), "true");
+  assert.equal(await section.locator("#calendar-agenda-date time").getAttribute("datetime"), todayDate);
+  if (snapshot) {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(new Date(snapshot.checkedAt));
+    const piece = name => parts.find(p => p.type === name).value;
+    assert.equal(todayDate, [piece("year"), piece("month"), piece("day")].join("-"));
+  }
+
+  // Pick an available date if today’s schedule is empty. Booking links must
+  // keep the chosen studio’s calendar, studio time and the selected day.
+  const links = section.locator('a[href*="/datetime/"]');
+  const availableDates = section.locator("[data-date][data-has-classes]:not([disabled])");
+  await links.first().or(availableDates.first()).first().waitFor({ timeout: 40000 });
+  if (!(await links.count())) await availableDates.first().click();
+  const link = links.first();
+  await link.waitFor();
+  const parsed = new URL(await link.getAttribute("href"));
+  assert.match(parsed.pathname, new RegExp(`/appointment/\\d+/calendar/${calendarId}/datetime/`));
+  const bookedTime = decodeURIComponent(parsed.pathname.split("/datetime/")[1]);
+  const dateHeading = section.locator("#calendar-agenda-date time");
+  const displayedDates = await section.locator("h3 time").evaluateAll(nodes => nodes.map(node => node.dateTime));
+  assert.ok(displayedDates.includes(bookedTime.slice(0, 10)), "booking date appears in the agenda");
+  assert.equal(parsed.searchParams.get("timezone"), zone);
+
+  if (screenshotDir) {
+    fs.mkdirSync(screenshotDir, { recursive: true });
+    await section.evaluate(node => node.scrollIntoView({ block: "start" }));
+    await page.screenshot({ path: `${screenshotDir}/${studio}-${page.viewportSize().width}.png` });
+  }
+
+  const evening = section.getByRole("button", { name: /^Evening [1-9]/ }).first();
+  if (await evening.count()) {
+    const dayparts = evening.locator("..");
+    await evening.click();
+    const localDateTimes = await section.locator('a[href*="/datetime/"]').evaluateAll(nodes =>
+      nodes.map(link => decodeURIComponent(new URL(link.href).pathname.split("/datetime/")[1]))
+    );
+    assert.ok(localDateTimes.length > 0);
+    assert.ok(localDateTimes.every(iso => Number(iso.slice(11, 13)) >= 17));
+    await dayparts.getByRole("button", { name: /^All day / }).click();
+  }
+  const details = section.getByRole("button", { name: /^Details for / }).first();
+  await details.click();
+  assert.equal(await details.getAttribute("aria-expanded"), "true");
+  const panel = page.locator('[id="' + await details.getAttribute("aria-controls") + '"]');
+  assert.equal(await panel.isVisible(), true);
+  await details.click();
+  assert.equal(await panel.isVisible(), false);
+
+  const more = section.getByRole("button", { name: "Show more classes" }).first();
+  if (await more.count()) {
+    const rows = section.locator("[data-appointment-id]");
+    const initial = await rows.count();
+    await more.click();
+    assert.ok(await rows.count() > initial);
+  }
+  const firstDate = await dateHeading.getAttribute("datetime");
+  const other = section.locator(`[data-date][data-has-classes]:not([data-date="${firstDate}"]):not([disabled])`).first();
+  if (await other.count()) {
+    const date = await other.getAttribute("data-date");
+    await other.click();
+    assert.equal(await dateHeading.getAttribute("datetime"), date);
+    assert.equal(await other.getAttribute("aria-pressed"), "true");
+    assert.equal(await section.locator("h3 time").count(), 1);
+  }
+
+  await section.getByRole("button", { name: "Back to today" }).click();
+  assert.equal(await dateHeading.getAttribute("datetime"), todayDate);
+  const nextMonth = section.getByRole("button", { name: "Next month" });
+  if (await nextMonth.isEnabled()) {
+    const month = await section.getByRole("heading", { level: 3 }).first().innerText();
+    await nextMonth.click();
+    assert.notEqual(await section.getByRole("heading", { level: 3 }).first().innerText(), month);
+    await section.getByRole("button", { name: "Back to today" }).click();
+    assert.equal(await dateHeading.getAttribute("datetime"), todayDate);
+  }
+
+  const search = section.getByRole("searchbox", { name: "Search calendar classes" });
+  await search.fill("no-such-workshop-zz");
+  assert.equal(await page.locator("#class-search").inputValue(), "no-such-workshop-zz");
+  await section.getByText("No classes match these filters.", { exact: true }).waitFor();
+  await section.getByRole("button", { name: "Clear filters" }).click();
+  assert.equal(await page.locator("#class-search").inputValue(), "");
+  const classType = section.getByRole("combobox", { name: "Calendar class type" });
+  await classType.selectOption("Pottery");
+  assert.equal(await page.getByRole("group", { name: "Choose a class type" }).getByRole("button", { name: "Pottery", exact: true }).getAttribute("aria-pressed"), "true");
+  await classType.selectOption("All workshops");
+
+  const fits = await section.evaluate(node => node.scrollWidth <= node.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1);
+  assert.ok(fits, "the calendar fits the viewport");
+  return { studio, width: page.viewportSize().width, todayDate, bookedTime };
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    for (const width of [1440, 390, 320]) {
+      const context = await browser.newContext({ viewport: { width, height: 1000 }, timezoneId: "America/New_York", reducedMotion: "reduce" });
+      if (snapshot) await context.route("**/api/homepage", route => route.fulfill({ json: snapshot }));
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      console.log(await checkStudio(page, "/?city=chicago#class-calendar", "Chicago", "America/Chicago", /1142 W\. 18th Street/, 12216179));
+      const order = await page.evaluate(() => ["private-party", "workshops", "classes", "class-calendar", "our-studios"].map(id => document.getElementById(id)?.getBoundingClientRect().top));
+      assert.ok(order.every((n, i) => i === 0 || n > order[i - 1]), "homepage order is preserved");
+      console.log(await checkStudio(page, "/eugene?city=chicago#class-calendar", "Eugene", "America/Los_Angeles", /3295 Cross Street/, 14868019));
+      assert.equal(new URL(page.url()).pathname, "/eugene");
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://colorcocktailfactory.com/eugene");
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

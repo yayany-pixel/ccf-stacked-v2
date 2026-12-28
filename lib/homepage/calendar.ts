@@ -5,7 +5,7 @@ import { workshopCategory } from "./artwork";
 import type { HomepageActivity, HomepageCity } from "./types";
 
 /**
- * Week calendar on the homepage. Everything here works on studio wall-clock
+ * Month calendar on the homepage. Everything here works on studio wall-clock
  * time ("2026-12-12", 930 = 3:30 PM), so a visitor in another time zone still
  * sees the studio's own times.
  */
@@ -75,26 +75,29 @@ export function studioClock(ms: number, timeZone: string): { date: string; minut
   return { date: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
 }
 
-export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const short = (name: string) => name.slice(0, 3);
+const fullDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
 
-/** "2:30" inside a time-of-day row, "2:30 PM" elsewhere. */
+export function fullDayLabel(day: string): string {
+  return fullDate.format(parseDay(day));
+}
+
+export function shiftMonth(month: string, offset: number): string {
+  const date = parseDay(month + "-01");
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  return formatDay(date).slice(0, 7);
+}
+
+export function monthDays(month: string): string[] {
+  const first = month + "-01";
+  const last = addDays(shiftMonth(month, 1) + "-01", -1);
+  return Array.from({ length: parseDay(last).getUTCDate() }, (_, index) => addDays(first, index));
+}
+
+/** "3:30 PM" in the studio's local time. */
 export function clockLabel(minutes: number, suffix = false): string {
   const h = Math.floor(minutes / 60), m = minutes % 60;
   return `${h % 12 || 12}:${pad(m)}${suffix ? (h >= 12 ? " PM" : " AM") : ""}`;
-}
-/** "December 7–13", "Dec 28 – Jan 3" */
-export function weekRange(monday: string, long = false): string {
-  const a = parseDay(monday), b = parseDay(addDays(monday, 6));
-  const name = (d: Date) => long ? MONTHS[d.getUTCMonth()] : short(MONTHS[d.getUTCMonth()]);
-  return a.getUTCMonth() === b.getUTCMonth()
-    ? `${name(a)} ${a.getUTCDate()}–${b.getUTCDate()}`
-    : `${name(a)} ${a.getUTCDate()} – ${name(b)} ${b.getUTCDate()}`;
-}
-export function dayLabel(day: string, long = true): string {
-  const d = parseDay(day), name = DAYS[weekday(day) - 1];
-  return `${long ? name : short(name)}, ${short(MONTHS[d.getUTCMonth()])} ${d.getUTCDate()}`;
 }
 
 /* ---------- classes ---------- */
@@ -141,33 +144,13 @@ export function calendarSessions(activities: HomepageActivity[], city: HomepageC
   return sessions.sort((a, b) => a.ms - b.ms || a.activity.title.localeCompare(b.activity.title));
 }
 
-/** Same class, same time of day → one tile with several start times. */
-export function groupForBand<T extends CalendarSession>(sessions: T[], band: TimeBand): { activity: HomepageActivity; sessions: T[] }[] {
-  const groups = new Map<number, { activity: HomepageActivity; sessions: T[] }>();
-  for (const session of sessions) {
-    if (session.start < band.from || session.start >= band.to) continue;
-    const key = session.activity.appointmentTypeId;
-    if (!groups.has(key)) groups.set(key, { activity: session.activity, sessions: [] });
-    groups.get(key)!.sessions.push(session);
-  }
-  return [...groups.values()].sort((a, b) => a.sessions[0].start - b.sessions[0].start || a.activity.title.localeCompare(b.activity.title));
-}
-
-/** Shorter name for a calendar tile; the full name stays in the class panel. */
-export function tileTitle(activity: HomepageActivity): string {
-  const cleaned = activity.title
-    .replace(/\s*\((?:groupon|[^)]*accepted)[^)]*\)/gi, "")
-    .replace(/\s*[-–—:|]\s*(?:chicago|eugene|pilsen)\s*$/i, "")
-    .replace(/^(?:chicago|eugene)\s*[:\-–]\s*/i, "")
-    .replace(/\s+/g, " ").trim();
-  return cleaned || activity.title;
-}
-
-/** "$35", "$55 for two"; null price → empty (shown at checkout). */
-export function tilePrice(activity: HomepageActivity): string {
-  if (activity.currentPrice === null) return "";
-  const amount = "$" + activity.currentPrice.toFixed(2).replace(/\.00$/, "");
-  return activity.priceUnit === "for two" ? `${amount} for two` : amount;
+/** The initial view adds the next day with openings when today is quiet. */
+export function daysToShow(days: ReadonlyMap<string, CalendarSession[]>, today: string, pickedDate: string | null): string[] {
+  if (pickedDate) return [pickedDate];
+  const hasOpening = (session: CalendarSession) => session.spots !== null && session.spots > 0;
+  if ((days.get(today) ?? []).filter(hasOpening).length > 3) return [today];
+  const next = [...days.keys()].sort().find(date => date > today && days.get(date)?.some(hasOpening));
+  return next ? [today, next] : [today];
 }
 
 /** Acuity's scheduler keeps a chosen time only on its session URL. */
@@ -189,21 +172,4 @@ export function studioOffsetTime(ms: number, timeZone: string): string {
   const sign = offset < 0 ? "-" : "+";
   const abs = Math.abs(offset);
   return `${date}T${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}:00${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
-}
-
-/* ---------- colours: glaze tints per craft, kept inside the cobalt-and-clay palette ---------- */
-
-export const CRAFT_GLAZE: Record<string, { name: string; tint: string; edge: string; dot: string }> = {
-  "Wheel throwing": { name: "Pottery wheel", tint: "#f6ebe4", edge: "#e2c6b6", dot: "#b4643f" },
-  Handbuilding: { name: "Handbuilding", tint: "#e8f0eb", edge: "#c3d7ca", dot: "#4f8a73" },
-  "Pottery painting": { name: "Pottery painting", tint: "#efedf7", edge: "#d4cee8", dot: "#6858a8" },
-  Painting: { name: "Painting", tint: "#efedf7", edge: "#d4cee8", dot: "#6858a8" },
-  "Glass & lamps": { name: "Glass & lamps", tint: "#e8eff8", edge: "#c5d4e8", dot: "#254c88" },
-  Plants: { name: "Plants", tint: "#edf2e4", edge: "#cfdbbb", dot: "#5b7c34" },
-  Candles: { name: "Candles", tint: "#f7f0df", edge: "#e4d3aa", dot: "#a17a24" },
-  "Soap & bath": { name: "Soap & bath", tint: "#f6ebf1", edge: "#e2c9d7", dot: "#9c5a79" },
-  "Creative workshop": { name: "Creative workshop", tint: "#f1f1ec", edge: "#dad9cf", dot: "#77756a" },
-};
-export function craftGlaze(activity: HomepageActivity) {
-  return CRAFT_GLAZE[workshopCategory(activity)] ?? CRAFT_GLAZE["Creative workshop"];
 }

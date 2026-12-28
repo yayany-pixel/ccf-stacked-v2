@@ -7,8 +7,8 @@ import { ACTIVITY_MANIFEST } from "../lib/homepage/manifest";
 import { buildHomepageData, matchesHomepageFilter } from "../lib/homepage/data";
 import { CLASS_FILTERS, matchesClassFilter } from "../lib/workshopFilters";
 import {
-  TIME_BANDS, addDays, calendarActivities, calendarSessions, clockLabel, groupForBand, matchesCalendarQuery, mondayOf,
-  sessionBookingUrl, studioOffsetTime, tilePrice, tileTitle, weekRange, weekday,
+  addDays, calendarActivities, calendarSessions, clockLabel, daysToShow, fullDayLabel, matchesCalendarQuery, mondayOf,
+  monthDays, sessionBookingUrl, shiftMonth, studioOffsetTime, weekday,
 } from "../lib/homepage/calendar";
 import { calendarFixture } from "./fixtures/calendar-fixture";
 
@@ -17,8 +17,11 @@ assert.equal(weekday("2026-12-13"), 7);
 assert.equal(mondayOf("2026-12-13"), "2026-12-07");
 assert.equal(mondayOf("2027-01-01"), "2026-12-28");
 assert.equal(addDays("2026-12-28", 6), "2027-01-03");
-assert.equal(weekRange("2026-12-07", true), "December 7–13");
-assert.equal(weekRange("2026-12-28"), "Dec 28 – Jan 3");
+assert.equal(shiftMonth("2026-12", 1), "2027-01");
+assert.equal(shiftMonth("2027-01", -1), "2026-12");
+assert.equal(monthDays("2028-02").at(-1), "2028-02-29");
+assert.equal(monthDays("2027-02").length, 28);
+assert.equal(fullDayLabel("2027-01-02"), "Saturday, January 2");
 assert.equal(clockLabel(930), "3:30");
 assert.equal(clockLabel(930, true), "3:30 PM");
 assert.equal(clockLabel(720, true), "12:00 PM");
@@ -141,16 +144,10 @@ assert.deepEqual(dateNight.filterSpots, [4, 6, 2]);
 assert.deepEqual(calendarActivities(data.activities, "chicago").map(a => a.appointmentTypeId), [79006071]);
 assert.equal(calendarActivities(data.activities, "eugene").length, 0);
 
-// Sessions sit on studio wall-clock time, and one class per time of day is one tile.
+// Every session appears at its own studio-local time.
 const sessions = calendarSessions(data.activities, "chicago");
 assert.deepEqual(sessions.map(s => [s.date, s.start, s.spots]), [["2026-12-12", 630, 4], ["2026-12-12", 930, 6], ["2026-12-12", 1050, 2], ["2026-12-12", 1170, 0]]);
-const [morning, afternoon, evening] = TIME_BANDS.map(band => groupForBand(sessions, band));
-assert.equal(morning.length, 1);
-assert.equal(afternoon[0].sessions.length, 1);
-assert.equal(evening[0].sessions[0].start, 1050);
 assert.match(sessionBookingUrl(sessions[1], "chicago"), /\/appointment\/79006071\/calendar\/12216179\/datetime\/2026-12-12T15%3A30%3A00-06%3A00/);
-assert.equal(tilePrice(dateNight), "$55 for two");
-assert.equal(tileTitle({ ...dateNight, title: "Wine Glass Painting - Chicago" }), "Wine Glass Painting");
 assert.ok(matchesCalendarQuery(dateNight, "Date night", []));
 assert.ok(!matchesCalendarQuery(dateNight, "Painting", []));
 assert.ok(matchesCalendarQuery(dateNight, "All workshops", ["wheel"]));
@@ -160,8 +157,20 @@ const fixture = calendarFixture(now);
 const week = calendarSessions(fixture.activities, "chicago").filter(s => s.date >= "2026-12-07" && s.date <= "2026-12-13");
 assert.ok(week.length > 80, `expected a busy week, got ${week.length}`);
 const saturday = week.filter(s => s.date === "2026-12-12");
-const tiles = TIME_BANDS.reduce((sum, band) => sum + groupForBand(saturday, band).length, 0);
-assert.ok(tiles < saturday.length, "repeated classes share a tile");
+assert.ok(saturday.length > 12, "a busy day fills more than one page");
+
+const [open, , , full] = sessions;
+const quiet = new Map([
+  ["2026-12-12", sessions],
+  ["2026-12-13", [full]],
+  ["2026-12-14", [open]],
+]);
+assert.deepEqual(daysToShow(quiet, "2026-12-12", null), ["2026-12-12", "2026-12-14"]);
+assert.deepEqual(daysToShow(quiet, "2026-12-12", "2026-12-13"), ["2026-12-13"]);
+assert.deepEqual(daysToShow(quiet, "2026-12-12", "2026-12-12"), ["2026-12-12"]);
+quiet.set("2026-12-12", [...sessions, open]);
+assert.deepEqual(daysToShow(quiet, "2026-12-12", null), ["2026-12-12"]);
+assert.deepEqual(daysToShow(new Map(), "2026-12-12", null), ["2026-12-12"]);
 
 console.log("homepage calendar: ok");
 
@@ -169,7 +178,6 @@ assert.equal(buildHomepageData(catalog, null, now).activities.every(a => !a.cale
 assert.equal(calendarSessions(buildHomepageData(null, slots, now).activities, "chicago").length, 0);
 const wrongStudio = buildHomepageData(catalog, [{ ...slots[0], calendarID: 13582962 }], now);
 assert.equal(calendarSessions(wrongStudio.activities, "chicago").length, 0);
-assert.equal(evening[0].sessions.length, 2, "sold-out time shares the class tile");
 
 assert.equal(new URL(sessionBookingUrl(sessions[1], "chicago")).searchParams.get("timezone"), "America/Chicago");
 
