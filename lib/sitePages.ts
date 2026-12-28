@@ -1,3 +1,4 @@
+import { springSessions, sessionHref } from "@/lib/terrariumSessions";
 import type { MetadataRoute } from "next";
 import { sections } from "@/lib/config";
 import { getAllActivitySlugs } from "@/lib/activities";
@@ -52,7 +53,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Events page - high priority (frequently updated)
   const eventsPage: MetadataRoute.Sitemap = [
-    { url: base + "/online-terrarium-workshop", changeFrequency: "weekly", priority: 0.85 },
+    { url: base + "/online-terrarium-workshop", changeFrequency: "weekly", priority: 0.85, lastModified: "2026-12-28" },
+    ...springSessions.filter(s => Date.parse(s.start) + 90 * 60000 > Date.now()).map(s => ({
+      url: base + sessionHref(s), changeFrequency: "weekly" as const, priority: 0.85, lastModified: "2026-12-28",
+    })),
     { url: base + hubPath, changeFrequency: "weekly", priority: 0.9 },
     ...editions.map(({link}) => ({ url: base + link, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: base + valentinesPath, changeFrequency: "daily", priority: 0.9 },
