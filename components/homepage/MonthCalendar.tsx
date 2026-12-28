@@ -24,7 +24,10 @@ type Props = {
   scheduleEnd: number;
   filter: HomepageFilter;
   search: string;
-  liveAvailable: boolean;
+  hasSchedule: boolean;
+  refreshing: boolean;
+  pickedDate: string | null;
+  onPickDate: (date: string | null) => void;
   dateWindow: string;
   filtered: boolean;
   onSearchChange: (value: string) => void;
@@ -41,17 +44,16 @@ const dateOffsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, Arro
 const classCount = (count: number) => `${count} ${count === 1 ? "class" : "classes"}`;
 
 export default function MonthCalendar({
-  activities, city, now, scheduleEnd, filter, search, liveAvailable, dateWindow, filtered,
+  activities, city, now, scheduleEnd, filter, search, hasSchedule, refreshing, dateWindow, filtered, pickedDate, onPickDate,
   onSearchChange, onFilterChange, onClearFilters,
 }: Props) {
   const studio = STUDIO_LOCATIONS[city];
   const today = studioClock(now, studio.timeZone).date;
-  const [pickedDate, setPickedDate] = useState<string | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const all = useMemo(() => calendarSessions(activities, city), [activities, city]);
   const byDate = useMemo(() => {
     const days = new Map<string, CalendarSession[]>();
-    if (!liveAvailable) return days;
+    if (!hasSchedule) return days;
     const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const classes = new Map<HomepageActivity, boolean>();
     for (const session of all) {
@@ -59,23 +61,30 @@ export default function MonthCalendar({
       if (!classes.has(session.activity)) {
         classes.set(session.activity, matchesCalendarQuery(session.activity, filter, words));
       }
-      if (!classes.get(session.activity) || !matchesWorkshopDate(session.iso, dateWindow, now, studio.timeZone)) continue;
+      if (!classes.get(session.activity)) continue;
       const sessions = days.get(session.date);
       if (sessions) sessions.push(session);
       else days.set(session.date, [session]);
     }
     return days;
-  }, [all, filter, search, now, dateWindow, studio.timeZone, liveAvailable]);
+  }, [all, filter, search, now, hasSchedule]);
 
-  const last = liveAvailable && scheduleEnd > now ? studioClock(scheduleEnd, studio.timeZone).date : today;
-  const manual = pickedDate && pickedDate >= today && pickedDate <= last ? pickedDate : null;
+  const last = hasSchedule && scheduleEnd > now ? studioClock(scheduleEnd, studio.timeZone).date : today;
+  // The finder chooses where to start. The grid always shows all dates so
+  // another selection can replace that window without hiding valid classes.
+  const target = dateWindow === "tomorrow" ? addDays(today, 1)
+    : dateWindow === "weekend" ? addDays(today, Math.max(0, 6 - weekday(today)))
+    : dateWindow === "today" ? today : pickedDate;
+  const manual = target && target >= today && target <= last ? target : null;
   const selected = manual ?? today;
   const month = selected.slice(0, 7);
   const days = monthDays(month);
-  const agendaDates = daysToShow(byDate, today, manual);
+  const agendaDates = daysToShow(byDate, today, manual).filter((date, index) =>
+    index === 0 || (byDate.get(date) ?? []).some(session => matchesWorkshopDate(session.iso, dateWindow, now, studio.timeZone))
+  );
 
   function selectDate(date: string | null, source: string) {
-    setPickedDate(date);
+    onPickDate(date);
     trackEvent("homepage_calendar_date_selected", { city, class_date: date ?? today, selection_source: source });
   }
 
@@ -96,7 +105,7 @@ export default function MonthCalendar({
   }
 
   return (
-    <section id="class-calendar" className={styles.calendar} aria-labelledby="calendar-title" data-click-section="class-calendar">
+    <section id="class-calendar" tabIndex={-1} className={styles.calendar} aria-labelledby="calendar-title" data-click-section="class-calendar">
       <header className={styles.header}>
         <h2 id="calendar-title">{studio.label} class calendar</h2>
         <div className={styles.location}>
@@ -146,7 +155,7 @@ export default function MonthCalendar({
                 return (
                   <button type="button" key={date} data-date={date} data-has-classes={count > 0 || undefined}
                     className={styles.day} aria-pressed={active} aria-current={current ? "date" : undefined}
-                    aria-label={`${current ? "Today, " : ""}${fullDayLabel(date)}${liveAvailable && !disabled ? ", " + classCount(count) : ""}`}
+                    aria-label={`${current ? "Today, " : ""}${fullDayLabel(date)}${hasSchedule && !disabled ? ", " + classCount(count) : ""}`}
                     disabled={disabled} tabIndex={active ? 0 : -1}
                     onClick={() => selectDate(date, "calendar")} onKeyDown={event => moveDate(event, date)}>
                     {Number(date.slice(-2))}
@@ -168,14 +177,17 @@ export default function MonthCalendar({
               {selected === today && <span className={styles.today}>Today</span>}
               <h3 id="calendar-agenda-date"><time dateTime={selected}>{fullDayLabel(selected)}</time></h3>
             </div>
-            {liveAvailable && <span className={styles.count} role="status">{classCount(byDate.get(selected)?.length ?? 0)}</span>}
+            {hasSchedule && <span className={styles.count} role="status">{classCount(byDate.get(selected)?.length ?? 0)}</span>}
           </div>
 
-          {!liveAvailable ? (
+          {hasSchedule && refreshing && (
+            <p className={styles.refreshNotice} role="status">Showing the last schedule while we refresh. Check prices and availability in Acuity.</p>
+          )}
+          {!hasSchedule ? (
             <div className={styles.empty}><p>Class times are temporarily unavailable.</p><Link href={`/events?city=${city}`} prefetch={false}>Browse {studio.label} classes</Link></div>
           ) : agendaDates.map((day, index) => (
             <DayAgenda key={`${day}:${filter}:${search}:${dateWindow}:${filtered}`}
-              day={day} city={city} sessions={byDate.get(day) ?? []}
+              day={day} city={city} refreshing={refreshing} sessions={byDate.get(day) ?? []}
               suggested={index > 0} filtered={filtered} today={day === today} />
           ))}
         </div>
@@ -184,7 +196,8 @@ export default function MonthCalendar({
   );
 }
 
-function DayAgenda({ day, city, sessions, suggested, filtered, today }: {
+function DayAgenda({ day, city, sessions, suggested, filtered, today, refreshing }: {
+  refreshing: boolean;
   day: string;
   city: HomepageCity;
   sessions: CalendarSession[];
@@ -203,7 +216,7 @@ function DayAgenda({ day, city, sessions, suggested, filtered, today }: {
     <div className={suggested ? styles.suggested : undefined}>
       {suggested && (
         <div className={styles.agendaHeading}>
-          <div><span className={styles.today}>Next available day</span><h3><time dateTime={day}>{fullDayLabel(day)}</time></h3></div>
+          <div><span className={styles.today}>{refreshing ? "Next scheduled day" : "Next available day"}</span><h3><time dateTime={day}>{fullDayLabel(day)}</time></h3></div>
           <span className={styles.count}>{classCount(sessions.length)}</span>
         </div>
       )}
@@ -219,7 +232,7 @@ function DayAgenda({ day, city, sessions, suggested, filtered, today }: {
       )}
       {visible.length ? (
         <ul className={styles.rows} aria-label={`Classes on ${fullDayLabel(day)}`}>
-          {visible.map(session => <ClassRow key={session.id} session={session} city={city} />)}
+          {visible.map(session => <ClassRow key={session.id} session={session} city={city} refreshing={refreshing} />)}
         </ul>
       ) : (
         <div className={styles.empty}>
@@ -238,8 +251,9 @@ function DayAgenda({ day, city, sessions, suggested, filtered, today }: {
   );
 }
 
-function ClassRow({ session, city }: { session: CalendarSession; city: HomepageCity }) {
-  const { activity, spots, start, date, ms } = session;
+function ClassRow({ session, city, refreshing }: { session: CalendarSession; city: HomepageCity; refreshing: boolean }) {
+  const { activity, start, date, ms } = session;
+  const spots = refreshing ? null : session.spots;
   const [expanded, setExpanded] = useState(false);
   const detailId = useId();
   const zone = STUDIO_LOCATIONS[city].timeZone;
@@ -271,7 +285,7 @@ function ClassRow({ session, city }: { session: CalendarSession; city: HomepageC
         <div className={styles.classInfo}>
           <h4>{activity.title}</h4>
           <div className={styles.meta}>
-            <strong>{priceLabel(activity)}</strong>
+            <strong>{refreshing ? "See price in Acuity" : priceLabel(activity)}</strong>
             <span>{activity.isSeries ? "Series starts" : category}</span>
             {spots !== null && spots > 0 && spots <= LOW_SPOTS && <span className={styles.low}>{spots} {spots === 1 ? "spot" : "spots"} left</span>}
           </div>
@@ -279,12 +293,12 @@ function ClassRow({ session, city }: { session: CalendarSession; city: HomepageC
         <div className={styles.actions}>
           {spots === 0 ? <span className={styles.soldOut}>Sold out</span> : (
             <BookingLink href={sessionBookingUrl(session, city)} target="_self" className={styles.book}
-              ariaLabel={`Book ${activity.title} on ${fullDayLabel(date)} at ${startLabel}`}
+              ariaLabel={`${refreshing ? "Check availability for" : "Book"} ${activity.title} on ${fullDayLabel(date)} at ${startLabel}`}
               city={city} classNameText={activity.title} classCategory={category}
               classId={activity.analyticsContentId ?? String(activity.appointmentTypeId)}
               appointmentTypeId={String(activity.appointmentTypeId)}
-              displayedPrice={activity.currentPrice ?? undefined} ctaLocation="Homepage class calendar">
-              {spots === null ? "Check dates" : "Book"} <ArrowRight size={13} aria-hidden="true" />
+              displayedPrice={refreshing ? undefined : activity.currentPrice ?? undefined} ctaLocation="Homepage class calendar">
+              {refreshing ? "Check" : spots === null ? "Check dates" : "Book"} <ArrowRight size={13} aria-hidden="true" />
             </BookingLink>
           )}
           <button type="button" className={styles.detailsButton} data-click-id="calendar-class"

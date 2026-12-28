@@ -343,6 +343,7 @@
 .empty { border-top: 1px solid var(--cal-ink); padding: 17px 0; color: var(--cal-muted); font-size: 14px; }
 .empty a { display: inline-block; margin-top: 6px; }
 .suggested { margin-top: 27px; }
+.calendar .refreshNotice { margin: 0 0 14px; padding: 10px 12px; border-radius: 7px; background: var(--cal-wash); font-size: 13px; line-height: 1.5; }
 
 @media (max-width: 780px) {
   .calendar { margin: 40px 0 34px; padding-top: 25px; }

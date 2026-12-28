@@ -1,24 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import styles from "../HomePageClient.module.css";
 
 /** A native, single-row shelf. Links and disclosure controls keep their own keys. */
-export default function ClassCarousel({ children, resetKey, count }: { children: ReactNode; resetKey: string; count: number }) {
+export default function ClassCarousel({ children, resetKey, count, batchSize = count }: {
+  children: ReactNode[];
+  resetKey: string;
+  count: number;
+  batchSize?: number;
+}) {
   const shelf = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-  const updateEdges = () => {
+  const [limit, setLimit] = useState(batchSize);
+  const updateEdges = useCallback(() => {
     const node = shelf.current;
-    if (node) setEdges({ start: node.scrollLeft <= 2, end: node.scrollLeft + node.clientWidth >= node.scrollWidth - 2 });
-  };
+    if (!node) return;
+    const remaining = node.scrollWidth - node.clientWidth - node.scrollLeft;
+    const rendered = node.childElementCount;
+    // Add cards just before the user reaches the edge, including native touch
+    // scrolling and keyboard focus. Never reset the scroll position on append.
+    if (rendered < count && remaining <= node.clientWidth * 0.75) {
+      setLimit(Math.min(count, rendered + batchSize));
+    }
+    const start = node.scrollLeft <= 2;
+    const end = rendered >= count && remaining <= 2;
+    setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
+  }, [count, batchSize]);
+
   useEffect(() => {
+    setLimit(batchSize);
     shelf.current?.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
+  }, [resetKey, batchSize]);
+  useEffect(() => {
     updateEdges();
     const observer = new ResizeObserver(updateEdges);
     if (shelf.current) observer.observe(shelf.current);
     return () => observer.disconnect();
-  }, [resetKey, count]);
+  }, [updateEdges, limit, resetKey]);
+
   const move = (direction: number) => {
     const node = shelf.current;
     if (!node) return;
@@ -38,7 +60,13 @@ export default function ClassCarousel({ children, resetKey, count }: { children:
     <div ref={shelf} id="class-shelf" data-class-shelf className={styles.shelf} role="region" aria-label="Available classes" aria-describedby="class-shelf-help" tabIndex={0} onScroll={updateEdges} onKeyDown={event => {
       if (event.target !== event.currentTarget) return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1); }
-      if (event.key === "Home" || event.key === "End") { event.preventDefault(); shelf.current?.scrollTo({ left: event.key === "Home" ? 0 : shelf.current.scrollWidth, behavior: "instant" as ScrollBehavior }); }
-    }}>{children}</div>
+      if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        // End means the last match, even if we have only mounted one batch.
+        if (event.key === "End" && limit < count) flushSync(() => setLimit(count));
+        const node = event.currentTarget;
+        node.scrollTo({ left: event.key === "Home" ? 0 : node.scrollWidth, behavior: "instant" as ScrollBehavior });
+      }
+    }}>{children.slice(0, limit)}</div>
   </div>;
 }
