@@ -1,6 +1,21 @@
 import type { ApprovedPhoto } from "./homepage/types";
 import type { CityParam } from "./config";
 import classCovers from "./homepage/class-cover-photos.json";
+import processPhotos from "./homepage/process-photos.json";
+
+export const MUG_AND_BOWL_PHOTO: ApprovedPhoto = {
+  filename: "mug-bowl-creative-inspiration.webp",
+  driveFileId: "",
+  path: "/images/classes/mug-bowl-creative-inspiration.webp",
+  width: 1536, height: 1024, focalPosition: "50% 50%",
+  alt: "A handbuilt mug with a leaf design and a matching clay bowl on a studio worktable",
+};
+
+export const EUGENE_MOTHERS_DAY_PHOTOS: Readonly<Record<number, ApprovedPhoto>> = {
+  92719840: { ...processPhotos["eugene-wheel"], focalPosition: "50% 29%" },
+  92719951: processPhotos["wheel-bowl"],
+  92720069: MUG_AND_BOWL_PHOTO,
+};
 
 export const WATERCOLOR_COVER: ApprovedPhoto = {
   "filename": "ccf-blue-mountains.jpg",

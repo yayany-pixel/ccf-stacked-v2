@@ -1,4 +1,4 @@
-import { WATERCOLOR_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "../workshopPhotos";
+import { EUGENE_MOTHERS_DAY_PHOTOS, WATERCOLOR_COVER, CERAMIC_CHESS_PHOTO, DATE_NIGHT_PHOTOS, DATE_NIGHT_PROFILE_PHOTOS, FIRST_POTTERY_PHOTOS, WHEEL_VASE_PHOTOS } from "../workshopPhotos";
 import type { ActivityDefinition, ApprovedPhoto } from "./types";
 
 export const CHICAGO_KIDS_WHEEL_CALENDAR = "/book/chicago/kids-wheel-throwing";
@@ -1945,10 +1945,10 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "ageRestriction": null,
     "beginnerFriendly": null,
     "byob": null,
-    "eligibility": "needs-photo",
-    "reviewNote": "No suitable activity-specific approved photograph was available in the supplied folder.",
+    "eligibility": "needs-review",
+    "reviewNote": "Booking state or studio mapping requires review; no active homepage button.",
     "verifiedAt": "2026-10-05",
-    "image": null
+    "image": EUGENE_MOTHERS_DAY_PHOTOS[92719840]
   },
   {
     "key": "eugene-acuity-92719951",
@@ -1969,7 +1969,7 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "eligibility": "needs-review",
     "reviewNote": "Booking state or studio mapping requires review; no active homepage button.",
     "verifiedAt": "2026-10-05",
-    "image": null
+    "image": EUGENE_MOTHERS_DAY_PHOTOS[92719951]
   },
   {
     "key": "eugene-acuity-92720069",
@@ -1987,10 +1987,10 @@ export const ACTIVITY_MANIFEST: ActivityDefinition[] = [
     "ageRestriction": null,
     "beginnerFriendly": null,
     "byob": null,
-    "eligibility": "needs-photo",
-    "reviewNote": "No suitable activity-specific approved photograph was available in the supplied folder.",
+    "eligibility": "needs-review",
+    "reviewNote": "Booking state or studio mapping requires review; no active homepage button.",
     "verifiedAt": "2026-10-05",
-    "image": null
+    "image": EUGENE_MOTHERS_DAY_PHOTOS[92720069]
   },
   {
     "key": "unknown-acuity-79003717",
