@@ -45,7 +45,7 @@
 .menu { position: relative; }
 .menu > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; color: var(--blue-dark); }
 .menu > summary::-webkit-details-marker { display: none; }
-.menu nav { display: grid; position: absolute; right: 0; top: calc(100% + 15px); min-width: 250px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); box-shadow: 0 14px 34px #1834591c; }
+.menu nav { max-height: calc(100dvh - 95px); overflow-y: auto; display: grid; position: absolute; right: 0; top: calc(100% + 15px); min-width: 250px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); box-shadow: 0 14px 34px #1834591c; }
 .menu nav > a { padding: 11px 14px; border-radius: 6px; font-size: 14px; }
 .menu nav > a:hover { background: var(--wash); }
 .menu nav > div > button { width: 100%; color: var(--blue); background: var(--wash); }
@@ -56,7 +56,10 @@
 .hero h1 { font-size: clamp(53px, 5.2vw, 76px); line-height: .94; letter-spacing: -.045em; margin-top: 20px; position: relative; z-index: 1; }
 .hero h1 em { font-weight: 400; }
 .heroDescription { max-width: 350px; font-size: 15px; line-height: 1.65; margin-top: 24px !important; color: #536175; position: relative; z-index: 1; }
-.hero .primaryButton { margin-top: 25px; z-index: 1; }
+.shortLabel { display: none; }
+.heroActions { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; margin-top: 25px; }
+.hero .calendarLink { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--blue); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.hero .calendarLink:hover { color: var(--blue-dark); }
 .home .valentineLink { display:inline-flex; position:relative; z-index:1; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px 7px; margin-top:14px; padding:10px 14px; border:1px solid #c78999; border-radius:20px; background:#ffdee2; color:#921b31; font-weight:700; font-size:14px; min-height:44px; line-height:1.35; }
 .valentineLink span:last-child { text-decoration:underline; text-underline-offset:3px; font-weight:600; }
 .home .valentineLink:hover { background:#ffcad2; color:#760e21; }
@@ -269,6 +272,13 @@
   .footerDrawing { display: none; }
   .footer nav { max-width: 320px; }
 }
+@media (max-width: 1099px) {
+  .heroActions { margin-top: 19px; column-gap: 12px; }
+  .shortLabel { display: inline; }
+  .longLabel { display: none; }
+  .hero .primaryButton { min-height: 44px; padding-inline: 14px; gap: 8px; font-size: 12px; }
+  .hero .calendarLink { font-size: 12px; gap: 5px; }
+}
 @media (max-width: 759px) {
   .headerInner { min-height: 70px; padding: 11px 21px; justify-content: space-between; }
   .brandMark { width: 38px; height: 38px; }
@@ -284,7 +294,6 @@
   .hero h1 br { display: none; }
   .hero h1 em { display: block; }
   .heroDescription { margin-top: 15px !important; max-width: 355px; font-size: 13px; line-height: 1.6; }
-  .hero .primaryButton { margin-top: 19px; min-height: 44px; font-size: 12px; }
   .heroFootnote { display: none; }
   .heroSprig { width: 120px; height: 120px; bottom: 0; right: 0; opacity: .3; }
   .heroPhoto { min-height: 228px; max-height: 260px; height: 54vw; }
@@ -400,6 +409,7 @@
   .brand small { font-size: 6px; }
   .main { padding-inline: 17px; }
   .heroCopy { padding-inline: 23px; }
+  .hero .primaryButton svg, .heroSprig { display: none; }
   .hero h1 { font-size: 55px; }
   .heroPhoto { min-height: 207px; }
   .finderHeading h2 { font-size: 30px; }
