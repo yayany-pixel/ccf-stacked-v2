@@ -7,7 +7,7 @@ import localFont from "next/font/local";
 import { ArrowRight, CalendarDays, ChevronDown, Clock3, Images, MapPin, Menu, Search, X } from "lucide-react";
 import ClassCarousel from "@/components/homepage/ClassCarousel";
 import PartyRequest from "@/components/homepage/PartyRequest";
-import WeekCalendar from "@/components/homepage/WeekCalendar";
+import MonthCalendar from "@/components/homepage/MonthCalendar";
 import FeaturedClasses from "@/components/homepage/FeaturedClasses";
 import BookingLink from "@/components/BookingLink";
 import BrandLogo from "@/components/BrandLogo";
@@ -304,6 +304,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
   const visible = activities;
   const featured = useMemo(() => featuredClasses(gallery, city, currentTime), [gallery, city, currentTime]);
   const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || byobOnly || audience !== "any";
+  const changeSearch = (value: string) => { setSearch(value); showSoonest(); };
   const changeFilter = (value: HomepageFilter) => { setFilter(value); showSoonest(); clearFilterParameters(); trackEvent("homepage_filter_selected", { city, placement: "homepage", class_category: value }); };
 
 
@@ -350,7 +351,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
         <form className={styles.finderFields} role="search" aria-label="Find a creative class" onSubmit={event => { event.preventDefault(); document.getElementById("classes")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
           <label className={styles.selectField}><MapPin size={18} aria-hidden="true" /><span className="sr-only">Studio</span><select aria-label="Studio" data-click-id="studio-select" value={city} onChange={event => selectCity(event.target.value as HomepageCity)}><option value="chicago">Chicago</option><option value="eugene">Eugene</option></select><ChevronDown size={15} aria-hidden="true" /></label>
           <label className={styles.selectField}><CalendarDays size={18} aria-hidden="true" /><span className="sr-only">When</span><select aria-label="When" data-click-id="date-filter" value={dateWindow} onChange={event => { setDateWindow(event.target.value); showSoonest();  }}>{DATE_FILTERS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ChevronDown size={15} aria-hidden="true" /></label>
-          <div className={styles.searchField}><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="class-search">Find a class</label><input id="class-search" type="search" placeholder="Mug, mosaic, date night…" value={search} onChange={event => { setSearch(event.target.value); showSoonest();  }} /><button type="submit" data-click-id="class-search">Find classes <ArrowRight size={15} aria-hidden="true" /></button></div>
+          <div className={styles.searchField}><Search size={18} aria-hidden="true" /><label className="sr-only" htmlFor="class-search">Find a class</label><input id="class-search" type="search" placeholder="Mug, mosaic, date night…" value={search} onChange={event => changeSearch(event.target.value)} /><button type="submit" data-click-id="class-search">Find classes <ArrowRight size={15} aria-hidden="true" /></button></div>
         </form>
         <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} data-click-id={`filter-${category.label.toLowerCase().replaceAll("&", "and").replaceAll(" ", "-")}`} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}</span></button>)}</div>
       </section>
@@ -370,7 +371,11 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
       <section className={styles.invitations} aria-label="More ways to create"><article className={styles.invitation}><div><p className={styles.eyebrow}>THE GIFT OF A LITTLE POSSIBILITY</p><h2>Give a creative moment.</h2><p>A gift card lets them choose what they want to make—and when.</p><Link href={giftHref} className={styles.textLink}>Explore gift cards <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="gift" /></article><article className={styles.invitation}><div><p className={styles.eyebrow}>GOOD COMPANY. SOMETHING HANDMADE.</p><h2>Make it a gathering.</h2><p>Birthdays, team days, and just-because celebrations at the studio.</p><Link href="#private-party" className={styles.textLink}>Plan a private party <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="community" /></article></section>
       {city === "chicago" && <div className={styles.kidsLink}><CeramicIllustration kind="kids" /><p>Big ideas. Little hands.<span>Creative classes and birthday parties for kids.</span></p><Link href="/kids">Explore kids &amp; birthdays <ArrowRight size={16} aria-hidden="true" /></Link></div>}
 
-      <WeekCalendar key={`${city}:${filter}:${selection}:${filtered}`} focusFirst={filtered || sortBy === "soonest"} liveAvailable={data.catalogState === "verified" && data.availabilityState === "verified"} activities={data.catalogState === "verified" && data.availabilityState === "verified" ? calendarActivities : []} city={city} now={currentTime} filter={filter} search={search} dateWindow={dateWindow} onClearFilters={resetSelection} />
+      <MonthCalendar key={city} city={city} now={currentTime} activities={calendarActivities}
+        scheduleEnd={Date.parse(data.checkedAt) + data.availabilityWindowDays * 86_400_000}
+        liveAvailable={data.catalogState === "verified" && data.availabilityState === "verified"}
+        filter={filter} search={search} dateWindow={dateWindow} filtered={filtered}
+        onSearchChange={changeSearch} onFilterChange={changeFilter} onClearFilters={resetSelection} />
 
       {eugenePage ? (
         <section className={styles.studios} id="our-studios" aria-label="Eugene studio information">
