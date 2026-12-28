@@ -8,7 +8,6 @@ import { ArrowRight, CalendarDays, ChevronDown, Clock3, Images, MapPin, Menu, Se
 import ClassCarousel from "@/components/homepage/ClassCarousel";
 import PartyRequest from "@/components/homepage/PartyRequest";
 import MonthCalendar from "@/components/homepage/MonthCalendar";
-import FeaturedClasses from "@/components/homepage/FeaturedClasses";
 import BookingLink from "@/components/BookingLink";
 import BrandLogo from "@/components/BrandLogo";
 import CeramicIllustration from "@/components/homepage/CeramicIllustration";
@@ -19,7 +18,6 @@ import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivit
 import { eugeneHomepageCards, homepageRank } from "@/lib/homepage/eugene";
 import { workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
 import { narrowHomepageVariants } from "@/lib/homepage/selection";
-import { featuredClasses } from "@/lib/homepage/featured";
 import { workshopCover } from "@/lib/homepage/photos";
 import { homepageClockTime } from "@/lib/homepage/clock";
 import { CLASS_FILTERS, DATE_FILTERS, matchesWorkshopDate, isAdultOnly } from "@/lib/workshopFilters";
@@ -302,7 +300,6 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
     (!byobOnly || activity.byob)
   ), [data.activities, budget, audience, byobOnly]);
   const visible = activities;
-  const featured = useMemo(() => featuredClasses(gallery, city, currentTime), [gallery, city, currentTime]);
   const filtered = filter !== "All workshops" || Boolean(search.trim()) || dateWindow !== "any" || budget || byobOnly || audience !== "any";
   const changeSearch = (value: string) => { setSearch(value); showSoonest(); };
   const changeFilter = (value: HomepageFilter) => { setFilter(value); showSoonest(); clearFilterParameters(); trackEvent("homepage_filter_selected", { city, placement: "homepage", class_category: value }); };
@@ -355,8 +352,6 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
         </form>
         <div className={styles.categoryRow} role="group" aria-label="Choose a class type">{categories.map(category => <button type="button" key={category.value} data-click-id={`filter-${category.label.toLowerCase().replaceAll("&", "and").replaceAll(" ", "-")}`} aria-pressed={filter === category.value} onClick={() => changeFilter(category.value)}><span className={styles.ceramicTile}><CeramicIllustration kind={category.icon} /></span><span>{category.label}</span></button>)}</div>
       </section>
-
-      {!filtered && <FeaturedClasses classes={featured} city={city} now={currentTime} />}
 
       <section id="classes" data-click-section="discover-classes" className={styles.classes} aria-label={`Browse ${studio.label} classes`}>
         <div className={styles.resultsHeading}><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" data-click-id="sort-classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
