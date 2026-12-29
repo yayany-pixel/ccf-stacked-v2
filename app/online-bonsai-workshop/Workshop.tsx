@@ -27,7 +27,7 @@ export default function Workshop({session}: {session?: BonsaiSession}) {
         <p className={s.lead}>Find the little tree in all those leaves. We’ll deliver a live bonsai kit and pruning shears, then guide you through potting, shaping and everyday care from home.</p>
         <div className={s.action}>
           <a href={closed ? calendar : session ? "#kits" : "#dates"}>{closed ? "Other dates" : session ? "Choose your tree" : "Choose a date"} <ArrowDown size={18} aria-hidden="true" /></a>
-          <span>Complete kits from $245.80<br />Standard shipping included</span>
+          <span>Complete kits from $175<br />Standard shipping included</span>
         </div>
       </div></div>
       <div className={s.cover}>
@@ -59,7 +59,7 @@ export default function Workshop({session}: {session?: BonsaiSession}) {
 
     <section className={s.catalog} id="kits" aria-labelledby="tree-choices">
       <h2 id="tree-choices">{session && !closed ? "Your tree for " + bonsaiDate(session) : "Choose your tree"}</h2>
-      <p className={s.note}>Hawaiian Umbrella and Dwarf Jade share one live class. Each ticket includes one complete kit and standard shipping to one address in the contiguous U.S. Ask us for a delivery quote before booking Green Island Ficus.</p>
+      <p className={s.note}>All three tree options share one live class. Each ticket includes one complete kit and standard shipping to one address in the contiguous U.S. Green Island Ficus is not available for delivery to California.</p>
       <KitGallery session={closed ? undefined : session} />
     </section>
 

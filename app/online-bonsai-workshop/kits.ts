@@ -7,6 +7,7 @@ export type BonsaiKit = {
   type: string;
   description: string;
   included: string;
+  deliveryNote?: string;
   photos: [string, string][];
 };
 export const photoPath = "/images/online-bonsai/";
@@ -26,10 +27,11 @@ export const kits: BonsaiKit[] = [
     photos: [["umbrella-nursery.jpg", "A leafy Hawaiian Umbrella tree in a pale nursery container"]],
   },
   {
-    key: "ficus", name: "Green Island Ficus", price: 160, appointment: 102148660, bookable: false,
-    type: "Delivery quote required",
-    description: "Glossy oval leaves and a gently curving trunk make a lovely starting point for a banyan-style tree. Tell us your date and ZIP code to check delivery before booking.",
-    included: "Proposed kit includes a live tree, ceramic pot, soil, wire, chopstick and pruning scissors. Shipping determines your final ticket price.",
+    key: "ficus", name: "Green Island Ficus", price: 175, appointment: 102148660, bookable: true,
+    type: "Tropical bonsai",
+    description: "Glossy oval leaves and a gently curving trunk make a lovely starting point for a banyan-style tree. Pot your tree, explore its branching and begin shaping it with us.",
+    included: "Live tree, ceramic pot, soil, training wire, chopstick, pruning scissors and standard shipping to an eligible address.",
+    deliveryNote: "Not available for delivery to California, Alaska or Hawaii. Confirm your delivery address is eligible at checkout.",
     photos: [
       ["ficus-tree.jpg", "A Green Island Ficus tree with glossy leaves in a terracotta nursery pot"],
       ["ficus-detail.jpg", "A close view of the rounded green leaves on a Green Island Ficus"],

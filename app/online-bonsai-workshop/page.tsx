@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { bonsaiOrigin } from "@/lib/bonsaiSessions";
 import Workshop from "./Workshop";
 const title = "Online Bonsai Workshop with a Live Tree Kit";
-const description = "Join a live 90-minute bonsai class with a Hawaiian Umbrella or Dwarf Jade tree kit delivered to your door. Pruning shears and standard shipping included. From $245.80.";
+const description = "Join a live 90-minute bonsai class with a Ficus, Hawaiian Umbrella or Dwarf Jade tree kit delivered to your door. Pruning shears and standard shipping included. From $175.";
 export const revalidate = 300;
 export const metadata: Metadata = {
   title, description, alternates: {canonical: bonsaiOrigin},

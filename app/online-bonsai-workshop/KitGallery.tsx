@@ -3,17 +3,17 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
-import { bonsaiBooking, bonsaiDate, ficusInquiry, type BonsaiSession } from "@/lib/bonsaiSessions";
+import { bonsaiBooking, bonsaiDate, type BonsaiSession } from "@/lib/bonsaiSessions";
 import { type BonsaiKit, kits, photoPath, money } from "./kits";
 import s from "../online-terrarium-workshop/workshop.module.css";
 import b from "./workshop.module.css";
 
 function BookingLink({kit, session}: {kit: BonsaiKit; session?: BonsaiSession}) {
-  return <a className={s.book} href={kit.bookable ? bonsaiBooking(kit.appointment, session?.start) : ficusInquiry(session)}
-    {...(kit.bookable ? {target:"_blank", rel:"noopener noreferrer"} : {})}
+  return <a className={s.book} href={bonsaiBooking(kit.appointment, session?.start)}
+    target="_blank" rel="noopener noreferrer"
     data-city="online" data-class-name={kit.name}
-    aria-label={kit.bookable ? "Book " + kit.name + (session ? " for " + bonsaiDate(session) : "") + " in Acuity (opens in a new tab)" : "Ask the studio about Green Island Ficus delivery"}>
-    {kit.bookable ? session ? "Book " + bonsaiDate(session) : "See dates & book" : "Ask about delivery"} <ArrowUpRight size={18} aria-hidden="true" />
+    aria-label={"Book " + kit.name + (session ? " for " + bonsaiDate(session) : "") + " in Acuity (opens in a new tab)"}>
+    {session ? "Book " + bonsaiDate(session) : "See dates & book"} <ArrowUpRight size={18} aria-hidden="true" />
   </a>;
 }
 
@@ -33,16 +33,16 @@ export default function KitGallery({session}: {session?: BonsaiSession}) {
         <div className={s.caption}>
           <p className={s.eyebrow}>{item.type}</p>
           <h3 className={b.kitName}>{item.name}</h3>
-          <p className={b.price}><strong>{item.bookable ? money(item.price) : "From " + money(item.price)}</strong>
-            <span>{item.bookable ? "Class, complete kit & standard shipping" : "Plus delivery · final price by quote"}</span></p>
+          <p className={b.price}><strong>{money(item.price)}</strong>
+            <span>Class, complete kit &amp; standard shipping</span></p>
           <p className={s.description}>{item.description}</p>
           <p className={b.included}>{item.included}</p>
-          {!item.bookable && <p className={b.restriction}>Unavailable for delivery to California, Alaska or Hawaii. Final ticket equals twice the kit, scissors and shipping cost. No payment is taken here.</p>}
+          {item.deliveryNote && <p className={b.restriction}>{item.deliveryNote}</p>}
           <BookingLink kit={item} session={session} />
         </div>
       </article>)}
     </div>
-    <p className={b.photoNote}>Photos show representative trees before styling. Ceramic pots and supplies are included with the two bookable kits. Each tree’s shape and pot color will vary.</p>
+    <p className={b.photoNote}>Photos show representative trees before styling. Ceramic pots and supplies are included with all three kits. Each tree’s shape and pot color will vary.</p>
     <dialog ref={dialog} className={s.viewer} aria-labelledby="bonsai-photo-title"
       onClick={e => {if(e.target===dialog.current)dialog.current.close();}}
       onKeyDown={e => {if(e.key==="ArrowLeft")change(-1);if(e.key==="ArrowRight")change(1);}}>
@@ -57,7 +57,7 @@ export default function KitGallery({session}: {session?: BonsaiSession}) {
             <button type="button" aria-label="Next photo" onClick={()=>change(1)}><ChevronRight /></button>
           </>}
         </div>
-        <div className={s.viewerBottom}><strong>{kit.bookable ? money(kit.price) : "By quote"}</strong>
+        <div className={s.viewerBottom}><strong>{money(kit.price)}</strong>
           <span aria-live="polite">{kit.photos.length>1 && (index+1)+" of "+kit.photos.length}</span>
           <BookingLink kit={kit} session={session} />
         </div>
