@@ -40,6 +40,7 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
               <a href={target}>{action} <ArrowDown size={19} aria-hidden="true" /></a>
               <span>From $87.80<br />Shipping included</span>
             </div>
+            <p className={s.studios}>Join us in person in <Link href="/events?city=Chicago&q=terrarium+studio+kit">Chicago</Link> or <Link href="/events?city=Eugene&q=terrarium+studio+kit">Eugene</Link>. Book at least 14 days ahead and your kit will be waiting at the studio.</p>
           </div>
         </div>
         <div className={s.cover}>

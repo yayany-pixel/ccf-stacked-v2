@@ -1,4 +1,4 @@
-import { eventBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
+import { eventBookingUrl, studioCalendars } from "@/lib/booking";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { matchesHomepageFilter, type HomepageFilter } from "./data";
 import { workshopCategory } from "./artwork";
@@ -129,7 +129,7 @@ export function calendarSessions(activities: HomepageActivity[], city: HomepageC
     slots.forEach(slot => {
       if (firstLesson !== null && Date.parse(slot.time) !== firstLesson) return;
       const iso = slot.time;
-      if (slot.calendarId !== STUDIO_BOOKING_CALENDARS[city]) return;
+      if (!studioCalendars(city).includes(slot.calendarId) || !activity.calendarIds.includes(slot.calendarId)) return;
       const ms = Date.parse(iso);
       if (!Number.isFinite(ms)) return;
       const clock = studioClock(ms, timeZone);

@@ -2,7 +2,8 @@
 import { studioMonths, type Studio, exclusiveEnd, eventDays, eventDateRange } from "./chicagoDates";
 import { getBookableSlotsInRange, getCatalog, getPublicClassSchedule, stripConflictingOpenStudioDuration } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { eventBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
+import { localDateAndTime } from "@/lib/askccf/schedule";
+import { eventBookingUrl } from "@/lib/booking";
 import { buildHomepageData, workshopSlotTime, AVAILABILITY_WINDOW_DAYS } from "@/lib/homepage/data";
 import type { HomepageData } from "@/lib/homepage/types";
 import type { CatalogClass, PublicClassSlot } from "@/lib/askccf/catalog";
@@ -116,9 +117,19 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
 }
 
 export async function getEventsSnapshot(daysAhead = AVAILABILITY_WINDOW_DAYS) {
-  const [catalog, schedule] = await Promise.allSettled([getCatalog(), getPublicClassSchedule(daysAhead)]);
+  const now = new Date();
+  // If all the kit variants make the full window too large for Acuity,
+  // fall back to the short, cached date ranges used on the studio pages.
+  const slots = getPublicClassSchedule(daysAhead, false, { timeoutMs: 8_000 }).catch(() => {
+    const end = new Date(now.getTime() + daysAhead * 86_400_000);
+    return getBookableSlotsInRange({
+      minDate: localDateAndTime(now.toISOString(), "eugene").date,
+      maxDate: localDateAndTime(end.toISOString(), "chicago").date,
+    });
+  });
+  const [catalog, schedule] = await Promise.allSettled([getCatalog(), slots]);
   if (catalog.status === "rejected") throw catalog.reason;
-  return buildEventsFromCatalog(catalog.value, schedule.status === "fulfilled" ? schedule.value : null, new Date(), daysAhead);
+  return buildEventsFromCatalog(catalog.value, schedule.status === "fulfilled" ? schedule.value : null, now, daysAhead);
 }
 
 export async function getAllEvents(daysAhead = AVAILABILITY_WINDOW_DAYS): Promise<NormalizedEvent[]> {
@@ -135,7 +146,7 @@ export async function getPublicEventInventory(appointmentTypeId?: string, range?
   const scheduleQuery = { appointmentTypeId, timeoutMs, range, calendarId, revalidate: appointmentTypeId ? 0 : 120 };
   const [catalogResult, bookable, schedule] = await Promise.allSettled([
     getCatalog({ fresh: Boolean(appointmentTypeId), timeoutMs }),
-    calendarId && range
+    range && !appointmentTypeId
       ? getBookableSlotsInRange(range, calendarId)
       : getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
     getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, true, scheduleQuery),
@@ -192,7 +203,8 @@ export function inStudioMonth(event: NormalizedEvent, studio: Studio, month: str
 }
 
 export async function studioMonthEvents(studio: Studio, range: { minDate: string; maxDate: string }) {
-  const inventory = await getPublicEventInventory(undefined, accountRange(studio, range), STUDIO_BOOKING_CALENDARS[studio]);
+  // Include both studio calendars, then trim to this city's local dates.
+  const inventory = await getPublicEventInventory(undefined, accountRange(studio, range));
   if (!inventory.catalog || !inventory.hasSchedule) return null;
   const events = inventory.events.filter(event => inStudioMonth(event, studio, range.minDate.slice(0, 7)))
     .sort((a, b) => a.startDate.localeCompare(b.startDate));

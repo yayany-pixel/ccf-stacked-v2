@@ -17,7 +17,7 @@ import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { isStudioByob } from "@/lib/workshopFilters";
-import { catalogAppointmentBookingUrl, eventBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
+import { catalogAppointmentBookingUrl, eventBookingUrl, meetsBookingNotice, STUDIO_BOOKING_CALENDARS, STUDIO_KIT_CALENDARS, studioCalendars } from "@/lib/booking";
 export type CatalogLocation = "chicago" | "eugene" | "online" | "unknown";
 
 export type PriceUnit = "per_couple" | "per_ticket";
@@ -76,6 +76,8 @@ const ACUITY_API = "https://acuityscheduling.com/api/v1";
 const CALENDAR_CITY: Record<number, CatalogLocation> = {
   [STUDIO_BOOKING_CALENDARS.chicago]: "chicago",
   [STUDIO_BOOKING_CALENDARS.eugene]: "eugene",
+  [STUDIO_KIT_CALENDARS.chicago]: "chicago",
+  [STUDIO_KIT_CALENDARS.eugene]: "eugene",
 };
 
 export const LOCATION_LABELS: Record<CatalogLocation, string> = {
@@ -498,7 +500,7 @@ export async function searchClasses(params: SearchParams): Promise<CatalogClass[
   for (let offset = 0; offset < candidates.length; offset += 6) {
     const batch = await Promise.all(candidates.slice(offset, offset + 6).map(async (c) => {
       try {
-        const allTimes = await getClassTimes(c.id, 60, c.location);
+        const allTimes = await getClassTimes(c.id, 60, c.location, c.calendarIds);
         const times = matchingTimes(c, allTimes, params);
         return {
           ...c,
@@ -523,14 +525,15 @@ export async function searchClasses(params: SearchParams): Promise<CatalogClass[
  * Live upcoming times for a class, including real remaining seats as reported
  * by Acuity. Returns an empty array when Acuity has nothing scheduled.
  */
-export async function getClassTimes(id: string, daysAhead = 45, location: CatalogLocation = "chicago"): Promise<ClassTime[]> {
+export async function getClassTimes(id: string, daysAhead = 45, location: CatalogLocation = "chicago", assigned?: number[]): Promise<ClassTime[]> {
   const start = new Date();
   const end = new Date(start.getTime() + daysAhead * 86_400_000);
   const iso = (d: Date) => d.toISOString().slice(0, 10);
 
   const query = new URLSearchParams({ appointmentTypeID: id, minDate: iso(start), maxDate: iso(end) });
   if (location === "chicago" || location === "eugene") {
-    query.set("calendarID", String(STUDIO_BOOKING_CALENDARS[location]));
+    const calendar = studioCalendars(location).find(id => assigned?.includes(id)) ?? STUDIO_BOOKING_CALENDARS[location];
+    query.set("calendarID", String(calendar));
   }
   const raw = (await acuityFetch(
     `availability/classes?${query}`,
@@ -540,7 +543,7 @@ export async function getClassTimes(id: string, daysAhead = 45, location: Catalo
   if (!Array.isArray(raw)) return [];
 
   return raw
-    .filter((slot) => typeof slot.time === "string")
+    .filter((slot) => typeof slot.time === "string" && meetsBookingNotice(Number(query.get("calendarID")), Date.parse(slot.time), start.getTime()))
     .map((slot) => ({
       startISO: slot.time as string,
       localeTime: formatClassTime(slot.time as string, location),

@@ -30,6 +30,7 @@ export default function Workshop({session}: {session?: BonsaiSession}) {
           <a href={closed ? calendar : session ? "#kits" : "#dates"}>{closed ? "Other dates" : session ? "Choose your tree" : "Choose a date"} <ArrowDown size={18} aria-hidden="true" /></a>
           <span>Complete kits from $175<br />Standard shipping included</span>
         </div>
+        <p className={s.studios}>Join us in person in <Link href="/events?city=Chicago&q=bonsai+studio+kit">Chicago</Link> or <Link href="/events?city=Eugene&q=bonsai+studio+kit">Eugene</Link>. Book at least 14 days ahead and your tree will be waiting at the studio.</p>
       </div></div>
       <div className={s.cover}>
         <Image src="/images/online-bonsai/ficus-detail.jpg" alt="Sunlit oval leaves on a living Green Island Ficus tree" fill priority unoptimized />

@@ -13,8 +13,28 @@ export const APPROVED_MUG_AND_BOWL = approvedProjectPhoto("mug-and-bowl-approved
 export const APPROVED_CLAY_BIRDHOUSE = approvedProjectPhoto("clay-birdhouse-approved-2026.webp", "A cream ceramic birdhouse with a red roof, small perch and blue painted leaves");
 export const APPROVED_SNOWMAN = approvedProjectPhoto("snowman-candle-holder-approved-2026.webp", "A ceramic snowman candle holder with a blue hat, red scarf and glowing star cutouts");
 
-/** Approved December 28, 2026 for the exact Chicago and Eugene classes. */
+// Both studios use the same kit. Show the live nursery tree for bonsai.
+function studioKitPhoto(chicago: number, eugene: number, source: string, width: number, height: number, alt: string) {
+  const photo: ApprovedPhoto = {
+    filename: source.split("/").pop()!, driveFileId: "", path: "/images/" + source,
+    width, height, alt, focalPosition: "50% 50%",
+  };
+  return { [chicago]: photo, [eugene]: photo };
+}
+
 export const APPROVED_PROJECT_PHOTOS: Readonly<Record<number, ApprovedPhoto>> = {
+  ...studioKitPhoto(102194081, 102194179, "online-terrariums/01-Desert-Garden.jpg", 1024, 1024, "Desert Garden with succulents and quartz in an open glass bowl"),
+  ...studioKitPhoto(102194180, 102194227, "online-terrariums/02-Rainforest-in-a-Jar.jpg", 1200, 1214, "Rainforest in a Jar with tropical greenery and moss"),
+  ...studioKitPhoto(102194181, 102194228, "online-terrariums/03-The-Glasshouse.jpg", 1200, 1600, "The Glasshouse, a lighted miniature conservatory"),
+  ...studioKitPhoto(102194205, 102194230, "online-terrariums/Air-Plant-Capsule.jpg", 1080, 720, "Three air plants in a hanging glass capsule"),
+  ...studioKitPhoto(102194210, 102194229, "online-terrariums/Hanging-Pentagon.jpg", 900, 900, "Hanging Pentagon with air plants and moss"),
+  ...studioKitPhoto(102194207, 102194234, "online-terrariums/Coastal-Trio.jpg", 1080, 720, "Three glass globes with air plants, sand and shells"),
+  ...studioKitPhoto(102194209, 102194233, "online-terrariums/Diamond-Garden.jpg", 1200, 1600, "Diamond Garden shown in gold. The kit comes with a black frame."),
+  ...studioKitPhoto(102194216, 102194236, "online-terrariums/Moss-Falls.jpg", 1200, 1462, "Moss Falls in a tall corked glass bottle"),
+  ...studioKitPhoto(102194215, 102194235, "online-terrariums/Little-Forest-Trio.jpg", 1200, 1224, "Three miniature forests in corked bottles"),
+  ...studioKitPhoto(102194178, 102194255, "online-bonsai/jade-nursery.webp", 1000, 1000, "Dwarf Jade bonsai in its nursery pot"),
+  ...studioKitPhoto(102194214, 102194250, "online-bonsai/umbrella-nursery.jpg", 1280, 1280, "Hawaiian Umbrella bonsai in its nursery pot"),
+  ...studioKitPhoto(102194217, 102194256, "online-bonsai/ficus-tree.jpg", 1200, 1500, "Green Island Ficus bonsai in a terracotta nursery pot"),
   79186725: APPROVED_MUG_AND_BOWL, 90210750: APPROVED_MUG_AND_BOWL,
   101441454: APPROVED_CLAY_BIRDHOUSE, 101444273: APPROVED_CLAY_BIRDHOUSE,
   102054754: APPROVED_SNOWMAN, 102055067: APPROVED_SNOWMAN,

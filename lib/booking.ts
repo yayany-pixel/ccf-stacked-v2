@@ -5,6 +5,22 @@ import { STUDIO_LOCATIONS } from "@/lib/locations";
 export const ACUITY_BOOKING_URL = "https://colorcocktailfactory.as.me/";
 export const ACUITY_SCHEDULER_PATH = "schedule/a8dfb300/";
 export const STUDIO_BOOKING_CALENDARS = { chicago: 12216179, eugene: 14868019 } as const;
+export const STUDIO_KIT_CALENDARS = { chicago: 14910232, eugene: 14910233 } as const;
+type Studio = keyof typeof STUDIO_BOOKING_CALENDARS;
+
+export function studioCalendars(city: Studio): number[] {
+  return [STUDIO_BOOKING_CALENDARS[city], STUDIO_KIT_CALENDARS[city]];
+}
+
+export function isKitCalendar(id: number) {
+  return id === STUDIO_KIT_CALENDARS.chicago || id === STUDIO_KIT_CALENDARS.eugene;
+}
+
+// Acuity measures the minimum notice in elapsed hours, including across DST.
+export function meetsBookingNotice(calendarId: number, start: number, now: number) {
+  return isKitCalendar(calendarId) ? start - now >= 336 * 3_600_000 : start > now;
+}
+
 export type BookingCity = "chicago" | "eugene" | "online" | "unknown";
 
 /** The account's current exact registration route, derived from a live ID. */
@@ -38,9 +54,9 @@ type BookingProduct = Pick<CatalogClass, "id" | "location" | "calendarIds">;
 export function catalogAppointmentBookingUrl(item: BookingProduct, city: BookingCity = item.location): string | null {
   if (REGISTRATION_REVIEW_IDS.has(item.id) || city === "unknown" || item.location !== city || !/^\d+$/.test(item.id) || Number(item.id) <= 0) return null;
   if (city === "online") return appointmentBookingUrl(item.id);
-  const calendar = STUDIO_BOOKING_CALENDARS[city];
-  const assigned = (item.calendarIds ?? []).map(Number).filter(id => Number.isSafeInteger(id) && id > 0);
-  if (!assigned.includes(calendar)) return null;
+  const assigned = (item.calendarIds ?? []).map(Number);
+  const calendar = studioCalendars(city).find(id => assigned.includes(id));
+  if (!calendar) return null;
   return appointmentBookingUrl(item.id, calendar);
 }
 
@@ -120,7 +136,9 @@ export function catalogBookingUrl(catalog: CatalogClass[], city: string, activit
   if (!matches.length) return cityBookingUrl(city);
   const eligible = matches.filter(item => Boolean(catalogAppointmentBookingUrl(item)));
   if (!eligible.length) return cityBookingUrl(city);
-  const calendar = city === "chicago" || city === "eugene" ? STUDIO_BOOKING_CALENDARS[city] : undefined;
+  const calendar = city === "chicago" || city === "eugene"
+    ? studioCalendars(city).find(id => eligible.every(item => item.calendarIds?.includes(id)))
+    : undefined;
   return appointmentGroupBookingUrl(eligible.map(item => item.id), calendar);
 }
 
@@ -129,7 +147,7 @@ export function eventBookingUrl(typeId: string | number, startISO: string, calen
   // redirect. Use its verified session URL so checkout retains the chosen time.
   const time = startISO.replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
   // Acuity can return Eugene slots with the Chicago account offset, but checkout reads the local clock time.
-  const timeZone = calendarID === STUDIO_BOOKING_CALENDARS.eugene ? STUDIO_LOCATIONS.eugene.timeZone : undefined;
+  const timeZone = studioCalendars("eugene").includes(calendarID) ? STUDIO_LOCATIONS.eugene.timeZone : undefined;
   const checkoutTime = timeZone ? formatInTimeZone(time, timeZone, "yyyy-MM-dd'T'HH:mm:ssXXX") : time;
   const url = new URL(`${ACUITY_SCHEDULER_PATH}appointment/${typeId}/calendar/${calendarID}/datetime/${encodeURIComponent(checkoutTime)}`, ACUITY_BOOKING_URL);
   url.searchParams.set("appointmentTypeIds[]", String(typeId));

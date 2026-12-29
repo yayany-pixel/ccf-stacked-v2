@@ -6,7 +6,7 @@ import { ACTIVITY_MANIFEST } from "./manifest";
 import type { ActivityDefinition, ApprovedPhoto, HomepageActivity, HomepageCity, HomepageData } from "./types";
 import { sessions as wheelCourses } from "../../app/wheel-throwing-series/[[...path]]/sessions";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
-import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
+import { catalogAppointmentBookingUrl, appointmentGroupBookingUrl, meetsBookingNotice, studioCalendars, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { WATERCOLOR_COVER, DATE_NIGHT_PROFILE_PHOTOS, WHEEL_VASE_PHOTOS } from "@/lib/workshopPhotos";
 import { eugeneWorkshopDetailPath } from "@/lib/eugeneWorkshopRoutes";
@@ -66,7 +66,8 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
     .map(slot => Number(slot.calendarID))])];
   let city = live.location;
   if (city === "unknown") {
-    const locations = (Object.keys(STUDIO_CALENDARS) as HomepageCity[]).filter(location => assignedCalendars.includes(STUDIO_CALENDARS[location]));
+    const locations = (Object.keys(STUDIO_CALENDARS) as HomepageCity[]).filter(location =>
+      studioCalendars(location).some(calendar => assignedCalendars.includes(calendar)));
     if (locations.length === 1) city = locations[0];
     else if (!locations.length && old?.city !== "unknown" && old?.city) city = old.city;
   }
@@ -79,7 +80,7 @@ function definitionFor(live: CatalogClass, slots: PublicClassSlot[] | null): Act
   const marketing = sameListing && override?.eligibility === "ready" ? override.description : "";
   const safeMarketing = marketing && !/\$\s*\d|\b(?:one|1|two|2|single)\s+(?:ticket|registration)|\bper (?:person|ticket|couple)\b/i.test(marketing);
   const calendarIds = city === "chicago" || city === "eugene"
-    ? [STUDIO_CALENDARS[city]]
+    ? studioCalendars(city).filter(calendar => assignedCalendars.includes(calendar))
     : [...new Set((live.calendarIds ?? []).map(Number))];
   const bookingUrl = catalogAppointmentBookingUrl({ ...live, location: city, calendarIds: assignedCalendars }, city);
   const localDetail = city === "eugene" ? eugeneWorkshopDetailPath(id, live.title) : null;
@@ -112,7 +113,7 @@ export function workshopSlotTime(activity: Pick<ActivityDefinition, "appointment
   const hasOffset = /(?:[+-]\d{2}:?\d{2}|Z)$/i.test(slot.time);
   const date = hasOffset ? new Date(slot.time) : fromZonedTime(slot.time, tz);
   const ms = date.getTime();
-  if (!Number.isFinite(ms) || ms <= now.getTime() || ms > now.getTime() + daysAhead * 86400000) return null;
+  if (!Number.isFinite(ms) || !meetsBookingNotice(Number(slot.calendarID), ms, now.getTime()) || ms > now.getTime() + daysAhead * 86400000) return null;
   return hasOffset ? slot.time : date.toISOString();
 }
 

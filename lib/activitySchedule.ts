@@ -1,6 +1,6 @@
 import type { HomepageActivity, HomepageData } from "@/lib/homepage/types";
 import { calendarSessions, sessionBookingUrl, studioClock, studioOffsetTime } from "@/lib/homepage/calendar";
-import { eventBookingUrl, normalizedBookingTitle } from "@/lib/booking";
+import { eventBookingUrl, meetsBookingNotice, normalizedBookingTitle } from "@/lib/booking";
 import { eventTimeZone } from "@/lib/locations";
 import { isAdultOnly, matchesClassFilter } from "@/lib/workshopFilters";
 
@@ -55,7 +55,7 @@ export function activityTimes(data: HomepageData, source: ActivitySource, now: n
     });
     const verifiedLater = new Set(source.later?.flatMap(item => item.slots.filter(slot => slot.spots >= 0)
       .map(slot => item.id + ":" + slot.calendarId + ":" + slot.time)));
-    return calendarSessions(extended, city).filter(s => s.ms > now && (s.ms <= end || verifiedLater.has(s.id))).map(s => ({
+    return calendarSessions(extended, city).filter(s => meetsBookingNotice(s.calendarId, s.ms, now) && (s.ms <= end || verifiedLater.has(s.id))).map(s => ({
       ...s, url: sessionBookingUrl(s, city),
     }));
   }
