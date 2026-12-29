@@ -37,7 +37,7 @@ export default function PrivatePartyCTA({ variant = "header", className = "" }: 
     trackEvent("private_party_cta_click", {placement:variant});
   };
 
-  if (!isVisible || ((pathname === "/" || pathname === "/gift-cards" || pathname === "/workshops/chicago/van-gogh" || pathname === "/valentines-night" || pathname === "/online-terrarium-workshop" || pathname.startsWith("/online-terrarium-workshop/")) && variant === "sticky")) return null;
+  if (!isVisible || ((pathname === "/" || pathname === "/gift-cards" || pathname === "/workshops/chicago/van-gogh" || pathname === "/valentines-night" || pathname === "/online-terrarium-workshop" || pathname.startsWith("/online-terrarium-workshop/") || pathname === "/online-bonsai-workshop" || pathname.startsWith("/online-bonsai-workshop/")) && variant === "sticky")) return null;
 
   // Header variant (compact)
   if (variant === "header") {
