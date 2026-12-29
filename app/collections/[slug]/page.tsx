@@ -1,3 +1,4 @@
+import MosaicFrameFeature from "@/app/online-mosaic-frame-workshop/WorkshopFeature";
 import BonsaiFeature from "@/app/online-bonsai-workshop/WorkshopFeature";
 import WorkshopFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
 import StudioSymbol from "@/components/StudioSymbol";
@@ -105,7 +106,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
               {collection.subtitle}
             </p>
 
-            {collection.slug === "online" ? <><WorkshopFeature /><BonsaiFeature /></> : (
+            {collection.slug === "online" ? <><WorkshopFeature /><BonsaiFeature /><MosaicFrameFeature /></> : (
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-primary/70">
               <span className="rounded-full border border-border bg-surface-secondary px-3 py-1.5">
                 🏛️ <strong>Chicago Studio:</strong> {STUDIO_LOCATIONS.chicago.streetAddress}, Pilsen
