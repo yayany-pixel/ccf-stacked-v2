@@ -7,6 +7,7 @@ import { terrariumBooking, terrariumPath } from "@/lib/terrariumSessions";
 import { kits, photoPath, priceLabel } from "@/app/online-terrarium-workshop/kits";
 import s from "./RainforestJarArticle.module.css";
 
+const diagram = photoPath + "rainforest-jar-disappearing-path.svg";
 const kit = kits.find(item => item.name === "Rainforest in a Jar");
 
 export default function RainforestJarArticle({ post }: { post: BlogPost }) {
@@ -27,7 +28,7 @@ export default function RainforestJarArticle({ post }: { post: BlogPost }) {
           <div>
             <p className={s.label}>{post.category} <span aria-hidden="true">✦</span> {post.readTime}</p>
             <h1>{post.title}</h1>
-            <p className={s.lead}>A single plant can look like a whole forest. The trick is to get down to the height of the moss.</p>
+            <p className={s.lead}>You can fit a surprisingly long walk inside a glass jar. The secret is where you put the third pebble.</p>
             <p className={s.byline}>
               {author && <>By <Link href={"/author/" + author.slug}>{author.name}</Link> · </>}
               <time dateTime={post.publishedAt}>{date}</time>
@@ -39,68 +40,77 @@ export default function RainforestJarArticle({ post }: { post: BlogPost }) {
         </header>
 
         <div className={s.story}>
-          <p>Try this before you put anything in the jar. Set a little potted plant on the table and lay three white pebbles beside it. Look down at them. Now pull up a chair, bring your eyes level with the tabletop and move the smallest pebble just out of sight behind the pot.</p>
-          <p>Did you see the path turn the corner?</p>
-          <p>That’s the view we’re going to build inside a closed terrarium. One tropical plant gives us a canopy, a patch of moss becomes a hillside, and a few stones invite you to imagine where the trail goes next.</p>
+          <p>The white stones in the photo sit in a little cluster beside the moss. For this project, pick out three of them. We’re going to make a trail.</p>
+          <p>Think about the last time you walked through the woods. When the path curved behind a tree, you knew it kept going, even though you couldn’t see the next few steps.</p>
+          <p>You can give a glass jar that same sense of distance. One small tropical plant makes the canopy. A tuft of living moss makes the hill. And the stone that does the most work is the one you’ll barely see.</p>
 
           <section className={s.materials} aria-labelledby="materials">
             <h2 id="materials">What you’ll need</h2>
             <ul>
-              <li>A clean, clear glass jar with a lid or cork</li>
-              <li>One small, humidity-loving plant, such as a dwarf nerve plant <i>(Fittonia)</i> or a miniature fern</li>
+              <li>A clear glass jar with a lid or cork</li>
+              <li>One small plant that likes humidity, such as a dwarf nerve plant <i>(Fittonia)</i> or a miniature fern</li>
               <li>Live terrarium moss and fresh indoor potting mix</li>
-              <li>A handful of washed pebbles in a few sizes</li>
-              <li>A bowl, a teaspoon, a chopstick, a little water, a clean cloth and a piece of tape</li>
+              <li>Three washed pebbles in the same color, one large, one medium and one small</li>
+              <li>A bowl, a teaspoon, a chopstick, water and a clean cloth</li>
             </ul>
-            <p>For a first try, a wide-mouth kitchen jar makes planting easier. If you love the look of a narrow bottle, check that the root ball fits through the neck. Long tweezers help, too.</p>
+            <p>A wide-mouth jar gives your hands room to work. If you’re using a narrow bottle like ours, check that the plant’s root ball will fit through the opening. Long tweezers come in handy for placing the stones.</p>
           </section>
 
-          <h2>Plant your miniature rainforest</h2>
+          <h2>How to plant a closed terrarium</h2>
           <ol className={s.steps}>
             <li>
-              <h3>Choose the view</h3>
-              <p>Wash the jar, rinse it well and dry the glass. Turn any seam or raised lettering toward the back. Put a little piece of tape on the outside to mark the front. You’ll be turning the jar quite a bit as you work.</p>
+              <h3>Find the front of the jar</h3>
+              <p>Wash, rinse and dry the jar. Set it where you plan to keep it, then look at it from your usual spot in the room. If it’s going on your desk, sit down. Turn any seams or lettering away from you. This is the view you’ll be planting for.</p>
             </li>
             <li>
-              <h3>Make one side higher</h3>
-              <p>Save your three favorite stones for the trail. If you like the pale stripe at the bottom of the jar in the photo, add a thin layer of the remaining pebbles. Water has no way out of a closed jar, even with stones at the bottom.</p>
-              <p>If your kit includes activated charcoal, sprinkle a thin layer over the stones. In a bowl, dampen the potting mix until a handful holds together loosely without dripping. Spoon in enough to cover the roots. Push a little extra toward the back and off to one side to form a gentle slope.</p>
+              <h3>Build a gentle slope</h3>
+              <p>Set your three trail stones aside. If you have extra pebbles, you can use them to make the pale band at the bottom of the jar in the photo. Add a thin layer of activated charcoal if it came with your kit.</p>
+              <p>In the bowl, stir a little water into the potting mix. Squeeze a handful. It should hold its shape loosely and fall apart when you poke it. If water drips out, mix in a little more dry soil.</p>
+              <p>Spoon in enough mix to accommodate the roots. Build up the back right side, keeping the front left low. Look through the glass to check the slope.</p>
             </li>
             <li>
-              <h3>Give the canopy room to grow</h3>
-              <p>Make a pocket in the slope with the back of your spoon. Ease the plant out of its pot and lower it in, keeping the base of the stem at the same soil level as before. Gently tuck the mix around the roots with the blunt end of a chopstick.</p>
-              <p>Check the view from the tape mark. Can you see a little daylight between the leaves and the glass? If a leaf is pressed against the wall, shift the root ball inward while the soil is still loose.</p>
+              <h3>Plant the canopy</h3>
+              <p>Use the spoon to make a pocket high on the slope. Slip the plant out of its pot and settle it into the pocket at the same depth it grew in the pot. Tuck soil around the roots with the blunt end of your chopstick.</p>
+              <p>Leave a little space between the leaves and the glass. If a leaf is already pressed against the wall, move the plant closer to the center while the soil is loose.</p>
             </li>
-            <li>
+            <li id="disappearing-path">
               <h3>Let the path disappear</h3>
-              <p>Tear the moss into two uneven patches. Press the larger one onto the slope and tuck the smaller one near the front, leaving space around the stem. Nestle the biggest pebble in the opening between them.</p>
-              <p>Place the next stone a little farther uphill. Let the smallest one peek out from behind the moss. Now sit back down and look through the side. A quarter inch can make quite a difference here.</p>
+              <p>Divide the moss into two uneven pieces. Press the bigger piece onto the hill just in front of the plant, leaving the stem clear. Put the smaller patch near the front left edge of the jar.</p>
+              <p>Set the <strong>largest pebble</strong> beside the little patch. Place the <strong>middle pebble</strong> a short step uphill and to the right. Slip the <strong>smallest pebble</strong> behind the edge of the bigger mound.</p>
+              <figure className={s.pathFigure}>
+                <a href={diagram} aria-label="Enlarge the illustrated guide to the three-pebble path">
+                  <Image src={diagram} width={1200} height={1060} unoptimized
+                    alt="At moss height, three white pebbles get smaller as they climb from the front left toward a mossy hill on the right. The hill hides part of the last pebble." />
+                </a>
+                <figcaption>Look through the side at moss height. A sliver of white tells you where the trail turns. Tap the drawing to enlarge it.</figcaption>
+              </figure>
+              <p>Here’s the fun part. Look straight down through the opening, then lower your eyes to the moss. You should be able to see all three stones from above and just two and a bit from the side.</p>
+              <p>If the stones look like a pile, pull the first one toward you until a thread of soil shows between it and the next. If they look like a dotted line, nudge the middle one sideways with your chopstick.</p>
             </li>
             <li>
-              <h3>Close the jar</h3>
-              <p>Wipe stray soil off the glass and peel off the tape. If the mix is still damp, skip the watering can. Let wet leaves dry before putting on the lid. Find a spot with bright, indirect light. Direct sun can heat the glass quickly and damage the leaves.</p>
+              <h3>Put the lid on</h3>
+              <p>Wipe the inside of the glass with the cloth. If the soil is still damp, you’ve already watered your garden. Let any wet leaves dry before closing the jar, then find a bright spot out of direct sun. Even a short spell in a sunny window can overheat a closed terrarium.</p>
             </li>
           </ol>
 
-          <h2>Should the glass fog up?</h2>
-          <p>A little mist is part of the pleasure of a closed terrarium. Water evaporates from the soil, and leaves release water vapor. When that vapor meets cooler glass, tiny drops form and trickle back down. That little water cycle is why a closed jar can go weeks between drinks.</p>
-          <p>For the first week, look in on the jar in the morning and again later in the day. Here’s how to read what you see.</p>
+          <h2>What the glass tells you</h2>
+          <p>Over the first week, check the jar in the morning and again in the afternoon. Moisture from the soil and leaves collects on the cooler glass and trickles back down. Once that cycle settles in, weeks can pass between waterings.</p>
           <dl className={s.care}>
             <div>
-              <dt>A light mist that clears</dt>
-              <dd>Leave the lid in place. If the soil is damp and the plant looks happy, you can put the water away.</dd>
+              <dt>Morning mist that clears</dt>
+              <dd>If the soil is damp and the leaves look healthy, leave the jar closed.</dd>
             </div>
             <div>
               <dt>Heavy drops all day</dt>
-              <dd>Lift the lid for an hour and wipe the inside of the glass. Soak up any standing water with a paper towel. Close the jar and check again tomorrow.</dd>
+              <dd>Take the lid off for an hour and wipe the glass. Blot up any pooled water. Put the lid back on and check again tomorrow.</dd>
             </div>
             <div>
-              <dt>Clear glass and dry soil</dt>
-              <dd>Feel the mix first. If it’s drying out, trickle a little water down the inside wall near the roots. Give it a day before adding more. Clear glass alone can fool you.</dd>
+              <dt>Glass that stays clear</dt>
+              <dd>Check the soil before you water. If it feels dry, trickle a little water down the glass near the roots. Give it a day to spread before you decide whether to add more.</dd>
             </div>
           </dl>
-          <p>As the plant grows, snip back leaves that crowd the glass and pick out any fallen ones. Take a photo from the front today. In a month, look for the place where the moss has started to swallow the path.</p>
-          <p className={s.sources}>For more on choosing plants and managing moisture, see the <a href="https://www.rhs.org.uk/plants/types/houseplants/bottle-gardens-and-terrariums">Royal Horticultural Society’s guide to bottle gardens</a> and <a href="https://extension.psu.edu/creating-a-closed-terrarium">Penn State Extension’s closed terrarium guide</a>.</p>
+          <p>Pick out fallen leaves and trim any growth that crowds the glass. Take a photo of the trail today, then look at it again in a month. If the moss has swallowed the last pebble, a little trail maintenance is in order.</p>
+          <p className={s.sources}>For more on plant selection and watering, see the <a href="https://www.rhs.org.uk/plants/types/houseplants/bottle-gardens-and-terrariums">Royal Horticultural Society’s guide to bottle gardens</a> and <a href="https://extension.psu.edu/creating-a-closed-terrarium">Penn State Extension’s guide to closed terrariums</a>.</p>
         </div>
 
         {kit && (
@@ -109,9 +119,9 @@ export default function RainforestJarArticle({ post }: { post: BlogPost }) {
             <div>
               <p className={s.label}>Live online workshop</p>
               <h2 id="rainforest-workshop">Build a Rainforest in a Jar with us</h2>
-              <p>We’ll spend 90 minutes planting together. Hold your jar up to the camera and we can help you find just the right spot for that last pebble.</p>
-              <p><strong>{priceLabel(kit.price)} per person</strong> includes the class, a kit with a 10-inch cork-topped jar, a tropical plant, live moss and planting supplies, plus standard shipping to one address in the contiguous U.S.</p>
-              <p>We meet on select Sundays from 3 to 4:30 p.m. Central. Book at least 14 days ahead, enter your shipping address and unpack the plants when they arrive. We’ll email your joining link separately.</p>
+              <p>Join us online for 90 minutes of planting and arranging. We’ll build the slope together, then you can hold your jar up to the camera for a second opinion on where the path should turn.</p>
+              <p><strong>{priceLabel(kit.price)} per person</strong> covers the class and standard shipping to one address in the contiguous U.S. Your kit includes a 10-inch glass jar with a round cork, a tropical plant, live moss and planting supplies.</p>
+              <p>Classes meet on select Sundays from 3 to 4:30 p.m. Central. Book at least 14 days ahead and enter your delivery address at checkout. Unpack the plants when they arrive. We’ll email your joining link separately.</p>
               <div className={s.links}>
                 <a href={terrariumBooking(kit.appointment)} target="_blank" rel="noopener noreferrer"
                   data-city="online" data-class-name={kit.name}
@@ -125,6 +135,8 @@ export default function RainforestJarArticle({ post }: { post: BlogPost }) {
         )}
         <footer className={s.related}>
           <h2>More from the studio</h2>
+          <Link href="/blog/moss-waterfall-terrarium">How to make a living moss waterfall without a pump</Link>
+          <Link href="/blog/wardian-case-terrarium-history">How a moth in a bottle led to the modern terrarium</Link>
           <Link href="/blog/open-vs-closed-terrarium">Which plants belong in an open or closed terrarium?</Link>
           <Link href="/blog/terrarium-light-water-care">How much light and water does a terrarium need?</Link>
         </footer>

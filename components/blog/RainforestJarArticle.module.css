@@ -104,6 +104,9 @@
   content: counter(step);
   font: 700 1.1rem/1 system-ui, sans-serif;
 }
+.pathFigure { max-width: 620px; margin: 1.6rem auto 1.8rem; break-inside: avoid; }
+.pathFigure a { display: block; cursor: zoom-in; }
+.pathFigure figcaption { margin-top: .55rem; font-size: .95rem; line-height: 1.55; color: #435e78; }
 .care { margin: 1.6rem 0; border-bottom: 1px solid var(--hairline); }
 .care div { display: grid; grid-template-columns: 30% 1fr; gap: 5%; padding: 1.3rem 0; border-top: 1px solid var(--hairline); }
 .care dt { font: 700 1.57rem/1.18 var(--serif); color: var(--blue); }
