@@ -4,8 +4,32 @@ import { ArrowDown, ArrowRight, CalendarDays, Clock3, Mail, PackageOpen, Sprout 
 import BrandLogo from "@/components/BrandLogo";
 import { terrariumSessions, terrariumPath, type TerrariumSession, sessionDate, sessionHref, deadline, bookingDeadline } from "@/lib/terrariumSessions";
 import KitGallery from "./KitGallery";
-import { kits, photoPath } from "./kits";
+import { kits, photoPath, priceLabel } from "./kits";
 import s from "./workshop.module.css";
+
+const byPrice = [...kits].sort((a, b) => a.price - b.price);
+
+function KitComparison() {
+  return (
+    <details className={s.comparison}>
+      <summary>Compare all {kits.length} kits by price and project</summary>
+      <table aria-label="Workshop kits from lowest to highest price">
+        <thead>
+          <tr><th scope="col">Kit</th><th scope="col">What you’ll make</th><th scope="col">Per person</th></tr>
+        </thead>
+        <tbody>
+          {byPrice.map(kit => (
+            <tr key={kit.appointment}>
+              <th scope="row">{kit.name}<small>{kit.type}</small></th>
+              <td>{kit.description}</td>
+              <td>{priceLabel(kit.price)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
 
 function SessionCalendar({ now }: { now: number }) {
   const dates = terrariumSessions.filter(item => deadline(item) > now);
@@ -37,6 +61,7 @@ function SessionCalendar({ now }: { now: number }) {
 
 export default function Workshop({ session }: { session?: TerrariumSession }) {
   const now = Date.now();
+  const next = !session && terrariumSessions.find(item => deadline(item) > now);
   const closed = !!session && deadline(session) <= now;
   const featured = kits.find(kit => kit.name === session?.featured);
   const [file, alt] = session?.slug && featured ? featured.photos[0] :
@@ -61,11 +86,17 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
           <div className={s.copy}>
             <p className={s.eyebrow}>Live online class &nbsp; / &nbsp; 90 minutes</p>
             <h1 id="workshop-title">Terrarium<br />workshop{session && <span className={s.heroDate}><time dateTime={session.start}>Sunday, {sessionDate(session, true)}</time></span>}</h1>
-            <p className={s.lead}>{session?.intro || "Build a tiny garden at your kitchen table. We’ll ship your kit, then plant alongside you on a live video call and show you how to care for your garden."}</p>
+            <p className={s.lead}>{session?.intro || "Choose one of nine terrarium kits and we’ll ship it to your door in the contiguous U.S. Join us live to plant your garden and learn how to care for it."}</p>
             <div className={s.action}>
               <a href={target}>{action} <ArrowDown size={19} aria-hidden="true" /></a>
-              <span>From $87.80<br />Shipping included</span>
+              <span>From {priceLabel(byPrice[0].price)}<br />Shipping included</span>
             </div>
+            {next && (
+              <Link className={s.nextDate} href={sessionHref(next)}>
+                <strong>Next class · <time dateTime={next.start}>Sunday, {sessionDate(next)}</time></strong>
+                <span>Book by {bookingDeadline(next)} <ArrowRight size={16} aria-hidden="true" /></span>
+              </Link>
+            )}
           </div>
         </div>
         <div className={s.cover}>
@@ -92,6 +123,7 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
         <p className={s.note}>All nine designs share the same live class. {session && !closed ?
           "Your date is already selected. Choose a design to check availability and book in Acuity." :
           "Pick your favorite, then choose an available Sunday in Acuity."} Each ticket covers one person, one kit and standard shipping within the contiguous U.S.</p>
+        <KitComparison />
         <KitGallery selection={session && !closed ? {start: session.start, label: sessionDate(session)} : undefined} />
       </section>
 
@@ -111,6 +143,11 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
           <div><Mail aria-hidden="true" /><h3>Watch your inbox</h3><p>We’ll email your joining link separately before class. Unpack your plants when they arrive and follow the care notes. Save the planting for our time together.</p></div>
           <div><Sprout aria-hidden="true" /><h3>Plant with us</h3><p>Clear a table, lay out your kit and keep a towel and some water handy. We’ll show you how to arrange your plants, add the finishing touches and care for your garden.</p></div>
         </div>
+        <aside className={s.teams} aria-label="Team workshops">
+          <h3>Plant together from different cities</h3>
+          <p>Planning a team workshop? Tell us your group size, preferred dates and delivery states so we can check timing and kit options.</p>
+          <a href="mailto:support@colorcocktailfactory.com?subject=Online%20terrarium%20team%20workshop&amp;body=Group%20size%3A%20%0D%0APreferred%20dates%3A%20%0D%0ADelivery%20states%3A%20">Ask about a team workshop</a>
+        </aside>
         <p className={s.help}>Questions about a kit or delivery? <a href="mailto:support@colorcocktailfactory.com">Email the studio</a></p>
       </section>
     </main>

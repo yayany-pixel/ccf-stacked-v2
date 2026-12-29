@@ -186,3 +186,25 @@
   .idea { padding-bottom: 55px; }
   .calendar { padding-block: 36px 30px; }
 }
+
+.nextDate { display: inline-grid; gap: 4px; margin-top: 24px; line-height: 1.45; }
+.nextDate span { display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: 15px; }
+.nextDate:hover strong, .teams a { text-decoration: underline; text-underline-offset: 4px; }
+.comparison { margin: 0 auto 32px; max-width: 900px; border: 1px solid #20498455; border-radius: 16px; }
+.comparison summary { cursor: pointer; padding: 16px 20px; text-align: center; font-weight: 650; list-style: revert; }
+.comparison summary:focus-visible { outline: 3px solid #e97741; outline-offset: 4px; }
+.comparison table { width: 100%; font-size: 15px; line-height: 1.5; }
+.comparison :is(th, td) { padding: 12px 16px; border-top: 1px solid #20498430; text-align: left; vertical-align: top; }
+.comparison th:first-child { width: 25%; }
+.comparison :is(th, td):last-child { text-align: right; white-space: nowrap; font-weight: 650; }
+.comparison small { display: block; font-weight: 400; }
+.teams { max-width: 610px; margin: 48px auto 0; padding-inline: 24px; text-align: center; }
+.teams h3 { font: 650 32px/1.1 var(--serif); }
+.teams p { margin: 12px 0; line-height: 1.6; }
+.teams a { font-weight: 650; }
+@media (max-width: 630px) {
+  .comparison table { font-size: 13px; }
+  .comparison :is(th, td) { padding: 10px 6px; overflow-wrap: anywhere; }
+  .comparison th:first-child { width: 30%; }
+  .comparison th:last-child { white-space: normal; width: 23%; }
+}

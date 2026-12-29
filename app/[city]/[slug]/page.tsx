@@ -1,3 +1,4 @@
+import WorkshopFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import { getActivityDetailBySlug } from "@/lib/activityRegistry";
 import { getActivityPhotoForCity } from "@/lib/classPhotos";
@@ -314,6 +315,9 @@ export default async function DetailPage({ params, searchParams }: {
           </div>
         </div>
       </SectionBand>
+      {section.slug === "terrarium" && (
+        <div className="px-6"><WorkshopFeature /></div>
+      )}
 
       {!eugeneDateNight && (
         <>

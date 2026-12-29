@@ -4,6 +4,7 @@ import type { BlogPost } from "@/lib/blogPosts";
 import { getPostImage, getPostImageAlt } from "@/lib/blogPosts";
 import { getAuthorBySlug } from "@/lib/authors";
 import { getActivityDetailBySlug } from "@/lib/activityRegistry";
+import { terrariumPath } from "@/lib/terrariumSessions";
 import type { WorkshopGuide } from "@/lib/workshopGuides";
 import AuthorBio from "@/components/blog/AuthorBio";
 import RelatedArticles from "@/components/blog/RelatedArticles";
@@ -129,6 +130,21 @@ export default function WorkshopGuidePage({ post, guide }: Props) {
                 {action.button}
               </Link>
             </div>
+
+            {["terrarium-workshop-chicago-gift", "terrarium-date-night-ideas-couples", "living-gifts-for-couples-terrariums"].includes(guide.slug) && (
+              <aside className="mb-10 border-l-4 border-accent pl-5">
+                <h2 className="font-serif text-2xl font-semibold text-primary">
+                  {guide.slug === "terrarium-workshop-chicago-gift" ? "Giving a workshop from afar?" : "A date at two kitchen tables"}
+                </h2>
+                <p className="my-3">
+                  Pick the same Sunday and choose a kit for each person. You can build different gardens in the same live class.
+                  Book separately for different designs or addresses in the contiguous U.S. Allow at least two weeks for delivery.
+                </p>
+                <Link className="font-semibold underline underline-offset-4" href={terrariumPath + "#dates"}>
+                  See online terrarium workshop dates and kits
+                </Link>
+              </aside>
+            )}
 
             {guide.sections.map((section, index) => (
               <section key={section.heading} className="mb-11" aria-labelledby={`workshop-guide-section-${index}`}>
