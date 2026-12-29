@@ -1,3 +1,4 @@
+import { bonsaiSessions, bonsaiHref, bonsaiPath } from "@/lib/bonsaiSessions";
 import { springSessions, sessionHref } from "@/lib/terrariumSessions";
 import type { MetadataRoute } from "next";
 import { sections } from "@/lib/config";
@@ -53,6 +54,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Events page - high priority (frequently updated)
   const eventsPage: MetadataRoute.Sitemap = [
+    { url: base + bonsaiPath, changeFrequency: "weekly", priority: 0.85, lastModified: "2026-12-28" },
+    ...bonsaiSessions.filter(s => Date.parse(s.start) + 90 * 60000 > Date.now()).map(s => ({
+      url: base + bonsaiHref(s), changeFrequency: "weekly" as const, priority: 0.85, lastModified: "2026-12-28",
+    })),
     { url: base + "/online-terrarium-workshop", changeFrequency: "weekly", priority: 0.85, lastModified: "2026-12-28" },
     ...springSessions.filter(s => Date.parse(s.start) + 90 * 60000 > Date.now()).map(s => ({
       url: base + sessionHref(s), changeFrequency: "weekly" as const, priority: 0.85, lastModified: "2026-12-28",
