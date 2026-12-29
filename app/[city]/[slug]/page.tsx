@@ -2,6 +2,8 @@ import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import { getActivityDetailBySlug } from "@/lib/activityRegistry";
 import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import PaintingCalendar from "@/components/PaintingCalendar";
+import ActivityCalendar from "@/components/ActivityCalendar";
+import { activitySources } from "@/lib/activityCalendarSources";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -25,6 +27,7 @@ import { EUGENE_LANDINGS, eugeneLandingMetadata, getEugeneLanding } from "@/lib/
 import EugeneLandingPage from "@/components/EugeneLandingPage";
 import EugeneGiftShop from "@/components/EugeneGiftShop";
 import EugeneGroupPricing from "@/components/EugeneGroupPricing";
+import TerrariumArticles from "@/components/TerrariumArticles";
 
 const eugeneDateNightCopy = {
   badge: "Wheel throwing for two",
@@ -128,6 +131,7 @@ export default async function DetailPage({ params, searchParams }: {
       <EugeneLandingPage slug={params.slug} page={localPage}>
         {params.slug === "gift-cards" && <EugeneGiftShop initialAmount={Number(searchParams?.amount) || 50} />}
         {params.slug === "group-pricing" && <EugeneGroupPricing />}
+        {params.slug === "terrarium" && <TerrariumArticles />}
       </EugeneLandingPage>
     );
   }
@@ -155,6 +159,8 @@ export default async function DetailPage({ params, searchParams }: {
   const eugeneDateNight = isEugeneDateNight(city.param, section.slug);
   const photo = eugeneDateNight ? DATE_NIGHT_PHOTOS.eugene : detail && getActivityPhotoForCity(detail, city.param);
   const booking = buildBookingLink(city, section);
+  const sources = activitySources(section.slug, undefined, city.param);
+  const bookingStyle = "btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft";
   const studio = STUDIO_LOCATIONS[city.param];
   const giftContext = getClassGiftingContext(section.slug, city.param, [
     city.param,
@@ -211,15 +217,19 @@ export default async function DetailPage({ params, searchParams }: {
               <p className="mt-4 text-base leading-relaxed text-primary/80">{section.heroDescription}</p>
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <BookingLink
+                {sources.length ? (
+                  <a href="#class-calendar" className={bookingStyle}>
+                    {eugeneDateNight ? "See dates and book for two" : "See dates and book"}
+                  </a>
+                ) : <BookingLink
                   href={booking}
                   city={city.label}
                   classNameText={section.heroTitle}
                   classId={section.slug}
-                  className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
+                  className={bookingStyle}
                 >
                   {eugeneDateNight ? "See dates and book for two" : "Open booking"}
-                </BookingLink>
+                </BookingLink>}
                 {giftContext && (
                   <ButtonPill href={giftContext.href} variant="secondary">
                     🎁 {giftContext.label}
@@ -253,7 +263,6 @@ export default async function DetailPage({ params, searchParams }: {
                 </div>
               )}
 
-              {city.param === "chicago" && section.slug === "painting" && <PaintingCalendar />}
               <div className="mt-8 border-t border-border pt-6">
                 <h2 className="text-sm font-semibold tracking-wide text-primary/85">{eugeneDateNight ? "Date night FAQs" : "Fast FAQs"}</h2>
                 <div className="mt-4 grid gap-3">
@@ -288,14 +297,15 @@ export default async function DetailPage({ params, searchParams }: {
                 <div className="rounded-2xl border border-border bg-surface-secondary p-4">
                   <div className="text-sm font-semibold">Quick links</div>
                   <div className="mt-3 grid gap-2">
+                    {sources.length > 0 && <a href="#class-calendar" className={bookingStyle + " w-full"}>Open calendar</a>}
                     <BookingLink
                       href={booking}
                       city={city.label}
                       classNameText={section.heroTitle}
                       classId={section.slug}
-                      className="btn-interactive inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 w-full border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
+                      className={sources.length ? "py-2 text-center text-sm font-semibold underline underline-offset-4" : bookingStyle + " w-full"}
                     >
-                      Open calendar
+                      {sources.length ? "More dates in Acuity" : "Open calendar"}
                     </BookingLink>
                     {giftContext && (
                       <ButtonPill href={giftContext.href} variant="secondary" full>
@@ -314,6 +324,14 @@ export default async function DetailPage({ params, searchParams }: {
           </div>
         </div>
       </SectionBand>
+
+      <ActivityCalendar sources={sources} />
+      {city.param === "chicago" && section.slug === "painting" && (
+        <details className="mx-auto mb-8 max-w-6xl px-6">
+          <summary className="cursor-pointer py-3 font-semibold">Browse more painting dates by month</summary>
+          <PaintingCalendar />
+        </details>
+      )}
 
       {!eugeneDateNight && (
         <>
@@ -347,6 +365,8 @@ export default async function DetailPage({ params, searchParams }: {
           <PotteryFinishingSection />
         </div>
       )}
+
+      {section.slug === "terrarium" && <TerrariumArticles />}
 
       <div className="px-6 pb-16">
         <div className="mx-auto max-w-6xl">

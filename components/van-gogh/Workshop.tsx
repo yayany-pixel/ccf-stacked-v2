@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { formatInTimeZone } from "date-fns-tz";
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Clock3, MapPin, Plus, UsersRound } from "lucide-react";
 import type { HomepageActivity } from "@/lib/homepage/types";
 import type { NormalizedEvent } from "@/lib/eventsAPI";
+import { eventBookingUrl } from "@/lib/booking";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { formatWorkshopPrice } from "@/lib/workshopFilters";
 import BookingLink from "@/components/BookingLink";
 import Artwork from "./Artwork";
+import ClassDates from "./ClassDates";
 import ShareClass from "./ShareClass";
 import s from "./Workshop.module.css";
 
@@ -55,9 +58,20 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
   const price = formatWorkshopPrice(activity.currentPrice, activity.priceUnit === "per ticket" ? "per person" : activity.priceUnit);
   const duration = activity.durationMinutes;
   const commonTime = next && sessions.every(event => hours(event) === hours(next)) ? hours(next) : null;
-  const grouped = new Map<string, NormalizedEvent[]>();
-  for (const event of sessions) {
-    const key = year.format(new Date(event.startDate));
+  const dates = sessions.map(event => {
+    const date = new Date(event.startDate);
+    const local = formatInTimeZone(date, studio.timeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
+    const checkout = new URL(eventBookingUrl(event.appointmentTypeId, local, event.calendarId));
+    checkout.searchParams.set("timezone", studio.timeZone);
+    return {
+      id: event.id, day: local.slice(0, 10), startDate: event.startDate, hours: hours(event),
+      label: weekday.format(date) + ", " + monthDay.format(date) + ", " + year.format(date),
+      availability: event.availability, href: event.availability === "bookable" ? checkout.href : calendar,
+    };
+  });
+  const grouped = new Map<string, typeof dates>();
+  for (const event of dates) {
+    const key = event.day.slice(0, 4);
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)!.push(event);
   }
@@ -124,6 +138,10 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
           <UsersRound size={22} aria-hidden />
           <p><strong>Two or more?</strong> <BookingLink {...booking} href={calendar} ctaLocation="Van Gogh group quantity">Set your quantity in Acuity <ArrowUpRight size={15} aria-hidden /></BookingLink> before choosing a date.</p>
         </div>
+        <ClassDates sessions={dates} booking={booking} price={price}
+          today={formatInTimeZone(new Date(), studio.timeZone, "yyyy-MM-dd")} />
+        <details className={s.allDates}>
+          <summary>Browse all class dates</summary>
         {Array.from(grouped, ([label, events]) => <div key={label} className={s.year}>
           <h3>{label}</h3>
           <ul className={s.dates}>
@@ -131,12 +149,13 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
               const date = new Date(event.startDate);
               const direct = event.availability === "bookable";
               return <li key={event.id}>
-                <BookingLink {...booking} href={direct ? event.bookingUrl : calendar} ctaLocation="Van Gogh class dates"
-                  ariaLabel={weekday.format(date) + ", " + monthDay.format(date) + ", " + label + ", " + hours(event) + " Chicago time. " +
+                <BookingLink {...booking} href={event.href} ctaLocation="Van Gogh class dates"
+                  ariaLabel={event.label + ", " + event.hours + " Chicago time. " +
                     (direct ? "Check date in Acuity" : "Check class calendar in Acuity")}>
                   <time dateTime={event.startDate}>
-                    <span>{weekday.format(date)}{!commonTime && " · " + hours(event)}</span>
+                    <span>{weekday.format(date)}{!commonTime && " · " + event.hours}</span>
                     <b>{monthDay.format(date)}</b>
+                    {!direct && <span>{event.availability === "sold-out" ? "Sold out" : "Check calendar"}</span>}
                   </time>
                   <ArrowUpRight size={19} aria-hidden />
                 </BookingLink>
@@ -144,6 +163,7 @@ export default function VanGoghWorkshop({ activity, calendar, sessions, url }: P
             })}
           </ul>
         </div>)}
+        </details>
       </> : <div className={s.fallback}>
         <p>For the latest dates and reservations, visit the class calendar.</p>
         <BookingLink {...booking} href={calendar} className={s.blue} ctaLocation="Van Gogh calendar">Check Acuity <ArrowUpRight size={18} aria-hidden /></BookingLink>

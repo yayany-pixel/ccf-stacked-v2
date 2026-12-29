@@ -17,7 +17,7 @@ import { getClassPhotoUrl } from "@/lib/classPhotos";
 import { formatClassTime, localDateAndTime, studioTimeZone } from "./schedule";
 import { getPromotionalOverride } from "@/lib/promotions";
 import { isStudioByob } from "@/lib/workshopFilters";
-import { catalogAppointmentBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
+import { catalogAppointmentBookingUrl, eventBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking";
 export type CatalogLocation = "chicago" | "eugene" | "online" | "unknown";
 
 export type PriceUnit = "per_couple" | "per_ticket";
@@ -683,8 +683,8 @@ export async function getChicagoPaintingMonth(month: string) {
   return (slots as PublicClassSlot[]).flatMap(slot => {
     const c = classes.get(Number(slot.appointmentTypeID));
     if (!c || Number(slot.calendarID) !== 12216179 || !(slot.slotsAvailable > 0) || !(Date.parse(slot.time) > Date.now())) return [];
-    const url = new URL(c.bookingUrl);
-    url.searchParams.set("datetime", slot.time);
+    const url = new URL(eventBookingUrl(c.id, slot.time, STUDIO_BOOKING_CALENDARS.chicago));
+    url.searchParams.set("timezone", STUDIO_LOCATIONS.chicago.timeZone);
     return [{ title: c.title, time: slot.time, url: url.toString(), imageUrl: c.imageUrl }];
   }).sort((a,b) => Date.parse(a.time) - Date.parse(b.time));
 }

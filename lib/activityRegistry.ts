@@ -621,7 +621,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
         ],
         "bookingUrl": "https://colorcocktailfactory.as.me/?appointmentType=79186725",
         "priceUnit": "per person",
-        "verifiedTitle": "Ceramic Mug and a Bowl - Chicago"
+        "verifiedTitle": "Handbuilding Ceramic Mug and a Bowl - Chicago"
       },
       "eugene": {
         "city": "eugene",

@@ -1,3 +1,5 @@
+import { eventBookingUrl } from "./booking";
+
 export const terrariumPath = "/online-terrarium-workshop";
 export const terrariumOrigin = "https://colorcocktailfactory.com" + terrariumPath;
 export const terrariumLead = 336 * 60 * 60 * 1000;
@@ -60,11 +62,8 @@ export function bookingDeadline(session: TerrariumSession) {
 }
 
 export function terrariumBooking(appointment: number, start?: string) {
-  const url = new URL("https://colorcocktailfactory.as.me/");
-  url.searchParams.set("appointmentType", String(appointment));
-  if (start) {
-    url.searchParams.set("calendarID", "14907211");
-    url.searchParams.set("datetime", start);
-  }
+  if (!start) return "https://colorcocktailfactory.as.me/?appointmentType=" + appointment;
+  const url = new URL(eventBookingUrl(appointment, start, 14907211));
+  url.searchParams.set("timezone", "America/Chicago");
   return url.toString();
 }
