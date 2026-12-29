@@ -83,6 +83,24 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "how-to-build-a-miniature-rainforest-in-a-glass-jar",
+    title: "How to Build a Miniature Rainforest in a Glass Jar",
+    description: "Turn a glass jar, live moss and one tropical plant into a closed terrarium. Learn how to shape a tiny hillside, plant it and tell when it needs water.",
+    authorSlug: DEFAULT_AUTHOR_SLUG,
+    author: "Robert Potterhead",
+    publishedAt: "2026-12-28",
+    updatedAt: "2026-12-28",
+    date: "2026-12-28",
+    category: "Botanical Arts",
+    readTime: "4 min read",
+    image: "/images/online-terrariums/02-Rainforest-in-a-Jar.jpg",
+    imageAlt: "A tropical plant, live moss and white pebbles in a tall glass jar with a round cork stopper.",
+    keywords: ["miniature rainforest", "closed terrarium", "glass jar terrarium", "terrarium plants", "live moss", "online terrarium class"],
+    city: null,
+    relatedActivitySlugs: ["terrarium"],
+    relatedPostSlugs: ["open-vs-closed-terrarium", "terrarium-light-water-care"],
+  },
+  {
     slug: "what-teaching-pottery-taught-me-about-people",
     title: "Whose Bowl Is It?",
     seoTitle: "Whose Bowl Is It? | 12 Years of Teaching Pottery",
