@@ -3,6 +3,9 @@
 .notice {max-width:70ch;margin:16px 0 22px;line-height:1.6;}
 .included {font-size:14px;line-height:1.6;margin-bottom:18px;color:#41516a;}
 .pending {font-weight:650;margin-bottom:18px;}
+.pending strong {display:block;font-size:24px;}
+.pending span {display:block;font-size:14px;line-height:1.6;margin-top:5px;}
+.included a {text-decoration:underline;text-underline-offset:3px;}
 .patternCard {aspect-ratio:1;border-radius:14px;background:#eee7df;color:#762f31;display:flex;flex-direction:column;justify-content:center;padding:32px;gap:22px;}
 .patternCard span {font-size:12px;text-transform:uppercase;letter-spacing:.12em;}
 .patternCard strong {font:650 clamp(36px,3.3vw,48px)/1.05 var(--font-ceramic),Georgia,serif;}

@@ -1,6 +1,21 @@
 export const framePath = "/online-mosaic-frame-workshop";
 export const frameOrigin = "https://colorcocktailfactory.com" + framePath;
-export const frameRegistrationOpen = false;
+export const frameCalendar = 14907891;
+export const frameShipping = 6.83;
+export const frameLead = 336 * 60 * 60 * 1000;
+export const framePrice = (cost:number) => Math.round(2 * (cost + frameShipping) * 100) / 100;
+export const frameMoney = (value:number) => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(value);
+export const frameCutoff = (s:FrameSession) => Date.parse(s.start) - frameLead;
+export function frameDeadline(s:FrameSession){
+ const date=new Date(frameCutoff(s));
+ return date.toLocaleDateString("en-US",{timeZone:"America/Chicago",month:"long",day:"numeric"})+" at "+date.toLocaleTimeString("en-US",{timeZone:"America/Chicago",hour:"numeric",hour12:true}).replace(" AM"," a.m.").replace(" PM"," p.m.")+" CT";
+}
+export function frameBooking(appointment:number,start?:string){
+ const url=new URL("https://colorcocktailfactory.as.me/");
+ url.searchParams.set("appointmentType",String(appointment));
+ if(start){url.searchParams.set("calendarID",String(frameCalendar));url.searchParams.set("datetime",start);}
+ return url.toString();
+}
 export const frameSessions = [
   {start:"2027-02-14T15:00:00-06:00",slug:"february-14-2027"},
   {start:"2027-02-28T15:00:00-06:00",slug:"february-28-2027"},
