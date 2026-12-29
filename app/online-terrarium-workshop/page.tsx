@@ -3,8 +3,8 @@ import { terrariumOrigin, terrariumSessions } from "@/lib/terrariumSessions";
 import { photoPath } from "./kits";
 import Workshop from "./Workshop";
 
-const title = "Online Terrarium Workshop with a Delivered Kit";
-const description = "Choose from nine terrarium kits and join Color Cocktail Factory for a live 90-minute workshop. Plants, glassware and standard shipping to the contiguous U.S. included.";
+const title = "Online Terrarium Workshop With Kit Delivered";
+const description = "Choose one of nine kits and build a terrarium in a live 90-minute class. From $87.80 with plants, glassware and shipping to the contiguous U.S.";
 const hero = photoPath + "Glasshouse-Open-Door.jpg";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: terrariumOrigin },

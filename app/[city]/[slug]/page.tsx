@@ -1,3 +1,4 @@
+import WorkshopFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import { getActivityDetailBySlug } from "@/lib/activityRegistry";
 import { getActivityPhotoForCity } from "@/lib/classPhotos";
@@ -131,6 +132,7 @@ export default async function DetailPage({ params, searchParams }: {
       <EugeneLandingPage slug={params.slug} page={localPage}>
         {params.slug === "gift-cards" && <EugeneGiftShop initialAmount={Number(searchParams?.amount) || 50} />}
         {params.slug === "group-pricing" && <EugeneGroupPricing />}
+        {params.slug === "terrarium" && <WorkshopFeature />}
         {params.slug === "terrarium" && <TerrariumArticles />}
       </EugeneLandingPage>
     );
@@ -366,6 +368,9 @@ export default async function DetailPage({ params, searchParams }: {
         </div>
       )}
 
+      {section.slug === "terrarium" && (
+        <div className="px-6"><WorkshopFeature /></div>
+      )}
       {section.slug === "terrarium" && <TerrariumArticles />}
 
       <div className="px-6 pb-16">
