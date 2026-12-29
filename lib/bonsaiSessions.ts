@@ -33,10 +33,3 @@ export function bonsaiBooking(appointment: number, start?: string) {
   }
   return url.toString();
 }
-export function ficusInquiry(session?: BonsaiSession) {
-  const body = "I am interested in the Green Island Ficus online bonsai class." +
-    (session ? "\nPreferred date: " + bonsaiDate(session, true) : "\nPreferred date: ") +
-    "\nDelivery ZIP code: \nDelivery state: \nNumber of guests: \n\nPlease confirm the complete kit, shipping cost and arrival date before I book.";
-  return "mailto:support@colorcocktailfactory.com?subject=" +
-    encodeURIComponent("Green Island Ficus bonsai delivery quote") + "&body=" + encodeURIComponent(body);
-}
