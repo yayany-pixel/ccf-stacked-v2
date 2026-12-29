@@ -14,6 +14,7 @@ import ShadowPostcardArticle from "@/components/blog/ShadowPostcardArticle";
 import PotteryDryingArticle from "@/components/blog/PotteryDryingArticle";
 import ColonowareArticle from "@/components/blog/ColonowareArticle";
 import CedarBonsaiArticle from "@/components/blog/CedarBonsaiArticle";
+import RainforestJarArticle from "@/components/blog/RainforestJarArticle";
 import HalloweenPotteryArticle from "@/components/blog/HalloweenPotteryArticle";
 import WatercolorIdeasArticle from "@/components/blog/WatercolorIdeasArticle";
 import GlassblowingArticle from "@/components/blog/GlassblowingArticle";
@@ -98,7 +99,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: image,
           alt: imageAlt,
           width: 1200,
-          height: post.slug === "easy-watercolor-painting-ideas" ? 900 : 630,
+          height: post.slug === "how-to-build-a-miniature-rainforest-in-a-glass-jar" ? 1214 :
+            post.slug === "easy-watercolor-painting-ideas" ? 900 : 630,
         },
       ],
     },
@@ -127,6 +129,7 @@ export default function BlogPostPage({ params }: Props) {
 }
 
 function renderBlogPostContent(slug: string, post: BlogPost) {
+  if (slug === "how-to-build-a-miniature-rainforest-in-a-glass-jar") return <RainforestJarArticle post={post} />;
   if (slug === "what-teaching-pottery-taught-me-about-people") return <WhoseBowlArticle post={post} />;
   if (slug === "psychology-of-having-something-to-look-forward-to") return <AnticipationArticle post={post} />;
   if (slug === "what-happens-when-your-hands-are-busy-and-your-phone-is-not") return <BusyHandsArticle post={post} />;
