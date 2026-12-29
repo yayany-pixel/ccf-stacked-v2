@@ -25,6 +25,8 @@
 .copy { max-width: 510px; }
 .eyebrow { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .15em; line-height: 1.5; color: #85532e; }
 .intro .eyebrow { color: var(--gold); font-size: 12px; }
+.studios { margin-top: 22px; max-width: 44ch; font-size: 16px; line-height: 1.5; }
+.studios a { color: var(--gold); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .intro h1, .catalog h2, .how h2 { font-weight: 600; letter-spacing: -.045em; }
 .intro h1 { margin: 20px 0 24px; font-size: clamp(74px, 7.8vw, 118px); line-height: .87; }
 .lead { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; max-width: 445px; text-wrap: pretty; }

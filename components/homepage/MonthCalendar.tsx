@@ -4,6 +4,7 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search } from "lucide-react";
 import BookingLink from "@/components/BookingLink";
+import { isKitCalendar, meetsBookingNotice } from "@/lib/booking";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { priceLabel, type HomepageFilter } from "@/lib/homepage/data";
 import { workshopCategory } from "@/lib/homepage/artwork";
@@ -57,7 +58,7 @@ export default function MonthCalendar({
     const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const classes = new Map<HomepageActivity, boolean>();
     for (const session of all) {
-      if (session.ms <= now) continue;
+      if (!meetsBookingNotice(session.calendarId, session.ms, now)) continue;
       if (!classes.has(session.activity)) {
         classes.set(session.activity, matchesCalendarQuery(session.activity, filter, words));
       }
@@ -287,6 +288,7 @@ function ClassRow({ session, city, refreshing }: { session: CalendarSession; cit
           <div className={styles.meta}>
             <strong>{refreshing ? "See price in Acuity" : priceLabel(activity)}</strong>
             <span>{activity.isSeries ? "Series starts" : category}</span>
+            {isKitCalendar(session.calendarId) && <span>Book at least 14 days ahead</span>}
             {spots !== null && spots > 0 && spots <= LOW_SPOTS && <span className={styles.low}>{spots} {spots === 1 ? "spot" : "spots"} left</span>}
           </div>
         </div>

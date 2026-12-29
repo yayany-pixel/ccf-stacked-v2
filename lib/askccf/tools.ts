@@ -265,7 +265,7 @@ export async function runTool(
           return { result: { error: "class_not_found", guidance: `Offer ${BOOKING_PORTAL} instead.` } };
         }
         const daysAhead = Math.min(Math.max(positiveNumber(rawArgs.days_ahead) ?? 45, 1), 60);
-        const allTimes = await getClassTimes(found.id, daysAhead, found.location);
+        const allTimes = await getClassTimes(found.id, daysAhead, found.location, found.calendarIds);
         const times = matchingTimes(found, allTimes, ctx.searchParams ?? {});
         for (const t of times) ctx.scheduleDates?.push({ startISO: t.startISO, location: found.location });
         const datedClass = { ...found, matchingTimes: times, nextStartISO: times[0]?.startISO ?? null, nextLocaleTime: times[0]?.localeTime ?? null };

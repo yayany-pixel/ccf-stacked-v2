@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { normalize, type PublicClassSlot } from "../lib/askccf/catalog";
-import { STUDIO_BOOKING_CALENDARS } from "../lib/booking";
+import { STUDIO_BOOKING_CALENDARS, STUDIO_KIT_CALENDARS } from "../lib/booking";
 import { filterListedEvents } from "../lib/eventListing";
 import { buildEventsFromCatalog, mergeEventAvailability } from "../lib/eventsAPI";
 import { ACTIVITY_MANIFEST } from "../lib/homepage/manifest";
@@ -11,6 +11,31 @@ import {
   monthDays, sessionBookingUrl, shiftMonth, studioOffsetTime, weekday,
 } from "../lib/homepage/calendar";
 import { calendarFixture } from "./fixtures/calendar-fixture";
+
+// The 336-hour window crosses the spring clock change. An ordinary class at
+// the same time must remain available once orders for the kit have closed.
+for (const city of ["chicago", "eugene"] as const) {
+  const id = city === "chicago" ? 102194081 : 102194179;
+  const calendar = STUDIO_KIT_CALENDARS[city];
+  const kit = normalize({ id, active: true, calendarIDs: [calendar], type: "class",
+    name: "Desert Garden Terrarium", price: "98", description: "One ticket admits one person." });
+  const slot = { appointmentTypeID: id, calendarID: calendar, time: "2027-03-21T17:45:00-0500", duration: 90, slotsAvailable: 6 };
+  const deadline = Date.parse(slot.time) - 336 * 3_600_000;
+  const result = buildEventsFromCatalog([kit], [slot], new Date(deadline));
+  assert.equal(result.events.length, 1);
+  assert.equal(result.events[0].imageUrl, "/images/online-terrariums/01-Desert-Garden.jpg");
+  const [session] = calendarSessions(result.data.activities, city);
+  assert.equal(session.spots, 6);
+  assert.equal(session.calendarId, calendar);
+  assert.equal(session.start, city === "chicago" ? 17 * 60 + 45 : 15 * 60 + 45);
+  assert.ok(sessionBookingUrl(session, city).includes("/calendar/" + calendar + "/datetime/"));
+  const late = new Date(deadline + 1);
+  assert.equal(buildEventsFromCatalog([kit], [slot], late, 60, true).events.length, 0);
+  const regular = STUDIO_BOOKING_CALENDARS[city];
+  const standard = { ...kit, id: "123456789", calendarIds: [regular] };
+  const original = { ...slot, appointmentTypeID: Number(standard.id), calendarID: regular };
+  assert.equal(buildEventsFromCatalog([standard], [original], late).events.length, 1);
+}
 
 // Dates: Monday-start weeks, month and year boundaries.
 assert.equal(weekday("2026-12-13"), 7);
