@@ -83,6 +83,25 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "wardian-case-terrarium-history",
+    title: "How a Moth in a Bottle Led to the Modern Terrarium",
+    seoTitle: "The Wardian Case and the Birth of the Modern Terrarium",
+    description: "A fern sprouted in a London doctor’s moth bottle. Follow the Wardian case from sailing ships to Victorian parlors and learn to design a glass garden at home.",
+    authorSlug: FOUNDER_AUTHOR_SLUG,
+    author: "Yahya Moosavi",
+    publishedAt: "2026-12-28",
+    updatedAt: "2026-12-28",
+    date: "2026-12-28",
+    category: "Botanical Arts",
+    readTime: "5 min read",
+    image: "/images/online-terrariums/Glasshouse-Open-Door.jpg",
+    imageAlt: "A hand opens the hinged door of a peaked glass terrarium planted with moss and tropical foliage.",
+    keywords: ["Wardian case", "terrarium history", "Nathaniel Bagshaw Ward", "Victorian fern craze", "glass garden", "online terrarium workshop"],
+    city: null,
+    relatedActivitySlugs: ["terrarium"],
+    relatedPostSlugs: ["how-to-build-a-miniature-rainforest-in-a-glass-jar", "open-vs-closed-terrarium", "terrarium-light-water-care"],
+  },
+  {
     slug: "how-to-build-a-miniature-rainforest-in-a-glass-jar",
     title: "How to Build a Miniature Rainforest in a Glass Jar",
     description: "Turn a glass jar, live moss and one tropical plant into a closed terrarium. Learn how to shape a tiny hillside, plant it and tell when it needs water.",
