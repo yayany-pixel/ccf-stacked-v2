@@ -56,6 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Events page - high priority (frequently updated)
   const eventsPage: MetadataRoute.Sitemap = [
     ...frameSessions.filter(s=>Date.parse(s.start)+120*60000>Date.now()).map(s=>({url:base+frameHref(s),changeFrequency:"weekly" as const,priority:0.85,lastModified:"2026-12-28"})),
+    { url: base + "/online-mosaic-workshop", changeFrequency: "weekly", priority: 0.85, lastModified: "2026-12-29" },
     {url: base + "/online-mosaic-frame-workshop", changeFrequency: "weekly", priority: 0.8, lastModified: "2026-12-28"},
     { url: base + bonsaiPath, changeFrequency: "weekly", priority: 0.85, lastModified: "2026-12-28" },
     ...bonsaiSessions.filter(s => Date.parse(s.start) + 90 * 60000 > Date.now()).map(s => ({

@@ -1,5 +1,6 @@
 "use client";
 
+import MosaicTrivetFeature from "@/app/online-mosaic-workshop/WorkshopFeature";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -312,6 +313,9 @@ export default function ActivityDetailView({
 
       <ActivityCalendar sources={calendarSources} preferredCity={preferredCity} onCityChange={setPreferredCity} />
       {terrariumArticles}
+      {activity.slug === "mosaic" && (
+        <div className="mx-auto max-w-5xl px-6 mt-8"><MosaicTrivetFeature /></div>
+      )}
 
       {/* Main Content Layout */}
       <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24">

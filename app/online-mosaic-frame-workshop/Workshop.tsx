@@ -46,6 +46,6 @@ export default function Workshop({session}:{session?:FrameSession}){
  <div><PackageOpen/><h3>Receive your kit</h3><p>Choose a design, book at least 14 days ahead and enter the recipient’s shipping address. For ZIP codes outside 60608, get a delivery quote before booking. We arrange direct delivery from our kit supplier. Each ticket covers one participant and one kit.</p></div>
  <div><Mail/><h3>Join us from home</h3><p>Joining details are emailed separately before class. Cover your table and keep water, paper towels and small sorting containers nearby. We guide your design, tile placement, spacing and gluing.</p></div>
  <div><Clock3/><h3>Let it dry, then grout</h3><p>We demonstrate grouting on a prepared sample during class. Let your own adhesive dry for at least 12 hours, following the kit instructions, before grouting after class. Allow the grout to dry for 24 hours before displaying your frame.</p></div>
- </div><p className={s.help}>Questions about a kit or delivery? <a href={inquiry}>Email the studio</a></p></section>
+ </div><p className={s.help}>Prefer a trivet? <Link href="/online-mosaic-workshop">Browse 11 mosaic trivet kits and live class times</Link></p><p className={s.help}>Questions about a kit or delivery? <a href={inquiry}>Email the studio</a></p></section>
  </main>;
 }

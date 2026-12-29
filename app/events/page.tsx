@@ -1,3 +1,4 @@
+import MosaicTrivetFeature from "@/app/online-mosaic-workshop/WorkshopFeature";
 import MosaicFrameFeature from "@/app/online-mosaic-frame-workshop/WorkshopFeature";
 import BonsaiFeature from "@/app/online-bonsai-workshop/WorkshopFeature";
 import WorkshopFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
@@ -90,7 +91,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
         </Reveal>
 
 
-        {selectedCity === "Virtual" && <><WorkshopFeature /><BonsaiFeature /><MosaicFrameFeature /></>}
+        {selectedCity === "Virtual" && <><WorkshopFeature /><BonsaiFeature /><MosaicTrivetFeature /><MosaicFrameFeature /></>}
 
         {(["chicago", "eugene"] as const).map(studio => {
           const months = studioMonths(studio, now);
