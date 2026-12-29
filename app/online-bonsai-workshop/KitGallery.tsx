@@ -28,6 +28,7 @@ export default function KitGallery({session}: {session?: BonsaiSession}) {
         <button type="button" className={s.image} aria-label={"Enlarge " + item.name + " photos"} aria-haspopup="dialog"
           onClick={() => {setIndex(0);setKit(item);dialog.current?.showModal();}}>
           <Image fill unoptimized src={photoPath + item.photos[0][0]} alt={item.photos[0][1]} style={{objectFit:"contain"}} />
+          {item.photos[0][2] && <small className={b.previewLabel}>{item.photos[0][2]}</small>}
           <span>{item.photos.length > 1 && item.photos.length + " photos"}<Expand size={16} aria-hidden="true" /></span>
         </button>
         <div className={s.caption}>
@@ -42,7 +43,7 @@ export default function KitGallery({session}: {session?: BonsaiSession}) {
         </div>
       </article>)}
     </div>
-    <p className={b.photoNote}>Photos show representative trees before styling. Ceramic pots and supplies are included with all three kits. Each tree’s shape and pot color will vary.</p>
+    <p className={b.photoNote}>Styling previews are renderings of a possible design. Original tree photos are included in each gallery. Actual trees, pot colors and results will vary.</p>
     <dialog ref={dialog} className={s.viewer} aria-labelledby="bonsai-photo-title"
       onClick={e => {if(e.target===dialog.current)dialog.current.close();}}
       onKeyDown={e => {if(e.key==="ArrowLeft")change(-1);if(e.key==="ArrowRight")change(1);}}>
@@ -57,6 +58,7 @@ export default function KitGallery({session}: {session?: BonsaiSession}) {
             <button type="button" aria-label="Next photo" onClick={()=>change(1)}><ChevronRight /></button>
           </>}
         </div>
+        <p className={b.viewerCaption} aria-live="polite">{kit.photos[index][2] || "Original tree photo"}</p>
         <div className={s.viewerBottom}><strong>{money(kit.price)}</strong>
           <span aria-live="polite">{kit.photos.length>1 && (index+1)+" of "+kit.photos.length}</span>
           <BookingLink kit={kit} session={session} />
