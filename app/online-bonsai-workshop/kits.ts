@@ -16,7 +16,7 @@ export const kits: BonsaiKit[] = [
     type: "Succulent bonsai",
     description: "Small, fleshy leaves grow from a substantial branching trunk. Learn to choose a front, make a few considered cuts and settle your tree into its ceramic pot.",
     included: "Live tree, glazed pot and tray, soil, mesh, wire, chopstick, pruning shears, fertilizer and care guide.",
-    photos: [["jade-nursery.jpg", "A Dwarf Jade tree with a thick trunk and rounded leaves in its nursery pot"]],
+    photos: [["jade-nursery.webp", "A Dwarf Jade tree with a thick trunk and rounded leaves in its nursery pot"]],
   },
   {
     key: "umbrella", name: "Hawaiian Umbrella", price: 249.78, appointment: 102148626, bookable: true,
