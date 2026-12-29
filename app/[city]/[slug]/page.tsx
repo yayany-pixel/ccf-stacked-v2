@@ -129,6 +129,7 @@ export default async function DetailPage({ params, searchParams }: {
       <EugeneLandingPage slug={params.slug} page={localPage}>
         {params.slug === "gift-cards" && <EugeneGiftShop initialAmount={Number(searchParams?.amount) || 50} />}
         {params.slug === "group-pricing" && <EugeneGroupPricing />}
+        {params.slug === "terrarium" && <WorkshopFeature />}
       </EugeneLandingPage>
     );
   }
