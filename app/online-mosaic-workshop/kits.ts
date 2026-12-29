@@ -7,7 +7,7 @@ export const settings = {
   appointmentId: 102197670,
   calendarId: 14910487,
   designParameter: "field:19646446[]",
-  ticketCents: 10366,
+  ticketCents: 10500,
   deliveryZip: "60608",
   durationMinutes: 90,
   leadHours: 336,
@@ -37,7 +37,7 @@ export const settings = {
 };
 
 export const price = new Intl.NumberFormat("en-US", {
-  style: "currency", currency: "USD",
+  style: "currency", currency: "USD", minimumFractionDigits: 0,
 }).format(settings.ticketCents / 100);
 
 export const photoPath = "/images/online-mosaics/";
