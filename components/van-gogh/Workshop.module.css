@@ -62,6 +62,14 @@
 .where>* { gap:8px; }
 .where svg,.group svg { color:var(--blue); flex-shrink:0; }
 .hint { margin-top:5px; color:#48607a; font-size:16px; }
+.calendar { display:grid; grid-template-columns:minmax(0,400px) minmax(0,1fr); gap:clamp(16px,3vw,42px); margin:28px 0 16px; }
+.selection { display:flex; flex-direction:column; justify-content:center; align-items:start; background:#eaf1f9; padding:clamp(22px,3.8vw,50px); border-radius:16px; }
+.selection h3 { font-size:clamp(35px,3.3vw,50px); margin:12px 0; font-variant-numeric:lining-nums; }
+.time { margin-top:18px; display:grid; gap:10px; }
+.time+.time { border-top:1px solid var(--line); padding-top:18px; }
+.allDates summary { padding:12px 0; width:fit-content; color:var(--blue); cursor:pointer; font-weight:600; }
+.allDates summary:hover { text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:800px) { .calendar { grid-template-columns:minmax(0,1fr); margin-top:20px; } }
 .year h3 { display:flex; align-items:center; gap:16px; font-size:30px; font-variant-numeric:lining-nums; margin:26px 0 12px; }
 .year h3::after { content:""; flex:1; height:1px; background:var(--line); }
 .dates { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }

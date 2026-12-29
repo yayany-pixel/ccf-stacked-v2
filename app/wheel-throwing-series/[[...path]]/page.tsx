@@ -1,11 +1,28 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { format, isValid, parse } from "date-fns"
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz"
+import { appointmentBookingUrl, STUDIO_BOOKING_CALENDARS } from "@/lib/booking"
+import { STUDIO_LOCATIONS } from "@/lib/locations"
+import SeriesCalendar, { type SeriesStart } from "./SeriesCalendar"
 import styles from "./series.module.css"
 import { sessions } from "./sessions"
 
+export const revalidate = 60
 const root = "/wheel-throwing-series"
 const site = "https://colorcocktailfactory.com"
+const zone = STUDIO_LOCATIONS.chicago.timeZone
+
+// Each Acuity product enrolls one group. The remaining dates are lessons, not new starts.
+function groupStart(group: typeof sessions[number]) {
+  const first = group.dates.match(/, ([A-Za-z]+ \d+)\b/)?.[1]
+  if (!first) return null
+  const date = parse(first+" "+group.slug.slice(-4), "MMM d yyyy", new Date(0))
+  if (!isValid(date)) return null
+  const day = format(date, "yyyy-MM-dd")
+  return { day, ms: fromZonedTime(day+"T18:30:00", zone).getTime() }
+}
 const tracks = [
   {
     slug: "beginner", title: "Beginner", day: "Tuesdays", photo: "wheel-throwing-for-beginners-90d2f8c6bb29.jpeg",
@@ -49,7 +66,22 @@ export default function Series(props:Props){
   const {track,session}=resolve(props)
   const link=(level:string)=>root+"/chicago/"+level
   const photo=(file:string)=><img className={styles.photo} alt="" src={"/images/classes/"+file}/>
-  const rows=sessions.filter(s=>s.level===track?.slug && (!session || session===s))
+  const now = new Date()
+  const rows = sessions.filter(s=>!track || s.level===track.slug).map(s=>{
+    const start = groupStart(s)
+    const closed = s.closed || Boolean(start && start.ms <= now.getTime())
+    const href = start && !closed && s.enabled && s.id ? appointmentBookingUrl(s.id, STUDIO_BOOKING_CALENDARS.chicago) : null
+    return {...s, closed, href, start, holiday: s.month==="November" && s.level==="intermediate"}
+  })
+  const groups: SeriesStart[] = rows.flatMap(s=>s.href && s.start ? [{
+    day:s.start.day, id:s.id, title:tracks.find(t=>t.slug===s.level)!.title, month:s.month,
+    dates:s.dates, holiday:s.holiday, href:s.href, details:link(s.level)+"/"+s.slug,
+  }] : []).sort((a,b)=>a.day.localeCompare(b.day))
+  const selected = session && rows.find(s=>s.slug===session.slug)
+  const listings = track && rows.filter(s=>!session || s.slug===session.slug).map(s=><div key={s.slug} className={styles.row}>
+    <div><strong>{session ? s.month : <Link href={link(s.level)+"/"+s.slug}>{s.month} 2027 →</Link>}</strong><p>{s.dates}</p>{s.holiday && <p>No class on Thanksgiving. The November group finishes December 2.</p>}</div>
+    {s.closed ? <b>Registration closed</b> : s.href ? <a className={styles.button} href={s.href}>Book {s.month} · $189</a> : <a href={"mailto:info@colorcocktailfactory.com?subject="+encodeURIComponent(s.month+" 2027 "+track.title+" wheel series")}>Ask about {s.month} →</a>}
+  </div>)
   return <main id="main-content" className={styles.wrap}>
     <nav><Link href="/">Color Cocktail Factory</Link> / <Link href={root}>Wheel throwing</Link>{track && <> / <Link href={link(track.slug)}>{track.title}</Link></>}</nav>
     <header className={styles.grid}>
@@ -59,21 +91,26 @@ export default function Series(props:Props){
         <p>{track?.intro || "Spend four evenings with the same small group in our Chicago pottery studio. Start with your first cylinder on Tuesdays or refine a set of your own on Thursdays."}</p>
         <strong>$189 per person · 4 classes · 10 students</strong>
         <p>{track ? track.day+" · " : ""}6:30–8:30 PM Chicago time</p>
-        <a className={styles.button} href="#dates">{track ? "See class dates" : "Choose your level"} ↓</a>
+        <a className={styles.button} href="#dates">See class dates ↓</a>
       </div>
       {photo(track?.photo || "wheel-throwing-for-beginners-f3b6679a8587.jpeg")}
     </header>
     <section id="dates">
+      {selected && !selected.href && <><h2>{selected.month} 2027</h2>{listings}</>}
+      {groups.length > 0 && <>
+        <h2>{selected && !selected.href ? "Other start dates" : "Choose a start date"}</h2>
+        <p>One registration covers all four evenings. Choose a highlighted date to see when your group meets.</p>
+        <SeriesCalendar key={track?.slug+"-"+session?.slug} groups={groups} initialId={selected?.id}
+          today={formatInTimeZone(now, zone, "yyyy-MM-dd")} />
+      </>}
       {!track ? <div className={styles.grid}>{tracks.map(t=><article key={t.slug}>
         {photo(t.photo)}<small>{t.day} · 6:30–8:30 PM</small><h2>{t.title}</h2><p>{t.intro}</p>
         <Link className={styles.button} href={link(t.slug)}>Explore {t.day} →</Link>
       </article>)}</div> : <>
-        <h2>{session ? session.month+" 2027" : "Choose a month"}</h2>
-        <p>One registration covers all four evenings. Each month starts a new group. Use the booking button to register in Acuity.</p>
-        {rows.map(s=><div key={s.slug} className={styles.row}>
-          <div><strong>{session ? s.month : <Link href={link(s.level)+"/"+s.slug}>{s.month} 2027 →</Link>}</strong><p>{s.dates}</p>{s.month==="November" && s.level==="intermediate" && <p>No class on Thanksgiving. The November group finishes December 2.</p>}</div>
-          {s.closed ? <b>Registration closed</b> : s.enabled && s.id ? <a className={styles.button} href={"https://colorcocktailfactory.as.me/?appointmentType="+s.id}>Book {s.month} · $189</a> : <a href={"mailto:info@colorcocktailfactory.com?subject="+encodeURIComponent(s.month+" 2027 "+track.title+" wheel series")}>Ask about {s.month} →</a>}
-        </div>)}
+        {!session && <details className={styles.allDates} open={!groups.length}>
+          <summary>All {track.title.toLowerCase()} groups in 2027</summary>
+          {listings}
+        </details>}
         {session && <p><Link href={link(track.slug)}>See all {track.title.toLowerCase()} dates →</Link></p>}
         <h2>At the wheel</h2>
         {track.weeks.map(([title,body],i)=><div key={title} className={styles.week}><small>Week {i+1}</small><div><strong>{title}</strong><p>{body}</p></div></div>)}

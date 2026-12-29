@@ -2,22 +2,13 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
-import { bonsaiBooking, bonsaiDate, type BonsaiSession } from "@/lib/bonsaiSessions";
-import { type BonsaiKit, kits, photoPath, money } from "./kits";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { KitBooking } from "@/components/OnlineWorkshopCalendar";
+import { kits, photoPath, money } from "./kits";
 import s from "../online-terrarium-workshop/workshop.module.css";
 import b from "./workshop.module.css";
 
-function BookingLink({kit, session}: {kit: BonsaiKit; session?: BonsaiSession}) {
-  return <a className={s.book} href={bonsaiBooking(kit.appointment, session?.start)}
-    target="_blank" rel="noopener noreferrer"
-    data-city="online" data-class-name={kit.name}
-    aria-label={"Book " + kit.name + (session ? " for " + bonsaiDate(session) : "") + " in Acuity (opens in a new tab)"}>
-    {session ? "Book " + bonsaiDate(session) : "See dates & book"} <ArrowUpRight size={18} aria-hidden="true" />
-  </a>;
-}
-
-export default function KitGallery({session}: {session?: BonsaiSession}) {
+export default function KitGallery() {
   const [kit, setKit] = useState(kits[0]);
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -39,7 +30,7 @@ export default function KitGallery({session}: {session?: BonsaiSession}) {
           <p className={s.description}>{item.description}</p>
           <p className={b.included}>{item.included}</p>
           {item.deliveryNote && <p className={b.restriction}>{item.deliveryNote}</p>}
-          <BookingLink kit={item} session={session} />
+          <KitBooking appointment={item.appointment} name={item.name} className={s.book} />
         </div>
       </article>)}
     </div>
@@ -61,7 +52,7 @@ export default function KitGallery({session}: {session?: BonsaiSession}) {
         <p className={b.viewerCaption} aria-live="polite">{kit.photos[index][2] || "Original tree photo"}</p>
         <div className={s.viewerBottom}><strong>{money(kit.price)}</strong>
           <span aria-live="polite">{kit.photos.length>1 && (index+1)+" of "+kit.photos.length}</span>
-          <BookingLink kit={kit} session={session} />
+          <KitBooking appointment={kit.appointment} name={kit.name} className={s.book} />
         </div>
       </div>
     </dialog>

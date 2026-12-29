@@ -598,3 +598,10 @@ h1, h2, h3, .font-serif { font-family: var(--font-ceramic), Georgia, serif; }
 
 .btn-interactive.border-0, .bg-btn { background: #254c88; color: #fff; }
 .btn-interactive.border-0:hover { background: #183459; }
+
+/* On small screens the calendar already has a booking action of its own. */
+@media (max-width: 820px) {
+  body:has([data-calendar-in-view]) :is([data-calendar-shortcut], [data-click-id="cleo-launcher"][aria-expanded="false"]) {
+    display: none;
+  }
+}
