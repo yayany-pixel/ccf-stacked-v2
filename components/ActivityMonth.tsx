@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DAYS, addDays, fullDayLabel, monthDays, parseDay, weekday } from "@/lib/homepage/calendar";
 import calendar from "./homepage/MonthCalendar.module.css";
@@ -21,7 +21,21 @@ export default function ActivityMonth({ dates, selected, today, onSelect, soldOu
   const titleId = useId();
   const grid = useRef<HTMLDivElement>(null);
   const ordered = [...new Set(dates)].sort();
-  if (!ordered.length) return null;
+  const visible = ordered.length > 0;
+  // Keep floating shortcuts clear of the date grid and the selected times on phones.
+  useEffect(() => {
+    const panel = grid.current?.closest("section");
+    if (!visible || !panel || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      panel.toggleAttribute("data-calendar-in-view", entry.isIntersecting);
+    });
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+      panel.removeAttribute("data-calendar-in-view");
+    };
+  }, [visible]);
+  if (!visible) return null;
   const active = ordered.includes(selected) ? selected : ordered[0];
   const month = active.slice(0, 7);
   const months = [...new Set(ordered.map(day => day.slice(0, 7)))];
