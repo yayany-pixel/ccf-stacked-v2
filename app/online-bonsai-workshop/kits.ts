@@ -8,7 +8,7 @@ export type BonsaiKit = {
   description: string;
   included: string;
   deliveryNote?: string;
-  photos: [string, string][];
+  photos: [string, string, string?][];
 };
 export const photoPath = "/images/online-bonsai/";
 export const kits: BonsaiKit[] = [
@@ -17,14 +17,14 @@ export const kits: BonsaiKit[] = [
     type: "Succulent bonsai",
     description: "Small, fleshy leaves grow from a substantial branching trunk. Learn to choose a front, make a few considered cuts and settle your tree into its ceramic pot.",
     included: "Live tree, glazed pot and tray, soil, mesh, wire, chopstick, pruning shears, fertilizer and care guide.",
-    photos: [["jade-nursery.webp", "A Dwarf Jade tree with a thick trunk and rounded leaves in its nursery pot"]],
+    photos: [["jade-styling-preview.webp", "Rendered styling concept of Dwarf Jade with an open asymmetric crown in the kit pot", "Styling preview · rendering"], ["jade-nursery.webp", "A Dwarf Jade tree with a thick trunk and rounded leaves in its nursery pot"]],
   },
   {
     key: "umbrella", name: "Hawaiian Umbrella", price: 249.78, appointment: 102148626, bookable: true,
     type: "Tropical bonsai",
     description: "A leafy canopy of tiny umbrellas gives this tree its name. Plant your refined 8-inch tree, explore its branching and begin shaping a miniature landscape.",
     included: "Live tree, ceramic pot, soil, mesh, wire, chopstick, pruning shears, fertilizer and care guide.",
-    photos: [["umbrella-nursery.jpg", "A leafy Hawaiian Umbrella tree in a pale nursery container"]],
+    photos: [["umbrella-styling-preview.webp", "Rendered styling concept of Hawaiian Umbrella with visible branching in the kit pot", "Styling preview · rendering"], ["umbrella-nursery.jpg", "A leafy Hawaiian Umbrella tree in a pale nursery container"]],
   },
   {
     key: "ficus", name: "Green Island Ficus", price: 175, appointment: 102148660, bookable: true,
@@ -33,6 +33,7 @@ export const kits: BonsaiKit[] = [
     included: "Live tree, ceramic pot, soil, training wire, chopstick, pruning scissors and standard shipping to an eligible address.",
     deliveryNote: "Not available for delivery to California, Alaska or Hawaii. Confirm your delivery address is eligible at checkout.",
     photos: [
+      ["ficus-styling-preview.webp", "Rendered styling concept of Green Island Ficus with a defined apex in the kit pot", "Styling preview · rendering"],
       ["ficus-tree.jpg", "A Green Island Ficus tree with glossy leaves in a terracotta nursery pot"],
       ["ficus-detail.jpg", "A close view of the rounded green leaves on a Green Island Ficus"],
     ],
