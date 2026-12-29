@@ -14,6 +14,10 @@ import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import GlassCard from "@/components/ui/GlassCard";
 import ButtonPill from "@/components/ui/ButtonPill";
 import BookingLink from "@/components/BookingLink";
+import ActivityCalendar from "@/components/ActivityCalendar";
+import { studioClock } from "@/lib/homepage/calendar";
+import TerrariumArticles, { isTerrariumWorkshop } from "@/components/TerrariumArticles";
+import { kits as terrariumKits } from "@/app/online-terrarium-workshop/kits";
 import Reveal from "@/components/motion/Reveal";
 
 export const dynamic = 'force-dynamic';
@@ -282,12 +286,19 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
             </Link>
           </div>
         </Reveal>
+        {event.city !== "Virtual" && !event.isSeries && event.detailUrl && (
+          <ActivityCalendar sources={[{
+            city: event.city === "Eugene" ? "eugene" : "chicago",
+            offerings: [{ id: event.appointmentTypeId }],
+          }]} initialDay={studioClock(Date.parse(event.startDate), event.timeZone).date} />
+        )}
         <nav aria-label="More workshop dates" className="my-8 space-y-4">
           {event.detailUrl && <Link className="underline" href={event.detailUrl}>About {event.title} and all dates</Link>}
           {others.length > 0 && <><h2 className="font-serif text-2xl">Other dates in {event.city}</h2>
             <ul className="space-y-3">{others.map(other => <li key={other.slug}><Link prefetch={false} className="underline" href={"/events/"+other.slug}>{sessionLabel(other)}</Link></li>)}</ul></>}
           {event.city !== "Virtual" && <Link className="block underline" href={"/events/"+event.city.toLowerCase()+"/week"}>This week in {event.city}</Link>}
         </nav>
+        {(isTerrariumWorkshop(event.title) || terrariumKits.some(kit => kit.appointment === event.appointmentTypeId)) && <TerrariumArticles />}
       </div>
     </main>
   );

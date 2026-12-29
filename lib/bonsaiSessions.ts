@@ -1,3 +1,5 @@
+import { eventBookingUrl } from "./booking";
+
 export const bonsaiPath = "/online-bonsai-workshop";
 export const bonsaiOrigin = "https://colorcocktailfactory.com" + bonsaiPath;
 export const bonsaiCalendar = 14907677;
@@ -25,11 +27,8 @@ export function bonsaiDeadline(session: BonsaiSession) {
     d.toLocaleTimeString("en-US", {...options, hour:"numeric", hour12:true}).replace(" AM"," a.m.").replace(" PM"," p.m.") + " CT";
 }
 export function bonsaiBooking(appointment: number, start?: string) {
-  const url = new URL("https://colorcocktailfactory.as.me/");
-  url.searchParams.set("appointmentType", String(appointment));
-  if (start) {
-    url.searchParams.set("calendarID", String(bonsaiCalendar));
-    url.searchParams.set("datetime", start);
-  }
+  if (!start) return "https://colorcocktailfactory.as.me/?appointmentType=" + appointment;
+  const url = new URL(eventBookingUrl(appointment, start, bonsaiCalendar));
+  url.searchParams.set("timezone", "America/Chicago");
   return url.toString();
 }

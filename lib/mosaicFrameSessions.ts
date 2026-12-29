@@ -1,3 +1,5 @@
+import { eventBookingUrl } from "./booking";
+
 export const framePath = "/online-mosaic-frame-workshop";
 export const frameOrigin = "https://colorcocktailfactory.com" + framePath;
 export const frameCalendar = 14907891;
@@ -11,9 +13,9 @@ export function frameDeadline(s:FrameSession){
  return date.toLocaleDateString("en-US",{timeZone:"America/Chicago",month:"long",day:"numeric"})+" at "+date.toLocaleTimeString("en-US",{timeZone:"America/Chicago",hour:"numeric",hour12:true}).replace(" AM"," a.m.").replace(" PM"," p.m.")+" CT";
 }
 export function frameBooking(appointment:number,start?:string){
- const url=new URL("https://colorcocktailfactory.as.me/");
- url.searchParams.set("appointmentType",String(appointment));
- if(start){url.searchParams.set("calendarID",String(frameCalendar));url.searchParams.set("datetime",start);}
+ if(!start) return "https://colorcocktailfactory.as.me/?appointmentType=" + appointment;
+ const url=new URL(eventBookingUrl(appointment,start,frameCalendar));
+ url.searchParams.set("timezone","America/Chicago");
  return url.toString();
 }
 export const frameSessions = [

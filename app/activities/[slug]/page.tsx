@@ -2,6 +2,8 @@ import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import TerrariumArticles from "@/components/TerrariumArticles";
+import { activitySources } from "@/lib/activityCalendarSources";
 import ActivityDetailView from "@/components/ActivityDetailView";
 import {
   getActivityDetailBySlug,
@@ -228,6 +230,8 @@ export default async function ActivityPage({
             eugene: getActivityPhotoForCity(activity, "eugene"),
           }}
           pricing={pricing}
+          calendarSources={activitySources(activity.slug, pricing)}
+          terrariumArticles={["terrarium", "date-night-terrarium"].includes(activity.slug) ? <TerrariumArticles /> : null}
           relatedActivities={relatedActivities}
           relatedGuides={getWorkshopGuidesForActivity(activity.slug).map(({ slug, title, description }) => ({ slug, title, description }))}
           relatedLocalGuides={[

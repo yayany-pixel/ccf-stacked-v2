@@ -7,6 +7,8 @@ import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
 import TagPill from "@/components/ui/TagPill";
 import Reveal from "@/components/motion/Reveal";
+import ActivityCalendar from "@/components/ActivityCalendar";
+import type { ActivitySource } from "@/lib/activitySchedule";
 import LocationModal from "@/components/LocationModal";
 
 import PotteryFinishingSection from "@/components/PotteryFinishingSection";
@@ -42,6 +44,8 @@ export default function ActivityDetailView({
   relatedGuides = [],
   relatedLocalGuides = [],
   initialCity,
+  calendarSources,
+  terrariumArticles,
 }: {
   activity: ActivityDetail;
   photosByCity?: Record<CityParam, ActivityDetail["image"]>;
@@ -50,16 +54,16 @@ export default function ActivityDetailView({
   relatedGuides?: RelatedGuideCard[];
   relatedLocalGuides?: RelatedLocalGuideCard[];
   initialCity?: CityParam;
+  calendarSources: ActivitySource[];
+  terrariumArticles: React.ReactNode;
 }) {
   const isDateNight = activity.slug === "date-night-wheel";
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
   const availableCities = useMemo<CityParam[]>(() => {
-    const cities: CityParam[] = [];
-    if (pricing.destinations.chicago) cities.push("chicago");
-    if (pricing.destinations.eugene) cities.push("eugene");
+    const cities = calendarSources.map(source => source.city).filter((city): city is CityParam => city !== "online");
     return cities.length > 0 ? cities : ["chicago"];
-  }, [pricing.destinations]);
+  }, [calendarSources]);
 
   const [preferredCity, setPreferredCity] = useState<CityParam>(
     initialCity && availableCities.includes(initialCity)
@@ -132,7 +136,15 @@ export default function ActivityDetailView({
     [activity.slug, preferredCity, availableCities],
   );
 
+  const hasCalendar = calendarSources.length > 0;
+  const bookingAttributes = hasCalendar ? { "aria-controls": "class-calendar" } : { "aria-haspopup": "dialog" as const };
   const openBooking = () => {
+    const calendar = document.getElementById("class-calendar");
+    if (calendar) {
+      calendar.focus({ preventScroll: true });
+      calendar.scrollIntoView({ block: "start" });
+      return;
+    }
     if (!Object.values(pricing.destinations).some(Boolean)) {
       window.location.href = "/events";
       return;
@@ -142,7 +154,7 @@ export default function ActivityDetailView({
 
   return (
     <>
-      {!Object.values(pricing.destinations).some(Boolean) && <p role="status" className="mx-auto my-4 max-w-3xl px-5 text-center text-sm text-primary">This workshop’s registration is not currently verified. <Link href="/events" className="underline">Browse current workshops</Link> or <a href="mailto:support@colorcocktailfactory.com" className="underline">contact the studio</a>.</p>}
+      {!hasCalendar && !Object.values(pricing.destinations).some(Boolean) && <p role="status" className="mx-auto my-4 max-w-3xl px-5 text-center text-sm text-primary">This workshop’s registration is not currently verified. <Link href="/events" className="underline">Browse current workshops</Link> or <a href="mailto:support@colorcocktailfactory.com" className="underline">contact the studio</a>.</p>}
       {/* Top Breadcrumb Navigation */}
       <nav className="border-b border-border bg-background/20 px-6 py-3" aria-label="Breadcrumb">
         <div className="mx-auto max-w-7xl">
@@ -252,7 +264,7 @@ export default function ActivityDetailView({
                   type="button"
                   onClick={openBooking}
                   className="inline-flex items-center justify-center rounded-2xl via-rose-500 px-8 py-4 text-base font-bold text-primary shadow-xl shadow-soft transition-all duration-200 hover:scale-[1.02] hover:shadow-soft focus:outline-none focus:ring-2 focus:ring-pink-400"
-                  aria-haspopup="dialog"
+                  {...bookingAttributes}
                 >
                   See Dates &amp; Book
                   <span className="ml-2 text-lg" aria-hidden="true">→</span>
@@ -297,6 +309,9 @@ export default function ActivityDetailView({
           </div>
         </div>
       </section>
+
+      <ActivityCalendar sources={calendarSources} preferredCity={preferredCity} onCityChange={setPreferredCity} />
+      {terrariumArticles}
 
       {/* Main Content Layout */}
       <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24">
@@ -534,7 +549,7 @@ export default function ActivityDetailView({
                   type="button"
                   onClick={openBooking}
                   className="rounded-full px-8 py-4 font-semibold text-primary shadow-lg shadow-soft transition hover: hover:"
-                  aria-haspopup="dialog"
+                  {...bookingAttributes}
                 >
                   See Dates &amp; Book →
                 </button>
@@ -607,7 +622,7 @@ export default function ActivityDetailView({
                     type="button"
                     onClick={openBooking}
                     className="mt-5 w-full inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold text-primary shadow-md hover: hover: transition"
-                    aria-haspopup="dialog"
+                    {...bookingAttributes}
                   >
                     See Dates &amp; Book →
                   </button>
@@ -699,7 +714,7 @@ export default function ActivityDetailView({
           type="button"
           onClick={openBooking}
           className="w-full flex items-center justify-between rounded-2xl px-6 py-3.5 text-sm font-bold text-primary shadow-2xl shadow-soft backdrop-blur-md active:scale-95 transition"
-          aria-haspopup="dialog"
+          {...bookingAttributes}
         >
           <span>{activity.title}</span>
           <span className="inline-flex items-center gap-1 font-semibold">

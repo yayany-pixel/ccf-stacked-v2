@@ -1,9 +1,9 @@
 "use client";
 
-import { terrariumBooking } from "@/lib/terrariumSessions";
+import { KitBooking } from "@/components/OnlineWorkshopCalendar";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { type Kit, kits, photoPath, priceLabel } from "./kits";
 import s from "./workshop.module.css";
 
@@ -15,19 +15,7 @@ const filters: Record<string, (kit: Kit) => boolean> = {
   "Sets of three": kit => !!kit.trio,
 };
 
-type Selection = {start: string; label: string};
-
-function BookingLink({ kit, selection }: { kit: Kit; selection?: Selection }) {
-  return (
-    <a className={s.book} href={terrariumBooking(kit.appointment, selection?.start)}
-      target="_blank" rel="noopener noreferrer" data-city="online" data-class-name={kit.name}
-      aria-label={"Book " + kit.name + (selection ? " for " + selection.label : "") + " in Acuity (opens in a new tab)"}>
-      {selection ? "Book " + selection.label : "See dates & book"} <ArrowUpRight size={18} aria-hidden="true" />
-    </a>
-  );
-}
-
-export default function KitGallery({ selection }: { selection?: Selection }) {
+export default function KitGallery() {
   const [filter, setFilter] = useState(Object.keys(filters)[0]);
   const [kit, setKit] = useState(kits[0]);
   const [index, setIndex] = useState(0);
@@ -56,7 +44,7 @@ export default function KitGallery({ selection }: { selection?: Selection }) {
               <p className={s.eyebrow}>{item.tier ? item.tier + " · " : ""}{item.type}{item.trio && " · Set of 3"}</p>
               <div className={s.heading}><h3>{item.name}</h3><strong>{priceLabel(item.price)}</strong></div>
               <p className={s.description}>{item.description}</p>
-              <BookingLink selection={selection} kit={item} />
+              <KitBooking appointment={item.appointment} name={item.name} className={s.book} />
             </div>
           </article>
         ))}
@@ -82,7 +70,7 @@ export default function KitGallery({ selection }: { selection?: Selection }) {
           <div className={s.viewerBottom}>
             <strong>{priceLabel(kit.price)}</strong>
             <span aria-live="polite">{kit.photos.length > 1 && (index + 1) + " of " + kit.photos.length}</span>
-            <BookingLink selection={selection} kit={kit} />
+            <KitBooking appointment={kit.appointment} name={kit.name} className={s.book} />
           </div>
         </div>
       </dialog>

@@ -1,4 +1,6 @@
 import BookingLink from "@/components/BookingLink";
+import ActivityCalendar from "@/components/ActivityCalendar";
+import { eugeneSources } from "@/lib/activityCalendarSources";
 import type { ReactNode } from "react";
 import MetaActivityView from "@/components/MetaActivityView";
 import GlassCard from "@/components/ui/GlassCard";
@@ -11,7 +13,7 @@ import { breadcrumbJsonLd } from "@/lib/structuredData";
 const primary = "btn-interactive inline-flex w-fit items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-primary shadow-lg shadow-soft";
 const secondary = "inline-flex w-fit items-center justify-center rounded-full border border-border bg-surface-secondary px-5 py-3 text-sm font-semibold text-primary hover:underline";
 
-function BookEugene({ id, title, className, analyticsId }: { id: number; title: string; className: string; analyticsId?: string }) {
+function BookEugene({ id, title, moreDates, analyticsId }: { id: number; title: string; moreDates: boolean; analyticsId?: string }) {
   return (
     <BookingLink
       href={appointmentBookingUrl(id, STUDIO_BOOKING_CALENDARS.eugene)}
@@ -19,17 +21,19 @@ function BookEugene({ id, title, className, analyticsId }: { id: number; title: 
       classNameText={title}
       classId={analyticsId ?? String(id)}
       appointmentTypeId={String(id)}
-      className={className}
-      ariaLabel={`See dates and book ${title}`}
+      className={moreDates ? secondary : primary}
+      ariaLabel={moreDates ? `More dates in Acuity for ${title}` : `See dates and book ${title}`}
       target="_self"
     >
-      See dates and book
+      {moreDates ? "More dates in Acuity" : "See dates and book"}
     </BookingLink>
   );
 }
 
 export default function EugeneLandingPage({ slug, page, children }: { slug: string; page: EugeneLanding; children?: ReactNode }) {
   const studio = STUDIO_LOCATIONS.eugene;
+  const sources = eugeneSources(slug, page.appointment, page.cards);
+  const hasCalendar = sources.length > 0;
   const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(studio.address)}`;
   const inquiryHref = page.inquiry && `mailto:support@colorcocktailfactory.com?subject=${encodeURIComponent(page.inquiry)}`;
   const browseLabel = page.inquiry ? "Explore project options" : "Compare workshops";
@@ -54,13 +58,14 @@ export default function EugeneLandingPage({ slug, page, children }: { slug: stri
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-primary/80">{page.description}</p>
             {page.admission && <p className="mt-3 font-semibold text-primary">{page.admission}</p>}
             <div className="mt-7 flex flex-wrap gap-3">
+              {hasCalendar && <a href="#class-calendar" className={primary}>See dates and book</a>}
               {page.appointment ? (
-                <BookEugene id={page.appointment} title={page.heading} className={primary} analyticsId={slug} />
+                <BookEugene id={page.appointment} title={page.heading} moreDates={hasCalendar} analyticsId={slug} />
               ) : page.action ? (
                 <a href={page.action.href} className={primary}>{page.action.label}</a>
               ) : (
-                <a href={inquiryHref || "#workshop-options"} className={primary}>
-                  {inquiryHref ? "Email the Eugene studio" : "Browse Eugene workshops"}
+                <a href={inquiryHref || "#workshop-options"} className={hasCalendar ? secondary : primary}>
+                  {inquiryHref ? "Email the Eugene studio" : hasCalendar ? browseLabel : "Browse Eugene workshops"}
                 </a>
               )}
               {inquiryHref && (
@@ -73,6 +78,7 @@ export default function EugeneLandingPage({ slug, page, children }: { slug: stri
           <WorkshopCardPhoto photo={page.photo} className="aspect-[4/3] rounded-3xl" sizes="(min-width: 768px) 540px, 90vw" />
         </section>
 
+        <ActivityCalendar sources={sources} />
         {children}
 
         <section className="mt-12 max-w-3xl md:mt-16">

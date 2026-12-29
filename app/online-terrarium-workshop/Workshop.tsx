@@ -1,39 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, CalendarDays, Clock3, Mail, PackageOpen, Sprout } from "lucide-react";
+import { ArrowDown, ArrowRight, Mail, PackageOpen, Sprout } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
-import { terrariumSessions, terrariumPath, type TerrariumSession, sessionDate, sessionHref, deadline, bookingDeadline } from "@/lib/terrariumSessions";
+import { terrariumPath, type TerrariumSession, sessionDate, deadline } from "@/lib/terrariumSessions";
+import OnlineWorkshopCalendar, { KitHeading } from "@/components/OnlineWorkshopCalendar";
+import TerrariumArticles from "@/components/TerrariumArticles";
 import KitGallery from "./KitGallery";
 import { kits, photoPath } from "./kits";
 import s from "./workshop.module.css";
-
-function SessionCalendar({ now }: { now: number }) {
-  const dates = terrariumSessions.filter(item => deadline(item) > now);
-  return (
-    <section className={s.dates} aria-labelledby="calendar-heading" id="dates">
-      <div className={s.calendar}>
-        <div className={s.calendarHead}>
-          <h2 id="calendar-heading">Workshop calendar</h2>
-          <p><Clock3 aria-hidden="true" size={18} /> Sundays · 3–4:30 p.m. Central</p>
-        </div>
-        {dates.length === 0 && <p>Check each kit in Acuity for new dates. Registration closes 14 days before class.</p>}
-        <div className={s.months}>
-          {[...new Set(dates.map(d => d.start.slice(0, 7)))].map(month => {
-            const days = dates.filter(d => d.start.startsWith(month));
-            return <div key={month}>
-              <h3>{new Date(days[0].start).toLocaleDateString("en-US", {month:"long",year:"numeric",timeZone:"America/Chicago"})}</h3>
-              {days.map(item => <Link key={item.start} href={sessionHref(item)} className={s.dateLink}>
-                <span><time dateTime={item.start}>Sunday, {sessionDate(item)}</time>
-                  <small>Book by {bookingDeadline(item)}</small>
-                </span><ArrowRight size={20} aria-hidden="true" />
-              </Link>)}
-            </div>;
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default function Workshop({ session }: { session?: TerrariumSession }) {
   const now = Date.now();
@@ -78,22 +52,13 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
         </div>
       </section>
 
-      {session ? <section className={s.dates} aria-label="Workshop time and booking deadline">
-        <div className={s.schedule}>
-          <div><Clock3 aria-hidden="true" /><div><strong>3–4:30 p.m. Central</strong><p>1 p.m. Pacific · 4 p.m. Eastern</p></div></div>
-          <div><CalendarDays aria-hidden="true" /><div><strong>{closed ? "Registration closed" : "Reserve your kit"}</strong>
-            <p>{closed ? "Please choose another Sunday." : "Book by " + bookingDeadline(session)}</p></div></div>
-          <div><Link href={calendar} className={s.other}>See all workshop dates <ArrowRight size={18} aria-hidden="true" /></Link></div>
-        </div>
-      </section> : <SessionCalendar now={now} />}
-
-      <section className={s.catalog} id="kits" aria-labelledby="kit-title">
-        <h2 id="kit-title">{session && !closed ? "Pick a kit for " + sessionDate(session) : "Choose your kit"}</h2>
-        <p className={s.note}>All nine designs share the same live class. {session && !closed ?
-          "Your date is already selected. Choose a design to check availability and book in Acuity." :
-          "Pick your favorite, then choose an available Sunday in Acuity."} Each ticket covers one person, one kit and standard shipping within the contiguous U.S.</p>
-        <KitGallery selection={session && !closed ? {start: session.start, label: sessionDate(session)} : undefined} />
-      </section>
+      <OnlineWorkshopCalendar kind="terrarium" now={now} initialStart={session?.start}>
+        <section className={s.catalog} id="kits" aria-labelledby="kit-title">
+          <KitHeading id="kit-title" />
+          <p className={s.note}>All nine designs share the same live class. Choose a kit to check availability and book in Acuity. Each ticket covers one person, one kit and standard shipping within the contiguous U.S.</p>
+          <KitGallery />
+        </section>
+      </OnlineWorkshopCalendar>
 
       {session?.tip && featured && <aside className={s.idea} id="design">
         <div className={s.ideaPhoto}>
@@ -113,6 +78,7 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
         </div>
         <p className={s.help}>Questions about a kit or delivery? <a href="mailto:support@colorcocktailfactory.com">Email the studio</a></p>
       </section>
+      <TerrariumArticles />
     </main>
   );
 }

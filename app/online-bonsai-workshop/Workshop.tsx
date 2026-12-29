@@ -1,15 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, Clock3, CalendarDays, PackageOpen, Mail, Scissors } from "lucide-react";
+import { ArrowDown, ArrowRight, PackageOpen, Mail, Scissors } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
-import { bonsaiPath, bonsaiSessions, bonsaiHref, bonsaiDate, bonsaiDeadline, bonsaiCutoff, type BonsaiSession } from "@/lib/bonsaiSessions";
+import { bonsaiPath, bonsaiDate, bonsaiCutoff, type BonsaiSession } from "@/lib/bonsaiSessions";
+import OnlineWorkshopCalendar, { KitHeading } from "@/components/OnlineWorkshopCalendar";
 import KitGallery from "./KitGallery";
 import s from "../online-terrarium-workshop/workshop.module.css";
 import b from "./workshop.module.css";
 
 export default function Workshop({session}: {session?: BonsaiSession}) {
-  const dates = bonsaiSessions.filter(item => bonsaiCutoff(item) > Date.now());
-  const closed = !!session && bonsaiCutoff(session) <= Date.now();
+  const now = Date.now();
+  const closed = !!session && bonsaiCutoff(session) <= now;
   const calendar = bonsaiPath + "#dates";
   return <main className={s.page} id="main-content" tabIndex={-1}>
     <header className={s.header}>
@@ -37,31 +38,13 @@ export default function Workshop({session}: {session?: BonsaiSession}) {
       </div>
     </section>
 
-    {session ? <section className={s.dates} aria-label="Bonsai class time and registration deadline"><div className={s.schedule}>
-      <div><Clock3 aria-hidden="true" /><div><strong>11 a.m.–12:30 p.m. Central</strong><p>9 a.m. Pacific · Noon Eastern</p></div></div>
-      <div><CalendarDays aria-hidden="true" /><div><strong>{closed ? "Registration closed" : "Reserve your tree"}</strong><p>{closed ? "Please choose another Sunday." : "Book by " + bonsaiDeadline(session)}</p></div></div>
-      <div><Link href={calendar} className={s.other}>All workshop dates <ArrowRight size={18} aria-hidden="true" /></Link></div>
-    </div></section> : <section className={s.dates} id="dates" aria-labelledby="bonsai-calendar">
-      <div className={s.calendar}>
-        <div className={s.calendarHead}><h2 id="bonsai-calendar">Bonsai calendar</h2><p><Clock3 size={18} aria-hidden="true" /> First &amp; third Sundays</p></div>
-        <p className={b.time}>11 a.m.–12:30 p.m. Central · 9 a.m. Pacific · Noon Eastern</p>
-        <div className={s.months}>
-          {[...new Set(dates.map(item=>item.start.slice(0,7)))].map(month=><div key={month}>
-            <h3>{new Date(dates.find(item=>item.start.startsWith(month))!.start).toLocaleDateString("en-US",{timeZone:"America/Chicago",month:"long",year:"numeric"})}</h3>
-            {dates.filter(item=>item.start.startsWith(month)).map(item=><Link className={s.dateLink} key={item.slug} href={bonsaiHref(item)}>
-              <span><time dateTime={item.start}>Sunday, {bonsaiDate(item)}</time><small>Book by {bonsaiDeadline(item)}</small></span><ArrowRight size={20} aria-hidden="true" />
-            </Link>)}
-          </div>)}
-        </div>
-        {!dates.length && <p>Please check the kit booking links for new dates.</p>}
-      </div>
-    </section>}
-
-    <section className={s.catalog} id="kits" aria-labelledby="tree-choices">
-      <h2 id="tree-choices">{session && !closed ? "Your tree for " + bonsaiDate(session) : "Choose your tree"}</h2>
-      <p className={s.note}>All three tree options share one live class. Each ticket includes one complete kit and standard shipping to one address in the contiguous U.S. Green Island Ficus is not available for delivery to California.</p>
-      <KitGallery session={closed ? undefined : session} />
-    </section>
+    <OnlineWorkshopCalendar kind="bonsai" now={now} initialStart={session?.start}>
+      <section className={s.catalog} id="kits" aria-labelledby="tree-choices">
+        <KitHeading id="tree-choices" />
+        <p className={s.note}>All three tree options share one live class. Each ticket includes one complete kit and standard shipping to one address in the contiguous U.S. Green Island Ficus is not available for delivery to California.</p>
+        <KitGallery />
+      </section>
+    </OnlineWorkshopCalendar>
 
     <section className={s.how} id="how" aria-labelledby="bonsai-how">
       <h2 id="bonsai-how">A tree you’ll keep growing</h2>
