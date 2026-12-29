@@ -83,6 +83,25 @@ export function getPostUpdatedAt(post: BlogPost): string {
  */
 export const blogPosts: BlogPost[] = [
   {
+    slug: "moss-waterfall-terrarium",
+    title: "How to Make a Living Moss Waterfall Terrarium Without a Pump",
+    seoTitle: "How to Make a Moss Waterfall Terrarium Without a Pump",
+    description: "Follow an imaginary teaspoon of water down a tiny cliff. Learn how to shape the slope, place living moss and read the condensation in a corked terrarium.",
+    authorSlug: DEFAULT_AUTHOR_SLUG,
+    author: "Robert Potterhead",
+    publishedAt: "2026-12-28",
+    updatedAt: "2026-12-28",
+    date: "2026-12-28",
+    category: "Botanical Arts",
+    readTime: "5 min read",
+    image: "/images/online-terrariums/Moss-Falls.jpg",
+    imageAlt: "Dark green moss cascades into pale, feathery tufts above two white stones in a tall corked bottle.",
+    keywords: ["moss waterfall terrarium", "living moss", "moss terrarium care", "closed terrarium", "Moss Falls", "online terrarium class"],
+    city: null,
+    relatedActivitySlugs: ["terrarium"],
+    relatedPostSlugs: ["terrarium-light-water-care", "open-vs-closed-terrarium", "how-to-build-a-miniature-rainforest-in-a-glass-jar", "wardian-case-terrarium-history"],
+  },
+  {
     slug: "wardian-case-terrarium-history",
     title: "How a Moth in a Bottle Led to the Modern Terrarium",
     seoTitle: "The Wardian Case and the Birth of the Modern Terrarium",
