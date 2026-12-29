@@ -709,7 +709,7 @@ export default function ActivityDetailView({
       </div>
 
       {/* Mobile Sticky Booking Bar */}
-      <div className="fixed bottom-4 left-4 right-4 z-40 sm:hidden">
+      <div data-calendar-shortcut="" className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 sm:hidden">
         <button
           type="button"
           onClick={openBooking}

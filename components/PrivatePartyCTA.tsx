@@ -80,6 +80,7 @@ export default function PrivatePartyCTA({ variant = "header", className = "" }: 
   if (variant === "sticky") {
     return (
       <div
+        data-calendar-shortcut=""
         className={`fixed bottom-6 right-6 z-40 animate-bounce ${className}`}
         style={{ animation: "bounce 2s infinite" }}
       >
