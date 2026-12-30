@@ -6,12 +6,12 @@ import MetaActivityView from "@/components/MetaActivityView";
 import { eventTimeZone } from "@/lib/locations";
 import { getCatalog } from "@/lib/askccf/catalog";
 import { cache } from "react";
-import { catalogBookingUrl } from "@/lib/booking";
+import { catalogBookingUrl, isKitCalendar, meetsBookingNotice } from "@/lib/booking";
 import type { Metadata } from "next";
 import { notFound, redirect, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import NextImage from "next/image";
-import { getEventPage, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
+import { getPublicEventInventory, getEventPage, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
 import GlassCard from "@/components/ui/GlassCard";
 import ButtonPill from "@/components/ui/ButtonPill";
@@ -128,22 +128,40 @@ function formatEventDateRange(startDate: string, endDate: string, city: string):
   return `${start.toLocaleDateString('en-US', dateOptions)} from ${start.toLocaleTimeString('en-US', timeOptions)} to ${end.toLocaleTimeString('en-US', timeOptions)}`;
 }
 
+async function nextKitDates(event: NormalizedEvent, now: number) {
+  const day = (offset: number) => new Date(now + offset * 86400000).toISOString().slice(0, 10);
+  const inventory = await getPublicEventInventory(String(event.appointmentTypeId),
+    { minDate: day(13), maxDate: day(29) }, event.calendarId).catch(() => null);
+  return (inventory?.events ?? []).filter(item =>
+    item.city === event.city && item.appointmentTypeId === event.appointmentTypeId &&
+    item.calendarId === event.calendarId && item.slug !== event.slug && item.status === "scheduled" &&
+    item.availability === "bookable" && meetsBookingNotice(item.calendarId, Date.parse(item.startDate), Date.now())
+  ).sort((a,b) => Date.parse(a.startDate) - Date.parse(b.startDate)).slice(0, 4);
+}
+
 export default async function EventDetailPage({ params }: { params: { slug: string } }) {
   if (params.slug.startsWith("eventbrite-")) {
     const city = params.slug.includes("eugene") ? "eugene" : params.slug.includes("online") ? "online" : "chicago";
     redirect(catalogBookingUrl(await getCatalog(), city, params.slug));
   }
-  const { event, classBookingUrl } = await loadEventPage(params.slug);
-  if (!event) {
+  const { event: original, classBookingUrl } = await loadEventPage(params.slug);
+  if (!original) {
     if (classBookingUrl) redirect(classBookingUrl);
     notFound();
   }
 
-  const others = await relatedSessions(event);
+  const now = Date.now();
+  const pastNotice = original.city !== "Virtual" && isKitCalendar(original.calendarId) &&
+    !meetsBookingNotice(original.calendarId, Date.parse(original.startDate), now);
+  const event: NormalizedEvent = pastNotice && original.availability !== "sold-out"
+    ? { ...original, availability: "closed" } : original;
+  // Archive rows can include closed sessions. Only suggest a verified open time.
+  const others = pastNotice ? await nextKitDates(event, now) : await relatedSessions(event);
+  const next = pastNotice ? others[0] : undefined;
   const eventSchema = generateEventSchema(event);
   const bookingMessages = {
     "sold-out": "This session is sold out.",
-    closed: "Registration is closed for this session.",
+    closed: pastNotice ? "Registration closed for this date" : "Registration is closed for this session.",
     unconfirmed: "Booking availability is temporarily unconfirmed. Please check again shortly.",
   };
 
@@ -266,10 +284,12 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
                 <ButtonPill
                   href={event.availability === "bookable"
                     ? event.city === "Virtual" ? "/events?city=Virtual" : `/${event.city.toLowerCase()}`
+                    : next ? "/events/" + next.slug
+                    : pastNotice && event.detailUrl ? event.detailUrl + "#class-calendar"
                     : "/events?" + new URLSearchParams({ city: event.city, q: event.title }).toString()}
                   variant="secondary"
                 >
-                  {event.availability === "bookable" ? `More ${event.city} Classes` : "See Other Dates"}
+                  {event.availability === "bookable" ? `More ${event.city} Classes` : next ? "Next available · " + sessionLabel(next) : "See Other Dates"}
                 </ButtonPill>
               </div>
 
