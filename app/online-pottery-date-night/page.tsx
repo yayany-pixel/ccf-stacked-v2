@@ -48,7 +48,7 @@ export default async function PotteryDateNight() {
           <p className={s.lead}>Clear a corner of the kitchen table. We’ll send you a mini pottery wheel and teach you both to make a ring dish for each other. The wheel is yours to keep.</p>
           <div className={s.action} style={{ flexWrap: "wrap" }}>
             <a href={scheduled ? appointmentBookingUrl(kit.id, calendarId) : kit.inquiry}>
-              {scheduled ? "View dates in Acuity" : "Email us for dates"} <ArrowRight size={17} aria-hidden />
+              {scheduled ? "View dates in Calendar" : "Email us for dates"} <ArrowRight size={17} aria-hidden />
             </a>
             <span><strong>${price} for two</strong><br />Kit and shipping included</span>
           </div>
