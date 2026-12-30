@@ -1,3 +1,5 @@
+import { potteryDateKit } from "@/lib/potteryDateKit";
+import { chicagoDay } from "@/lib/potteryDateSessions";
 import { sessionLabel, sessionTitle } from "@/lib/visibility";
 import { relatedSessions } from "@/lib/sessionLinks";
 import MetaActivityView from "@/components/MetaActivityView";
@@ -6,7 +8,7 @@ import { getCatalog } from "@/lib/askccf/catalog";
 import { cache } from "react";
 import { catalogBookingUrl } from "@/lib/booking";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import NextImage from "next/image";
 import { getEventPage, eventImageSchema, eventLocationSchema, type NormalizedEvent } from "@/lib/eventsAPI";
@@ -22,7 +24,14 @@ import Reveal from "@/components/motion/Reveal";
 
 export const dynamic = 'force-dynamic';
 
-const loadEventPage = cache(getEventPage);
+const loadEventPage = cache(async (slug: string) => {
+  const result = await getEventPage(slug);
+  // Route generic schedule links to the single canonical Chicago-local date.
+  if (result.event?.appointmentTypeId === potteryDateKit.id && result.event.city === "Virtual") {
+    permanentRedirect(potteryDateKit.path + "/" + chicagoDay(result.event.startDate));
+  }
+  return result;
+});
 const eventsOrigin = "https://colorcocktailfactory.com/events";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
