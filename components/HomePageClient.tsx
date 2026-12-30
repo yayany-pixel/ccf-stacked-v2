@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import localFont from "next/font/local";
 import { ArrowRight, CalendarDays, ChevronDown, Clock3, Images, MapPin, Menu, Search, X } from "lucide-react";
+import PotteryDateFeature from "@/app/online-pottery-date-night/WorkshopFeature";
+import { potteryDateKit } from "@/lib/potteryDateKit";
 import ClassCarousel from "@/components/homepage/ClassCarousel";
 import PartyRequest from "@/components/homepage/PartyRequest";
 import MonthCalendar from "@/components/homepage/MonthCalendar";
@@ -56,6 +58,7 @@ function futureActivity(activity: HomepageActivity, now: number, dateWindow: str
   return { ...activity, upcomingSessions, nextAvailability: upcomingSessions[0] ?? null };
 }
 function detailHref(activity: HomepageActivity, city: HomepageCity) {
+  if (activity.appointmentTypeId === potteryDateKit.id) return potteryDateKit.path;
   const path = activity.detailUrl;
   if (path?.startsWith("/workshops/") || path?.startsWith("/eugene/")) return path;
   if (!path) return activity.bookingUrl || `mailto:support@colorcocktailfactory.com?subject=${encodeURIComponent("Dates for " + activity.title)}`;
@@ -115,7 +118,8 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
   const imageSizes = "(min-width: 1400px) 310px, (min-width: 1000px) 23vw, (min-width: 640px) 46vw, calc(100vw - 40px)";
   const wheelClub = activity.key === WHEEL_CLUB_KEY;
   const hasOptions = (activity.bookingVariants?.length ?? 0) > 1;
-  const session = !activity.bookingUrl ? "Booking needs confirmation" : activity.nextAvailability ? formatNextSession(activity, new Date(now)).replace(/^Next: /, "") : wheelClub ? "See course dates" : activity.availabilityState === "unavailable" ? "Check current dates in Acuity" : "No dates in the next 60 days";
+  const dateKit = activity.appointmentTypeId === potteryDateKit.id;
+  const session = dateKit ? "Live online for two" : !activity.bookingUrl ? "Booking needs confirmation" : activity.nextAvailability ? formatNextSession(activity, new Date(now)).replace(/^Next: /, "") : wheelClub ? "See course dates" : activity.availabilityState === "unavailable" ? "Check current dates in Acuity" : "No dates in the next 60 days";
   const [date, time] = session.split(" · ");
   const adult = isAdultOnly(activity);
   const label = activity.flashSale && activity.flashSaleLabel ? activity.flashSaleLabel : adult ? "Ages 21+" : activity.beginnerFriendly ? "Beginners welcome" : workshopCategory(activity);
@@ -160,7 +164,8 @@ export function ActivityCard({ activity, position, city, now, placement = "Homep
           })}</div>}
         </div>
       </details>
-      {activity.bookingUrl && !(adult && activity.detailUrl) ? <BookingLink href={activity.bookingUrl} target="_self" className={styles.cardButton} city={activity.city} classNameText={activity.title} classId={tracking.class_id} appointmentTypeId={tracking.appointment_type_id} displayedPrice={tracking.displayed_price} classCategory={tracking.class_category} cardPosition={position} ctaLocation={placement + " workshop card"} ariaLabel={`View dates and book ${activity.title}`} onClick={() => trackCardSelect({ ...tracking, click_target: "explore_class_dates", link_url: activity.bookingUrl! })}>View dates &amp; book <ArrowRight size={16} aria-hidden="true" /></BookingLink> :
+      {dateKit ? <Link href={href} className={styles.cardButton} prefetch={false} onClick={() => select("explore_class_dates")}>Explore the kit &amp; dates <ArrowRight size={16} aria-hidden="true" /></Link> :
+       activity.bookingUrl && !(adult && activity.detailUrl) ? <BookingLink href={activity.bookingUrl} target="_self" className={styles.cardButton} city={activity.city} classNameText={activity.title} classId={tracking.class_id} appointmentTypeId={tracking.appointment_type_id} displayedPrice={tracking.displayed_price} classCategory={tracking.class_category} cardPosition={position} ctaLocation={placement + " workshop card"} ariaLabel={`View dates and book ${activity.title}`} onClick={() => trackCardSelect({ ...tracking, click_target: "explore_class_dates", link_url: activity.bookingUrl! })}>View dates &amp; book <ArrowRight size={16} aria-hidden="true" /></BookingLink> :
         <Link href={href} className={styles.cardButton} prefetch={false} onClick={() => select("explore_class_dates")}>{activity.bookingUrl ? "View class & dates" : "Contact us about dates"} <ArrowRight size={16} aria-hidden="true" /></Link>}
     </div>
   </article>;
@@ -316,7 +321,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
     const time = currentTime;
     const query = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const all = activitiesForCity(gallery, city)
-      .filter(activity => activity.city === city)
+      .filter(activity => activity.city === city || (city === "chicago" && activity.appointmentTypeId === potteryDateKit.id && activity.mode === "online"))
       .map(activity => narrowHomepageVariants(activity, filter, query, time, dateWindow, budget))
       .filter((activity): activity is HomepageActivity => activity !== null)
       .map(activity => futureActivity(activity, time, dateWindow));
@@ -411,6 +416,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
         <p role="status" className="sr-only">{announcement}</p>
       </section>
 
+      {city === "chicago" && !filtered && <PotteryDateFeature />}
       <section className={styles.invitations} aria-label="More ways to create"><article className={styles.invitation}><div><p className={styles.eyebrow}>THE GIFT OF A LITTLE POSSIBILITY</p><h2>Give a creative moment.</h2><p>A gift card lets them choose what they want to make—and when.</p><Link href={giftHref} className={styles.textLink}>Explore gift cards <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="gift" /></article><article className={styles.invitation}><div><p className={styles.eyebrow}>GOOD COMPANY. SOMETHING HANDMADE.</p><h2>Make it a gathering.</h2><p>Birthdays, team days, and just-because celebrations at the studio.</p><Link href="#private-party" className={styles.textLink}>Plan a private party <ArrowRight size={17} aria-hidden="true" /></Link></div><CeramicIllustration kind="community" /></article></section>
       {city === "chicago" && <div className={styles.kidsLink}><CeramicIllustration kind="kids" /><p>Big ideas. Little hands.<span>Creative classes and birthday parties for kids.</span></p><Link href="/kids">Explore kids &amp; birthdays <ArrowRight size={16} aria-hidden="true" /></Link></div>}
 

@@ -1,3 +1,4 @@
+import { potteryDateKit } from "@/lib/potteryDateKit";
 import type { ApprovedPhoto } from "./homepage/types";
 import type { CityParam } from "./config";
 import classCovers from "./homepage/class-cover-photos.json";
@@ -23,6 +24,7 @@ function studioKitPhoto(chicago: number, eugene: number, source: string, width: 
 }
 
 export const APPROVED_PROJECT_PHOTOS: Readonly<Record<number, ApprovedPhoto>> = {
+  [potteryDateKit.id]: potteryDateKit.photo,
   ...studioKitPhoto(102194081, 102194179, "online-terrariums/01-Desert-Garden.jpg", 1024, 1024, "Desert Garden with succulents and quartz in an open glass bowl"),
   ...studioKitPhoto(102194180, 102194227, "online-terrariums/02-Rainforest-in-a-Jar.jpg", 1200, 1214, "Rainforest in a Jar with tropical greenery and moss"),
   ...studioKitPhoto(102194181, 102194228, "online-terrariums/03-The-Glasshouse.jpg", 1200, 1600, "The Glasshouse, a lighted miniature conservatory"),

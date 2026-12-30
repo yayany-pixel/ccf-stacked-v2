@@ -1,3 +1,4 @@
+import PotteryDateFeature from "@/app/online-pottery-date-night/WorkshopFeature";
 import MosaicTrivetFeature from "@/app/online-mosaic-workshop/WorkshopFeature";
 import MosaicFrameFeature from "@/app/online-mosaic-frame-workshop/WorkshopFeature";
 import BonsaiFeature from "@/app/online-bonsai-workshop/WorkshopFeature";
@@ -91,6 +92,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
         </Reveal>
 
 
+        {(selectedCity === "Virtual" || selectedCity === "Chicago") && <PotteryDateFeature />}
         {selectedCity === "Virtual" && <><WorkshopFeature /><BonsaiFeature /><MosaicTrivetFeature /><MosaicFrameFeature /></>}
 
         {(["chicago", "eugene"] as const).map(studio => {
