@@ -3,8 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, PackageOpen, Heart, RefreshCw } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
-import { upcomingPotteryDates, local, type PotterySession } from "@/lib/potteryDateSessions";
-import { appointmentBookingUrl, STUDIO_KIT_CALENDARS } from "@/lib/booking";
+import { upcomingPotteryDates, local, chicagoDay } from "@/lib/potteryDateSessions";
+import DateNightCalendar from "./DateNightCalendar";
 import { potteryDateKit as kit } from "@/lib/potteryDateKit";
 import s from "../online-terrarium-workshop/workshop.module.css";
 
@@ -20,16 +20,16 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function PotteryDateNight() {
-  const calendarId = STUDIO_KIT_CALENDARS.chicago;
   const dates = await upcomingPotteryDates();
-  const scheduled = dates.length > 0;
   const price = dates[0]?.price ?? 149;
   const duration = dates[0]?.duration ?? 90;
-  const months = new Map<string, PotterySession[]>();
-  for (const session of dates) {
-    const month = local(session.start, "MMMM yyyy");
-    months.set(month, [...(months.get(month) ?? []), session]);
-  }
+  const now = new Date();
+  const sessions = dates.filter(date => Date.parse(date.cutoff) > now.getTime()).map(date => ({
+    day: date.day, start: date.start, booking: date.booking, price: date.price,
+    startLabel: local(date.start, "h:mm a"),
+    time: local(date.start, "h:mm") + "–" + local(date.end, "h:mm a"),
+    deadline: local(date.cutoff, "EEEE, MMMM d 'at' h:mm a"),
+  }));
   return <main id="main-content" tabIndex={-1} className={s.page}>
     <header className={s.header}>
       <Link href="/" className={s.brand} aria-label="Color Cocktail Factory home">
@@ -47,12 +47,11 @@ export default async function PotteryDateNight() {
           <h1 id="date-title" style={{ fontSize: "clamp(3rem, 6vw, 6.3rem)", lineHeight: 0.98 }}>Pottery Wheel<br />Date Night<br />at Home</h1>
           <p className={s.lead}>Clear a corner of the kitchen table. We’ll send you a mini pottery wheel and teach you both to make a ring dish for each other. The wheel is yours to keep.</p>
           <div className={s.action} style={{ flexWrap: "wrap" }}>
-            <a href={scheduled ? appointmentBookingUrl(kit.id, calendarId) : kit.inquiry}>
-              {scheduled ? "View dates in Calendar" : "Email us for dates"} <ArrowRight size={17} aria-hidden />
+            <a href={sessions.length ? "#dates" : kit.inquiry}>
+              {sessions.length ? "View dates in Calendar" : "Email us for dates"} <ArrowRight size={17} aria-hidden />
             </a>
             <span><strong>${price} for two</strong><br />Kit and shipping included</span>
           </div>
-          {scheduled && <p className={s.studios}><a href="#dates">Browse individual dates and shipping deadlines ↓</a></p>}
           <p className={s.studios}>Choose quantity 1 for one couple. Book at least 14 days ahead for delivery to one address in the contiguous U.S.</p>
         </div>
       </div>
@@ -60,26 +59,7 @@ export default async function PotteryDateNight() {
         <Image src={kit.photo.path} alt={kit.photo.alt} fill unoptimized priority />
       </div>
     </section>
-    {scheduled && <section className={s.calendar} id="dates" aria-labelledby="dates-title">
-      <div className={s.calendarHead}>
-        <h2 id="dates-title">Choose your date night</h2>
-        <p>Chicago time · Select a date for booking and shipping details</p>
-      </div>
-      <nav aria-label="Jump to a month" className="mt-5 flex flex-wrap gap-2">
-        {Array.from(months, ([month, sessions]) =>
-          <a key={month} className="rounded-full border border-current px-3 py-1 text-sm hover:underline" href={"#month-" + sessions[0].day.slice(0,7)}>{month.split(" ")[0]}</a>)}
-      </nav>
-      <div className={s.months} style={{ rowGap: "2rem" }}>
-        {Array.from(months, ([month, sessions]) => <div key={month} id={"month-" + sessions[0].day.slice(0,7)}>
-          <h3>{month}</h3>
-          {sessions.map(session => <Link key={session.day} prefetch={false} href={session.href} className={s.dateLink}>
-            <time dateTime={session.start}>{local(session.start, "EEEE, MMM d")}</time>
-            <span>{local(session.start, "h:mm a")}</span>
-            <ArrowRight aria-hidden size={18} />
-          </Link>)}
-        </div>)}
-      </div>
-    </section>}
+    {sessions.length > 0 && <DateNightCalendar sessions={sessions} today={chicagoDay(now.toISOString())} />}
     <section className={s.how} aria-labelledby="how-title">
       <h2 id="how-title">Your night in</h2>
       <div className={s.steps}>
