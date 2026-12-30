@@ -7,6 +7,7 @@ import { fullDayLabel } from "@/lib/homepage/calendar";
 import s from "@/components/ActivityCalendar.module.css";
 
 type Session = {
+  href: string;
   day: string;
   start: string;
   booking: string;
@@ -43,8 +44,18 @@ export default function DateNightCalendar({ sessions, today }: { sessions: Sessi
             </li>
           </ul>
           <p className={s.zone}>Book by <strong>{session.deadline}</strong> Chicago time for kit delivery. Choose quantity 1 for one couple.</p>
+          <a className="mt-3 inline-block underline" href={session.href}>Details for {label}</a>
         </div>
       </div>
+      <details className="mt-5">
+        <summary className="cursor-pointer font-semibold">All date nights and booking deadlines</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {sessions.map(item => <a key={item.day} href={item.href} className="rounded-lg border border-current p-3">
+            <strong className="underline">{fullDayLabel(item.day)}, {item.day.slice(0,4)}</strong>
+            <span className="block text-sm">Book by {item.deadline} CT</span>
+          </a>)}
+        </div>
+      </details>
     </section>
   );
 }
