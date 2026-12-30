@@ -1,3 +1,5 @@
+import { upcomingPotteryDates } from "./potteryDateSessions";
+import { potteryDateKit } from "./potteryDateKit";
 import { unstable_cache } from "next/cache";
 import { eventGroups } from "./eventsAPI";
 import { getCatalog } from "./askccf/catalog";
@@ -56,6 +58,9 @@ export async function section(key:string) {
       for(const view of [...Object.keys(guides), ...studioMonths(city).map(m=>m.month)])
         urls.set(base+"/events/"+city+"/"+view,"");
     }
+  } else if (key === "online-pottery-date-night") {
+    urls.set(base + potteryDateKit.path, "");
+    for (const session of await upcomingPotteryDates()) urls.set(base + session.href, "");
   } else if(/^(chicago|eugene)-\d{4}-\d{2}$/.test(key)) {
     for(const slug of (await grouped())[key]??[]) urls.set(base+"/events/"+slug,"");
   }
