@@ -13,7 +13,7 @@ export default function WhoseBowlArticle({ post }: { post: BlogPost }) {
           <p className="text-sm font-semibold tracking-wide text-[#813923]">The Art of Ordinary Life · Color Cocktail Factory</p>
           <p className={styles.deck}>The hardest part of teaching someone to make a bowl is knowing when to take your hands off it.</p>
           <p className={styles.byline}>
-            By <Link href={`/author/${post.authorSlug}`}>{post.author}</Link> · {post.readTime}
+            By <Link href={`/author/${post.authorSlug}`}>{post.author}</Link> · <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}</time> · {post.readTime}
           </p>
         </header>
 
