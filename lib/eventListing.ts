@@ -26,6 +26,22 @@ export type ListedEvent = NormalizedEvent & {
   gridDate: string;
 };
 
+const dayOptions = { weekday: "short", month: "short", day: "numeric" } as const;
+const timeOptions = { hour: "numeric", minute: "2-digit", timeZoneName: "short" } as const;
+
+/** Use the workshop's calendar day even when its UTC date is already tomorrow. */
+export function formatEventGridDate(event: Pick<NormalizedEvent, "startDate" | "timeZone" | "city">) {
+  const start = new Date(event.startDate);
+  const day = (timeZone: string) => start.toLocaleDateString("en-US", { ...dayOptions, timeZone });
+  const time = (timeZone: string) => start.toLocaleTimeString("en-US", { ...timeOptions, timeZone });
+  const localDay = day(event.timeZone);
+  const label = localDay + " at " + time(event.timeZone);
+  const pacific = STUDIO_LOCATIONS.eugene.timeZone;
+  if (event.city !== "Virtual" || event.timeZone === pacific) return label;
+  const pacificDay = day(pacific);
+  return label + " / " + (pacificDay === localDay ? "" : pacificDay + " at ") + time(pacific);
+}
+
 // Compute the labels once on the server so Safari and the server render the same text.
 export function formatListedEvent(event: NormalizedEvent, now: Date): ListedEvent {
   const start = new Date(event.startDate);
@@ -37,16 +53,10 @@ export function formatListedEvent(event: NormalizedEvent, now: Date): ListedEven
   else if (daysAhead === 1) dateGroup = "Tomorrow";
   else if (start.getTime() < now.getTime() + 7 * 86400000) dateGroup = "This Week";
 
-  const dayOptions = { weekday: "short", month: "short", day: "numeric" } as const;
-  const timeOptions = { hour: "numeric", minute: "2-digit", timeZoneName: "short" } as const;
-  const localTime = (zone: string) => start.toLocaleTimeString("en-US", { ...timeOptions, timeZone: zone });
-  const gridTime = event.city === "Virtual"
-    ? localTime(timeZone) + " / " + localTime(STUDIO_LOCATIONS.eugene.timeZone)
-    : localTime(timeZone);
   return {
     ...event,
     dateGroup,
     timelineDate: start.toLocaleString("en-US", { ...dayOptions, ...timeOptions, timeZone }),
-    gridDate: start.toLocaleDateString("en-US", { ...dayOptions, timeZone }) + " at " + gridTime,
+    gridDate: formatEventGridDate(event),
   };
 }

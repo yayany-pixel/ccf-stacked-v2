@@ -136,7 +136,7 @@ const handbuildingGroup: SectionConfig = {
   
   // Sub-classes for Eugene handbuilding
   subClasses: [
-    { label: "Ceramic Mug & Bowl", slug: "cup-bowl" },
+    { label: "Ceramic Mug & Bowl", slug: "mug-and-bowl" },
     { label: "Mushroom Pottery", slug: "mushroom-pottery" },
     { label: "Charcuterie Board", slug: "charcuterie-board" },
     { label: "Ceramic Chess Set", slug: "chess-set" },

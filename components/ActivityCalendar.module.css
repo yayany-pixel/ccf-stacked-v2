@@ -17,7 +17,18 @@
 .cities button, .book { border-radius: 28px; padding: 11px 20px; font-size: 15px; font-weight: 650; min-height: 44px; }
 .cities [aria-pressed="true"], .section .book { background: #2048a4; color: white; }
 .cities [aria-pressed="false"]:hover { background: white; }
-.location { gap: 7px; color: #475969; padding-block: 14px 22px; border-bottom: 1px solid #bdcbd4; font-size: 15px; }
+.destination {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 12px 20px; padding-block: 14px 18px; border-bottom: 1px solid #bdcbd4;
+}
+.location { gap: 7px; color: #475969; font-size: 15px; }
+.section .direct {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  padding: 10px 17px; border-radius: 28px; color: #183f90; background: #edf3ff;
+  border: 1px solid #94acd8; font-size: 15px; font-weight: 650; text-align: center;
+}
+.section .direct:hover { background: #dce8ff; border-color: #2048a4; }
+.direct svg { flex-shrink: 0; }
 .location svg { flex-shrink: 0; color: #2048a4; }
 .layout { display: grid; grid-template-columns: minmax(287px, 36%) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5cqw, 64px); margin-top: 26px; }
 .section .agenda h3 { font-size: clamp(29px, 3vw, 36px); }
@@ -33,6 +44,7 @@
 .link { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; color: #2048a4; }
 .section :is(a, button):focus-visible { outline: 3px solid #bc650b; outline-offset: 3px; }
 @container (max-width: 720px) {
+  .section .direct { width: 100%; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px; }
   .layout > :first-child { justify-self: center; }
   .agenda li { gap: 10px; flex-wrap: wrap; }

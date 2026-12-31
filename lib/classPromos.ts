@@ -88,7 +88,7 @@ export const POPULAR_CROSS_CLASSES: ClassPromoLink[] = [
 export function getFeeFreeAcuityNotice(city: "Chicago" | "Eugene" = "Chicago"): string {
   const calUrl = city === "Chicago"
     ? "https://colorcocktailfactory.as.me/?calendar=12216179"
-    : "https://colorcocktailfactory.as.me/?calendar=13582962";
+    : "https://colorcocktailfactory.as.me/?calendar=14868019";
 
   return `💡 BOOK DIRECT & SAVE ON FEES: To avoid third-party ticketing fees, book directly on our official studio scheduler at ${calUrl}`;
 }

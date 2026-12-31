@@ -58,6 +58,8 @@ const nextConfig = {
   // Preserve links from the former site with permanent, relevant destinations.
   async redirects() {
     return [
+      { source: '/activities/cup-bowl', destination: '/activities/mug-and-bowl', permanent: true },
+      { source: '/activities/paint-your-pet', destination: '/events?booking=unavailable', permanent: false },
       { source: '/wheel-throwing', destination: '/activities/beginner-wheel', permanent: true },
       { source: '/datenight', destination: '/activities/date-night-wheel', permanent: true },
       { source: '/mosaics', destination: '/activities/mosaic', permanent: true },

@@ -15,6 +15,7 @@ import TagPill from "@/components/ui/TagPill";
 import Reveal from "@/components/motion/Reveal";
 import { COLLECTIONS, getCollectionBySlug, getSectionsForCollection } from "@/lib/collections";
 import { getAllEvents, type NormalizedEvent } from "@/lib/eventsAPI";
+import { formatEventGridDate } from "@/lib/eventListing";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 
 interface CollectionPageProps {
@@ -192,9 +193,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {upcomingEvents.slice(0, 9).map((event) => {
-                const date = new Date(event.startDate);
-                const dayStr = date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-                const timeStr = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+                const sessionLabel = formatEventGridDate(event);
 
                 return (
                   <GlassCard key={event.id} className="p-5 flex flex-col justify-between">
@@ -217,11 +216,9 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                         {event.title}
                       </h3>
 
-                      <div className="mt-3 flex items-center gap-2 text-sm text-primary/75">
-                        <span className="font-medium text-primary">{dayStr}</span>
-                        <span>·</span>
-                        <span>{timeStr}</span>
-                      </div>
+                      <time dateTime={event.startDate} className="mt-3 block text-sm font-medium text-primary">
+                        {sessionLabel}
+                      </time>
 
                       <div className="mt-2 text-xs text-primary/50">
                         {event.venueName}
@@ -234,6 +231,7 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
                       </span>
                       <a
                         href={event.bookingUrl}
+                        aria-label={`Book ${event.title} on ${sessionLabel}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="rounded-full bg-surface-secondary px-4 py-1.5 text-xs font-semibold text-accent transition hover:bg-surface-secondary hover:text-accent"

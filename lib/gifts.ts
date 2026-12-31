@@ -1300,6 +1300,19 @@ export function getClassGiftingContext(
     (w) => w.slug === normalizedSlug,
   );
   if (chicagoMatch && availableCities.includes("chicago")) {
+    // On shared activity pages, the Chicago list cannot establish Eugene
+    // eligibility or price. Let the Eugene shop show its live eligible classes.
+    if (resolvedCity === "eugene") {
+      return {
+        href: "/eugene/gift-cards#buy",
+        label: "See Eugene gift options",
+        giftId: "let-them-choose",
+        giftTitle: "Eugene gift certificates",
+        city: resolvedCity,
+        workshopSlug: slug,
+        workshopTitle: chicagoMatch.title,
+      };
+    }
     const recommendedDenomination =
       chicagoMatch.price <= 50 ? 50 : chicagoMatch.price <= 100 ? 100 : 150;
     return {
