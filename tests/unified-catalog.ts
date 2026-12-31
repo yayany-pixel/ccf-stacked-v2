@@ -1,4 +1,6 @@
-import { eugeneHomepageCards, homepageRank } from "../lib/homepage/eugene";
+import { eugeneHomepageCards } from "../lib/homepage/eugene";
+import { compareHomepagePopularity, homepageShelfCards } from "../lib/homepage/popularity";
+import { ACTIVITY_MANIFEST } from "../lib/homepage/manifest";
 import { workshopCover } from "../lib/homepage/photos";
 import assert from "node:assert/strict";
 import { getActivityDetailBySlug } from "../lib/activityRegistry";
@@ -169,8 +171,38 @@ assert.equal(resolveCatalogAppointment([replacement, item(123456798, kids.title)
 const conflict = item(98334198, "Eugene Duck Soap holder", { category:"Eugene Classes", calendarIDs:[12216179] });
 assert.equal(catalogAppointmentBookingUrl(conflict), null);
 assert.equal(catalogAppointmentBookingUrl({ ...conflict, calendarIds: [] }), null);
+// The shelf ranks the actual bookable offerings, independent of feed order.
+const chicagoCatalog = buildHomepageData([
+  ...ACTIVITY_MANIFEST.filter(a => a.city === "chicago").map(a => item(a.appointmentTypeId, a.acuityTitle)),
+  item(101260659, "Chicago Date Night: Make Your Own Ceramic Chess Set"),
+  item(100467655, "Chicago Date Night - Face Mugs"),
+  item(100738872, "Chicago Ceramic Planter"),
+  fresh,
+], [], now);
+const ranked = homepageShelfCards([...chicagoCatalog.activities].reverse(), "chicago").sort(compareHomepagePopularity);
+assert.deepEqual(ranked.slice(0, 12).map(a => a.appointmentTypeId), [
+  79006616, 79006071, 94930972, 79183668, 79186725, 79186927,
+  95416771, 79182319, 79374537, 94782668, 95415406, 94782793,
+]);
+assert.deepEqual(ranked.filter(a => [101260659, 100467655, 100738872, 98323116, 123456789].includes(a.appointmentTypeId))
+  .map(a => a.appointmentTypeId), [101260659, 100467655, 100738872, 98323116, 123456789]);
+for (const id of [95416771, 79374537, 95894050]) {
+  const lamps = ranked.filter(a => a.appointmentTypeId === id);
+  assert.equal(lamps.length, 1);
+  assert.deepEqual(bookingAppointmentIds(lamps[0].bookingUrl!), [String(id)]);
+}
+assert.equal(homepageShelfCards(wheelClubData.activities, "chicago").filter(a => a.key === "chicago-wheel-club").length, 1);
+
 // The homepage can be curated without deleting unscheduled workshops from Events.
 const eugeneItem = (id: number, name: string) => item(id, name, { category: "Eugene Classes", calendarIDs: [14868019] });
+const localWorkshops = buildHomepageData([
+  eugeneItem(98845998, "Eugene Charcuterie Board"),
+  eugeneItem(100953364, "Baby Plates"),
+  eugeneItem(91935746, "Eugene Date Night on the Wheel"),
+  eugeneItem(93539343, "Eugene Cup Creations"),
+], [], now);
+assert.deepEqual(homepageShelfCards(localWorkshops.activities, "eugene").sort(compareHomepagePopularity)
+  .map(a => a.appointmentTypeId), [91935746, 100953364, 98845998, 93539343]);
 const eugeneSelection = buildHomepageData([
   eugeneItem(92719840, "Mothers Day Wheel Share"),
   eugeneItem(92719951, "Mothers Day Wheel Throwing for Beginners"),
@@ -184,8 +216,8 @@ const eugeneSelection = buildHomepageData([
   appointmentTypeID: id, calendarID: 14868019, time: "2026-12-09T18:00:00-0800",
   duration: 90, slotsAvailable: id === 98908868 ? 0 : 5,
 })), now);
-const liveCards = eugeneHomepageCards(eugeneSelection, now.getTime()).sort((a, b) => homepageRank(a) - homepageRank(b));
-assert.deepEqual(liveCards.map(a => a.appointmentTypeId), [101260263, 93539343, 123456795]);
+const liveCards = eugeneHomepageCards(eugeneSelection, now.getTime()).sort(compareHomepagePopularity);
+assert.deepEqual(liveCards.map(a => a.appointmentTypeId), [93539343, 101260263, 123456795]);
 assert.deepEqual(eugeneHomepageCards(eugeneSelection, Date.parse("2026-12-10T03:00:00Z")), []);
 assert.equal(activitiesForCity(eugeneSelection.activities, "eugene").length, 7);
 const backup = eugeneHomepageCards({ ...eugeneSelection, availabilityState: "unavailable" }, now.getTime());
