@@ -16,8 +16,9 @@ import CeramicIllustration from "@/components/homepage/CeramicIllustration";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { FIRST_POTTERY_PHOTOS } from "@/lib/workshopPhotos";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { activitiesForCity, formatNextSession, priceLabel, filterHomepageActivities, WHEEL_CLUB_KEY, type HomepageFilter } from "@/lib/homepage/data";
-import { eugeneHomepageCards, homepageRank } from "@/lib/homepage/eugene";
+import { formatNextSession, priceLabel, filterHomepageActivities, WHEEL_CLUB_KEY, type HomepageFilter } from "@/lib/homepage/data";
+import { eugeneHomepageCards } from "@/lib/homepage/eugene";
+import { compareHomepagePopularity, homepageShelfCards } from "@/lib/homepage/popularity";
 import { workshopArtwork, workshopCategory } from "@/lib/homepage/artwork";
 import { narrowHomepageVariants } from "@/lib/homepage/selection";
 import { workshopCover } from "@/lib/homepage/photos";
@@ -320,7 +321,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
   const activities = useMemo(() => {
     const time = currentTime;
     const query = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const all = activitiesForCity(gallery, city)
+    const all = homepageShelfCards(gallery, city)
       .filter(activity => activity.city === city || (city === "chicago" && activity.appointmentTypeId === potteryDateKit.id && activity.mode === "online"))
       .map(activity => narrowHomepageVariants(activity, filter, query, time, dateWindow, budget))
       .filter((activity): activity is HomepageActivity => activity !== null)
@@ -335,7 +336,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
     });
     if (sortBy === "price") matches.sort((a, b) => (a.currentPrice ?? Infinity) - (b.currentPrice ?? Infinity) || a.priority - b.priority);
     else if (sortBy === "soonest") matches.sort((a, b) => (a.nextAvailability ? Date.parse(a.nextAvailability) : Infinity) - (b.nextAvailability ? Date.parse(b.nextAvailability) : Infinity) || a.priority - b.priority);
-    else matches.sort((a, b) => homepageRank(a) - homepageRank(b) || a.priority - b.priority);
+    else matches.sort(compareHomepagePopularity);
     return matches;
   }, [gallery, city, filter, search, budget, audience, byobOnly, dateWindow, sortBy, currentTime]);
   const [selection, setSelection] = useState(0);
@@ -407,7 +408,7 @@ export default function HomePageClient({ initialData, initialCity = "chicago", e
       </section>
 
       <section id="classes" data-click-section="discover-classes" className={styles.classes} aria-label={`Browse ${studio.label} classes`}>
-        <div className={styles.resultsHeading}><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" data-click-id="sort-classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Studio picks</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
+        <div className={styles.resultsHeading}><label className={styles.sortField}><span>Sort</span><select aria-label="Sort classes" data-click-id="sort-classes" value={sortBy} onChange={event => { setSortBy(event.target.value);  }}><option value="featured">Most popular</option><option value="soonest">Soonest available</option><option value="price">Lowest price</option></select><ChevronDown size={14} aria-hidden="true" /></label></div>
         <div className={styles.resultsToolbar}><p role="status">{activities.length} {activities.length === 1 ? "class" : "classes"}{filtered ? " found" : " to explore"}</p><div><button type="button" className={styles.smallFilter} data-click-id="filter-budget" aria-pressed={budget} onClick={() => { showSoonest(); setBudget(!budget);  clearFilterParameters(); }}>Under $40</button><button type="button" className={styles.smallFilter} data-click-id="filter-byob" aria-pressed={byobOnly} onClick={() => { setByobOnly(!byobOnly); showSoonest(); }}>BYOB</button><select className={styles.audienceSelect} aria-label="More class filters" data-click-id="filter-audience" value={audience} onChange={event => { setAudience(event.target.value); showSoonest();  }}><option value="any">More filters</option><option value="adults">21+ adults only</option></select>{filtered && <button type="button" className={styles.clearButton} onClick={resetSelection}>Clear <X size={13} aria-hidden="true" /></button>}</div></div>
         {budget && <p className={styles.filterNote}>Under $40 is based on the displayed booking price; check the admission details before booking.</p>}
         {(refreshFailed || data.catalogState === "unavailable" || data.availabilityState === "unavailable") && <p className={styles.dataNote}>We’re refreshing the schedule. Check current prices and availability in Acuity.</p>}

@@ -28,15 +28,15 @@ const fixture = buildHomepageData(ACTIVITY_MANIFEST.map(a => normalize({id:a.app
       assert.equal(await beforeVisitFaq.first().locator('a').getAttribute('href'), '/blog/pilsen-student-guide');
       assert.ok((await beforeVisitFaq.first().innerText()).includes('1142 W. 18th Street'));
       await page.getByRole('button',{name:'Glass & lamps',exact:true}).click();
-      const lamp=page.locator('[data-activity="chicago-turkish-lamp"]');
-      await lamp.locator('summary').click();
-      assert.equal(await lamp.locator('[data-variant-booking]').count(),3);
-      assert.ok((await lamp.innerText()).includes('90 minutes'));
-      const variants=await lamp.locator('[data-variant-booking]').evaluateAll(links=>links.map(link=>link.href));
-      assert.deepEqual(variants.map(url=>new URL(url).searchParams.get('appointmentType')),['95416771','79374537','95894050']);
-      await lamp.locator('[data-variant-booking]').first().evaluate(link=>link.addEventListener('click',event=>event.preventDefault()));
+      for (const id of [95416771, 79374537, 95894050]) {
+        const link=page.locator(`#class-shelf [data-appointment-id="${id}"] [data-analytics-booking]`);
+        assert.equal(await link.count(),1);
+        assert.equal(new URL(await link.getAttribute('href')).pathname.endsWith(`/appointment/${id}/calendar/12216179`),true);
+      }
+      const tableLamp=page.locator('#class-shelf [data-appointment-id="95416771"] [data-analytics-booking]');
+      await tableLamp.evaluate(link=>link.addEventListener('click',event=>event.preventDefault()));
       await page.evaluate(()=>window.__events=[]);
-      await lamp.locator('[data-variant-booking]').first().click();
+      await tableLamp.click();
       const events=await page.evaluate(()=>window.__events);
       assert.equal(events.filter(event=>event[1]==='begin_checkout').length,1);
       assert.equal(events.filter(event=>event[1]==='select_item').length,1);
