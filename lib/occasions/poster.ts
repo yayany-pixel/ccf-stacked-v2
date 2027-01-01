@@ -84,7 +84,7 @@ function workshopCard(ed:Edition,w:Workshop,i:number) {
     <div class="cardcopy"><span class="micro">${booking?esc(live.times[i]+" CT · 90 min · $55 per person"):esc(marker)}</span>
       <h2><button class="details" type="button" aria-haspopup="dialog" data-action="detail" data-id="${id}">${esc(w.title)}</button></h2>
       <p>${esc(w.line)}${booking&&fee?`<br><strong>${esc(fee.trim())}</strong>`:""}</p><div class="more" aria-hidden="true">See project ${icon("plus")}</div>
-      ${booking?`<a class="pill join" style="text-decoration:none;text-align:center;box-sizing:border-box" data-booking="${esc(info)}" aria-label="Book ${esc(w.title)}" href="https://colorcocktailfactory.as.me/?appointmentType=${booking}">Book now</a>`:`<button type="button" class="pill join" data-action="join" data-id="${id}" aria-haspopup="dialog" aria-label="Join the waitlist for ${esc(w.title)}">Join the waitlist</button>`}
+      ${booking?`<a class="pill join" style="text-decoration:none;text-align:center;box-sizing:border-box" data-city="chicago" data-class-name="${esc(w.title)}" data-booking="${esc(info)}" aria-label="Book ${esc(w.title)}" href="https://colorcocktailfactory.as.me/?appointmentType=${booking}">Book now</a>`:`<button type="button" class="pill join" data-action="join" data-id="${id}" aria-haspopup="dialog" aria-label="Join the waitlist for ${esc(w.title)}">Join the waitlist</button>`}
     </div></article></li>`;
 }
 function controls(ed:Edition,c?:Collection) {
@@ -111,7 +111,7 @@ function end(ed:Edition) {
   <div><h2 id="ps">${ed===hub?"In the mood to make?":"One for the table."}</h2>
   <p>${ed===hub?"See what’s on the calendar at our Pilsen studio.":esc(collection(ed)!.tagline)}</p>
   ${ed===hub?'<a class="pill" href="/events?city=chicago">See scheduled classes →</a>':'<button class="pill" type="button" data-action="note">Draw a conversation card</button>'}</div></section></main>
-  <footer>${logo}<p>1142 W. 18th Street &nbsp;·&nbsp; Chicago, IL 60608</p><button type="button" class="plain" data-action="info">Studio info${ed.slug==="new-year"?"":" &amp; artwork"}</button></footer>
+  <footer>${logo}<p>1142 W. 18th Street &nbsp;·&nbsp; Chicago, IL 60608</p><div><button type="button" class="plain" data-action="info">Studio info${ed.slug==="new-year"?"":" &amp; artwork"}</button><div id="poster-booking"></div></div></footer>
   </div>
   <dialog id="modal" aria-labelledby="heading"><button type="button" class="close" data-action="close" aria-label="Close dialog" autofocus>${icon("x")}</button><div id="inside"></div></dialog>`;
 }
@@ -135,6 +135,8 @@ export function occasionPage(slug?:string) {
 <link rel="preload" href="/valentine-2027/fonts/fraunces.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/valentine-2027/board.css">
 <link rel="stylesheet" href="/occasions/poster.css">
+<link rel="stylesheet" href="/occasions/booking-tracking.css">
+<script defer src="/occasions/booking-tracking.js"></script>
 <noscript><style>.switches,.lookup,.heart,.more,button.join,.mail button,nav,footer button{display:none!important}button.details{pointer-events:none}</style></noscript>
 </head><body class="${ed.texture} ${ed===hub?"hub":"edition"}" style="${vars}">
 ${paper}${masthead(ed)}${controls(ed,c)}${end(ed)}
