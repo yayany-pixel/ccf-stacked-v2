@@ -95,3 +95,18 @@ export async function futureSessions(city:string, ids:number[], limit=1000) {
   `;
   return rows.map(({event})=>event);
 }
+
+// Only read display fields. An archived session is never evidence of open seats.
+export async function chicagoWeekRefs(now: Date) {
+  const sql = eventSql();
+  if (!sql) return [];
+  return sql<Pick<NormalizedEvent, "slug" | "startDate" | "title" | "appointmentTypeId" | "calendarId">>`
+    SELECT slug, event->>'startDate' AS "startDate", event->>'title' AS title,
+      (event->>'appointmentTypeId')::int AS "appointmentTypeId",
+      (event->>'calendarId')::int AS "calendarId"
+    FROM public_workshop_events
+    WHERE starts_at > ${now.toISOString()}::timestamptz
+      AND starts_at <= ${new Date(now.getTime()+7*86400000).toISOString()}::timestamptz
+      AND event->>'city' = 'Chicago' AND event->>'status' = 'scheduled'
+  `;
+}

@@ -305,6 +305,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
           {event.detailUrl && <Link className="underline" href={event.detailUrl}>About {event.title} and all dates</Link>}
           {others.length > 0 && <><h2 className="font-serif text-2xl">Other dates in {event.city}</h2>
             <ul className="space-y-3">{others.map(other => <li key={other.slug}><Link prefetch={false} className="underline" href={"/events/"+other.slug}>{sessionLabel(other)}</Link></li>)}</ul></>}
+          {event.city === "Chicago" && <Link prefetch={false} className="block underline" href="/events#chicago-week">Next 7 days in Chicago</Link>}
           {event.city !== "Virtual" && <Link className="block underline" href={"/events/"+event.city.toLowerCase()+"/week"}>This week in {event.city}</Link>}
         </nav>
         {(isTerrariumWorkshop(event.title) || terrariumKits.some(kit => kit.appointment === event.appointmentTypeId)) && <TerrariumArticles />}

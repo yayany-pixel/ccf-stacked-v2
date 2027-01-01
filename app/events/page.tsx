@@ -1,3 +1,4 @@
+import { ChicagoWeek } from "@/components/ChicagoWeek";
 import PotteryDateFeature from "@/app/online-pottery-date-night/WorkshopFeature";
 import MosaicTrivetFeature from "@/app/online-mosaic-workshop/WorkshopFeature";
 import MosaicFrameFeature from "@/app/online-mosaic-frame-workshop/WorkshopFeature";
@@ -94,6 +95,9 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
 
         {(selectedCity === "Virtual" || selectedCity === "Chicago") && <PotteryDateFeature />}
         {selectedCity === "Virtual" && <><WorkshopFeature /><BonsaiFeature /><MosaicTrivetFeature /><MosaicFrameFeature /></>}
+
+        {catalogData && currentPage === 1 && !Object.values(searchParams).some(Boolean) &&
+          <ChicagoWeek events={events} data={catalogData} now={now} />}
 
         {(["chicago", "eugene"] as const).map(studio => {
           const months = studioMonths(studio, now);
