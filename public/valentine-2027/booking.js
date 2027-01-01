@@ -109,8 +109,8 @@ function flipArt(btn){
  btn.setAttribute('aria-pressed',String(original));
  btn.querySelector('span').textContent=original?'See the Chicago version':'See the original';
 }
-// Each submission is for one workshop. Guest information stays out of saved picks.
-const bookButton=e=>'<a class="pill join" style="text-decoration:none;text-align:center;box-sizing:border-box" href="https://colorcocktailfactory.as.me/?appointmentType='+e.acuity+'" aria-label="Book '+e.title+'">Book now</a>';
+// Use the card's booking details, including when it is hidden by a filter.
+const bookButton=e=>tiles.get(e.id).querySelector('a.join').outerHTML;
 
 document.addEventListener('click',ev=>{
  const btn=ev.target.closest('button');if(!btn)return;

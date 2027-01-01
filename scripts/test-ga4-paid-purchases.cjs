@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { stripTypeScriptTypes } = require('node:module');
 const { createHmac, timingSafeEqual } = require('node:crypto');
+const { resolvePaidActivity } = require('tsx/cjs/api').require('../lib/paidActivity.ts', __filename);
 
 const source = fs.readFileSync(__dirname + '/../netlify/functions/ga4-webhook.mts', 'utf8');
 const meta = fs.readFileSync(__dirname + '/../lib/metaCapi.server.ts', 'utf8');
@@ -20,9 +21,9 @@ function fixture({ paid = 'yes', canceled = false, amount = 55, paymentAmount = 
     Date: class extends Date { static now() { return now; } },
     Netlify: { env: { get: key => env[key] } },
     ACTIVITY_MANIFEST: [{ appointmentTypeId: 79006071, calendarIds: [12216179], city: 'chicago', title: 'Date Night for Two' }],
-    STUDIO_BOOKING_CALENDARS: { chicago: 12216179, eugene: 14868019 }, getCatalog:async()=>[],
+    resolvePaidActivity, getCatalog:async()=>[],
     acuityMetaMatch: () => null, console,
-    resolveBookingReference: async () => null, appointmentReference: () => null,
+    resolveBookingReference: async () => null, appointmentReferenceDetails: () => ({value:null,state:'absent'}),
     purchaseReferenceParams: () => ({}), privacyStore: { read: async () => null },
     sql: (strings, ...values) => ({ strings: strings.join('?'), values }),
     getDb: () => ({ execute: async query => {

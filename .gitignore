@@ -9,6 +9,8 @@
 # next.js
 /.next/
 /out/
+/public/occasions/booking-tracking.js
+/public/occasions/booking-tracking.css
 
 # production
 /build

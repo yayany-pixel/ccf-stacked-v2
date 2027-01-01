@@ -61,7 +61,7 @@ function renderCard(e: (typeof events)[number], i: number) {
     '<h2><button type="button" class="details" data-event="'+e.id+'" aria-haspopup="dialog">'+e.title+'</button></h2>'+
     '<p>'+e.line+'</p><div class="row"><span class="price"><strong>$'+e.cost+'</strong> / '+unit+'</span>'+
     '<span class="see" aria-hidden="true">Details <span class="dotbtn">'+icon('plus')+'</span></span></div>'+
-    '<a class="pill join" style="text-decoration:none;text-align:center;box-sizing:border-box" href="https://colorcocktailfactory.as.me/?appointmentType='+e.acuity+'" aria-label="Book '+e.title+'">Book now</a>'+
+    '<a class="pill join" style="text-decoration:none;text-align:center;box-sizing:border-box" data-city="chicago" data-class-name="'+e.title+'" href="https://colorcocktailfactory.as.me/?appointmentType='+e.acuity+'" aria-label="Book '+e.title+'">Book now</a>'+
     '</div></article></li>\n';
 }
 
@@ -84,6 +84,8 @@ export function GET() {
 <meta name="description" content="Nine ways to fall in love with making things in Pilsen. Book a workshop for Valentine’s Night in Chicago on February 14, 2027.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d31127' d='M16 29C-12 8 7-4 16 8C25-4 44 8 16 29'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/valentine-2027/board.css">
+<link rel="stylesheet" href="/occasions/booking-tracking.css">
+<script defer src="/occasions/booking-tracking.js"></script>
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -149,7 +151,7 @@ ${events.map(renderCard).join('')}
 <footer>
 <a class="brand" href="#paper" aria-label="Color Cocktail Factory, back to top"><svg class="logo" aria-hidden="true"><use href="#smile"/></svg><span>Color Cocktail<br>Factory</span></a>
 <p>1142 W. 18th Street &nbsp;·&nbsp; Chicago, IL 60608</p>
-<button type="button" class="plain" data-action="info" aria-haspopup="dialog">Studio info &amp; credits</button>
+<div><button type="button" class="plain" data-action="info" aria-haspopup="dialog">Studio info &amp; credits</button><div id="poster-booking"></div></div>
 </footer>
 </div>
 <dialog id="modal" aria-labelledby="heading">
@@ -157,7 +159,7 @@ ${events.map(renderCard).join('')}
 <div id="inside"></div>
 </dialog>
 <script type="application/json" id="workshop-data">${JSON.stringify(events).replace(/</g, '\\u003c')}</script>
-<script src="/valentine-2027/booking.js?v=credits2"></script>
+<script src="/valentine-2027/booking.js?v=booking3"></script>
 </body>
 </html>
 `;

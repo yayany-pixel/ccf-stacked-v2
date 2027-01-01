@@ -86,13 +86,24 @@ export async function resolveBookingReference(
   } catch { return null; } // A missing/revoked preference never creates an attribution match.
 }
 
-export function appointmentReference(appointment: unknown, fieldId: string | undefined): unknown {
-  if (!fieldId || !/^\d+$/.test(fieldId) || !appointment || typeof appointment !== "object") return null;
-  const forms = (appointment as { forms?: unknown }).forms;
-  if (!Array.isArray(forms)) return null;
+/** Only the bounded state may be logged. The value stays inside verification. */
+export function appointmentReferenceDetails(appointment: unknown, fieldId: string | undefined): {
+  state: "unconfigured" | "absent" | "duplicate" | "empty" | "present";
+  value: unknown;
+} {
+  if (!fieldId || !/^\d+$/.test(fieldId)) return { state: "unconfigured", value: null };
+  const forms = (appointment as { forms?: unknown } | null)?.forms;
+  if (!Array.isArray(forms)) return { state: "absent", value: null };
   const values = forms.flatMap(form => form && Array.isArray(form.values) ? form.values : [])
     .filter(value => value && String(value.fieldID) === fieldId);
-  return values.length === 1 ? values[0].value : null;
+  if (!values.length) return { state: "absent", value: null };
+  if (values.length > 1) return { state: "duplicate", value: null };
+  const value = values[0].value;
+  return { state: value == null || value === "" ? "empty" : "present", value };
+}
+
+export function appointmentReference(appointment: unknown, fieldId: string | undefined): unknown {
+  return appointmentReferenceDetails(appointment, fieldId).value;
 }
 
 export function purchaseReferenceParams(reference: BookingReference | null, paidAt: number, now: number) {

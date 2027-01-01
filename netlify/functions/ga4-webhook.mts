@@ -9,9 +9,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { getDb } from "../../db/index";
 import { getCatalog } from "../../lib/askccf/catalog";
-import { STUDIO_BOOKING_CALENDARS } from "../../lib/booking";
+import { resolvePaidActivity } from "../../lib/paidActivity";
 import { ACTIVITY_MANIFEST } from "../../lib/homepage/manifest";
-import { appointmentReference, purchaseReferenceParams, resolveBookingReference } from "../../lib/bookingReference.server";
+import { appointmentReferenceDetails, purchaseReferenceParams, resolveBookingReference } from "../../lib/bookingReference.server";
 import { privacyStore } from "../../lib/privacy.server";
 
 /** Acuity native webhook: authenticate exact body, then verify payment via API.
@@ -172,25 +172,7 @@ export default async function handler(req: Request): Promise<Response> {
     const typeId = Number(appointment.appointmentTypeID);
     const calendarId = Number(appointment.calendarID);
     const saved = ACTIVITY_MANIFEST.find(a => a.appointmentTypeId === typeId);
-    let activity: { appointmentTypeId: number; title: string; city: string } | undefined;
-    if (saved && saved.city !== "unknown" &&
-        (saved.calendarIds.includes(calendarId) || (saved.calendarIds.length === 0 &&
-          (saved.city === "online" || STUDIO_BOOKING_CALENDARS[saved.city] === calendarId)))) {
-      activity = saved;
-    } else {
-      // The static list predates new classes and the Eugene calendar move.
-      // Only a current public class on the exact studio calendar may fill a gap.
-      const city = calendarId === STUDIO_BOOKING_CALENDARS.chicago ? "chicago"
-        : calendarId === STUDIO_BOOKING_CALENDARS.eugene ? "eugene" : null;
-      if (city && Number.isSafeInteger(typeId) && typeId > 0 && (!saved || saved.city === city)) {
-        const catalog = await getCatalog({ fresh: true, timeoutMs: 4500 });
-        const matches = catalog.filter(c => c.id === String(typeId) && c.location === city &&
-          !c.isPrivateSession && c.calendarIds?.includes(calendarId));
-        if (matches.length === 1 && matches[0].title && !/[@\r\n]/.test(matches[0].title)) {
-          activity = { appointmentTypeId: typeId, city, title: saved?.title || matches[0].title.slice(0, 100) };
-        }
-      }
-    }
+    const activity = await resolvePaidActivity(typeId, calendarId, saved, getCatalog);
     if (!activity) return new Response("Class mapping requires review", { status: 422 });
     const transactionId = `acuity:${id}`;
     // A later booking edit is not a new sale. Verify the payment transactions
@@ -211,10 +193,17 @@ export default async function handler(req: Request): Promise<Response> {
     const nowSeconds = Math.floor(Date.now() / 1000);
     if (paidAt === null || paidAt > nowSeconds)
       return new Response("Verified payment time unavailable", { status: 202 });
-    const rawReference = appointmentReference(appointment, env("ACUITY_GA4_REFERENCE_FIELD_ID"));
+    const { value: rawReference, state: fieldState } = appointmentReferenceDetails(appointment, env("ACUITY_GA4_REFERENCE_FIELD_ID"));
+    // A transient lookup failure must not consume the transaction as an
+    // unmatched sale. Invalid references and withdrawn consent still fail closed.
+    let preferenceUnavailable = false;
     const bookingReference = await resolveBookingReference(
-      rawReference, apiKey, nowSeconds, id => privacyStore.read(id),
+      rawReference, apiKey, nowSeconds, async preferenceId => {
+        try { return await privacyStore.read(preferenceId); }
+        catch { preferenceUnavailable = true; return null; }
+      },
     );
+    if (preferenceUnavailable) return new Response("Consent verification unavailable", { status: 503 });
     // No platform may link a payment to a later visit. Do not fall back to
     // legacy marketing fields if a supplied reference fails validation.
     const eligible = bookingReference && paidAt >= bookingReference.issuedAt - 60 ? bookingReference : null;
@@ -322,7 +311,7 @@ export default async function handler(req: Request): Promise<Response> {
     );
     // One bounded, non-identifying diagnostic per claimed appointment. No token,
     // cookie, customer, transaction ID, price or URL is included.
-    console.info(`[CCF checkout] match=${attribution} meta=${metaResult} ga=${result.ok ? "accepted" : "review"}`);
+    console.info(`[CCF checkout] match=${attribution} meta=${metaResult} ga=${result.ok ? "accepted" : "review"} field=${fieldState}`);
     return new Response(
       result.ok
         ? "Accepted by GA transport; reporting requires GA validation"

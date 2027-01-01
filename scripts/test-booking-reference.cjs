@@ -4,6 +4,7 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const { stripTypeScriptTypes } = require('node:module');
 const path = require('node:path');
+const { resolvePaidActivity } = require('tsx/cjs/api').require('../lib/paidActivity.ts', __filename);
 const root = path.join(__dirname, '..');
 const now = Math.floor(Date.parse('2026-10-29T01:00:00Z') / 1000);
 const Clock = class extends Date { static now() { return now * 1000; } };
@@ -24,7 +25,7 @@ function load(file, names, injected = {}) {
 const openAIHelpers = { ...load('lib/openaiEvents.ts', ['openAIAttribution']),
   ...load('lib/metaEvents.ts', ['parseMetaMatch']) };
 const helpers = load('lib/bookingReference.server.ts', ['validGoogleIds', 'sealBookingReference',
-  'openBookingReference', 'resolveBookingReference', 'appointmentReference', 'purchaseReferenceParams',
+  'openBookingReference', 'resolveBookingReference', 'appointmentReference', 'appointmentReferenceDetails', 'purchaseReferenceParams',
   'referencePreferenceId', 'bookingRedirectUrl'], openAIHelpers);
 let count = 0;
 async function check(label, fn) { await fn(); count++; console.log('PASS:', label); }
@@ -57,6 +58,10 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
     assert.equal(helpers.appointmentReference(form([{fieldID: Number(fieldId),value:token}]), fieldId), token);
     assert.equal(helpers.appointmentReference(form([{fieldID:1,value:token}]), fieldId), null);
     assert.equal(helpers.appointmentReference(form([{fieldID:fieldId,value:token},{fieldID:fieldId,value:token}]), fieldId), null);
+    const field={fieldID:fieldId,value:token};
+    for (const [values,expected] of [[[field],'present'],[[],'absent'],[[field,field],'duplicate'],[[{...field,value:''}],'empty']])
+      assert.equal(helpers.appointmentReferenceDetails(form(values),fieldId).state,expected);
+    assert.equal(helpers.appointmentReferenceDetails(form([field]),undefined).state,'unconfigured');
   });
   await check('internal booking redirects preserve booking choices and require live consent', async () => {
     const request = new Request('https://fixture.invalid/book/chicago/date-night-wheel?ccf_booking_ref='+token);
@@ -163,14 +168,14 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
       assert.equal(client.decorateBookingUrl(raw,{reference:token,fieldId},'https://fixture.invalid'),raw);
   });
 
-  function webhook({paid='yes',marketing=true,analytics=true,reference=token,paymentAge=60,typeId=79006071,calendarId=12216179,catalog=[]}={}) {
+  function webhook({paid='yes',marketing=true,analytics=true,reference=token,paymentAge=60,typeId=79006071,calendarId=12216179,catalog=[],readPreferences}={}) {
     const sent=[],metaSent=[],ledger=new Set();
     const meta = fs.readFileSync(path.join(root,'lib/metaCapi.server.ts'),'utf8');
     const verifier = meta.match(/export function verifiedPaymentTime\([\s\S]*?\n\}/)[0].replace('export ','');
-    const context = { ...helpers, ...openAIHelpers, privacyStore:{read:async()=>({analytics,marketing})},
+    const context = { ...helpers, ...openAIHelpers, privacyStore:{read:readPreferences ?? (async()=>({analytics,marketing}))},
       Netlify:{env:{get:key=>({...config,GA4_PURCHASES_ENABLED:'true',NEXT_PUBLIC_GA_ID_1:'G-TEST',GA4_API_SECRET:'fixture',
         ACUITY_CURRENCY:'USD',ACUITY_USER_ID:'fixture',ACUITY_API_KEY:secret,ACUITY_GA4_REFERENCE_FIELD_ID:fieldId})[key]}},
-      STUDIO_BOOKING_CALENDARS:{chicago:12216179,eugene:14868019}, getCatalog:async()=>catalog,
+      resolvePaidActivity, getCatalog:async options=>{same(options,{fresh:true,timeoutMs:4500});return catalog;},
       ACTIVITY_MANIFEST:[{appointmentTypeId:79006071,calendarIds:[12216179],city:'chicago',title:'Date Night'},
         {appointmentTypeId:91935746,calendarIds:[13582962],city:'eugene',title:'Date Night'}],
       acuityMetaMatch:()=>null,classCategory:()=> 'workshop', capiDependencies:()=>({}),
@@ -193,15 +198,54 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
     }));}};
   }
   await check('current Eugene calendar and new classes need an exact public catalog match',async()=>{
-    for(const [typeId,calendarId,location] of [[91935746,14868019,'eugene'],[101260659,12216179,'chicago'],[101260263,14868019,'eugene']]){
-      const item={id:String(typeId),calendarIds:[calendarId],location,title:'Workshop',isPrivateSession:false};
-      const f=webhook({typeId,calendarId,catalog:[item]});
+    for(const [typeId,calendarId,location] of [
+      [91935746,14868019,'eugene'],[101260659,12216179,'chicago'],[101260263,14868019,'eugene'],
+      [102194081,14910232,'chicago'],[102194256,14910233,'eugene'],[102208111,14910232,'online'],
+    ]){
+      const item={id:String(typeId),calendarIds:[calendarId],location,title:'Workshop',category:'Classes',isPrivateSession:false};
+      const f=webhook({typeId,calendarId,catalog:[item],reference:combined});
       assert.equal((await f.request()).status,200);assert.equal(f.sent[0].events[0].params.city,location);
-      for(const catalog of [[],[item,item],[{...item,isPrivateSession:true}],[{...item,location:'unknown'}],[{...item,calendarIds:[]}]]){
-        const failed=webhook({typeId,calendarId,catalog});assert.equal((await failed.request()).status,422);
+      assert.equal(f.metaSent[0].data.city,location);
+      assert.equal(f.sent[0].events[0].params.class_id,String(typeId));
+      for(const catalog of [[],[item,item],[{...item,isPrivateSession:true}],[{...item,category:'Private Party'}],
+        [{...item,title:'name@example.org'}],[{...item,title:'  '}],[{...item,location:'unknown'}],[{...item,calendarIds:[]}]]){
+        const failed=webhook({typeId,calendarId,catalog,reference:combined});assert.equal((await failed.request()).status,422);
         assert.equal(failed.sent.length,0);assert.equal(failed.metaSent.length,0);
       }
     }
+  });
+  await check('dedicated online kit registrations require the exact pair and a paid appointment',async()=>{
+    const mosaic={typeId:102197670,calendarId:14910487,reference:combined};
+    const f=webhook(mosaic);
+    assert.equal((await f.request()).status,200);
+    assert.equal(f.sent[0].events[0].params.city,'online');
+    assert.equal(f.sent[0].events[0].params.class_name,'Online Mosaic Workshop');
+    assert.equal(f.metaSent[0].data.city,'online');
+    const unpaid=webhook({...mosaic,paid:'no'});
+    assert.equal((await unpaid.request()).status,202);
+    assert.equal(unpaid.sent.length,0);assert.equal(unpaid.metaSent.length,0);
+    for(const [typeId,calendarId,location] of [
+      [102197670,14910232,'chicago'],[102208111,14910233,'eugene'],[102208111,14910232,'chicago'],
+      [102194081,14910487,'online'],[102194081,14910233,'chicago'],[102194256,14910232,'eugene'],
+      [79006071,14910233,'eugene'],[999,14910232,'online'],
+    ]){
+      const catalog=[{id:String(typeId),calendarIds:[calendarId],location,title:'Workshop',isPrivateSession:false}];
+      const bad=webhook({typeId,calendarId,catalog,reference:combined});
+      assert.equal((await bad.request()).status,422);assert.equal(bad.sent.length,0);assert.equal(bad.metaSent.length,0);
+    }
+  });
+  await check('a temporary consent lookup failure leaves the payment unclaimed for a verified retry',async()=>{
+    let attempts=0;
+    const f=webhook({reference:combined,readPreferences:async()=>{
+      if(++attempts===1)throw new Error('unavailable');
+      return {analytics:true,marketing:true};
+    }});
+    assert.equal((await f.request()).status,503);assert.equal(f.sent.length,0);assert.equal(f.metaSent.length,0);
+    assert.equal((await f.request()).status,200);assert.equal(f.sent.length,1);assert.equal(f.metaSent.length,1);
+    assert.equal(f.sent[0].events[0].params.booking_match,'session');
+    const missing=webhook({reference:combined,readPreferences:async()=>null});
+    assert.equal((await missing.request()).status,200);assert.equal(missing.metaSent.length,0);
+    assert.equal(missing.sent[0].consent.ad_user_data,'DENIED');
   });
   await check('payment corroboration, marketing revocation, and GA session matching stay independent',async()=>{
     const matched=webhook({reference:combined});await matched.request();
