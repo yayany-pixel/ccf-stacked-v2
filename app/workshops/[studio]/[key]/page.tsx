@@ -1,3 +1,4 @@
+import { studioKitDescription } from "@/lib/studioKitDescriptions";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import Link from "next/link";
@@ -51,7 +52,7 @@ const load=cache(async(studio:string,key:string)=>{
 export async function generateMetadata({params}:Props){
   const {title,items,location,url,isVanGogh}=await load(params.studio,params.key);
   if (isVanGogh) return workshopMetadata(url);
-  return {title:title+" | "+location.label,description:items[0].description.slice(0,170),alternates:{canonical:url}};
+  return {title:title+" | "+location.label,description:studioKitDescription(items[0].appointmentTypeId, items[0].description.slice(0,170)),alternates:{canonical:url}};
 }
 export default async function Workshop({params}:Props){
   const {studio,items,catalog,title,location,url,isVanGogh}=await load(params.studio,params.key);
@@ -76,7 +77,7 @@ export default async function Workshop({params}:Props){
   const live=buildEventsFromCatalog(catalog,slots,now,eventDays(now),true).events.filter(e=>ids.includes(e.appointmentTypeId) && e.city===location.label);
   const dates=Array.from(new Map([...archived,...live].map(e=>[e.slug,e])).values()).sort((a,b)=>a.startDate.localeCompare(b.startDate));
   const photo=first.image && !first.image.path.includes("placeholder") ? first.image : workshopCover(first);
-  const schema={"@context":"https://schema.org","@type":"WebPage",name:title,url,description:first.description,
+  const schema={"@context":"https://schema.org","@type":"WebPage",name:title,url,description:studioKitDescription(first.appointmentTypeId, first.description),
     mainEntity:{"@type":"ItemList",itemListElement:dates.map((e,i)=>({"@type":"ListItem",position:i+1,url:"https://colorcocktailfactory.com/events/"+e.slug}))}};
   return <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-5 py-12">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>

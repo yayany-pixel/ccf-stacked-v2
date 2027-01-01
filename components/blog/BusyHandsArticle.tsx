@@ -13,7 +13,7 @@ export default function BusyHandsArticle({ post }: { post: BlogPost }) {
           <h1>{post.title}</h1>
           <p className={styles.deck}>{post.description}</p>
           <p className={styles.byline}>
-            By <Link href={`/author/${post.authorSlug}`}>{post.author}</Link> · {post.readTime}
+            By <Link href={`/author/${post.authorSlug}`}>{post.author}</Link> · <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}</time> · {post.readTime}
           </p>
         </header>
 
@@ -113,7 +113,7 @@ export default function BusyHandsArticle({ post }: { post: BlogPost }) {
 
         <footer className={styles.close}>
           <p>Yahya Moosavi is an artist, potter, former faculty member at the School of the Art Institute of Chicago, and founder of Color Cocktail Factory.</p>
-          <Link href="/">Spend a little time making something with us →</Link>
+          <Link href="/events">Spend a little time making something with us →</Link>
         </footer>
       </article>
     </main>

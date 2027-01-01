@@ -81,10 +81,10 @@ export default async function PotteryDate({ params }: Props) {
             <time className={s.heroDate} dateTime={session.start}>{day}</time>
           </h1>
           <p className={s.lead}><strong>{time}</strong></p>
-          <p className={s.studios}>Take turns at a mini pottery wheel and shape a ring dish for each other. We’ll guide you live, right at your kitchen table. Beginners welcome.</p>
+          <p className={s.studios}>{session.day.endsWith("-02-14") ? "Spend Valentine’s evening making each other a gift. " : ""}Take turns at a mini pottery wheel and shape a ring dish for each other. We’ll guide you live, right at your kitchen table. Beginners welcome.</p>
           <div className={s.action} style={{ flexWrap: "wrap" }}>
             {beforeDeadline
-              ? <a href={session.booking}>Book {local(session.start, "MMM d")} in Calendar <ArrowRight size={17} aria-hidden /></a>
+              ? <a href={session.booking}>Book {local(session.start, "MMM d")} for two <ArrowRight size={17} aria-hidden /></a>
               : <Link href={calendar}>Choose another date <ArrowRight size={17} aria-hidden /></Link>}
             <span><strong>&#36;{session.price} for two</strong><br />Kit and shipping included</span>
           </div>

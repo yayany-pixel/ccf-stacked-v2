@@ -157,7 +157,7 @@ function Gallery({ session, elsewhere, clock }: { session?: Session; elsewhere: 
           <div className={s.heading}><h3>{kit.name}</h3><strong>{price}</strong></div>
           <p className={s.description}>{kit.description}</p>
           {session && !elsewhere && <p className={m.reminder} data-chosen={lastDesign === kit.name}>
-            In Acuity, select <strong>{kit.name}</strong> under Design and Delivery.
+            At checkout, choose <strong>{kit.name}</strong> again under Design and Delivery. Your choice does not transfer automatically.
           </p>}
           {action(kit)}
         </div>
@@ -185,7 +185,7 @@ function Gallery({ session, elsewhere, clock }: { session?: Session; elsewhere: 
           <button type="button" aria-label="Next design" onClick={() => move(1)}><ChevronRight aria-hidden /></button>
         </div>
         <div className={s.viewerBottom}><strong>{price}</strong>{action(selected)}</div>
-        <p className={m.dialogNote}>{elsewhere ? "Get a shipping quote before booking." : "Select “" + selected.name + "” in Acuity. Delivery to " + settings.deliveryZip + " included."}
+        <p className={m.dialogNote}>{elsewhere ? "Get a shipping quote before booking." : "Choose “" + selected.name + "” again under Design and Delivery at checkout. Delivery to " + settings.deliveryZip + " included."}
           {" "}<a href="#kits" onClick={close}>Change delivery ZIP</a></p>
       </div>
     </dialog>

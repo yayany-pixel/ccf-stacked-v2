@@ -25,7 +25,7 @@ export default async function PotteryDateNight() {
   const duration = dates[0]?.duration ?? 90;
   const now = new Date();
   const sessions = dates.filter(date => Date.parse(date.cutoff) > now.getTime()).map(date => ({
-    day: date.day, start: date.start, booking: date.booking, price: date.price,
+    href: date.href, day: date.day, start: date.start, booking: date.booking, price: date.price,
     startLabel: local(date.start, "h:mm a"),
     time: local(date.start, "h:mm") + "–" + local(date.end, "h:mm a"),
     deadline: local(date.cutoff, "EEEE, MMMM d 'at' h:mm a"),

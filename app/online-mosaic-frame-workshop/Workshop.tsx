@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import BrandLogo from "@/components/BrandLogo";
 import {ArrowDown,PackageOpen,Mail,Clock3} from "lucide-react";
-import OnlineWorkshopCalendar, { KitBooking, KitHeading } from "@/components/OnlineWorkshopCalendar";
+import { DeliveryChoice, FrameAction } from "./Delivery";
+import OnlineWorkshopCalendar, { KitHeading } from "@/components/OnlineWorkshopCalendar";
 import {framePath,frameDate,frameKits,frameMoney,framePrice,frameCutoff,type FrameSession} from "@/lib/mosaicFrameSessions";
 import s from "../online-terrarium-workshop/workshop.module.css";
 import b from "./workshop.module.css";
@@ -23,6 +24,7 @@ export default function Workshop({session}:{session?:FrameSession}){
    <section className={s.catalog} id="kits" aria-labelledby="frame-choices">
      <KitHeading id="frame-choices" />
      <p className={s.note}>All three designs share the same live class. Each kit makes one 6 × 8 inch frame with a 4 × 6 inch photo window. A photograph and display stand are not included.</p>
+     <DeliveryChoice>
      <div className={s.grid}>
        {frameKits.map(k => <article className={s.kit} key={k.key}>
          {k.image
@@ -34,11 +36,11 @@ export default function Workshop({session}:{session?:FrameSession}){
            <p className={s.description}>{k.description}</p>
            <p className={b.included}>Frame, precut tiles, template, instructions, adhesive, grout, gloves, paint and application tools.</p>
            <p className={b.pending}><strong>{frameMoney(framePrice(k.cost))}</strong><span>Class, kit &amp; delivery to ZIP 60608</span></p>
-           <p className={b.included}>Different ZIP code? <a href={inquiry+encodeURIComponent(" — "+k.name+" delivery quote")}>Request a delivery quote before booking.</a></p>
-           <KitBooking appointment={k.appointment} name={k.name} className={s.book} />
+           <FrameAction quote={inquiry+encodeURIComponent(" — "+k.name+" delivery quote")+"&body=Delivery%20ZIP%3A%20"} appointment={k.appointment} name={k.name} className={s.book} />
          </div>
        </article>)}
      </div>
+     </DeliveryChoice>
      <p className={s.note}>Original kit photos show the materials supplied. Finished designs will vary. For addresses outside 60608, confirm shipping cost and arrival with the studio before booking. Shipping costs vary by destination.</p>
    </section>
  </OnlineWorkshopCalendar>
