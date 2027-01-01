@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import TerrariumArticles from "@/components/TerrariumArticles";
 import { activitySources } from "@/lib/activityCalendarSources";
 import ActivityDetailView from "@/components/ActivityDetailView";
+import EugeneLandingPage from "@/components/EugeneLandingPage";
+import { EUGENE_LANDINGS, eugeneLandingMetadata } from "@/lib/eugeneLandings";
 import {
   getActivityDetailBySlug,
   getAllActivitySlugs,
@@ -42,6 +44,9 @@ export async function generateMetadata({
 
   const fullTitle = `${activity.heroTitle} | Color Cocktail Factory`;
   const city = searchParams?.city || searchParams?.location;
+  if (activity.slug === "watercolor" && city === "eugene") {
+    return eugeneLandingMetadata("paper-pigment", EUGENE_LANDINGS["paper-pigment"]);
+  }
   const photo = getActivityPhotoForCity(activity, city === "chicago" || city === "eugene" ? city : undefined);
   const photos = [photo, ...(activity.secondaryImage ? [activity.secondaryImage] : [])];
   const description = activity.slug === "date-night-wheel" && (city === "chicago" || city === "eugene")
@@ -82,6 +87,12 @@ export default async function ActivityPage({
 
   if (!activity) {
     notFound();
+  }
+
+  // The standalone beginner ticket is Chicago-only. Keep visitors who requested
+  // Eugene on the two local watercolor offerings, including before hydration.
+  if (activity.slug === "watercolor" && (searchParams?.city || searchParams?.location) === "eugene") {
+    return <EugeneLandingPage slug="paper-pigment" page={EUGENE_LANDINGS["paper-pigment"]} />;
   }
 
   // Fetch live Acuity catalog
@@ -230,7 +241,7 @@ export default async function ActivityPage({
             eugene: getActivityPhotoForCity(activity, "eugene"),
           }}
           pricing={pricing}
-          calendarSources={activitySources(activity.slug, pricing)}
+          calendarSources={activitySources(activity.slug, pricing, undefined, catalog)}
           terrariumArticles={["terrarium", "date-night-terrarium"].includes(activity.slug) ? <TerrariumArticles /> : null}
           relatedActivities={relatedActivities}
           relatedGuides={getWorkshopGuidesForActivity(activity.slug).map(({ slug, title, description }) => ({ slug, title, description }))}

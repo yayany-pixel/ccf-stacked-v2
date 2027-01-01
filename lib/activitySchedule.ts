@@ -1,6 +1,6 @@
 import type { HomepageActivity, HomepageData } from "@/lib/homepage/types";
 import { calendarSessions, sessionBookingUrl, studioClock, studioOffsetTime } from "@/lib/homepage/calendar";
-import { eventBookingUrl, meetsBookingNotice, normalizedBookingTitle } from "@/lib/booking";
+import { appointmentGroupBookingUrl, eventBookingUrl, meetsBookingNotice, normalizedBookingTitle, studioCalendars } from "@/lib/booking";
 import { eventTimeZone } from "@/lib/locations";
 import { isAdultOnly, matchesClassFilter } from "@/lib/workshopFilters";
 
@@ -38,6 +38,18 @@ export function matchingActivities(activities: HomepageActivity[], source: Activ
     return source.offerings?.some(o => a.appointmentTypeId === o.id &&
       (!o.title || normalizedBookingTitle(a.acuityTitle) === normalizedBookingTitle(o.title)));
   });
+}
+
+/** An Acuity date picker for this exact class or set of options, never a guessed city calendar. */
+export function directCalendarUrl(matches: HomepageActivity[]): string | undefined {
+  const [first] = matches;
+  if (!first || !matches.every(a => a.city === first.city && a.offeringState === "active" && a.eligibility === "ready" && a.bookingUrl)) return;
+  if (first.city === "online") return matches.length === 1 ? first.bookingUrl ?? undefined : undefined;
+  if (first.city !== "chicago" && first.city !== "eugene") return;
+  // Never combine studio kits with ordinary classes or substitute the other studio.
+  const calendar = studioCalendars(first.city).find(id => matches.every(a => a.calendarIds.includes(id)));
+  if (!calendar) return;
+  return appointmentGroupBookingUrl(matches.map(a => a.appointmentTypeId), calendar);
 }
 
 export function activityTimes(data: HomepageData, source: ActivitySource, now: number): ActivityTime[] {

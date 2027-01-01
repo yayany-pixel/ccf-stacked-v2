@@ -195,6 +195,14 @@ function runGiftCardTests() {
     "/gift-cards?city=chicago&gift=let-them-choose&workshop=mug-and-bowl&amount=100#let-them-choose",
   );
 
+  for (const slug of ["mug-and-bowl", "cat-vase", "mushroom-pottery", "wine-glass-painting", "pipe-and-ashtray", "handbuilding"]) {
+    const gift = getClassGiftingContext(slug, "eugene", ["chicago", "eugene"]);
+    assert.equal(gift?.city, "eugene", slug);
+    assert.equal(gift?.href, "/eugene/gift-cards#buy", slug);
+    assert.equal(gift?.recommendedDenomination, undefined, slug);
+  }
+  assert.equal(getClassGiftingContext("cat-vase", "eugene", ["chicago"])?.city, "chicago");
+
   // Online and private classes must not advertise gift redemption
   assert.equal(getClassGiftingContext("online-cauldron", "chicago"), null);
   assert.equal(getClassGiftingContext("private-parties", "chicago"), null);

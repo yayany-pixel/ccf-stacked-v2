@@ -6,7 +6,7 @@ const PUBLIC_PAGES = new Set([
   "pottery-membership", "private-events", "studio", "teach",
 ]);
 
-const SECTIONS = new Set(["page", "header", "footer", "navigation", "form", "featured-classes", "discover-classes", "cleo-chat"]);
+const SECTIONS = new Set(["page", "header", "footer", "navigation", "form", "featured-classes", "discover-classes", "class-calendar", "cleo-chat"]);
 const CONTROL_TYPES = new Set(["link", "button", "field", "disclosure", "surface"]);
 const CODE = /^[a-z][a-z0-9-]{0,71}$/;
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { activitySources, eugeneSources } from "../lib/activityCalendarSources";
-import { activityTimes, groupTimes, matchingActivities, type ActivityTime } from "../lib/activitySchedule";
-import { appointmentBookingUrl, STUDIO_BOOKING_CALENDARS } from "../lib/booking";
+import { activityTimes, directCalendarUrl, groupTimes, matchingActivities, type ActivityTime } from "../lib/activitySchedule";
+import { appointmentBookingUrl, appointmentGroupBookingUrl, bookingAppointmentIds, STUDIO_BOOKING_CALENDARS, STUDIO_KIT_CALENDARS } from "../lib/booking";
 import type { HomepageActivity, HomepageData } from "../lib/homepage/types";
 import type { ActivityPricing } from "../lib/pricing";
 
@@ -61,7 +61,8 @@ for (const slug of ["private-parties", "gift-cards", "glass-blowing", "unknown-c
 assert.deepEqual(activitySources("turkish-lamp").map(s => [s.city, s.offerings?.map(o => o.id)]),
   [["chicago", [95416771, 79374537, 95894050]]]);
 assert.deepEqual(eugeneSources("painting", undefined, [{ slug: "paper-pigment" }, { slug: "unknown" }]),
-  [{ city: "eugene", offerings: [{ id: 99397491 }, { id: 94932997 }] }]);
+  [{ city: "eugene", offerings: [{ id: 99397491 }, { id: 94932997 }],
+    fallback: appointmentGroupBookingUrl([99397491,94932997], eugene) }]);
 assert.deepEqual(eugeneSources("painting", undefined, []), []);
 
 // A resolved destination overrides the registry ID. The title and city must still agree.
@@ -127,5 +128,27 @@ const series = data({ ...remoteClass, isSeries: true, calendarSlots: remoteClass
 const enrollment = activityTimes(series, remoteSource, now);
 assert.deepEqual(enrollment.map(s => [s.date, s.url]), [["2027-03-16", remoteClass.bookingUrl]]);
 assert.deepEqual(activityTimes(series, remoteSource, Date.parse(midnight)), []);
+
+// Direct entry must work before the calendar request and stay scoped after refresh.
+assert.equal(directCalendarUrl(matchingActivities(catalog.activities, source)), source.fallback);
+assert.equal(directCalendarUrl([localClass]), appointmentBookingUrl(30, eugene));
+assert.equal(directCalendarUrl([remoteClass]), remoteClass.bookingUrl);
+assert.equal(directCalendarUrl([]), undefined);
+assert.equal(directCalendarUrl([{ ...terrarium, offeringState: "inactive" }]), undefined);
+assert.equal(directCalendarUrl([{ ...terrarium, bookingUrl: null }]), undefined);
+assert.equal(directCalendarUrl([{ ...terrarium, calendarIds: [eugene] }]), undefined);
+assert.equal(directCalendarUrl([terrarium, localClass]), undefined);
+const kit = activity(41, "Studio kit", { calendarIds: [STUDIO_KIT_CALENDARS.chicago] });
+assert.equal(directCalendarUrl([kit]), appointmentBookingUrl(41, STUDIO_KIT_CALENDARS.chicago));
+assert.equal(directCalendarUrl([terrarium, kit]), undefined);
+const paintings = directCalendarUrl(matchingActivities(classes, activitySources("painting")[0]))!;
+assert.deepEqual(bookingAppointmentIds(paintings), ["11", "12"]);
+assert.equal(new URL(paintings).searchParams.get("calendarIds"), String(chicago));
+const lamps = [95416771, 79374537, 95894050].map(id => activity(id, "Lamp"));
+assert.deepEqual(bookingAppointmentIds(directCalendarUrl(lamps)!), lamps.map(a => String(a.appointmentTypeId)));
+const watercolors = eugeneSources("paper-pigment", undefined,
+  [{slug: "saturday-watercolor-club"}, {slug: "date-night-watercolor"}])[0];
+assert.deepEqual(bookingAppointmentIds(watercolors.fallback!), ["99397491", "94932997"]);
+assert.equal(new URL(watercolors.fallback!).searchParams.get("calendarIds"), String(eugene));
 
 console.log("activity calendar: ok");

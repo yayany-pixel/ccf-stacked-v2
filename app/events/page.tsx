@@ -16,6 +16,7 @@ import Reveal from "@/components/motion/Reveal";
 import ButtonPill from "@/components/ui/ButtonPill";
 import { EVENT_PAGE_SIZE, filterListedEvents, formatListedEvent } from "@/lib/eventListing";
 import EventsGrid from "@/components/EventsGrid";
+import { ACUITY_BOOKING_URL, cityBookingUrl } from "@/lib/booking";
 import { CLASS_FILTERS } from "@/lib/workshopFilters";
 
 // Force dynamic rendering - don't pre-render at build time
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
  * Server component that displays upcoming events from the public Acuity schedule
  * Automatically revalidates every 60 seconds
  */
-export default async function EventsPage({ searchParams }: { searchParams: { city?: string; category?: string; page?: string; when?: string; byob?: string; audience?: string; budget?: string; q?: string } }) {
+export default async function EventsPage({ searchParams }: { searchParams: { booking?: string; city?: string; category?: string; page?: string; when?: string; byob?: string; audience?: string; budget?: string; q?: string } }) {
   let events: NormalizedEvent[] = [];
   let catalogData: HomepageData | undefined;
   let error: string | null = null;
@@ -63,7 +64,11 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
 
   const cityOptions = ["Chicago", "Eugene", "Virtual"];
   const categoryOptions = CLASS_FILTERS.filter(category => category !== "All classes");
-  const selectedCity = cityOptions.find(city => city.toLowerCase() === searchParams.city?.toLowerCase()) ?? "all";
+  const requestedCity = typeof searchParams.city === "string" ? searchParams.city.toLowerCase() : "";
+  const selectedCity = cityOptions.find(city => city.toLowerCase() === requestedCity) ?? "all";
+  const scheduler = selectedCity === "all" ? ACUITY_BOOKING_URL :
+    cityBookingUrl(selectedCity === "Virtual" ? "online" : selectedCity.toLowerCase());
+  const scheduleLabel = selectedCity === "all" ? "all classes" : selectedCity === "Virtual" ? "online classes" : selectedCity + " classes";
   const selectedCategory = searchParams.category || "all";
   const eventFilters = { when: searchParams.when || "any", byob: searchParams.byob || "0", audience: searchParams.audience || "any", budget: searchParams.budget || "0", q: searchParams.q || "" };
   const matchingEvents = filterListedEvents(events ?? [], selectedCity, selectedCategory, eventFilters);
@@ -85,6 +90,16 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
             <h1 className="mb-4 font-serif text-4xl font-bold text-accent sm:text-5xl">
               Upcoming Events
             </h1>
+            {searchParams.booking === "unavailable" && (
+              <aside className="mx-auto mb-6 max-w-2xl rounded-xl border border-border bg-surface-secondary p-5">
+                <h2 className="text-xl font-semibold">We couldn’t confirm that workshop from this link.</h2>
+                <p className="mt-2">Choose a current date below or check {scheduleLabel} directly with the studio.</p>
+                <a className="mt-4 inline-block rounded-full bg-accent px-5 py-3 font-semibold text-white" href={scheduler}>
+                  See {scheduleLabel} on Acuity
+                </a>
+                <a className="ml-4 inline-block py-3 underline" href="mailto:support@colorcocktailfactory.com">Contact the studio</a>
+              </aside>
+            )}
             <p className="mx-auto max-w-2xl text-lg text-primary/70">
               Discover our upcoming pottery, glass, painting, and creative workshops in Chicago, Eugene, and online.
               All skill levels welcome!
@@ -102,6 +117,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
         {(["chicago", "eugene"] as const).map(studio => {
           const months = studioMonths(studio, now);
           const label = studio === "chicago" ? "Chicago" : "Eugene";
+          if (searchParams.booking === "unavailable" && selectedCity !== "all" && selectedCity !== label) return null;
           return months.length > 0 && <nav key={studio} aria-label={label + " workshops by month"} className="mb-8 text-center">
             {guideNav(studio)}
             <h2 className="mb-3 font-serif text-2xl">{label} workshops by month</h2>
@@ -122,7 +138,7 @@ export default async function EventsPage({ searchParams }: { searchParams: { cit
                 Availability and booking remain available on our scheduling page.
               </p>
               <Link
-                href="https://colorcocktailfactory.as.me/"
+                href={scheduler}
                 className="mt-6 inline-block rounded-full border border-border bg-surface-secondary px-6 py-2 text-sm font-semibold transition hover:bg-surface-secondary"
               >
                 View Dates in Acuity

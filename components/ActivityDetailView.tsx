@@ -9,6 +9,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import TagPill from "@/components/ui/TagPill";
 import Reveal from "@/components/motion/Reveal";
 import ActivityCalendar from "@/components/ActivityCalendar";
+import BookingLink from "@/components/BookingLink";
 import type { ActivitySource } from "@/lib/activitySchedule";
 import LocationModal from "@/components/LocationModal";
 
@@ -138,6 +139,9 @@ export default function ActivityDetailView({
   );
 
   const hasCalendar = calendarSources.length > 0;
+  const calendarSource = calendarSources.find(source => source.city === preferredCity) ?? calendarSources[0];
+  const directCity = calendarSource?.city;
+  const directDestination = directCity && !calendarSource?.group ? pricing.destinations[directCity] : undefined;
   const bookingAttributes = hasCalendar ? { "aria-controls": "class-calendar" } : { "aria-haspopup": "dialog" as const };
   const openBooking = () => {
     const calendar = document.getElementById("class-calendar");
@@ -270,6 +274,17 @@ export default function ActivityDetailView({
                   See Dates &amp; Book
                   <span className="ml-2 text-lg" aria-hidden="true">→</span>
                 </button>
+                {calendarSource?.fallback && !pricing.variants?.length && (
+                  <BookingLink href={calendarSource.fallback} target="_self" city={calendarSource.city}
+                    classNameText={activity.title} classId={activity.slug}
+                    appointmentTypeId={directDestination?.appointmentTypeId.toString()}
+                    displayedPrice={directDestination?.currentPrice ?? undefined}
+                    ctaLocation="Activity hero direct" ctaType="secondary"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-accent bg-white px-5 py-3 text-sm font-semibold text-accent transition hover:bg-surface-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                    {calendarSource.city === "online" ? "Book directly on Acuity" : STUDIO_LOCATIONS[calendarSource.city].label + " dates on Acuity"}
+                    <span aria-hidden="true">↗</span>
+                  </BookingLink>
+                )}
                 {giftContext && (
                   <Link
                     href={giftContext.href}

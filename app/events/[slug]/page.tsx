@@ -25,7 +25,10 @@ import Reveal from "@/components/motion/Reveal";
 export const dynamic = 'force-dynamic';
 
 const loadEventPage = cache(async (slug: string) => {
-  const result = await getEventPage(slug);
+  // A failed lookup is distinct from a confirmed missing or unpublished class.
+  // Keep Next's redirect and notFound signals outside the recovery handler.
+  const result = await getEventPage(slug).catch(() => null);
+  if (!result) return null;
   // Route generic schedule links to the single canonical Chicago-local date.
   if (result.event?.appointmentTypeId === potteryDateKit.id && result.event.city === "Virtual") {
     permanentRedirect(potteryDateKit.path + "/" + chicagoDay(result.event.startDate));
@@ -36,10 +39,12 @@ const eventsOrigin = "https://colorcocktailfactory.com/events";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   if (params.slug.startsWith("eventbrite-")) return { title: "Find Current Class Dates", robots: { index: false, follow: true } };
-  const { event, classBookingUrl } = await loadEventPage(params.slug);
+  const result = await loadEventPage(params.slug);
+  if (!result) return { title: "Find Current Class Dates", robots: { index: false, follow: true } };
+  const { event, classBookingUrl } = result;
   if (!event) {
     if (classBookingUrl) return { title: "Class Schedule", robots: { index: false, follow: true } };
-    notFound();
+    return { title: "Find Current Class Dates", robots: { index: false, follow: false } };
   }
 
   const images = eventImageSchema(event);
@@ -131,15 +136,19 @@ function formatEventDateRange(startDate: string, endDate: string, city: string):
 export default async function EventDetailPage({ params }: { params: { slug: string } }) {
   if (params.slug.startsWith("eventbrite-")) {
     const city = params.slug.includes("eugene") ? "eugene" : params.slug.includes("online") ? "online" : "chicago";
-    redirect(catalogBookingUrl(await getCatalog(), city, params.slug));
+    const catalog = await getCatalog().catch(() => null);
+    if (!catalog) redirect("/events?booking=unavailable");
+    redirect(catalogBookingUrl(catalog, city, params.slug));
   }
-  const { event, classBookingUrl } = await loadEventPage(params.slug);
+  const result = await loadEventPage(params.slug);
+  if (!result) redirect("/events?booking=unavailable");
+  const { event, classBookingUrl } = result;
   if (!event) {
     if (classBookingUrl) redirect(classBookingUrl);
     notFound();
   }
 
-  const others = await relatedSessions(event);
+  const others = await relatedSessions(event).catch(() => []);
   const eventSchema = generateEventSchema(event);
   const bookingMessages = {
     "sold-out": "This session is sold out.",

@@ -54,7 +54,7 @@ const handbuildingGroup: SectionConfig = {
     { label: "Kurinuki", slug: "kurinuki" },
     { label: "Bunny Cup", slug: "bunny-cup" },
     { label: "Cat Vase", slug: "cat-vase" },
-    { label: "Cup & Bowl", slug: "cup-bowl" },
+    { label: "Cup & Bowl", slug: "mug-and-bowl" },
     { label: "Sake Set", slug: "sake-set" },
     { label: "Heart Bowl", slug: "heart-bowl" }
   ]
@@ -105,7 +105,6 @@ const pigmentLabGroup: SectionConfig = {
     { label: "Paint Pottery", slug: "paint-pottery" },
     { label: "Wine Glass Painting", slug: "wine-glass-painting" },
     { label: "Rock Painting", slug: "rock-painting" },
-    { label: "Paint Your Own Pet", slug: "paint-your-pet" },
     { label: "Egg Tempera Painting", slug: "egg-tempera" },
     { label: "Tie Dye", slug: "tie-dye" }
   ]

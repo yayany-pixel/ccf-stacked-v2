@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, MapPin } from "lucide-react";
-import { type ActivitySource, type ScheduleCity, activityTimes, groupTimes, matchingActivities } from "@/lib/activitySchedule";
+import { type ActivitySource, type ScheduleCity, activityTimes, directCalendarUrl, groupTimes, matchingActivities } from "@/lib/activitySchedule";
 import type { CityParam } from "@/lib/config";
 import type { HomepageData } from "@/lib/homepage/types";
 import { clockLabel, fullDayLabel, studioClock } from "@/lib/homepage/calendar";
@@ -83,7 +83,11 @@ function Schedule({ sources, preferredCity, onCityChange, initialDay }: Props) {
   const day = choice?.city === source.city && byDay.has(choice.day) ? choice.day : initialDay && byDay.has(initialDay) ? initialDay : first;
   const studio = source.city === "online" ? null : STUDIO_LOCATIONS[source.city];
   const zone = studio?.timeZoneLabel ?? "Central Time";
-  const fallback = matches.length === 1 ? matches[0].bookingUrl : !snapshot ? source.fallback : undefined;
+  const direct = snapshot ? directCalendarUrl(matches) : source.fallback;
+  const single = matches.length === 1 ? matches[0] : undefined;
+  const offering = source.offerings?.length === 1 ? source.offerings[0] : undefined;
+  const typeId = single?.appointmentTypeId ?? offering?.id;
+  const title = single?.title ?? offering?.title ?? labels[source.city] + " workshops";
   const select = (day: string) => choose({ city: source.city, day });
   const other = dates.find(d => d > day && !soldOut.includes(d)) ?? first;
 
@@ -99,7 +103,16 @@ function Schedule({ sources, preferredCity, onCityChange, initialDay }: Props) {
         }}>{labels[key]}</button>)}
       </div>}
     </div>
-    <p className={s.location}><MapPin size={17} aria-hidden="true" />{studio?.address ?? "Live online"} · {zone}</p>
+    <div className={s.destination}>
+      <p className={s.location}><MapPin size={17} aria-hidden="true" />{studio?.address ?? "Live online"} · {zone}</p>
+      {direct && <BookingLink href={direct} target="_self" className={s.direct} city={source.city}
+        classNameText={title} classId={single?.analyticsContentId ?? typeId?.toString() ?? source.group ?? "workshop-options"}
+        appointmentTypeId={typeId?.toString()} displayedPrice={single?.currentPrice ?? undefined}
+        ctaLocation="Activity calendar direct" ctaType="secondary"
+        ariaLabel={"Book directly on Acuity · " + labels[source.city] + " · " + title}>
+        Book directly on Acuity <ArrowUpRight size={16} aria-hidden="true" />
+      </BookingLink>}
+    </div>
     {snapshot && day ? <div className={s.layout}>
       <ActivityMonth dates={dates} soldOut={soldOut} selected={day} onSelect={select}
         today={studioClock(snapshot.now, eventTimeZone(source.city)).date} />
@@ -133,8 +146,8 @@ function Schedule({ sources, preferredCity, onCityChange, initialDay }: Props) {
     </div> : <div role="status" className={s.message}>
       {failed ? <>We couldn’t load the live schedule. <button type="button" className={s.link} onClick={retry}>Try again</button></>
         : !snapshot ? "Checking class dates…" : "No sessions are listed here in the next " + snapshot.data.availabilityWindowDays + " days."}
-      {(failed || snapshot) && (fallback ? <a href={fallback} className={s.link}>Check dates in Acuity</a>
-        : <a className={s.link} href={source.city === "online" ? "/events" : "/events?city=" + source.city}>Browse upcoming workshops</a>)}
+      {(failed || snapshot) && !direct &&
+        <a className={s.link} href={source.city === "online" ? "/events" : "/events?city=" + source.city}>Browse upcoming workshops</a>}
     </div>}
   </section>;
 }
