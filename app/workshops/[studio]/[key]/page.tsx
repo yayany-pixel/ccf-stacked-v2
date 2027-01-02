@@ -3,7 +3,7 @@ import { cache } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCatalog, getPublicClassSchedule, type PublicClassSlot } from "@/lib/askccf/catalog";
+import { getCatalog, getPublicClassSchedule, withCoverage, type PublicClassSlot } from "@/lib/askccf/catalog";
 import { buildHomepageData } from "@/lib/homepage/data";
 import { buildEventsFromCatalog } from "@/lib/eventsAPI";
 import { futureSessions } from "@/lib/eventArchive.server";
@@ -41,7 +41,7 @@ const load=cache(async(studio:string,key:string)=>{
   if(studio!=="chicago" && studio!=="eugene") notFound();
   const path="/workshops/"+studio+"/"+key;
   const catalog=await publicCatalog();
-  const items=buildHomepageData(catalog,null).activities.filter(a=>a.city===studio && a.bookingUrl && a.detailUrl===path);
+  const items=buildHomepageData(withCoverage(catalog),null).activities.filter(a=>a.city===studio && a.bookingUrl && a.detailUrl===path);
   if(!items.length) notFound();
   const title=key==="wheel-club"?"Wheel Club · Four-week kids’ pottery course":items[0].title;
   const isVanGogh = studio === "chicago" && key === "van-gogh" && items.length === 1 &&
@@ -71,7 +71,7 @@ export default async function Workshop({params}:Props){
     laterOpenings(ids,range),
   ]);
   const sold=(slots??[]).filter(slot=>slot.slotsAvailable===0);
-  const later=buildHomepageData(catalog.filter(row=>ids.includes(Number(row.id))),[...open,...sold],now,eventDays(now))
+  const later=buildHomepageData(withCoverage(catalog.filter(row=>ids.includes(Number(row.id)))),[...open,...sold],now,eventDays(now))
     .activities.map(a=>({id:a.appointmentTypeId,slots:(a.calendarSlots??[]).filter(slot=>Date.parse(slot.time)>now.getTime()+60*86400000)}));
   const live=buildEventsFromCatalog(catalog,slots,now,eventDays(now),true).events.filter(e=>ids.includes(e.appointmentTypeId) && e.city===location.label);
   const dates=Array.from(new Map([...archived,...live].map(e=>[e.slug,e])).values()).sort((a,b)=>a.startDate.localeCompare(b.startDate));

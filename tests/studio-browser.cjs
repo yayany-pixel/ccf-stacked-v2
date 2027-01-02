@@ -186,6 +186,15 @@ const TIME = /^https:\/\/colorcocktailfactory\.as\.me\/.*appointment\/\d+\/calen
       }
     });
 
+    await check("class names stay clear of their buttons", { viewport: { width: 390, height: 800 } }, async page => {
+      for (const path of ["/", "/eugene"]) for (const width of [320, 360, 390, 768, 1000, 1180, 1280, 1440, 1920, 2560]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(base + path, { waitUntil: "load" });
+        const gaps = await page.locator("[data-click-section=answers] > li").evaluateAll(rows => rows.map(row => { const words = document.createRange(); words.selectNodeContents(row.querySelector("h2")); return Math.round(row.querySelector("a").getBoundingClientRect().left - words.getBoundingClientRect().right); }));
+        assert.ok(gaps.length && gaps.every(gap => gap >= 4), `${path} at ${width}: ${gaps}`);
+      }
+    });
+
     await check("old addresses", phone, async page => {
       for (const [from, to] of [["/?city=eugene&gclid=abc", "/eugene?gclid=abc"], ["/?occasion=date-night", "/?occasion=date-night"], ["/wheel-throwing", "/activities/beginner-wheel"]]) {
         const response = await page.goto(base + from);

@@ -57,7 +57,7 @@
 .answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: var(--paper); }
 .answer + .answer { border-top: var(--line); }
 .what { position: relative; display: grid; align-content: center; height: 78px; padding: 0 8px 0 var(--edge); }
-.answer h2 { font-size: 25px; white-space: nowrap; }
+.answer h2 { font-size: clamp(19px, calc(7.9vw - 5.7px), 25px); white-space: nowrap; }
 .answer p { font-size: 15px; line-height: 20px; }
 .price strong { font-weight: 700; }
 .price del { margin-right: 6px; color: var(--quiet); }
@@ -258,7 +258,8 @@
   .pairLogo { width: 295px; height: 180px; }
   .hero[data-city="eugene"] { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); }
 
-  .answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Three equal columns inside the page's edges. The outer two also fill the margin beside them. */
+  .answers { --third: calc((100% - 2 * (var(--edge) - 24px)) / 3); display: grid; grid-template-columns: calc(var(--third) + var(--edge) - 24px) var(--third) minmax(0, 1fr); }
   .answer { align-content: start; }
   .answer + .answer { border-top: 0; border-left: var(--line); }
   .waiting { grid-column: 1 / -1; border-bottom: var(--line); }
@@ -266,8 +267,8 @@
   .waiting .what { padding-left: var(--edge); }
   .answer:first-child .what { padding-left: var(--edge); }
   .answer:last-child .book { margin-right: var(--edge); }
-  .what { height: 112px; padding-left: 24px; }
-  .answer h2 { font-size: 30px; }
+  .what { height: auto; min-height: 112px; padding-block: 12px; padding-left: 24px; }
+  .answer h2 { font-size: clamp(25px, 1.95vw, 30px); white-space: normal; text-wrap: balance; }
   .answer p { font-size: 17px; line-height: 23px; }
   .book { width: 104px; height: 68px; margin-right: 24px; }
   .book b { font-size: 19px; } .book span { font-size: 16px; }
@@ -343,7 +344,6 @@
 }
 
 @media (max-width: 359px) {
-  .answer h2 { font-size: 22px; }
   .row { grid-template-columns: 92px minmax(0, 1fr); }
   .time, .timeTwo { min-width: 68px; padding: 0 5px; }
 }

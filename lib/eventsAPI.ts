@@ -1,6 +1,6 @@
 /** Public events use the same Acuity catalog and availability as checkout. */
 import { studioMonths, type Studio, exclusiveEnd, eventDays, eventDateRange } from "./chicagoDates";
-import { getBookableSlotsInRange, getCatalog, getPublicClassSchedule, stripConflictingOpenStudioDuration } from "@/lib/askccf/catalog";
+import { getBookableSlotsInRange, getCatalog, getPublicClassSchedule, stripConflictingOpenStudioDuration, withCoverage } from "@/lib/askccf/catalog";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { localDateAndTime } from "@/lib/askccf/schedule";
 import { eventBookingUrl } from "@/lib/booking";
@@ -79,7 +79,7 @@ function eugeneSlug(typeId: number, start: Date) {
 
 /** Both the class gallery and session calendar derive from one snapshot. */
 export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicClassSlot[] | null, now = new Date(), daysAhead = AVAILABILITY_WINDOW_DAYS, includeUnavailable = false): { data: HomepageData; events: NormalizedEvent[] } {
-  const data = buildHomepageData(catalog, slots, now, daysAhead);
+  const data = buildHomepageData(withCoverage(catalog), slots, now, daysAhead);
   const classes = new Map(data.activities.map(item => [item.appointmentTypeId, item]));
   const events = new Map<string, NormalizedEvent>();
   for (const slot of slots ?? []) {

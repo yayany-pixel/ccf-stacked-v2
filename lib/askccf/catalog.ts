@@ -575,6 +575,9 @@ export function chatPricing(c: CatalogClass): PricingInfo {
   return c.pricing;
 }
 
+/** The same classes, with what one ticket covers filled in where our own class page states it, so that every list says the same. */
+export const withCoverage = (classes: CatalogClass[]): CatalogClass[] => classes.map(item => ({ ...item, pricing: chatPricing(item) }));
+
 /** Compact shape handed to the model — small, factual, no HTML. */
 export function toToolShape(c: CatalogClass) {
   const pricing = chatPricing(c);

@@ -1,5 +1,5 @@
 import { localDateAndTime } from "@/lib/askccf/schedule";
-import { chatPricing, getBookableSlotsInRange, getCatalog, getPublicClassSchedule, type PublicClassSlot } from "@/lib/askccf/catalog";
+import { getBookableSlotsInRange, getCatalog, getPublicClassSchedule, withCoverage, type PublicClassSlot } from "@/lib/askccf/catalog";
 import { AVAILABILITY_WINDOW_DAYS, buildHomepageData } from "./data";
 import type { HomepageData } from "./types";
 
@@ -27,7 +27,7 @@ export async function getHomepageData(): Promise<HomepageData> {
   const data = buildHomepageData(
     // Date Night Candle Making states that one ticket covers two on our own class
     // page, not in Acuity. Cleo already reads it; the homepage now agrees with her.
-    catalog.status === "fulfilled" ? catalog.value.map(item => ({ ...item, pricing: chatPricing(item) })) : null,
+    catalog.status === "fulfilled" ? withCoverage(catalog.value) : null,
     bookable.status === "fulfilled" ? [...bookable.value.filter(slot => !soldOutKeys.has(slotKey(slot))), ...soldOut] : null,
   );
   // Touch-n-Clay PlayDay is a private event, not a homepage workshop.
