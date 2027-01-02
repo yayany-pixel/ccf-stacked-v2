@@ -43,7 +43,7 @@ function AnswerRow({ answer: { item, name, start, also }, position }: { answer: 
       <div className={styles.what}>
         <h2>{name}</h2>
         <p className={styles.price}>{item.was && <del>${item.was}</del>}<strong>{amount}</strong> {covers}</p>
-        <p>{dayName(at.day, today, at.minutes)}{length && `, ${length}`}{next && next.day < at.day ? <u>Or {dayName(next.day, today, next.minutes).toLowerCase()}</u> : <u>More times</u>}</p>
+        <p>{dayName(at.day, today, at.minutes)}{length && `, ${length}`}{" "}{next && next.day < at.day ? <u>Or {dayName(next.day, today, next.minutes).toLowerCase()}</u> : <u>More times</u>}</p>
         <button type="button" className={styles.cover} aria-expanded={open} aria-controls={panel} data-click-id="more-times"
           aria-label={`More times for ${name}`} onClick={() => { if (!open) trackCardSelect({ ...tracking, click_target: "more_times", link_url: "" }); setOpen(!open); }} />
       </div>

@@ -62,7 +62,7 @@
 .price strong { font-weight: 700; }
 .price del { margin-right: 6px; color: var(--quiet); }
 .cover { position: absolute; inset: 0; width: 100%; background: none; border: 0; cursor: pointer; }
-.what u { margin-left: 10px; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }
+.what u { margin-left: 6px; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }
 .book { display: grid; place-content: center; width: 88px; height: 58px; margin-right: var(--edge); background: var(--green); color: #fff; text-align: center; }
 .book b { font-size: 17px; font-weight: 700; line-height: 20px; }
 .book span { font-size: 15px; line-height: 19px; white-space: nowrap; }

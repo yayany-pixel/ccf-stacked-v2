@@ -49,7 +49,7 @@ export default async function ActivitiesIndexPage() {
       <section className={styles.end} aria-labelledby="undecided">
         <h2 id="undecided">Can’t choose?</h2>
         <p>Start from a free evening instead, or give somebody else the choice.</p>
-        <p><Link href="/#workshops">What is on this week</Link><Link href="/gift-cards">Gift cards</Link><Link href="/blog/pottery-101-beginners-guide" prefetch={false}>Pottery for beginners, explained</Link><Link href="/blog/art-classes-near-me" prefetch={false}>How to choose an art class</Link></p>
+        <p><Link href="/#workshops">What is on this week</Link>{" "}<Link href="/gift-cards">Gift cards</Link>{" "}<Link href="/blog/pottery-101-beginners-guide" prefetch={false}>Pottery for beginners, explained</Link>{" "}<Link href="/blog/art-classes-near-me" prefetch={false}>How to choose an art class</Link></p>
       </section>
     </main>
   );
