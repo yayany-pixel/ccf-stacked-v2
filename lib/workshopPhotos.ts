@@ -211,10 +211,10 @@ export const DATE_NIGHT_PHOTOS: Record<CityParam, ApprovedPhoto> = {
     filename: "Eugene Date Night On The Wheel.webp",
     driveFileId: "1iQ4dV0SfOR30yj6_-5IUKkfq8ih_HdFG",
     path: "/images/classes/approved-17-h_HdFG-66253a9801df.webp",
-    width: 1200,
+    width: 605,
     height: 900,
     alt: "Two Eugene workshop guests shaping clay together at a pottery wheel",
-    focalPosition: "50% 58%",
+    focalPosition: "50% 30%",
   },
 };
 

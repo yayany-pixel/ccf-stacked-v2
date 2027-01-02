@@ -1,3 +1,4 @@
+import PartyHero from "@/components/studio/PartyHero";
 import StudioSymbol from "@/components/StudioSymbol";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -102,60 +103,11 @@ export default function TeamBuildingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <div className="sparkle-noise absolute inset-0 opacity-20" />
-
-      {/* Hero */}
-      <section className="relative overflow-hidden py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <Reveal variant="fade-up">
-            <div className="text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm font-semibold backdrop-blur-xl">
-                🤝 Corporate & Team Events
-              </div>
-              <h1 className="mt-6 font-serif text-5xl font-bold sm:text-6xl">
-                Team Building Through Creativity
-              </h1>
-              <p className="mx-auto mt-6 max-w-3xl text-xl leading-relaxed text-primary/85">
-                Build stronger teams through hands-on workshops. Boost morale, spark creativity, and create lasting memories with pottery, glass art, mosaics, and more.
-              </p>
-
-              {/* Key Benefits */}
-              <div className="mx-auto mt-8 grid max-w-3xl gap-4 text-left sm:grid-cols-3">
-                <div className="flex items-start gap-3">
-                  <span className="text-2xl"><StudioSymbol symbol="✨" /></span>
-                  <div>
-                    <div className="font-semibold">No Experience Needed</div>
-                    <div className="text-sm text-primary/70">Expert instructors guide every step</div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-2xl">🍷</span>
-                  <div>
-                    <div className="font-semibold">BYOB Welcome</div>
-                    <div className="text-sm text-primary/70">Bring drinks, snacks, or catering</div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="text-2xl">📍</span>
-                  <div>
-                    <div className="font-semibold">Two Locations</div>
-                    <div className="text-sm text-primary/70">Chicago & Eugene</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-10 flex flex-wrap justify-center gap-4">
-                <ButtonPill href="/private-events" variant="primary">
-                  Request a Quote →
-                </ButtonPill>
-                <ButtonPill href="#workshops" variant="secondary">
-                  See Workshop Options
-                </ButtonPill>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <PartyHero title="Team building, with your sleeves rolled up" placement="team-building" cities={["Chicago", "Eugene"]} facts={["Teams of 8 to 50 and more", "No experience needed", "Bring drinks, snacks or catering"]}
+        photo={{ src: "/images/classes/wheel-throwing-for-beginners-90d2f8c6bb29.jpeg", w: 1122, h: 1402, alt: "A row of people at individual pottery wheels in a beginner class", pos: "50% 62%" }}
+        links={[{ href: "#workshops", label: "What your team can make" }, { href: "/group-pricing", label: "Group prices" }]}>
+        Pottery, glass art or mosaics, guided from start to finish. Nobody on your team has to be good at it, which is the point.
+      </PartyHero>
 
       {/* Workshop Options */}
       <section id="workshops" className="relative px-6 py-20">

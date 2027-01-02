@@ -1,0 +1,13 @@
+.lost { display: grid; background: #ffc629; color: #15141a; font: 400 18px/1.45 var(--plain), "Helvetica Neue", Arial, sans-serif; outline: none; }
+.scene { overflow: hidden; border-bottom: 2px solid #15141a; }
+.scene svg { display: block; width: 100%; height: auto; max-height: 420px; }
+.words { padding: 24px 16px 40px; }
+.words h1 { margin: 0; font: 750 52px/0.92 var(--square), "Arial Narrow", sans-serif; text-wrap: balance; }
+.words p { max-width: 46ch; margin: 12px 0 0; }
+.words p a { text-decoration: underline; text-underline-offset: 4px; }
+.words pre { overflow: auto; margin-top: 12px; font-size: 13px; }
+.words nav { display: grid; margin-top: 18px; }
+.words nav :is(a, button) { display: flex; align-items: center; min-height: 52px; padding: 0; background: none; border: 0; border-top: 2px solid #15141a; font: 650 26px/1 var(--square), sans-serif; text-align: left; cursor: pointer; }
+.words nav > :last-child { border-bottom: 2px solid #15141a; }
+.words :is(a, button):focus-visible { outline: 3px solid #2f6be6; outline-offset: 2px; }
+@media (min-width: 1000px) { .lost { grid-template-columns: 1fr 1fr; min-height: 640px; } .scene { display: grid; align-items: end; border: 0; border-right: 2px solid #15141a; } .scene svg { max-height: none; } .words { padding: 64px 56px; align-self: center; } .words h1 { font-size: 92px; } }

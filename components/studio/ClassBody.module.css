@@ -1,0 +1,53 @@
+/* A class page below its calendar. */
+.body, .related, .guides { --edge: 16px; --line: 2px solid #15141a; padding: 36px var(--edge); color: #15141a; font: 400 17px/1.5 var(--plain), "Helvetica Neue", Arial, sans-serif; }
+.body { display: grid; gap: 40px; }
+.body :is(h2, h3, p, ul, dl, dd), .related :is(h2, p, ul), .guides :is(h2, ul) { margin: 0; }
+.body h2, .related h2, .guides h2 { font: 750 36px/0.95 var(--square), "Arial Narrow", sans-serif; }
+.step { margin-top: 18px; }
+.step h3 { font: 700 24px/1 var(--square), sans-serif; }
+.step p { max-width: 58ch; margin-top: 6px; }
+.body .note { max-width: 58ch; margin-top: 18px; font-weight: 600; }
+.list { margin-top: 12px !important; padding: 0; list-style: none; }
+.list li { position: relative; padding: 5px 0 5px 22px; }
+.list li::before { content: ""; position: absolute; top: 14px; left: 0; width: 8px; height: 8px; background: #2f5325; }
+.body dl { margin-top: 14px; border-top: var(--line); }
+.body dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: var(--line); }
+.body dt { font-weight: 650; }
+.body section > details { border-top: var(--line); }
+.body section > h2 + details { margin-top: 14px; }
+.body section > details:last-of-type { border-bottom: var(--line); }
+.body summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 0; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; }
+.body summary::-webkit-details-marker { display: none; }
+.body summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(#15141a 0 0) center / 14px 4px no-repeat, linear-gradient(#15141a 0 0) center / 4px 14px no-repeat; }
+.body details[open] > summary::after { background: linear-gradient(#15141a 0 0) center / 14px 4px no-repeat; }
+.body details > div { max-width: 62ch; padding-bottom: 20px; }
+.body :is(summary, a):focus-visible, .related a:focus-visible, .guides a:focus-visible { outline: 3px solid #2f6be6; outline-offset: 2px; }
+.related { padding-bottom: 20px; }
+.related ul { margin-top: 16px !important; padding: 0; list-style: none; border-top: var(--line); }
+.related li { border-bottom: var(--line); }
+.related li a { display: grid; grid-template-columns: 112px minmax(0, 1fr); }
+.related img { width: 112px; height: 96px; min-height: 100%; object-fit: cover; border-right: var(--line); }
+.related li span { align-self: center; padding: 10px 12px; font-size: 16px; line-height: 1.35; }
+.related b { display: block; font: 700 23px/1 var(--square), sans-serif; }
+.related em { margin-left: 8px; padding: 1px 6px; background: #15141a; color: #fff; font-size: 13px; font-style: normal; font-weight: 600; }
+.related p a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.guides ul { margin-top: 12px !important; padding: 0; list-style: none; }
+.guides li a { display: grid; gap: 2px; padding: 12px 0; }
+.guides li + li a { border-top: 1px solid #c9c8d0; }
+.guides details { border-top: var(--line); }
+.guides summary { display: flex; align-items: center; min-height: 52px; font-weight: 600; cursor: pointer; }
+.guides b { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.guides span { display: -webkit-box; overflow: hidden; color: #55545e; font-size: 15px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@media (min-width: 620px) { .body, .related, .guides { --edge: 24px; } }
+@media (min-width: 1000px) {
+  .body, .related, .guides { --edge: max(40px, calc((100vw - 1360px) / 2)); padding-block: 56px; }
+  .body { grid-template-columns: 1fr 1fr; gap: 56px 72px; align-items: start; }
+  .body h2, .related h2, .guides h2 { font-size: 52px; }
+  .related ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; border: 0; }
+  .related li { border: var(--line); }
+  .related li a { grid-template-columns: 1fr; }
+  .related img { width: 100%; height: 200px; min-height: 0; border-right: 0; border-bottom: var(--line); }
+  .related li span { align-self: start; padding: 14px 16px 18px; }
+  .guides ul { columns: 2; column-gap: 72px; }
+  .guides li { break-inside: avoid; }
+}

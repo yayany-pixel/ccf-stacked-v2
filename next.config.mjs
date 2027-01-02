@@ -49,6 +49,8 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   swcMinify: true,
+  // Each page loads its own styles. Merging them sent every online workshop's CSS to the homepage.
+  experimental: { cssChunking: 'strict' },
   async rewrites() {
     return [
       { source: '/sitemap-:key.xml', destination: '/maps/:key' },
@@ -113,16 +115,6 @@ const nextConfig = {
         ],
       },
     ];
-    // Only the isolated design-review routes can embed their own preview.
-    // Production and every ordinary route retain the existing DENY policy.
-    if (['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT || '')) {
-      const policy = rules[0].headers.find(header => header.key === 'Content-Security-Policy').value;
-      rules.push({ source: '/design-preview', headers: [{ key: 'Content-Security-Policy', value: policy.replace('frame-src ', "frame-src 'self' ") }] });
-      rules.push({ source: '/design-preview/frame', headers: [
-        { key: 'Content-Security-Policy', value: policy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
-        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-      ] });
-    }
     return rules;
   },
 };

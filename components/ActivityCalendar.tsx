@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { type ActivitySource, type ScheduleCity, activityTimes, groupTimes, matchingActivities } from "@/lib/activitySchedule";
 import type { CityParam } from "@/lib/config";
-import type { HomepageData } from "@/lib/homepage/types";
 import { clockLabel, fullDayLabel, studioClock } from "@/lib/homepage/calendar";
-import { homepageClockTime } from "@/lib/homepage/clock";
 import { priceLabel } from "@/lib/homepage/data";
 import { STUDIO_LOCATIONS, eventTimeZone } from "@/lib/locations";
 import BookingLink from "./BookingLink";
 import ActivityMonth from "./ActivityMonth";
+import { useClassTimes } from "./studio/classTimes";
 import s from "./ActivityCalendar.module.css";
 
 type Props = {
@@ -21,52 +20,6 @@ type Props = {
 };
 const labels = { chicago: "Chicago", eugene: "Eugene", online: "Online" };
 
-function useSchedule() {
-  const [snapshot, setSnapshot] = useState<{ data: HomepageData; now: number }>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, retry] = useState(0);
-  useEffect(() => {
-    let disposed = false;
-    let controller: AbortController | undefined;
-    let lastRead = 0;
-    async function load() {
-      if (controller || disposed) return;
-      controller = new AbortController();
-      const timeout = window.setTimeout(() => controller?.abort(), 20000);
-      setFailed(false);
-      try {
-        const response = await fetch("/api/homepage", { signal: controller.signal });
-        if (!response.ok) throw Error();
-        const data: HomepageData = await response.json();
-        if (data.catalogState !== "verified" || data.availabilityState !== "verified" || !Array.isArray(data.activities)) throw Error();
-        if (disposed) return;
-        lastRead = performance.now();
-        const age = Number(response.headers.get("age")) || 0;
-        const now = homepageClockTime(data.checkedAt, age * 1000, Date.now());
-        setSnapshot({ data, now });
-      } catch {
-        if (!disposed) { setSnapshot(undefined); setFailed(true); }
-      } finally {
-        window.clearTimeout(timeout);
-        controller = undefined;
-      }
-    }
-    function check() {
-      if (!document.hidden && (!lastRead || performance.now() - lastRead >= 60000)) void load();
-    }
-    void load();
-    const timer = window.setInterval(check, 60000);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      disposed = true;
-      controller?.abort();
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, [attempt]);
-  return { snapshot, failed, retry: () => retry(n => n + 1) };
-}
-
 export default function ActivityCalendar(props: Props) {
   return props.sources.length ? <Schedule {...props} /> : null;
 }
@@ -75,7 +28,7 @@ function Schedule({ sources, preferredCity, onCityChange, initialDay }: Props) {
   const [city, setCity] = useState<ScheduleCity>(sources[0].city);
   const [choice, choose] = useState<{ city: ScheduleCity; day: string }>();
   const source = sources.find(o => o.city === (preferredCity ?? city)) ?? sources[0];
-  const { snapshot, failed, retry } = useSchedule();
+  const { snapshot, failed, retry } = useClassTimes(sources);
   const { dates, first, soldOut, byDay, matches } = useMemo(() => ({
     ...groupTimes(snapshot ? activityTimes(snapshot.data, source, snapshot.now) : []),
     matches: snapshot ? matchingActivities(snapshot.data.activities, source) : [],
@@ -117,11 +70,12 @@ function Schedule({ sources, preferredCity, onCityChange, initialDay }: Props) {
                 <strong>{title}</strong>
                 <span>{priceLabel(activity)}{spots !== null && spots > 0 && spots <= 3 ? " · " + spots + (spots === 1 ? " spot left" : " spots left") : ""}</span>
               </div>
-              {spots === 0 ? <span className={s.full}>Sold out</span> :
+              {/* Acuity also reports no places shortly before a class, and while another class holds the wheels. */}
+              {spots === 0 ? <span className={s.full}>Booking closed</span> :
                 <BookingLink href={url} target="_self" className={s.book} city={source.city} classNameText={title}
                   classId={activity.analyticsContentId ?? typeId} appointmentTypeId={typeId}
                   displayedPrice={activity.currentPrice ?? undefined} ctaLocation="Activity calendar"
-                  ariaLabel={"Book " + title + " on " + fullDayLabel(day) + " at " + time + " " + zone}>
+                  ariaLabel={(activity.isSeries ? "Book series, " : "Book " + time + ", ") + title + ", " + fullDayLabel(day) + (activity.isSeries ? " at " + time : "") + ", " + zone}>
                   {activity.isSeries ? "Book series" : "Book " + time} <ArrowUpRight size={16} aria-hidden="true" />
                 </BookingLink>}
             </li>;

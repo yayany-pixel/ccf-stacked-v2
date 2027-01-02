@@ -43,7 +43,9 @@ async function main() {
     ]));
   }) as typeof fetch;
   const events = await getAllEvents(60);
-  assert.equal(calls, 2, "all events require only catalog and schedule requests");
+  // The single 60-day request outlasted its time limit on the busy calendar, so
+  // events now use the homepage's short, cached ranges: one catalog, eight of those.
+  assert.equal(calls, 9, "all events require only the catalog and eight short schedule ranges");
   assert.deepEqual(events.map(event => event.appointmentTypeId).sort(), [2, 7, eugeneDateNightId],
     "private, inactive, sold-out, wrong-calendar, and duplicate sessions stay out of the feed");
   const eugene = events.find(event => event.city === "Eugene")!;

@@ -1,0 +1,15 @@
+.band { --edge: 16px; padding: 32px var(--edge) 36px; background: #2f6be6; color: #fff; font: 400 18px/1.4 var(--plain), "Helvetica Neue", Arial, sans-serif; }
+.band h2 { font: 750 44px/0.95 var(--square), "Arial Narrow", sans-serif; }
+.band p { max-width: 44ch; margin-top: 10px; }
+.band a {
+  display: inline-flex; align-items: center; min-height: 52px; margin-top: 18px; padding: 0 20px; background: #ffc629; color: #15141a; font-weight: 650;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+@media (hover: hover) { .band a:hover { background: #fff; } }
+.band a:focus-visible { outline: 3px solid #15141a; outline-offset: -7px; }
+@media (min-width: 620px) { .band { --edge: 24px; } }
+@media (min-width: 1000px) {
+  .band { --edge: max(32px, calc((100vw - 1360px) / 2)); display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; align-items: center; padding-block: 56px; }
+  .band h2 { grid-row: span 2; font-size: 84px; }
+  .band a { justify-self: start; }
+}

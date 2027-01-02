@@ -3,6 +3,7 @@ import { chicagoDay } from "@/lib/potteryDateSessions";
 import { sessionLabel, sessionTitle } from "@/lib/visibility";
 import { relatedSessions } from "@/lib/sessionLinks";
 import MetaActivityView from "@/components/MetaActivityView";
+import PageCity from "@/components/studio/PageCity";
 import { eventTimeZone } from "@/lib/locations";
 import { getCatalog } from "@/lib/askccf/catalog";
 import { cache } from "react";
@@ -149,6 +150,7 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
+      {event.city !== "Virtual" && <PageCity city={event.city === "Eugene" ? "eugene" : "chicago"} />}
       {event.availability === "bookable" && <MetaActivityView id={event.slug} name={event.title} city={event.city === "Virtual" ? "online" : event.city.toLowerCase()} url={event.bookingUrl} price={event.currency === "USD" ? event.price ?? undefined : undefined} />}
       {/* JSON-LD Structured Data */}
       <script

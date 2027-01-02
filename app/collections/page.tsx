@@ -6,7 +6,6 @@ import GlassCard from "@/components/ui/GlassCard";
 import TagPill from "@/components/ui/TagPill";
 import Reveal from "@/components/motion/Reveal";
 import { COLLECTIONS } from "@/lib/collections";
-import { STUDIO_LOCATIONS } from "@/lib/locations";
 
 export const metadata: Metadata = {
   title: { absolute: "Class Collections & Curated Experiences | Color Cocktail Factory" },
@@ -26,37 +25,15 @@ export const metadata: Metadata = {
 export default function CollectionsIndexPage() {
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
-      {/* Hero Section */}
-      <div className="gradient-breathing relative overflow-hidden">
-        <div className="sparkle-noise absolute inset-0 opacity-20" />
-        <div className="relative mx-auto max-w-7xl px-6 py-24 sm:py-32">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-1 text-xs font-semibold tracking-wider text-primary/80">
-              EXPLORE BY THEME
-            </div>
-            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-6xl">
-              Curated Class Collections
-            </h1>
-            <p className="mt-6 text-lg leading-8 text-primary/80">
-              Whether you are looking for your very first beginner wheel spin, an intimate date night,
-              or live interactive virtual workshops, explore our handpicked collections below.
-            </p>
-
-            {/* Quick studio location badges */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm text-primary/70">
-              <span className="flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3 py-1">
-                📍 <strong>Chicago Studio:</strong> {STUDIO_LOCATIONS.chicago.streetAddress}, Pilsen
-              </span>
-              <span className="flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3 py-1">
-                📍 <strong>Eugene Studio:</strong> {STUDIO_LOCATIONS.eugene.streetAddress}, OR
-              </span>
-            </div>
-          </div>
+      <section className="border-b-2 border-[#15141a] bg-[#ffc629] px-4 pb-6 pt-5 text-[#15141a] sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-7xl">
+          <h1 className="font-serif text-5xl sm:text-8xl">Class collections</h1>
+          <p className="mt-3 max-w-2xl text-lg">Your first spin at the wheel, a night for two, or a class at your own table. Sorted by what you are in the mood for.</p>
         </div>
-      </div>
+      </section>
 
       {/* Collections Grid */}
-      <div className="mx-auto max-w-7xl px-6 py-16">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {COLLECTIONS.map((collection, idx) => (
             <Reveal key={collection.slug} variant="fade-up" delay={idx * 60}>
@@ -97,39 +74,11 @@ export default function CollectionsIndexPage() {
           ))}
         </div>
 
-        {/* Fee-Free Direct Booking Notice */}
-        <div className="mt-16 rounded-2xl border border-border bg-surface-secondary p-8 text-center sm:p-10">
-          <h3 className="font-serif text-2xl font-bold text-accent">
-            💡 Book Direct & Save On Third-Party Fees
-          </h3>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-primary/80">
-            Tickets purchased through third-party platforms often incur external service fees.
-            When you register directly through our official Color Cocktail Factory scheduler at{" "}
-            <a
-              href="https://colorcocktailfactory.as.me/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-accent underline underline-offset-4 hover:text-accent"
-            >
-              colorcocktailfactory.as.me
-            </a>
-            , you get the lowest guaranteed rates and immediate confirmation directly from our studio.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/events"
-              className="rounded-full bg-surface-secondary px-6 py-2.5 text-sm font-semibold text-accent transition hover:bg-surface-secondary"
-            >
-              View Full Live Calendar
-            </Link>
-            <Link
-              href="/private-events"
-              className="rounded-full border border-border bg-surface-secondary px-6 py-2.5 text-sm font-semibold text-primary transition hover:bg-surface-secondary"
-            >
-              Plan Private Party
-            </Link>
-          </div>
-        </div>
+        <p className="mt-12 max-w-2xl text-lg">
+          Booking here goes straight to the studio’s own booking page, without a ticket seller in between.{" "}
+          <Link href="/events" className="font-semibold underline underline-offset-4">See every date</Link> or{" "}
+          <Link href="/private-events" className="font-semibold underline underline-offset-4">plan a private party</Link>.
+        </p>
       </div>
     </main>
   );

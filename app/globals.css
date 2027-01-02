@@ -49,38 +49,11 @@
 
 html, body { height: 100%; }
 body:has(main.gift-certificates) > footer { display: none; }
-body:has(.studio-home) > footer { background: #34372d; background-image: none; }
-body:has(.studio-home) > footer .sparkle-noise { display: none; }
-@media (max-width: 679px) {
-  body:has(.studio-home) > footer { overflow-wrap: anywhere; }
-  body:has(.studio-home) > footer .grid:not(.collaboration-grid) { grid-template-columns: minmax(0, 1fr); }
-  body:has(.studio-home) > footer :is(.grid, .flex) > * { min-width: 0; }
-  body:has(.studio-home) > footer input { min-width: 0; width: 100%; }
-  body:has(.studio-home) > footer button { white-space: normal; overflow-wrap: anywhere; padding-inline: 8px; }
-  body:has(.studio-home) > footer a[aria-label="Request a private party quote"] { padding-inline: 12px; }
-}
 html { scroll-behavior: smooth; }
-
-/* The homepage's porcelain palette also carries through its cookie controls. */
-body:has(.cobalt-home) { background: #fcfbf7; }
-body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) {
-  background: #fffefa;
-  color: #243b5c;
-  border-color: #d9dfe4;
-  box-shadow: 0 8px 32px #1834591c;
-}
-body [aria-labelledby="privacy-banner-title"] { width: min(360px, calc(100vw - 32px)); font-size: 12px; }
-body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button {
-  color: #254c88;
-  border-color: #9bb0cb;
-  background: #fffefa;
-  font-size: 12px;
-}
-body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:hover { background: #edf2f7; }
-body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:focus-visible { outline-color: #254c88; }
-@media (max-width: 480px) {
-  body [aria-labelledby="privacy-banner-title"] { width: calc(100vw - 24px); }
-}
+/* Next.js gives the new page the keyboard, and browsers then scroll its top edge up under the edge of the screen. Keep the header in sight. */
+#main-content { scroll-margin-top: 96px; }
+/* Netlify lays its own toolbar over the bottom of every preview, on top of the cookie question. Only previews have it. */
+div[data-netlify-site-id] { display: none !important; }
 
 body { 
   @apply bg-background text-primary antialiased;
@@ -113,53 +86,10 @@ video { object-fit: cover; }
     transition-duration: 0.01ms !important;
   }
   
-  .motion-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  
   .gradient-breathing,
-  .shimmer-drift,
-  .float-gentle {
+  .shimmer-drift {
     animation: none !important;
   }
-}
-
-/* Reveal animation (entrance effects) */
-.motion-reveal {
-  opacity: 0;
-  transition: opacity 400ms cubic-bezier(0.4, 0, 0.2, 1),
-              transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.motion-reveal-active {
-  opacity: 1;
-  transform: translateY(0) translateX(0) scale(1) rotate(0deg) !important;
-}
-
-/* Animation Variants */
-.motion-reveal-fade-up {
-  transform: translateY(30px);
-}
-
-.motion-reveal-fade-down {
-  transform: translateY(-30px);
-}
-
-.motion-reveal-fade-left {
-  transform: translateX(30px);
-}
-
-.motion-reveal-fade-right {
-  transform: translateX(-30px);
-}
-
-.motion-reveal-scale {
-  transform: scale(0.9);
-}
-
-.motion-reveal-rotate {
-  transform: rotate(-3deg) scale(0.95);
 }
 
 /* Card hover effects: lift + glow + border brighten */
@@ -186,61 +116,6 @@ video { object-fit: cover; }
 @keyframes floatParallax {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
-}
-
-/* Continuous floating animation for cards */
-.float-gentle {
-  animation: floatGentle 4s ease-in-out infinite;
-}
-
-@keyframes floatGentle {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
-}
-
-/* Pulsing glow effect */
-.pulse-glow {
-  animation: pulseGlow 3s ease-in-out infinite;
-}
-
-@keyframes pulseGlow {
-  0%, 100% { 
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
-  }
-  50% { 
-    box-shadow: 0 0 40px rgba(255, 255, 255, 0.15);
-  }
-}
-
-/* Hand-drawn underline reveal on card hover */
-.card-title-underline {
-  position: relative;
-}
-
-.card-title-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, 
-    transparent 0%, 
-    rgba(255, 255, 255, 0.4) 20%, 
-    rgba(255, 255, 255, 0.6) 50%, 
-    rgba(255, 255, 255, 0.4) 80%, 
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  opacity: 0;
-  transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 2px;
-}
-
-.glass-card-interactive:hover .card-title-underline::after {
-  width: 100%;
-  opacity: 1;
 }
 
 /* Button press effect + shine sweep */
@@ -391,15 +266,6 @@ video { object-fit: cover; }
   box-shadow: 0 0 30px hsl(var(--color-romance) / 0.2);
 }
 
-.category-family { 
-  --category-color: var(--color-family);
-  border-color: hsl(var(--color-family) / 0.3);
-}
-.category-family:hover { 
-  border-color: hsl(var(--color-family) / 0.5);
-  box-shadow: 0 0 30px hsl(var(--color-family) / 0.2);
-}
-
 .category-private { 
   --category-color: var(--color-private);
   border-color: hsl(var(--color-private) / 0.3);
@@ -407,60 +273,6 @@ video { object-fit: cover; }
 .category-private:hover { 
   border-color: hsl(var(--color-private) / 0.5);
   box-shadow: 0 0 30px hsl(var(--color-private) / 0.2);
-}
-
-/* Category accent for text/icons */
-.category-accent {
-  color: hsl(var(--category-color));
-}
-
-/* Category gradient backgrounds */
-.bg-gradient-mud {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-mud) / 0.1) 0%, 
-    transparent 100%);
-}
-
-.bg-gradient-glass {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-glass) / 0.1) 0%, 
-    transparent 100%);
-}
-
-.bg-gradient-roots {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-roots) / 0.1) 0%, 
-    transparent 100%);
-}
-
-.bg-gradient-crush {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-crush) / 0.1) 0%, 
-    transparent 100%);
-}
-
-.bg-gradient-paper {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-paper) / 0.1) 0%, 
-    transparent 100%);
-}
-
-.bg-gradient-romance {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-romance) / 0.1) 0%, 
-    transparent 100%);
-}
-
-.bg-gradient-family {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-family) / 0.1) 0%, 
-    transparent 100%);
-}
-
-.bg-gradient-private {
-  background: linear-gradient(135deg, 
-    hsl(var(--color-private) / 0.1) 0%, 
-    transparent 100%);
 }
 
 /* Gradient breathing on hero backgrounds */
@@ -561,43 +373,53 @@ video { object-fit: cover; }
   50% { opacity: 1; }
 }
 
-/* Vibrant multi-color gradient shift */
-@keyframes gradientShift {
-  0%, 100% { 
-    background-position: 0% 50%; 
-  }
-  50% { 
-    background-position: 100% 50%; 
-  }
-}
-
-/* Cobalt & Clay is the shared production theme, including legacy templates. */
-:root, [data-theme="cobalt-clay"] {
+/* Short Arms, the shared theme. The rules behind it are written at the top of
+ * components/studio/studio.module.css: yellow and blue mix to green, and green is
+ * kept for booking; corners are square; type is drawn from the logo's squares. */
+:root, [data-theme="short-arms"] {
   color-scheme: light;
-  --theme-bg: #fcfbf7; --theme-surface: #fffefa; --theme-surface-secondary: #edf2f7;
-  --theme-text: #243b5c; --theme-text-secondary: #53657b;
-  --theme-btn: #254c88; --theme-btn-text: #ffffff; --theme-accent: #254c88;
-  --theme-border: #d9dfe4; --theme-badge-bg: #edf2f7; --theme-badge-text: #254c88;
-  --theme-shadow: 0 4px 20px #1834590c; --theme-glow: none;
-  --color-mud: 216 56% 34%; --color-glass: 216 56% 34%; --color-roots: 216 56% 34%;
-  --color-crush: 216 56% 34%; --color-paper: 216 56% 34%; --color-romance: 216 56% 34%;
-  --color-family: 216 56% 34%; --color-private: 216 56% 34%;
+  --theme-bg: #ffffff; --theme-surface: #ffffff; --theme-surface-secondary: #fff6dc;
+  --theme-text: #15141a; --theme-text-secondary: #4b4a54;
+  --theme-btn: #2f5325; --theme-btn-text: #ffffff; --theme-accent: #1f52c0;
+  --theme-border: #15141a; --theme-badge-bg: #ffc629; --theme-badge-text: #15141a;
+  --theme-shadow: none; --theme-glow: none;
+  --color-mud: 222 77% 54%; --color-glass: 222 77% 54%; --color-roots: 222 77% 54%;
+  --color-crush: 222 77% 54%; --color-paper: 222 77% 54%; --color-romance: 222 77% 54%;
+  --color-family: 222 77% 54%; --color-private: 222 77% 54%;
+  /* Older stylesheets ask for the headline font by this name. */
+  --font-ceramic: var(--square);
 }
-body { cursor: auto; }
+body { cursor: auto; font-family: var(--plain), "Helvetica Neue", Arial, sans-serif; }
 a, button { cursor: pointer; }
-h1, h2, h3, .font-serif { font-family: var(--font-ceramic), Georgia, serif; }
+h1, h2, h3, .font-serif { font-family: var(--square), "Arial Narrow", Arial, sans-serif; letter-spacing: 0; }
 .shadow-glass { box-shadow: var(--theme-shadow); }
 .sparkle-noise::before, .ccf-grain, .ccf-snow, .ccf-flicker { display: none; }
-:focus-visible { outline: 3px solid #6c8fbe; outline-offset: 4px; }
+:focus-visible { outline: 3px solid #2f6be6; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-.studio-symbol { display: inline-flex; vertical-align: middle; color: #254c88; }
-.studio-symbol svg { width: 1.5em; height: 1.5em; }
-.shimmer-text { background: none !important; -webkit-text-fill-color: #254c88 !important; animation: none !important; }
-.badge-glow, .shimmer-ring { animation: none !important; }
+/* Utility classes from earlier templates, squared off. */
+[data-theme="short-arms"] [class*="rounded"] { border-radius: 0; }
+[data-theme="short-arms"] [class*="shadow-"]:not(:focus-visible) { box-shadow: none; }
+[data-theme="short-arms"] .font-serif { line-height: 1; }
+/* The square type has one voice: no hairline weights, no slant. */
+[data-theme="short-arms"] :is(h1, h2, h3, .font-serif):is([class*="font-"]) { font-weight: 700; }
+[data-theme="short-arms"] :is(h1, h2, h3, .font-serif) :is(em, i, .italic) { font-style: normal; font-weight: inherit; }
+[data-theme="short-arms"] :is(h1, h2, h3).italic { font-style: normal; }
 
-.btn-interactive.border-0, .bg-btn { background: #254c88; color: #fff; }
-.btn-interactive.border-0:hover { background: #183459; }
+/* The one green button. It always opens dates or Acuity. */
+.book-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px;
+  background: #2f5325; color: #fff; font-size: 17px; font-weight: 650; text-align: center;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+@media (hover: hover) { .book-button:hover { background: #15141a; } }
+.book-button:focus-visible { outline: 3px solid #ffc629; outline-offset: -7px; }
+
+.studio-symbol { display: inline-flex; vertical-align: middle; color: #15141a; }
+.studio-symbol svg { width: 1.5em; height: 1.5em; }
+
+.btn-interactive.border-0, .bg-btn { background: #2f5325; color: #fff; }
+@media (hover: hover) { .btn-interactive.border-0:hover { background: #15141a; } }
 
 /* On small screens the calendar already has a booking action of its own. */
 @media (max-width: 820px) {
@@ -605,3 +427,7 @@ h1, h2, h3, .font-serif { font-family: var(--font-ceramic), Georgia, serif; }
     display: none;
   }
 }
+
+/* Netlify lays its own toolbar over the foot of every preview. Our security policy
+ * blocks what is inside it, which leaves a grey bar on top of the cookie buttons. */
+div[data-netlify-site-id] { display: none !important; }

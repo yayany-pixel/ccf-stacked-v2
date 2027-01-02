@@ -1,12 +1,12 @@
-import StudioSymbol from "@/components/StudioSymbol";
-import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
-import { workshopCover } from "@/lib/homepage/photos";
 import type { Metadata } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import Link from "next/link";
-import GlassCard from "@/components/ui/GlassCard";
-import TagPill from "@/components/ui/TagPill";
-import Reveal from "@/components/motion/Reveal";
-import { getActivitiesByCategory, ACTIVITY_CATEGORIES, type CategoryKey } from "@/lib/activities";
+import Wall from "@/components/studio/Wall";
+import styles from "@/components/studio/Wall.module.css";
+import { getCatalog } from "@/lib/askccf/catalog";
+import { hangWorks } from "@/lib/studio/rooms";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "All Classes & Workshops",
@@ -28,182 +28,29 @@ export const metadata: Metadata = {
   }
 };
 
-export default function ActivitiesIndexPage() {
-  const activitiesByCategory = getActivitiesByCategory();
+export default async function ActivitiesIndexPage() {
+  // Without prices the last good page stays up. Only a build, which has no last page, goes on without them.
+  const catalog = await getCatalog().catch(error => {
+    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
+    return null;
+  });
+  const rooms = await hangWorks(catalog);
+  const list = {
+    "@context": "https://schema.org", "@type": "ItemList", name: "Classes at Color Cocktail Factory",
+    itemListElement: rooms.flatMap(room => room.works).map((work, index) => ({ "@type": "ListItem", position: index + 1, name: work.title, url: `https://colorcocktailfactory.com${work.href}` })),
+  };
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen">
-      {/* Hero Section */}
-      <div className="gradient-breathing relative overflow-hidden">
-        <div className="sparkle-noise absolute inset-0 opacity-20" />
-        <div className="relative mx-auto max-w-7xl px-6 py-24 sm:py-32">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-6xl">
-              All Classes & Workshops
-            </h1>
-            <p className="mt-6 text-lg leading-8 text-primary/80">
-              From pottery and glass fusion to bonsai and painting, explore our full collection of creative experiences.
-              Each class is beginner-friendly, guided by experts, and designed for maximum fun.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm text-primary/60">
-              <span>Popular categories:</span>
-              <Link
-                href="#mud-room"
-                className="rounded-full border bg-surface-secondary px-3 py-1 transition category-mud"
-              >
-                Pottery
-              </Link>
-              <Link
-                href="#glass-room"
-                className="rounded-full border bg-surface-secondary px-3 py-1 transition category-glass"
-              >
-                Glass & Mosaics
-              </Link>
-              <Link
-                href="#roots-room"
-                className="rounded-full border bg-surface-secondary px-3 py-1 transition category-roots"
-              >
-                Nature Crafts
-              </Link>
-              <Link
-                href="/gift-cards"
-                className="rounded-full border bg-surface-secondary px-3 py-1 transition category-romance"
-              >
-                Gift Cards
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Activities by Category */}
-      <div className="mx-auto max-w-7xl px-6 py-16">
-        {Array.from(activitiesByCategory.entries()).map(([categoryKey, activities]) => {
-          if (activities.length === 0) return null;
-
-          const category = ACTIVITY_CATEGORIES[categoryKey as CategoryKey];
-
-          return (
-            <section key={categoryKey} id={categoryKey} className="mb-20">
-              <Reveal>
-                <div className="mb-8">
-                  <div className="flex items-center gap-3">
-                    <span className="text-4xl" role="img" aria-label={category.label}><StudioSymbol symbol={category.icon} /></span>
-                    <div>
-                      <h2 className="font-serif text-3xl font-bold">{category.label}</h2>
-                      <p className="mt-1 text-primary/65">{category.description}</p>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {activities.map((activity, idx) => {
-                  const variants = ["fade-up", "scale", "fade-left"] as const;
-                  const variant = variants[idx % 3];
-
-                  return (
-                    <Reveal key={activity.slug} variant={variant} delay={idx * 50}>
-                      <Link
-                        href={`/activities/${activity.slug}`} data-activity={activity.slug} data-click-id="class-cover"
-                        className="group block"
-                      >
-                        <GlassCard interactive className={`h-full float-gentle p-6 ${category.colorClass}`} style={{ animationDelay: `${idx * 0.2}s` }}>
-                        <WorkshopCardPhoto photo={workshopCover({ title: activity.heroTitle })} />
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="text-xs font-semibold uppercase tracking-wide category-accent">
-                              {activity.badge.split(" · ")[0]}
-                            </div>
-                            <h3 className="card-title-underline mt-2 font-serif text-xl font-semibold group-hover:text-primary/90">
-                              {activity.heroTitle}
-                            </h3>
-                          </div>
-                          {activity.schedulePill && (
-                            <TagPill>{activity.schedulePill}</TagPill>
-                          )}
-                        </div>
-
-                        <p className="mt-3 text-sm leading-relaxed text-primary/70">
-                          {activity.heroDescription}
-                        </p>
-
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {activity.tags.slice(0, 3).map((tag: string) => (
-                          <span
-                            key={tag}
-                            className="rounded-full bg-surface-secondary px-2 py-1 text-xs text-primary/60"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="mt-4 text-sm font-semibold category-accent group-hover:brightness-125">
-                        View {activity.heroTitle} details →
-                      </div>
-                    </GlassCard>
-                  </Link>
-                  </Reveal>
-                );
-              })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      {/* From the Blog */}
-      <div className="border-t border-border py-16">
-        <div className="mx-auto max-w-4xl px-6">
-          <div className="mb-6 text-center">
-            <h2 className="font-serif text-2xl font-bold">From the Blog</h2>
-            <p className="mt-2 text-sm text-primary/60">Extra reading before you pick a class.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Link
-              href="/blog/art-classes-near-me"
-              className="block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary"
-            >
-              <div className="text-xs font-semibold uppercase tracking-wide text-accent">Local Guides</div>
-              <div className="mt-1 font-semibold text-primary">Art Classes Near Me</div>
-              <p className="mt-1 text-sm text-primary/70">Choose your city, compare formats, and book in minutes.</p>
-            </Link>
-            <Link
-              href="/blog/pottery-101-beginners-guide"
-              className="block rounded-2xl border border-border bg-surface-secondary p-5 transition hover:border-border hover:bg-surface-secondary"
-            >
-              <div className="text-xs font-semibold uppercase tracking-wide text-accent">Pottery Basics</div>
-              <div className="mt-1 font-semibold text-primary">Pottery 101: A Beginner’s Guide</div>
-              <p className="mt-1 text-sm text-primary/70">Wheel throwing, handbuilding, clay types, and what to expect.</p>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom CTA Section */}
-      <div className="border-t border-border py-16">
-        <div className="mx-auto max-w-4xl px-6 text-center">
-          <h2 className="font-serif text-3xl font-bold">Can&apos;t decide? We&apos;ve got you.</h2>
-          <p className="mt-4 text-lg text-primary/75">
-            Grab a gift card and let them choose their own creative adventure, or book a private event for your whole crew.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/gift-cards"
-              className="inline-flex items-center justify-center rounded-full border border-border bg-btn px-6 py-3 font-semibold text-primary hover:bg-surface-secondary"
-            >
-              Shop Gift Cards
-            </Link>
-            <Link
-              href="/activities/private-parties"
-              className="inline-flex items-center justify-center rounded-full border border-border bg-surface-secondary px-6 py-3 font-semibold text-primary hover:bg-white/15"
-            >
-              Plan a Private Event
-            </Link>
-          </div>
-        </div>
-      </div>
+    <main id="main-content" tabIndex={-1}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }} />
+      <div className={styles.top}><h1><strong>All classes and workshops.</strong> <span>None of it exists yet.</span></h1></div>
+      <p className={styles.line}>Pick something you would like to own. Then come and make it.</p>
+      <Wall rooms={rooms} />
+      <section className={styles.end} aria-labelledby="undecided">
+        <h2 id="undecided">Can’t choose?</h2>
+        <p>Start from a free evening instead, or give somebody else the choice.</p>
+        <p><Link href="/#workshops">What is on this week</Link><Link href="/gift-cards">Gift cards</Link><Link href="/blog/pottery-101-beginners-guide" prefetch={false}>Pottery for beginners, explained</Link><Link href="/blog/art-classes-near-me" prefetch={false}>How to choose an art class</Link></p>
+      </section>
     </main>
   );
 }

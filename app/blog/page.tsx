@@ -54,65 +54,33 @@ export default function BlogPage({ searchParams }: Props) {
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
-      <section className="px-6 pb-12 pt-16 sm:pt-20">
+      <section className="border-b-2 border-[#15141a] bg-[#ffc629] px-4 pb-6 pt-5 text-[#15141a] sm:px-6 sm:py-12">
         <div className="mx-auto max-w-6xl">
-          <Link href="/activities" className="text-sm font-semibold text-accent hover:text-primary">
-            ← Explore Creative Workshops
-          </Link>
-          <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            Ideas, Techniques &amp; Inspiration
+          <h1 className="font-serif text-5xl sm:text-8xl">The studio journal</h1>
+          <p className="mt-3 max-w-2xl text-lg">
+            {posts.length} {posts.length === 1 ? "thing" : "things"} to read {selected ? "about this class" : "about clay, glass, plants and evenings out in Chicago and Eugene"}.
           </p>
-          <h1 className="mt-3 max-w-4xl font-serif text-4xl font-bold leading-tight text-primary sm:text-6xl">
-            The Color Cocktail Factory Blog
-          </h1>
-          <p className="mt-5 max-w-3xl text-lg leading-8 text-primary/75">
-            Get inspired, learn a practical technique, and find the workshop where you can make something yourself.
-            Explore local neighborhoods, date nights, family outings, private events, and hands-on ceramics, glass, botanical arts, and painting in Chicago and Eugene.
-          </p>
+          <form method="get" action="/blog" className="mt-5 flex max-w-xl flex-wrap items-end gap-2">
+            <label htmlFor="blog-activity" className="grid min-w-0 flex-1 gap-1 font-semibold">
+              Show me
+              <select id="blog-activity" name="activity" defaultValue={selected} className="h-12 w-full min-w-0 border-2 border-[#15141a] bg-white px-3 text-base font-normal">
+                <option value="">Everything</option>
+                {activities.map((activity) => (
+                  <option key={activity.slug} value={activity.slug}>
+                    {activity.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="h-12 bg-[#15141a] px-6 font-semibold text-white">Go</button>
+            {selected ? <Link href="/blog" className="inline-flex h-12 items-center px-2 font-semibold underline underline-offset-4">Clear</Link> : null}
+          </form>
         </div>
       </section>
 
-      <section className="px-6 pb-20" aria-labelledby="article-list-heading">
+      <section className="px-4 py-8 sm:px-6 sm:py-14" aria-labelledby="article-list-heading">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-border bg-surface-secondary p-5 sm:p-6">
-            <div>
-              <h2 id="article-list-heading" className="font-serif text-2xl font-bold text-primary">Browse Articles</h2>
-              <p className="mt-1 text-sm text-primary/60">
-                {posts.length} {posts.length === 1 ? "guide" : "guides"}
-                {selected ? " for this workshop" : " across our creative studio collection"}
-                {" · "}Page {page} of {totalPages}
-              </p>
-            </div>
-            <form method="get" action="/blog" className="flex flex-wrap items-end gap-2">
-              <div>
-                <label htmlFor="blog-activity" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-primary/70">
-                  Filter by workshop
-                </label>
-                <select
-                  id="blog-activity"
-                  name="activity"
-                  defaultValue={selected}
-                  className="max-w-[260px] rounded-xl border border-border bg-background px-4 py-3 text-sm text-primary"
-                >
-                  <option value="">All workshops</option>
-                  {activities.map((activity) => (
-                    <option key={activity.slug} value={activity.slug}>
-                      {activity.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button type="submit" className="rounded-xl bg-btn px-5 py-3 text-sm font-semibold text-primary hover:bg-btn">
-                Show Guides
-              </button>
-              {selected ? (
-                <Link href="/blog" className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-primary/80 hover:bg-surface-secondary">
-                  Clear
-                </Link>
-              ) : null}
-            </form>
-          </div>
-
+          <h2 id="article-list-heading" className="sr-only">Articles, page {page} of {totalPages}</h2>
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visiblePosts.map((post) => {
               const activity = getActivityDetailBySlug(post.relatedActivitySlugs[0] || "");

@@ -3,10 +3,12 @@ export const CLICK_BATCH_SIZE = 20;
 const PUBLIC_PAGES = new Set([
   "activities", "blog", "book", "chicago", "classes", "collections", "contact", "eugene",
   "events", "faq", "gift-cards", "glaze", "kids", "locations", "online", "policies",
-  "pottery-membership", "private-events", "studio", "teach",
+  "pottery-membership", "private-events", "studio", "teach", "yes",
 ]);
 
-const SECTIONS = new Set(["page", "header", "footer", "navigation", "form", "featured-classes", "discover-classes", "cleo-chat"]);
+// A batch with one unknown section is refused whole, so every data-click-section in the site belongs here.
+const SECTIONS = new Set(["page", "header", "footer", "navigation", "form", "featured-classes", "discover-classes", "class-calendar", "cleo-chat",
+  "answers", "class-board", "clay", "proof", "doors", "class-index", "visit", "invitation"]);
 const CONTROL_TYPES = new Set(["link", "button", "field", "disclosure", "surface"]);
 const CODE = /^[a-z][a-z0-9-]{0,71}$/;
 

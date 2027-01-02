@@ -1,0 +1,11 @@
+.teams { --edge: 16px; padding: 32px 0 28px; border-bottom: 2px solid #15141a; font: 400 17px/1.45 var(--plain), "Helvetica Neue", Arial, sans-serif; }
+.teams h2 { margin: 0; padding: 0 var(--edge); font: 750 36px/0.95 var(--square), "Arial Narrow", sans-serif; }
+.teams > p { max-width: 60ch; margin: 8px 0 0; padding: 0 var(--edge); }
+.teams ul { display: flex; gap: 10px; margin: 18px 0 0; padding: 4px var(--edge); overflow-x: auto; list-style: none; scroll-padding: var(--edge); }
+.teams li { flex: 0 0 150px; }
+.teams a { display: grid; gap: 6px; font-size: 14px; line-height: 1.25; }
+.teams a span { display: grid; place-items: center; height: 84px; padding: 12px; border: 2px solid #15141a; background: #fff; }
+.teams a span[data-dark] { background: #15141a; }
+.teams img { width: 100%; height: 56px; object-fit: contain; }
+.teams a:focus-visible { outline: 3px solid #2f6be6; outline-offset: 3px; }
+@media (min-width: 1000px) { .teams { --edge: max(40px, calc((100vw - 1360px) / 2)); } .teams h2 { font-size: 52px; } .teams ul { flex-wrap: wrap; } .teams li { flex-basis: 158px; } }

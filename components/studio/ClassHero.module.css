@@ -1,0 +1,79 @@
+/* The top of a class page: picture, name, price, next times. Same language as the homepage. */
+.hero { --edge: 16px; display: grid; border-bottom: 2px solid #15141a; background: #fff; color: #15141a; }
+.photo { border-bottom: 2px solid #15141a; background: #8b5b47; overflow: hidden; }
+.photo img { display: block; width: 100%; height: 62vw; max-height: 420px; object-fit: cover; }
+.panel { padding: 18px var(--edge) 20px; background: #ffc629; border-bottom: 2px solid #15141a; }
+.panel h1 { font: 700 46px/0.92 var(--square), "Arial Narrow", sans-serif; text-wrap: balance; }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 10px; font-size: 16px; }
+.price strong { font-size: 20px; }
+.next { margin-top: 14px; }
+.next p { font-size: 15px; font-weight: 600; }
+.next > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; min-height: 54px; }
+.time, .wait {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; height: 54px; background: #2f5325; color: #fff; font-size: 16px; font-weight: 650; line-height: 20px; white-space: nowrap;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+.time small { font-size: 13px; font-weight: 500; line-height: 16px; }
+@media (hover: hover) { .time:hover { background: #15141a; } }
+.time:focus-visible { outline: 3px solid #ffc629; outline-offset: -7px; }
+.wait { background: #e9b21d; }
+/* Couples first have to agree. The same invitation as on the homepage. */
+.ask { display: grid; justify-items: start; }
+.ask > button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 12px; background: #fff; color: #15141a; font-size: 16px; font-weight: 650; text-align: left; cursor: pointer;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+.ask > button:focus-visible { outline: 3px solid #2f6be6; outline-offset: -6px; }
+.ask > p { margin: 0; font-size: 14px; }
+.ask > p > span { overflow-wrap: anywhere; user-select: all; }
+.ask > .yes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 16px; }
+.ask { margin-top: 10px; }
+.ask .time { min-width: 92px; }
+.waitAsk { width: 270px; max-width: 100%; height: 48px; background: #e9b21d; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.actions { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 10px; }
+.more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.options { display: grid; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }
+.options li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.options span { display: grid; }
+.words { padding: 20px var(--edge) 24px; font-size: 18px; line-height: 1.45; }
+.words p { max-width: 54ch; }
+.words p + p { margin-top: 10px; }
+.words a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 16px; font-weight: 600; }
+.facts li { display: flex; align-items: center; gap: 8px; }
+.facts li::before { content: ""; width: 8px; height: 8px; background: #2f6be6; }
+.facts li:nth-child(even)::before { background: #ffc629; }
+.hero .second { width: 100%; height: 56vw; max-height: 420px; border-top: 2px solid #15141a; }
+.crumbs { padding: 0 16px; border-bottom: 2px solid #15141a; font-size: 14px; }
+.crumbs ol { display: flex; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.crumbs li { display: flex; align-items: center; min-height: 40px; }
+.crumbs li + li::before { content: ""; width: 5px; height: 5px; margin: 0 9px; background: #15141a; }
+.crumbs li:last-child { overflow: hidden; text-overflow: ellipsis; }
+.crumbs a { display: flex; align-items: center; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
+/* The same offer once more, after the questions. */
+.again { --edge: 16px; padding: 28px var(--edge) 24px; background: #ffc629; border-block: 2px solid #15141a; }
+.again h2 { font: 750 44px/0.95 var(--square), "Arial Narrow", sans-serif; }
+.again > p { margin-top: 6px; font-size: 18px; }
+@media (min-width: 1000px) {
+  .crumbs { padding-inline: max(40px, calc((100vw - 1360px) / 2)); }
+  .again { --edge: max(40px, calc((100vw - 1360px) / 2)); padding-block: 48px; }
+  .again h2 { font-size: 72px; }
+  .again .next { max-width: 560px; }
+}
+
+/* The phone's booking bar. Its left end leaves room for Cleo's square. */
+.bar { position: fixed; inset: auto 0 0; z-index: 44; display: flex; align-items: center; gap: 12px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)) 68px; background: #fff; border-top: 2px solid #15141a; }
+.bar[hidden] { display: none; }
+.bar p { display: grid; flex: 1; min-width: 0; font-size: 15px; line-height: 19px; }
+.bar b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 640px) { .bar { display: none; } }
+@media (min-width: 1000px) {
+  .hero { --edge: 40px; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto 1fr; }
+  .photo { grid-row: span 2; border-right: 2px solid #15141a; border-bottom: 0; }
+  .photo img { height: 100%; min-height: 600px; max-height: 760px; }
+  .panel { padding-block: 36px; }
+  .panel h1 { font-size: 72px; }
+  .price strong { font-size: 24px; }
+  .words { padding-block: 28px 36px; }
+  .hero .second { display: none; }
+}

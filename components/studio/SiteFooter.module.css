@@ -1,0 +1,24 @@
+/* The foot of every page: the logo drawn in chalk, then every door in the building. */
+.footer { --edge: 16px; padding: 36px var(--edge) calc(72px + env(safe-area-inset-bottom)); background: #15141a; color: #fff; font: 400 16px/1.4 var(--plain), "Helvetica Neue", Arial, sans-serif; }
+.footer :is(p, h2, ul) { margin: 0; }
+.logo { display: block; max-width: 100%; height: auto; }
+.motto { margin-top: 20px !important; font: 750 40px/0.95 var(--square), "Arial Narrow", sans-serif; }
+.links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; margin-top: 32px; }
+.footer h2 { margin-bottom: 4px; font: 700 26px/1 var(--square), "Arial Narrow", sans-serif; color: #ffc629; }
+.links ul { padding: 0; list-style: none; }
+.footer :is(.links, .end) :is(a, button) { display: flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { .footer :is(.links, .end) :is(a, button):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+.footer :is(a, button, input):focus-visible { outline: 3px solid #ffc629; outline-offset: 2px; }
+.end { display: grid; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 2px solid #55545e; }
+.end > p:nth-child(2) a { text-decoration: underline; text-underline-offset: 4px; }
+.end > p:nth-child(3) { display: flex; flex-wrap: wrap; gap: 0 24px; }
+@media (min-width: 620px) { .footer { --edge: 24px; } .links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  .footer { --edge: max(32px, calc((100vw - 1360px) / 2)); display: grid; grid-template-columns: 1fr 1fr; gap: 48px 64px; padding-block: 64px; }
+  .top { display: grid; align-content: start; }
+  .motto { font-size: 72px; max-width: 8ch; }
+  .links { margin-top: 0; }
+  .footer :is(.links, .end) :is(a, button) { min-height: 36px; }
+  .end { grid-column: 1 / -1; grid-template-columns: 1.6fr 1fr 1fr auto; margin-top: 0; }
+  .end > p:nth-child(3) { align-content: start; }
+}

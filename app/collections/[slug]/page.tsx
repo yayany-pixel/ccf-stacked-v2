@@ -15,7 +15,6 @@ import TagPill from "@/components/ui/TagPill";
 import Reveal from "@/components/motion/Reveal";
 import { COLLECTIONS, getCollectionBySlug, getSectionsForCollection } from "@/lib/collections";
 import { getAllEvents, type NormalizedEvent } from "@/lib/eventsAPI";
-import { STUDIO_LOCATIONS } from "@/lib/locations";
 
 interface CollectionPageProps {
   params: {
@@ -78,80 +77,19 @@ export default async function CollectionDetailPage({ params }: CollectionPagePro
 
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen">
-      {/* Hero Section */}
-      <div className="gradient-breathing relative overflow-hidden">
-        <div className="sparkle-noise absolute inset-0 opacity-20" />
-
-        {/* Breadcrumb Navigation */}
-        <div className="relative mx-auto max-w-7xl px-6 pt-24 sm:pt-28">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-primary/60">
-            <Link href="/" className="hover:text-primary transition">Home</Link>
-            <span>/</span>
-            <Link href="/collections" className="hover:text-primary transition">Collections</Link>
-            <span>/</span>
-            <span className="text-primary/90">{collection.title}</span>
-          </nav>
+      <section className="border-b-2 border-[#15141a] bg-[#ffc629] px-4 pb-6 pt-2 text-[#15141a] sm:px-6 sm:pb-12">
+        <div className="mx-auto max-w-7xl">
+          <nav aria-label="Breadcrumb" className="text-sm"><Link href="/collections" className="inline-flex min-h-[44px] items-center underline underline-offset-4">All collections</Link></nav>
+          <h1 className="mt-1 font-serif text-5xl sm:text-8xl">{collection.title}</h1>
+          <p className="mt-3 max-w-2xl text-lg">{collection.subtitle}</p>
         </div>
+      </section>
+      {(collection.slug === "online" || collection.slug === "date-night") && <div className="mx-auto max-w-3xl px-4 pt-8 text-center sm:px-6">
+        <PotteryDateFeature />
+        {collection.slug === "online" && <><WorkshopFeature /><BonsaiFeature /><MosaicTrivetFeature /><MosaicFrameFeature /></>}
+      </div>}
 
-        <div className="relative mx-auto max-w-7xl px-6 py-12 sm:py-16">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-1 text-xs font-semibold tracking-wider text-accent">
-              <span><StudioSymbol symbol={collection.icon} /></span>
-              <span>{collection.badge}</span>
-            </div>
-
-            <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-6xl text-primary">
-              {collection.title}
-            </h1>
-
-            <p className="mt-4 text-lg leading-relaxed text-primary/80">
-              {collection.subtitle}
-            </p>
-
-            {(collection.slug === "online" || collection.slug === "date-night") && <PotteryDateFeature />}
-            {collection.slug === "online" ? <><WorkshopFeature /><BonsaiFeature /><MosaicTrivetFeature /><MosaicFrameFeature /></> : (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-primary/70">
-              <span className="rounded-full border border-border bg-surface-secondary px-3 py-1.5">
-                🏛️ <strong>Chicago Studio:</strong> {STUDIO_LOCATIONS.chicago.streetAddress}, Pilsen
-              </span>
-              <span className="rounded-full border border-border bg-surface-secondary px-3 py-1.5">
-                🌲 <strong>Eugene Studio:</strong> {STUDIO_LOCATIONS.eugene.streetAddress}, OR
-              </span>
-            </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
-        {/* Direct Acuity Booking Fee-Saver Notice */}
-        <div className="mb-14 rounded-2xl border border-border from-amber-500/10 via-amber-500/5 to-transparent p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div>
-              <div className="flex items-center gap-2 text-accent font-semibold text-sm">
-                <span>⚡</span>
-                <span>DIRECT BOOKING BENEFIT</span>
-              </div>
-              <h2 className="mt-1 font-serif text-xl sm:text-2xl font-bold text-primary">
-                Book Directly On Acuity to Avoid Ticket Fees
-              </h2>
-              <p className="mt-2 text-sm text-primary/75 max-w-2xl leading-relaxed">
-                Save on third-party service fees and secure your seats immediately by registering directly through our studio scheduler. Instant confirmations, guaranteed table placement, and responsive studio support. Policies for cancellation and rescheduling vary by workshop; refer to your booking confirmation or contact support@colorcocktailfactory.com for assistance.
-              </p>
-            </div>
-            <a
-              href="https://colorcocktailfactory.as.me/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-surface-secondary px-6 py-3 text-sm font-semibold text-accent transition hover:bg-surface-secondary shrink-0"
-            >
-              <span>Open Direct Scheduler</span>
-              <span>→</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Collection Overview & Benefits */}
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14">
         <div className="mb-16 grid gap-8 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <h2 className="font-serif text-2xl font-bold text-primary">About This Collection</h2>

@@ -1,78 +1,15 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import Link from 'next/link';
-import ButtonPill from '@/components/ui/ButtonPill';
+import { useEffect } from "react";
+import Link from "next/link";
+import Lost from "@/components/studio/Lost";
+import { STUDIO_EMAIL, STUDIO_PHONE } from "@/lib/studio/proof";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    // Log error to console for debugging
-    console.error('Error boundary caught:', error);
-  }, [error]);
-
-  return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center">
-      <div className="sparkle-noise absolute inset-0 opacity-20" />
-
-      <div className="relative z-10 mx-auto max-w-2xl px-6 text-center">
-        <div className="rounded-3xl border border-border bg-surface-secondary p-12 shadow-glass backdrop-blur-xl">
-          {/* Error Icon */}
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-500/20 text-5xl">
-            ⚠️
-          </div>
-
-          {/* Error Message */}
-          <h1 className="font-serif text-4xl font-bold mb-4">
-            Oops! Something Went Wrong
-          </h1>
-
-          <p className="text-lg text-primary/80 mb-8">
-            We encountered an unexpected error. Our team has been notified and we're working on it.
-          </p>
-
-          {/* Error Details (development only) */}
-          {process.env.NODE_ENV === 'development' && (
-            <div className="mb-8 rounded-lg bg-red-500/10 border border-red-500/20 p-4 text-left">
-              <p className="text-sm font-mono text-red-800 break-all">
-                {error.message}
-              </p>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-4 justify-center">
-            <button
-              onClick={reset}
-              className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border-0 text-primary shadow-lg shadow-soft hover:shadow-soft"
-            >
-              Try Again
-            </button>
-
-            <Link href="/">
-              <button className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-white/20 border border-border bg-surface-secondary text-primary/85 hover:bg-surface-secondary">
-                Go Home
-              </button>
-            </Link>
-          </div>
-
-          {/* Help Text */}
-          <p className="mt-8 text-sm text-primary/60">
-            If this problem persists, please{' '}
-            <a
-              href="mailto:support@colorcocktailfactory.com"
-              className="text-accent hover:text-accent underline"
-            >
-              contact support
-            </a>
-          </p>
-        </div>
-      </div>
-    </main>
-  );
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => { console.error("Error boundary caught:", error); }, [error]);
+  return <Lost title="That one collapsed.">
+    <p>Something went wrong on our side, not yours. Trying again usually works. If you were booking, call <a href={STUDIO_PHONE.href}>{STUDIO_PHONE.shown}</a> or write to <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a>.</p>
+    {process.env.NODE_ENV === "development" && <pre>{error.message}</pre>}
+    <nav aria-label="What next"><button type="button" onClick={reset}>Try again</button><Link href="/">Go to the homepage</Link></nav>
+  </Lost>;
 }

@@ -130,8 +130,11 @@ export default function BookingLink({
   const linkTarget = target || (isExternal ? '_blank' : undefined);
   const linkRel = rel || (isExternal ? 'noopener noreferrer' : undefined);
 
+  // A plain link for another site. Next.js would follow the address it was given when the page was drawn, and the
+  // campaign tags that the click adds would never reach Acuity.
+  const Anchor = isExternal ? 'a' : Link;
   return (
-    <Link
+    <Anchor
       href={referencedHref} data-analytics-booking="true"
       className={className}
       onClick={handleClick}
@@ -140,7 +143,7 @@ export default function BookingLink({
       aria-label={ariaLabel}
     >
       {children}
-    </Link>
+    </Anchor>
   );
 }
 

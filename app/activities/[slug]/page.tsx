@@ -2,8 +2,11 @@ import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import TerrariumArticles from "@/components/TerrariumArticles";
 import { activitySources } from "@/lib/activityCalendarSources";
+import { timesKey } from "@/lib/activitySchedule";
+import { firstTimes } from "@/lib/studio/firstTimes";
 import ActivityDetailView from "@/components/ActivityDetailView";
 import {
   getActivityDetailBySlug,
@@ -40,12 +43,16 @@ export async function generateMetadata({
     };
   }
 
-  const fullTitle = `${activity.heroTitle} | Color Cocktail Factory`;
   const city = searchParams?.city || searchParams?.location;
+  const name = activity.searchTitle ?? activity.heroTitle;
+  const fullTitle = `${city === "eugene" ? name.replace("Chicago", "Eugene") : name} | Color Cocktail Factory`;
   const photo = getActivityPhotoForCity(activity, city === "chicago" || city === "eugene" ? city : undefined);
   const photos = [photo, ...(activity.secondaryImage ? [activity.secondaryImage] : [])];
-  const description = activity.slug === "date-night-wheel" && (city === "chicago" || city === "eugene")
-    ? `Make something one of a kind at a BYOB pottery date night in ${city === "chicago" ? "Pilsen, Chicago. $55" : "Eugene, Oregon. $50"} for two. Beginners welcome; clay, tools and instruction included.`
+  // The price in the description is the live one, or none at all.
+  const datePrice = activity.slug === "date-night-wheel"
+    ? (await getActivityPricing(activity, await getCatalog().catch(() => null))).destinations[city === "eugene" ? "eugene" : "chicago"]?.currentPrice : null;
+  const description = activity.slug === "date-night-wheel"
+    ? `A pottery date night in ${city === "eugene" ? "Eugene, Oregon" : "Pilsen, Chicago"}. ${datePrice ? `$${datePrice} covers two` : "One ticket covers two"}, with clay, tools and step-by-step teaching. Beginners welcome. BYOB. Pick a night and book.`
     : activity.heroDescription;
   const url = `https://colorcocktailfactory.com/activities/${activity.slug}`;
 
@@ -93,9 +100,11 @@ export default async function ActivityPage({
   }
 
   const pricing = await getActivityPricing(activity, catalog);
-  const openStudioMinutes = activity.slug === "open-studio"
-    ? catalog?.find(item => item.location === "chicago" && item.id === String(activity.destinations.chicago?.appointmentTypeId))?.durationMinutes
-    : null;
+  // How long it takes, in Acuity's own numbers, so that the page never says "90 to 120 minutes" above a class of 90.
+  const minutes = Object.fromEntries((["chicago", "eugene"] as const).flatMap(city => {
+    const found = pricing.variants?.length ? null : catalog?.find(item => item.location === city && item.id === String(activity.destinations[city]?.appointmentTypeId))?.durationMinutes;
+    return found && found > 0 ? [[city, found]] : [];
+  })) as Partial<Record<"chicago" | "eugene", number>>;
 
   // Get related activities from same or other categories, protecting general audience
   const allActivities = getAllActivityDetails();
@@ -211,6 +220,10 @@ export default async function ActivityPage({
     ]
   };
 
+  const sources = activitySources(activity.slug, pricing);
+  // Ask for the times while the page is still arriving, so that they are there when it wakes up. Not as a <link> in
+  // the page: React moves that into the head, and then Next.js no longer finds the top of the page to scroll to.
+  if (sources.length > 0) preload(`/api/times/${timesKey(sources)}`, { as: "fetch", crossOrigin: "anonymous" });
   return (
     <>
       <script
@@ -224,13 +237,15 @@ export default async function ActivityPage({
           price={primaryLivePrice ?? undefined}
         />
         <ActivityDetailView
-          activity={openStudioMinutes && openStudioMinutes > 0 ? { ...activity, duration: `${openStudioMinutes} minutes` } : activity}
+          activity={activity}
+          minutes={minutes}
           photosByCity={{
             chicago: getActivityPhotoForCity(activity, "chicago"),
             eugene: getActivityPhotoForCity(activity, "eugene"),
           }}
           pricing={pricing}
-          calendarSources={activitySources(activity.slug, pricing)}
+          calendarSources={sources}
+          firstTimes={sources.length && !pricing.variants?.length ? firstTimes(sources) : undefined}
           terrariumArticles={["terrarium", "date-night-terrarium"].includes(activity.slug) ? <TerrariumArticles /> : null}
           relatedActivities={relatedActivities}
           relatedGuides={getWorkshopGuidesForActivity(activity.slug).map(({ slug, title, description }) => ({ slug, title, description }))}

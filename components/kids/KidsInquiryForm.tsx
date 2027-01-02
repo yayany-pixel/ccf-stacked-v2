@@ -8,7 +8,7 @@ import { KIDS_SCHEDULE } from "@/lib/kids";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import styles from "./Kids.module.css";
 
-export default function KidsInquiryForm({ city, birthday }: { city: CityParam; birthday: boolean }) {
+export default function KidsInquiryForm({ city, birthday, open = false }: { city: CityParam; birthday: boolean; open?: boolean }) {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [submitted, setSubmitted] = useState({ date: "", time: "" });
   const started = useRef(false);
@@ -91,7 +91,7 @@ export default function KidsInquiryForm({ city, birthday }: { city: CityParam; b
       </>}
       <label className={styles.full}>Anything else? <span>(optional)</span><textarea name="details" maxLength={2000} rows={3} placeholder={birthday ? "Share date flexibility, cake plans or questions. Please leave out children’s full names and sensitive personal details." : "Tell us which times or projects you’re interested in. Please leave out children’s full names and sensitive personal details."} /></label>
       {!birthday && <label className={`${styles.full} ${styles.check}`}><input type="checkbox" name="consent" value="Kids class announcements requested" required /><span>I’m a parent or guardian and would like emails about {label} kids classes. I can ask to stop these updates at any time.</span></label>}
-      <p className={`${styles.full} ${styles.note}`}>{birthday ? "This sends an inquiry, not a reservation. Packages cover up to 10 children: $350 with pieces taken home unfired, or $450 with firing for up to 10 pieces total. We’ll confirm your date, project, duration, supervision and any requested extras before booking." : "The schedule is proposed. Dates, prices and booking details will be confirmed before enrollment opens."}</p>
+      <p className={`${styles.full} ${styles.note}`}>{birthday ? "This sends an inquiry, not a reservation. Packages cover up to 10 children: $350 with pieces taken home unfired, or $450 with firing for up to 10 pieces total. We’ll confirm your date, project, duration, supervision and any requested extras before booking." : open ? "This sends a question, not a booking. We write when a class is added." : "The schedule is proposed. Dates, prices and booking details will be confirmed before enrollment opens."}</p>
       <button className={`${styles.button} ${styles.full}`} type="submit">{status === "sending" ? "Sending…" : birthday ? "Request a Birthday Date" : `Get ${label} Class Updates`}</button>
     </fieldset>
     {status === "error" && <p role="alert" className={styles.error}>Your request could not be sent. Please try again or email <a href="mailto:support@colorcocktailfactory.com">support@colorcocktailfactory.com</a>.</p>}

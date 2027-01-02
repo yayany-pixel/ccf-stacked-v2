@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DAYS, addDays, fullDayLabel, monthDays, parseDay, weekday } from "@/lib/homepage/calendar";
-import calendar from "./homepage/MonthCalendar.module.css";
+import calendar from "./MonthGrid.module.css";
 import s from "./ActivityMonth.module.css";
 
 const monthName = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -78,7 +78,7 @@ export default function ActivityMonth({ dates, selected, today, onSelect, soldOu
             <button key={date} type="button" data-date={date}
               className={calendar.day} data-has-classes={available.has(date) || undefined}
               data-full={full.has(date) || undefined}
-              aria-label={fullDayLabel(date) + ", " + date.slice(0, 4) + (full.has(date) ? ", sold out" : "")}
+              aria-label={fullDayLabel(date) + ", " + date.slice(0, 4) + (full.has(date) ? ", booking closed" : "")}
               aria-current={date === today ? "date" : undefined} aria-pressed={date === active}
               disabled={!available.has(date)} onClick={() => onSelect(date)} onKeyDown={event => move(event, date)}>
               {Number(date.slice(-2))}
@@ -87,7 +87,7 @@ export default function ActivityMonth({ dates, selected, today, onSelect, soldOu
         </div>
         <div className={calendar.monthFooter}>
           <span className={s.key}>Class dates</span>
-          {anyFull && <span className={s.full}>Sold out</span>}
+          {anyFull && <span className={s.full}>Booking closed</span>}
         </div>
       </div>
     </div>

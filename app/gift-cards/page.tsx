@@ -16,7 +16,7 @@ const catalogGiftCards = [
   { id: 2339899, amount: 75, revision: "1796424678", example: "Credit toward an eligible workshop or a shared creative experience." },
   { id: 2119869, amount: 100, revision: "1796424698", example: "A pottery date night for two, credit toward two spots in Mug & Bowl handbuilding, or a Bonsai for Beginners class for one." },
   { id: 2119870, amount: 150, revision: "1796424720", example: "Two pottery date nights for two, two spots in Glass Fusion, or three beginner wheel-throwing spots." },
-  { id: 2119872, amount: 200, revision: "1796424743", example: "Two Bonsai for Beginners spots, four Turkish mosaic lamp spots, or credit toward four Mug & Bowl handbuilding spots." },
+  { id: 2119872, amount: 200, revision: "1796424743", example: "Two Bonsai for Beginners spots, three hanging Turkish mosaic lamp spots, or credit toward four Mug & Bowl handbuilding spots." },
 ] as const;
 
 function giftCardImage(card: (typeof catalogGiftCards)[number]) {
@@ -60,8 +60,7 @@ export default async function GiftCardsPage({ searchParams }: {
 
   return (
     <main id="main-content" tabIndex={-1} className="gift-certificates mx-auto w-full max-w-xl px-5 pb-10 pt-6 sm:pt-12">
-      <Link href="/" className="inline-block py-1 text-sm font-bold tracking-wide text-secondary">Color Cocktail Factory</Link>
-      <h1 className="mt-6 font-serif text-4xl font-bold leading-tight sm:text-5xl">Gift certificates</h1>
+      <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl">Gift certificates</h1>
       <p className="mt-2 text-lg text-secondary">You choose the amount. They choose the class and date.</p>
 
       <GiftCardsStorefront options={options} initialAmount={Number(searchParams?.amount) || 50} />

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, PackageOpen, Mail, Scissors } from "lucide-react";
-import BrandLogo from "@/components/BrandLogo";
 import { bonsaiPath, bonsaiDate, bonsaiCutoff, type BonsaiSession } from "@/lib/bonsaiSessions";
 import OnlineWorkshopCalendar, { KitHeading } from "@/components/OnlineWorkshopCalendar";
 import KitGallery from "./KitGallery";
@@ -13,13 +12,6 @@ export default function Workshop({session}: {session?: BonsaiSession}) {
   const closed = !!session && bonsaiCutoff(session) <= now;
   const calendar = bonsaiPath + "#dates";
   return <main className={s.page} id="main-content" tabIndex={-1}>
-    <header className={s.header}>
-      <Link href="/" className={s.brand} aria-label="Color Cocktail Factory home"><BrandLogo /><span>Color Cocktail Factory</span></Link>
-      <nav aria-label="Bonsai workshop navigation">
-        <Link href={session ? calendar : "/events?city=virtual"}>{session ? "All dates" : "Online classes"}</Link>
-        <a href="#how">How it works</a><a href={closed ? calendar : "#kits"}>{closed ? "Other dates" : "Choose a tree"} <ArrowDown size={15} aria-hidden="true" /></a>
-      </nav>
-    </header>
 
     <section className={s.hero} aria-labelledby="bonsai-title">
       <div className={s.intro}><div className={s.copy}>
@@ -34,7 +26,6 @@ export default function Workshop({session}: {session?: BonsaiSession}) {
       </div></div>
       <div className={s.cover}>
         <Image src="/images/online-bonsai/ficus-detail.jpg" alt="Sunlit oval leaves on a living Green Island Ficus tree" fill priority unoptimized />
-        <svg className={s.spark} viewBox="0 0 110 140" aria-hidden="true"><path d="M55 3Q49 54 5 66Q50 73 54 128Q65 77 105 66Q62 57 55 3Z" /></svg>
         <a href="#kits" className={s.credit}>Live trees · Your own little landscape</a>
       </div>
     </section>

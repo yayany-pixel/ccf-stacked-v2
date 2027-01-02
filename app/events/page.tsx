@@ -1,26 +1,18 @@
-import { ChicagoWeek } from "@/components/ChicagoWeek";
-import PotteryDateFeature from "@/app/online-pottery-date-night/WorkshopFeature";
-import MosaicTrivetFeature from "@/app/online-mosaic-workshop/WorkshopFeature";
-import MosaicFrameFeature from "@/app/online-mosaic-frame-workshop/WorkshopFeature";
-import BonsaiFeature from "@/app/online-bonsai-workshop/WorkshopFeature";
-import WorkshopFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
-import { guideNav } from "@/components/StudioGuide";
-import { studioMonths } from "@/lib/chicagoDates";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { getEventsSnapshot, type NormalizedEvent } from "@/lib/eventsAPI";
-import type { HomepageData } from "@/lib/homepage/types";
+import BonsaiFeature from "@/app/online-bonsai-workshop/WorkshopFeature";
+import MosaicFrameFeature from "@/app/online-mosaic-frame-workshop/WorkshopFeature";
+import MosaicTrivetFeature from "@/app/online-mosaic-workshop/WorkshopFeature";
+import PotteryDateFeature from "@/app/online-pottery-date-night/WorkshopFeature";
+import TerrariumFeature from "@/app/online-terrarium-workshop/WorkshopFeature";
+import { ChicagoWeek } from "@/components/ChicagoWeek";
+import EventsBoard from "@/components/studio/EventsBoard";
+import { EventDates, EventsTop } from "@/components/studio/EventsPage";
+import styles from "@/components/studio/EventsBoard.module.css";
 import { ACUITY_EVENTS_HREF } from "@/lib/constants";
-import GlassCard from "@/components/ui/GlassCard";
-import Reveal from "@/components/motion/Reveal";
-import ButtonPill from "@/components/ui/ButtonPill";
 import { EVENT_PAGE_SIZE, filterListedEvents, formatListedEvent } from "@/lib/eventListing";
-import EventsGrid from "@/components/EventsGrid";
-import { CLASS_FILTERS } from "@/lib/workshopFilters";
+import { getEventsSnapshot } from "@/lib/eventsAPI";
 
-// Force dynamic rendering - don't pre-render at build time
-export const dynamic = 'force-dynamic';
-export const revalidate = 60; // Revalidate every 60 seconds
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Upcoming Workshops & Events",
@@ -42,132 +34,30 @@ export const metadata: Metadata = {
   }
 };
 
-/**
- * Server component that displays upcoming events from the public Acuity schedule
- * Automatically revalidates every 60 seconds
- */
-export default async function EventsPage({ searchParams }: { searchParams: { city?: string; category?: string; page?: string; when?: string; byob?: string; audience?: string; budget?: string; q?: string } }) {
-  let events: NormalizedEvent[] = [];
-  let catalogData: HomepageData | undefined;
-  let error: string | null = null;
+type Search = { city?: string; category?: string; page?: string; when?: string; byob?: string; audience?: string; budget?: string; q?: string };
 
-  try {
-    const snapshot = await getEventsSnapshot(60);
-    events = snapshot.events;
-    catalogData = snapshot.data;
-    if (catalogData.availabilityState === "unavailable") error = "The schedule is temporarily unavailable. Class prices remain available; check current dates in Acuity.";
-  } catch (e) {
-    error = "The schedule is temporarily unavailable. You can still view dates and book directly in Acuity.";
-    console.error("Error fetching events:", e);
-  }
-
-  const cityOptions = ["Chicago", "Eugene", "Virtual"];
-  const categoryOptions = CLASS_FILTERS.filter(category => category !== "All classes");
-  const selectedCity = cityOptions.find(city => city.toLowerCase() === searchParams.city?.toLowerCase()) ?? "all";
-  const selectedCategory = searchParams.category || "all";
-  const eventFilters = { when: searchParams.when || "any", byob: searchParams.byob || "0", audience: searchParams.audience || "any", budget: searchParams.budget || "0", q: searchParams.q || "" };
-  const matchingEvents = filterListedEvents(events ?? [], selectedCity, selectedCategory, eventFilters);
-  const pageSize = EVENT_PAGE_SIZE;
-  const pageCount = Math.max(1, Math.ceil(matchingEvents.length / pageSize));
-  const requestedPage = Number.parseInt(searchParams.page ?? "1", 10) || 1;
-  const currentPage = Math.min(pageCount, Math.max(1, requestedPage));
-  const pageEvents = matchingEvents.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
+/** Every public session of both studios and online, in the order it happens. */
+export default async function EventsPage({ searchParams }: { searchParams: Search }) {
+  const snapshot = await getEventsSnapshot(60).catch(error => { console.error("Error fetching events:", error); return null; });
+  const closed = !snapshot || snapshot.data.availabilityState === "unavailable";
+  const city = ["Chicago", "Eugene", "Virtual"].find(name => name.toLowerCase() === searchParams.city?.toLowerCase()) ?? "all";
+  const category = searchParams.category || "all";
+  const filters = { when: searchParams.when || "any", byob: searchParams.byob || "0", audience: searchParams.audience || "any", budget: searchParams.budget || "0", q: searchParams.q || "" };
+  const matching = filterListedEvents(snapshot?.events ?? [], city, category, filters);
+  const pages = Math.max(1, Math.ceil(matching.length / EVENT_PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(searchParams.page ?? "1", 10) || 1));
   const now = new Date();
-  const listedEvents = pageEvents.map(event => formatListedEvent(event, now));
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen">
-      {/* Header */}
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <Reveal variant="fade-up">
-          <div className="mb-12 text-center">
-            <h1 className="mb-4 font-serif text-4xl font-bold text-accent sm:text-5xl">
-              Upcoming Events
-            </h1>
-            <p className="mx-auto max-w-2xl text-lg text-primary/70">
-              Discover our upcoming pottery, glass, painting, and creative workshops in Chicago, Eugene, and online.
-              All skill levels welcome!
-            </p>
-          </div>
-        </Reveal>
-
-
-        {(selectedCity === "Virtual" || selectedCity === "Chicago") && <PotteryDateFeature />}
-        {selectedCity === "Virtual" && <><WorkshopFeature /><BonsaiFeature /><MosaicTrivetFeature /><MosaicFrameFeature /></>}
-
-        {catalogData && currentPage === 1 && !Object.values(searchParams).some(Boolean) &&
-          <ChicagoWeek events={events} data={catalogData} now={now} />}
-
-        {(["chicago", "eugene"] as const).map(studio => {
-          const months = studioMonths(studio, now);
-          const label = studio === "chicago" ? "Chicago" : "Eugene";
-          return months.length > 0 && <nav key={studio} aria-label={label + " workshops by month"} className="mb-8 text-center">
-            {guideNav(studio)}
-            <h2 className="mb-3 font-serif text-2xl">{label} workshops by month</h2>
-            <div className="flex flex-wrap justify-center gap-3">{months.map(({ month }) =>
-              <Link prefetch={false} key={month} href={"/events/" + studio + "/" + month} className="rounded-full border border-border px-3 py-1 text-sm underline">
-                {new Date(month + "-01T12:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}
-              </Link>)}</div>
-          </nav>;
-        })}
-
-        {/* Error State */}
-        {error && (
-          <Reveal variant="scale">
-            <GlassCard className="mx-auto max-w-2xl p-8 text-center">
-              <div className="text-xl font-semibold text-red-800">Unable to Load Events</div>
-              <p className="mt-3 text-primary/70">{error}</p>
-              <p className="mt-4 text-sm text-primary/60">
-                Availability and booking remain available on our scheduling page.
-              </p>
-              <Link
-                href="https://colorcocktailfactory.as.me/"
-                className="mt-6 inline-block rounded-full border border-border bg-surface-secondary px-6 py-2 text-sm font-semibold transition hover:bg-surface-secondary"
-              >
-                View Dates in Acuity
-              </Link>
-            </GlassCard>
-          </Reveal>
-        )}
-
-        {/* Empty State */}
-        {!error && events && events.length === 0 && (
-          <Reveal variant="fade-up" delay={100}>
-            <GlassCard className="p-12 text-center">
-              <p className="text-primary/70">
-                No upcoming events scheduled at this time. Check back soon or{" "}
-                <Link href="/chicago" className="text-accent underline hover:text-accent">
-                  browse our regular classes
-                </Link>
-                .
-              </p>
-            </GlassCard>
-          </Reveal>
-        )}
-
-        {/* Events Grid with Filters */}
-        {catalogData && (
-          <EventsGrid catalogData={catalogData} events={listedEvents} totalEvents={matchingEvents.length} cityOptions={cityOptions} categoryOptions={categoryOptions} selectedCity={selectedCity} selectedCategory={selectedCategory} filters={eventFilters} currentPage={currentPage} pageSize={pageSize} />
-        )}
-
-        {/* Call to Action */}
-        <Reveal variant="fade-up" delay={200}>
-          <div className="mt-12 text-center">
-            <p className="mb-4 text-primary/60">
-              Looking for ongoing classes?
-            </p>
-            <div className="flex justify-center gap-4">
-              <ButtonPill href="/chicago" variant="secondary">
-                Chicago Classes
-              </ButtonPill>
-              <ButtonPill href="/eugene" variant="secondary">
-                Eugene Classes
-              </ButtonPill>
-            </div>
-          </div>
-        </Reveal>
-      </div>
+    <main id="main-content" tabIndex={-1}>
+      <EventsTop title="Upcoming classes and events." line="Pick an hour." />
+      {closed ? <p className={styles.none}>We cannot reach the schedule just now. Acuity has every current date and price. <a href={ACUITY_EVENTS_HREF} className="underline">See classes in Acuity</a></p>
+        : <EventsBoard events={matching.slice((page - 1) * EVENT_PAGE_SIZE, page * EVENT_PAGE_SIZE).map(event => formatListedEvent(event, now))} total={matching.length} city={city} category={category} filters={filters} page={page} pageSize={EVENT_PAGE_SIZE}>
+          {city === "Virtual" && <div className={styles.features}><PotteryDateFeature /><TerrariumFeature /><BonsaiFeature /><MosaicTrivetFeature /><MosaicFrameFeature /></div>}
+        </EventsBoard>}
+      {city === "Chicago" && <div className={styles.features}><PotteryDateFeature /></div>}
+      {snapshot && page === 1 && !Object.values(searchParams).some(Boolean) && <ChicagoWeek events={snapshot.events} data={snapshot.data} now={now} />}
+      <EventDates now={now} />
     </main>
   );
 }

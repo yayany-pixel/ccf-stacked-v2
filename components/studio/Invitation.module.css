@@ -1,0 +1,54 @@
+/* The page somebody lands on from a text message. */
+.page { --yellow: #ffc629; --green: #2f5325; --ink: #15141a; --line: 2px solid var(--ink); --edge: 16px; background: #fff; color: var(--ink); font: 400 18px/1.45 var(--plain), "Helvetica Neue", Arial, sans-serif; }
+.page :is(h1, h2, h3, p, ul) { margin: 0; }
+.page :is(a, button):focus-visible { outline: 3px solid #2f6be6; outline-offset: 2px; }
+.stage { position: relative; height: calc(100px + 38 * 100vw / 79); overflow: hidden; background: linear-gradient(90deg, var(--right) 50%, var(--left) 50%); border-bottom: var(--line); }
+.stage canvas { position: absolute; bottom: 0; left: 50%; translate: -50% 0; max-width: none; image-rendering: pixelated; }
+.stage [hidden] { display: none; }
+.stage h1 { position: relative; display: grid; grid-template-columns: 1fr 1fr; font: 750 min(8.7vw, 96px)/0.92 var(--square), "Arial Narrow", sans-serif; }
+.stage h1 span { padding: 14px 8px 0 var(--edge); color: var(--on-right); }
+.stage h1 span + span { padding-left: 14px; color: var(--on-left); }
+.what { padding: 20px var(--edge) 22px; }
+.what h2 { font: 750 34px/0.95 var(--square), sans-serif; }
+.what p { margin-top: 8px; }
+.what h2 + p { margin-top: 4px; }
+.yes {
+  display: block; width: 100%; height: 64px; margin-top: 16px; border: 0; background: var(--green); color: #fff; font: 700 34px/1 var(--square), sans-serif; cursor: pointer;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+@media (hover: hover) { .yes:hover { background: var(--ink); } }
+.page .yes:focus-visible { outline-color: var(--yellow); outline-offset: -8px; }
+.note:empty { display: none; }
+.other { padding: 18px var(--edge) 24px; background: var(--yellow); border-block: var(--line); }
+.other h3, .about h3 { font: 750 30px/0.95 var(--square), sans-serif; }
+.other p { margin-top: 4px; font-size: 16px; }
+.other > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.other button { display: grid; place-content: center; min-width: 92px; height: 52px; padding: 0 12px; background: #fff; border: var(--line); color: var(--ink); font: 650 16px/19px var(--plain), sans-serif; text-align: center; cursor: pointer; }
+.other button small { font-size: 13px; font-weight: 500; line-height: 15px; }
+@media (hover: hover) { .other button:hover { background: var(--ink); color: #fff; } }
+.photo { border-bottom: var(--line); }
+.photo img { display: block; width: 100%; height: 68vw; object-fit: cover; }
+.about > div:last-child { padding: 22px var(--edge) 28px; }
+.about p { margin-top: 10px; }
+.about ul { margin-top: 10px; padding: 0; list-style: none; }
+.about li { position: relative; padding: 4px 0 4px 20px; }
+.about li::before { content: ""; position: absolute; top: 13px; left: 0; width: 8px; height: 8px; background: #2f6be6; }
+.about a:not([data-analytics-booking]), .who a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.price { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 16px; padding-top: 14px; border-top: var(--line); }
+.price p { margin: 0; }
+.who { padding: 24px var(--edge) calc(96px + env(safe-area-inset-bottom)); border-top: var(--line); font-size: 16px; }
+@media (min-width: 620px) { .page { --edge: 24px; } }
+@media (min-width: 1000px) {
+  .page { --edge: max(32px, calc((100vw - 1360px) / 2)); }
+  .stage { height: 600px; }
+  .stage h1 span { padding-top: 32px; }
+  .stage h1 span + span { padding-left: 32px; }
+  .what { max-width: calc(560px + var(--edge)); padding-block: 36px; }
+  .what h2 { font-size: 52px; }
+  .yes { max-width: 420px; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; }
+  .photo { border-right: var(--line); border-bottom: 0; }
+  .photo img { height: 100%; max-height: 640px; }
+  .about > div:last-child { padding: 48px var(--edge) 48px 48px; }
+  .about h3 { font-size: 44px; }
+}

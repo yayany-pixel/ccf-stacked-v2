@@ -1,6 +1,5 @@
 .question {
   font: 700 clamp(1.9rem, 3.6vw, 2.55rem)/1.1 var(--serif);
-  letter-spacing: -.025em;
 }
 .diagram { max-width: 610px; margin: 1.8rem auto; }
 .diagram a { display: block; cursor: zoom-in; }

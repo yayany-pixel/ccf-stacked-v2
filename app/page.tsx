@@ -1,38 +1,18 @@
 import type { Metadata } from "next";
-import HomePageClient from "@/components/HomePageClient";
-import { getHomepageData } from "@/lib/homepage/server";
+import Home from "@/components/studio/Home";
 import HomepageStructuredData from "@/components/HomepageStructuredData";
+import { loadSchedule } from "@/lib/studio/load";
+import { homeMetadata } from "@/lib/studio/meta";
 
+// Built once and shared by every visitor, then rebuilt at most every two minutes.
+// Reading the address here would turn that off: see middleware.ts for ?city=eugene.
 export const revalidate = 120;
 
-export const metadata: Metadata = {
-  title: { absolute: "Color Cocktail Factory | Pottery & Creative Workshops in Chicago & Eugene" },
-  description: "Choose your location: Expert-guided pottery, glass fusion, mosaics & more in Chicago (Pilsen) and Eugene, Oregon. BYOB, beginner-friendly creative experiences.",
-  alternates: {
-    canonical: "https://colorcocktailfactory.com/"
-  },
-  openGraph: {
-    title: "Color Cocktail Factory | Pottery & Creative Workshops",
-    description: "Expert-guided pottery, glass fusion, mosaics & more in Chicago & Eugene. BYOB, beginner-friendly.",
-    url: "https://colorcocktailfactory.com/",
-    type: "website",
-    images: ["/og-image.jpg"]
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Color Cocktail Factory | Pottery & Creative Workshops",
-    description: "Expert-guided pottery, glass fusion, mosaics & more in Chicago & Eugene."
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return homeMetadata(await loadSchedule("chicago"));
+}
 
-export default async function HomePage({ searchParams }: { searchParams: { location?: string; city?: string } }) {
-  const data = await getHomepageData();
-  const requestedCity = searchParams.city || searchParams.location;
-  const initialCity = requestedCity === "eugene" ? "eugene" : "chicago";
-  return (
-    <>
-      <HomepageStructuredData data={data} />
-      <HomePageClient initialData={data} initialCity={initialCity} />
-    </>
-  );
+export default async function HomePage() {
+  const schedule = await loadSchedule("chicago");
+  return <><HomepageStructuredData city="chicago" schedule={schedule} /><Home schedule={schedule} /></>;
 }
