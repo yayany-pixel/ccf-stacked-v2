@@ -1,46 +1,27 @@
-.panel {
-  background: #d7e6f6;
-  border: 1px solid #bed3ea;
-  border-radius: 24px;
-  padding: clamp(20px, 2.3vw, 32px);
-  margin-top: 24px;
-  color: var(--blue-dark);
-  overflow-wrap: anywhere;
+/* The blue dinosaur's section. White fields, square corners, one yellow button. */
+.panel { padding: 32px var(--edge, 16px) 36px; overflow-wrap: anywhere; scroll-margin-top: 56px; }
+.intro { display: grid; gap: 2px; }
+.panel .intro h2 { font-size: 44px; outline: none; }
+.panel .intro p { margin-top: 8px; max-width: 46ch; }
+.panel .intro a, .panel p a, .panel .skip { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 600; }
+.intro a { display: inline-flex; align-items: center; min-height: 44px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.fields label { display: grid; gap: 4px; min-width: 0; font-size: 15px; font-weight: 600; }
+.fields label:nth-of-type(n + 3), .fields .send, .fields .skip { grid-column: 1 / -1; }
+.panel .fields :is(input, select) { width: 100%; min-width: 0; height: 50px; padding: 0 12px; border: 2px solid #15141a; border-radius: 0; background: #fff; color: #15141a; font-size: 16px; font-weight: 400; }
+.fields input::placeholder { color: #66656f; }
+.panel .fields :is(input, select):focus-visible { outline: 3px solid #ffc629; outline-offset: 0; }
+.panel .fields .send {
+  min-height: 54px; margin-top: 4px; background: #ffc629; color: #15141a; font-size: 17px; font-weight: 650;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
 }
-.intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.panel .intro h2 { font-size: clamp(30px, 2.7vw, 38px); margin-bottom: 6px; }
-.panel .intro a, .panel p a, .panel .skip { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
-.intro a { flex-shrink: 0; }
-.fields {
-  display: grid;
-  grid-template-columns: 1fr .7fr 1.3fr 1.45fr auto;
-  align-items: end;
-  gap: 14px;
-  margin-top: 18px;
-}
-.fields label { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; font-size: 14px; font-weight: 600; gap: 5px; }
-.panel .fields :is(input,select,button) {
-  border-radius: 12px; min-width: 0; width: 100%; height: 48px;
-  padding: 0 12px; font-size: 16px; font-weight: 400;
-}
-.fields :is(input,select) { background: white; border: 1px solid #99b1ce; }
-.fields input::placeholder { color: #637286; }
-.panel .fields .send { background: var(--blue); color: white; font-weight: 600; padding-inline: 22px; }
-.fields .send:hover { background: var(--blue-dark); }
-.fields button:disabled { opacity: .7; cursor: wait; }
-.panel p[role=alert] { margin-top: 12px; color: #84222b; }
-@media (max-width: 1050px) {
-  .fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .fields .send { grid-column: 1/-1; }
-  .intro { align-items: start; flex-direction: column; gap: 6px; }
-}
-@media (max-width: 620px) {
-  .panel { padding: 18px 16px; border-radius: 18px; margin-top: 16px; }
-  .fields { grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 10px; margin-top: 12px; }
-  .fields label:nth-of-type(n+3), .fields .skip { grid-column: 1/-1; }
-  .panel .fields :is(input,select) { padding-inline: 8px; }
-  .fields .skip { order: 2; }
-}
-@media (max-width: 370px) {
-  .fields { grid-template-columns: minmax(0,1fr); }
+.panel .fields .send:focus-visible { outline: 3px solid #15141a; outline-offset: -7px; }
+.fields .skip { min-height: 44px; order: 2; }
+.fields button:disabled { opacity: 0.7; cursor: wait; }
+.panel p[role="alert"] { margin-top: 12px; padding: 10px 12px; background: #fff; color: #8a1c12; }
+@media (min-width: 1000px) {
+  .panel { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0 64px; padding-block: 64px; }
+  .panel .intro { align-content: start; }
+  .panel .intro h2 { font-size: 64px; }
+  .panel p[role="alert"] { grid-column: 2; }
 }

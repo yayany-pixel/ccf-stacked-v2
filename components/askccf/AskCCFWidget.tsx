@@ -34,6 +34,9 @@ const REVIEW_KEY = "ask-ccf:save-for-review";
 const MAX_STORED = 40;
 const MAX_CHARS = 1500;
 
+/** Pages in the new design. Their first screen belongs to the three best sellers, so Cleo waits below it. */
+const QUIET_PAGES = ["/", "/chicago", "/eugene", "/yes"];
+
 /** Routes where the customer assistant should not appear. */
 const HIDDEN_PREFIXES = ["/teach", "/analytics"];
 
@@ -86,6 +89,15 @@ export default function AskCCFWidget() {
   const pathname = usePathname() ?? "/";
   const hidden = HIDDEN_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
 
+  const quiet = QUIET_PAGES.includes(pathname.replace(/\/$/, "") || "/");
+  const [past, setPast] = React.useState(false);
+  React.useEffect(() => {
+    if (!quiet) return;
+    const check = () => setPast(window.scrollY > window.innerHeight);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [quiet]);
   const [open, setOpen] = React.useState(false);
   const [analyticsAllowed, setAnalyticsAllowed] = React.useState(false);
   const [saveForReview, setSaveForReview] = React.useState(true);
@@ -382,10 +394,11 @@ export default function AskCCFWidget() {
       aria-controls="ask-ccf-panel"
       aria-label={open ? "Close chat with Cleo" : "Chat with Cleo"}
       data-click-id="cleo-launcher"
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d0dbea] bg-[#254c88] px-4 py-2.5 text-sm font-semibold text-white shadow-xl transition hover:bg-[#1c3e72] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#254c88] sm:bottom-6 sm:left-6"
+      hidden={quiet && !past && !open}
+      className={quiet ? "fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom))] left-2 z-40 inline-flex h-12 w-12 items-center justify-center bg-[#15141a] text-white hover:bg-[#2f6be6] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#2f6be6] [&[hidden]]:hidden sm:bottom-6 sm:left-6" : "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d0dbea] bg-[#254c88] px-4 py-2.5 text-sm font-semibold text-white shadow-xl transition hover:bg-[#1c3e72] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#254c88] sm:bottom-6 sm:left-6"}
     >
       <MessageCircle size={18} aria-hidden="true" />
-      <span>{open ? "Close chat" : "Ask Cleo"}</span>
+      {!quiet && <span>{open ? "Close chat" : "Ask Cleo"}</span>}
     </button>
   );
 

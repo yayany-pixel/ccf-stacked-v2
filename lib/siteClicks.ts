@@ -6,7 +6,9 @@ const PUBLIC_PAGES = new Set([
   "pottery-membership", "private-events", "studio", "teach",
 ]);
 
-const SECTIONS = new Set(["page", "header", "footer", "navigation", "form", "featured-classes", "discover-classes", "cleo-chat"]);
+// A batch with one unknown section is refused whole, so every data-click-section in the site belongs here.
+const SECTIONS = new Set(["page", "header", "footer", "navigation", "form", "featured-classes", "discover-classes", "class-calendar", "cleo-chat",
+  "answers", "class-board", "clay", "proof", "doors", "class-index", "visit", "invitation"]);
 const CONTROL_TYPES = new Set(["link", "button", "field", "disclosure", "surface"]);
 const CODE = /^[a-z][a-z0-9-]{0,71}$/;
 

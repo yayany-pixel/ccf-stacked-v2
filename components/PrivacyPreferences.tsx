@@ -105,11 +105,11 @@ export default function PrivacyPreferences() {
     <>
       {banner && <section data-click-private className={styles.banner} aria-labelledby="privacy-banner-title">
         <h2 id="privacy-banner-title">Cookies</h2>
-        <p>Essential cookies keep the site working. Optional cookies and analytics help us improve your visit and measure ads.</p>
+        <p><span className={styles.longOnly}>Essential cookies keep the site working. </span>Optional cookies <span className={styles.longOnly}>and analytics </span>help us improve <span className={styles.longOnly}>your visit </span>and measure ads.</p>
         {signalDenied && <p>Your browser has asked us to keep optional tracking off.</p>}
         <div className={styles.actions}>
-          <button type="button" disabled={saving} onClick={() => save(DENIED_PREFERENCES)}>Reject optional</button>
-          <button type="button" disabled={saving || signalDenied} onClick={() => save({ analytics: true, marketing: true })}>Accept all</button>
+          <button type="button" disabled={saving} onClick={() => save(DENIED_PREFERENCES)}>Reject<span className={styles.longOnly}> optional</span></button>
+          <button type="button" disabled={saving || signalDenied} onClick={() => save({ analytics: true, marketing: true })}>Accept<span className={styles.longOnly}> all</span></button>
           <button type="button" disabled={saving} onClick={openSettings}>Settings</button>
         </div>
         {error && !dialog.current?.open && <p role="alert" className={styles.error}>{error}</p>}

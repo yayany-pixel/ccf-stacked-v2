@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
-const ceramic = localFont({ src: "../public/fonts/cormorant-garamond-latin.woff2", display: "swap", variable: "--font-ceramic", weight: "300 700" });
+const ceramic = localFont({ src: "../public/fonts/cormorant-garamond-latin.woff2", display: "swap", variable: "--font-ceramic", weight: "300 700", preload: false });
 import { generateOrganizationSchema } from "@/lib/enhancedStructuredData";
 import SiteClicks from "@/components/SiteClicks";
 import BookingAnalytics from "@/components/BookingAnalytics";

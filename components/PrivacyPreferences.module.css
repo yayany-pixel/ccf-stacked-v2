@@ -36,3 +36,17 @@
 @media (max-width: 480px) {
   .banner { bottom: 12px; left: 12px; width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
 }
+
+/* On the homepage the full notice covered two of the three best sellers on a
+ * first visit. Same three choices and the same settings, in one slim bar. The
+ * longer wording stays in the page for screen readers. */
+body:has([data-design="short-arms"]) .banner { inset: auto 0 0; display: grid; grid-template-columns: 1fr; gap: 4px; width: 100%; max-width: none; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); border: 0; border-top: 2px solid #15141a; border-radius: 0; background: #fff; box-shadow: none; color: #15141a; font-size: 13px; line-height: 18px; }
+body:has([data-design="short-arms"]) .banner > h2, body:has([data-design="short-arms"]) .banner .longOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+body:has([data-design="short-arms"]) .banner > p { margin: 0; }
+body:has([data-design="short-arms"]) .banner .actions { flex-wrap: nowrap; margin: 0; }
+body:has([data-design="short-arms"]) .banner .actions button { flex: 1 1 0; min-height: 44px; border: 2px solid #15141a; border-radius: 0; background: #fff; color: #15141a; font-size: 15px; }
+body:has([data-design="short-arms"]) .banner .actions button:hover { background: #fff3cf; }
+@media (min-width: 720px) {
+  body:has([data-design="short-arms"]) .banner { grid-template-columns: 1fr auto; align-items: center; padding-inline: 32px; font-size: 15px; }
+  body:has([data-design="short-arms"]) .banner .actions button { flex: none; padding-inline: 20px; }
+}
