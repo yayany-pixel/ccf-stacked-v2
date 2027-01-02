@@ -149,7 +149,7 @@ export default function Board() {
         {live && further.length > 0 && <section className={styles.further} aria-labelledby="further-title">
           <h3 id="further-title">Later in the year</h3>
           <ul>{shownLater.map(item => { const { amount, covers } = priceOf(item); return <li key={item.id}><a href={item.href!} data-click-id="later-class">
-            <span>{fullDay(item.day).replace(/^(\w{3})\w*/, "$1")}</span><b>{item.title}</b><span>{amount} {covers}</span></a></li>; })}</ul>
+            <span>{dayName(item.day, today)}</span><b>{item.title}</b><span>{amount} {covers}</span></a></li>; })}</ul>
           {shownLater.length < further.length && <button type="button" className={styles.plainLink} onClick={() => setLaterOpen(true)}>Show all {further.length}</button>}
         </section>}
       </div>
