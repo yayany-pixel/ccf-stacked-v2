@@ -7,6 +7,8 @@ import Reveal from "@/components/motion/Reveal";
 import PrivateEventFormCard from "@/components/PrivateEventFormCard";
 import { cities } from "@/lib/links";
 import type { City } from "@/lib/config";
+import FooterCollaborations from "@/components/FooterCollaborations";
+import PartyHero from "@/components/studio/PartyHero";
 import { CHICAGO_MILESTONES } from "@/lib/studioMilestones";
 
 export const metadata: Metadata = {
@@ -296,78 +298,12 @@ export default function PrivateEventsPage({
       />
 
       <main id="main-content" tabIndex={-1} className="min-h-screen">
-        <aside className="mx-auto max-w-6xl px-6 pt-24 text-center">
-          <Link href="/kids#birthdays" className="inline-block rounded-2xl bg-surface-secondary px-6 py-4 font-semibold text-accent">Planning a child’s birthday? Explore kids pottery parties in Chicago &amp; Eugene →</Link>
-        </aside>
-        {/* Hero + Form */}
-        <section className="gradient-breathing relative overflow-hidden">
-          <div className="sparkle-noise absolute inset-0 opacity-20" />
-
-          <div className="relative z-10 mx-auto max-w-4xl px-6 py-16 sm:py-24">
-            {/* Heading */}
-            <div className="mb-10 text-center">
-              <Reveal variant="fade-up">
-                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-secondary px-4 py-2 text-sm font-semibold backdrop-blur-xl">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span>
-                  </span>
-                  Chicago & Eugene Locations
-                </div>
-              </Reveal>
-
-              <Reveal delay={100} variant="fade-up">
-                <h1 className="mt-6 font-serif text-5xl font-light leading-relaxed tracking-wide sm:text-7xl sm:leading-relaxed" style={{ letterSpacing: '0.05em' }}>
-                  Private Events &
-                  <br />
-                  <span className="italic font-normal">Creative Parties</span>
-                </h1>
-              </Reveal>
-
-              <Reveal delay={150} variant="fade-up">
-                <p className="mx-auto mt-4 max-w-2xl text-base text-primary/70">
-                  BYOB-friendly, expert-led pottery, mosaics, glass art & more — for groups of 8–50+.
-                </p>
-              </Reveal>
-            </div>
-
-            {/* CTA to inquiry form */}
-            <Reveal delay={200} variant="fade-up">
-              <div className="flex flex-wrap justify-center gap-3">
-                <ButtonPill href="/group-pricing" variant="primary">Adult Group Prices: 10 &amp; 20 Guests</ButtonPill>
-                <ButtonPill href="#inquiry-form" variant="primary">
-                  Plan Your Event
-                </ButtonPill>
-              </div>
-            </Reveal>
-
-            <div className="mt-6 text-center text-sm text-primary/50">
-              <p>Prefer to call? <a href="tel:+13128819929" className="font-semibold text-accent hover:text-accent">312-881-9929</a>
-              {" · "}
-              <a href="mailto:support@colorcocktailfactory.com" className="font-semibold text-accent hover:text-accent">support@colorcocktailfactory.com</a></p>
-            </div>
-          </div>
-        </section>
-
-        {/* Social Proof Section */}
-        <section className="border-y border-border py-12">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="grid gap-8 md:grid-cols-3">
-              <div className="text-center">
-                <div className="text-4xl font-bold text-accent">{CHICAGO_MILESTONES.customers}</div>
-                <div className="mt-2 text-sm text-primary/70">Customers Served in Chicago</div>
-              </div>
-              <div className="text-center">
-                <div className="text-4xl font-bold text-accent">{CHICAGO_MILESTONES.rating}★</div>
-                <div className="mt-2 text-sm text-primary/70">Chicago Average Rating</div>
-              </div>
-              <div className="text-center">
-                <div className="text-4xl font-bold text-accent">{CHICAGO_MILESTONES.since}</div>
-                <div className="mt-2 text-sm text-primary/70">Serving Chicago Since</div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PartyHero title="Private events and creative parties" placement="private-events" cities={["Chicago", "Eugene"]} facts={["8 to 50 guests and more", "BYOB, 21+", "Chicago and Eugene"]}
+          photo={{ src: "/images/classes/bachelorette-party-clay-table.webp", w: 915, h: 1155, alt: "A bride in a veil laughing with her friends at a table of clay", pos: "50% 18%" }}
+          links={[{ href: "/group-pricing", label: "Prices for 10 and 20 adults" }, { href: "/kids#birthdays", label: "A child’s birthday" }]}>
+          Pottery, mosaics, glass and more, with an instructor and the room to yourselves. {CHICAGO_MILESTONES.customers} guests in Chicago since {CHICAGO_MILESTONES.since}.
+        </PartyHero>
+        <FooterCollaborations />
 
         {/* Perfect For Section */}
         <section className="py-20">

@@ -15,7 +15,11 @@ function earliestDate(city: string) {
   return date.toISOString().slice(0, 10);
 }
 
-export default function PartyRequest({ city, href }: { city: string; href: string }) {
+/** `cities` adds a studio field. `placement` says which page the request came from. */
+export default function PartyRequest({ city: home, cities, href, title = "Plan a private party", text, placement = "homepage" }: {
+  city: string; cities?: string[]; href?: string; title?: string; text?: string; placement?: string;
+}) {
+  const [city, setCity] = useState(home);
   const [request, setRequest] = useState<RequestInfo | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,7 +48,7 @@ export default function PartyRequest({ city, href }: { city: string; href: strin
     ].filter(Boolean).join("\n");
     const body = new URLSearchParams({
       ...contact, "form-name": "private-party", "bot-field": read("bot-field"),
-      source: request ? "homepage-follow-up" : "homepage", details, budget
+      source: request ? `${placement}-follow-up` : placement, details, budget
     });
     setBusy(true);
     setError(false);
@@ -64,7 +68,7 @@ export default function PartyRequest({ city, href }: { city: string; href: strin
         if (!read("bot-field")) {
           try {
             trackPrivatePartyLead({ city: city.toLowerCase(), form_name: "private-party",
-              lead_type: "private_party", placement: "homepage", activity: info.preferredProject,
+              lead_type: "private_party", placement, activity: info.preferredProject,
               group_size_range: groupSizeRange(info.groupSize) }, eventId);
           } catch { /* Analytics must never prompt a second submission. */ }
         }
@@ -76,12 +80,12 @@ export default function PartyRequest({ city, href }: { city: string; href: strin
   return <section id="private-party" className={styles.panel} aria-labelledby="party-title">
     <div className={styles.intro}>
       <div>
-        <h2 ref={heading} tabIndex={-1} id="party-title">{request ? "Request sent!" : "Plan a private party"}</h2>
+        <h2 ref={heading} tabIndex={-1} id="party-title">{request ? "Request sent." : title}</h2>
         <p>{request ? done ? `Our ${request.city} team will follow up at ${request.email} to discuss availability.`
           : "Want to add a time or budget? Both are optional."
-          : `Birthdays, team outings and celebrations in ${city}. We’ll email you about availability.`}</p>
+          : text ?? `Birthdays, team outings and celebrations in ${city}. We’ll email you about availability.`}</p>
       </div>
-      {!request && <a href={href}>Explore party options →</a>}
+      {!request && href && <a href={href}>Explore party options</a>}
     </div>
     {!done && <form key={request ? "extras" : "start"} onSubmit={submit} className={styles.fields} aria-busy={busy}>
       <input type="hidden" name="bot-field" />
@@ -92,6 +96,7 @@ export default function PartyRequest({ city, href }: { city: string; href: strin
           <option value="" disabled>Choose an activity</option>
           {["Wheel throwing", "Handbuilt pottery", "Pottery painting", "Mosaics / Turkish lamp", "Glass fusion", "Candle making", "Painting", "Terrariums", "Bonsai", "Other / Not sure yet"].map(item => <option key={item}>{item}</option>)}
         </select></label>
+        {cities && <label>Studio<select value={city} onChange={event => setCity(event.target.value)}>{cities.map(item => <option key={item} value={item}>{item === "Eugene" ? "Eugene, Oregon" : "Chicago, Pilsen"}</option>)}</select></label>}
         <label>Email address<input type="email" required name="email" autoComplete="email" placeholder="you@example.com" /></label>
       </> : <>
         <label>Time of day<select name="time"><option value="">Flexible</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>

@@ -1,8 +1,8 @@
 .page {
   --blue: #173fa1;
-  --gold: #ffda67;
+  --gold: #ffc629;
   --ink: #142f54;
-  --paper: #fcfaf4;
+  --paper: #ffffff;
 }
 .page h1, .page h2, .page h3 { font-family: var(--serif); }
 .page h1 { font-size: clamp(78px, 8.6vw, 138px); }
@@ -12,16 +12,16 @@
 .page section[id="kits"] h2 { font-size: clamp(46px, 5vw, 80px); }
 .quote { font-size: 14px; line-height: 1.6; margin-top: 18px; }
 .quote a, .details a, .notice a, .dialogNote a { text-decoration: underline; text-underline-offset: 3px; }
-.quote a { color: #fff3bf; }
-.cover { background: #f8d9b8; display: grid; place-items: center; min-height: clamp(440px, 39vw, 720px); }
+.quote a { color: #fff3cf; }
+.cover { background: #fff3cf; display: grid; place-items: center; min-height: clamp(440px, 39vw, 720px); }
 .cluster { position: relative; width: min(90%, 760px); aspect-ratio: 1.25; isolation: isolate; }
 .cluster div {
   position: absolute;
   width: 43%;
   aspect-ratio: .88;
   border: clamp(5px, .6vw, 10px) solid var(--paper);
-  box-shadow: 0 6px 18px #351f1430;
-  background: #ddd5cd;
+  
+  background: #15141a;
 }
 .cluster div:nth-child(1) { top: 10%; left: 2%; transform: rotate(-10deg); }
 .cluster div:nth-child(2) { top: 7%; right: 2%; transform: rotate(8deg); }
@@ -29,7 +29,7 @@
 .cluster div img, .image img { object-fit: cover; object-position: 50% 74%; }
 .cluster::after {
   content: "";
-  background: #ffca1a;
+  background: #ffc629;
   width: 22%; height: 7%;
   position: absolute; top: 30%; left: 41%;
   transform: rotate(6deg);
@@ -40,8 +40,8 @@
 .times { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .times button {
   padding: 10px 15px;
-  border: 1px solid #9caebb;
-  border-radius: 26px;
+  border: 1px solid #15141a;
+  border-radius: 0;
   font-size: 15px;
   font-weight: 650;
   background: var(--paper);
@@ -49,19 +49,19 @@
 }
 .times button:enabled:hover { border-color: var(--blue); }
 .times [aria-pressed="true"] { background: var(--blue); color: white; border-color: var(--blue); }
-.times button:disabled { color: #585958; background: #f3eeeb; }
+.times button:disabled { color: #585958; background: #fff3cf; }
 .deadline { margin-top: 10px; }
 .notice { margin-top: 24px; line-height: 1.6; }
 .details {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   max-width: 880px; margin: 22px auto 36px; padding: 20px clamp(18px, 3vw, 32px);
-  gap: 14px 28px; background: #eef2f7; border-radius: 14px;
+  gap: 14px 28px; background: #fff3cf; border-radius: 0;
   font-size: 15px; line-height: 1.5;
 }
 .details > div { display: grid; justify-items: start; gap: 5px; min-width: 0; }
 .details strong { font: 700 clamp(24px, 2.2vw, 32px)/1.15 var(--serif); letter-spacing: -.035em; }
 .details label, .details a, .notice a { font-weight: 650; }
-.details select { font: inherit; font-size: 16px; padding: 8px 10px; min-height: 44px; max-width: 100%; background: white; border: 1px solid #9caebb; border-radius: 8px; }
+.details select { font: inherit; font-size: 16px; padding: 8px 10px; min-height: 44px; max-width: 100%; background: white; border: 1px solid #15141a; border-radius: 0; }
 .details select:focus-visible { outline: 3px solid #be5119; outline-offset: 3px; }
 .details select + span, .dialogNote { font-size: 14px; line-height: 1.5; }
 .page article h3 { font-size: clamp(27px, 2.2vw, 36px); }
@@ -69,7 +69,7 @@
 .page article a svg { flex-shrink: 0; }
 .frames {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-  background: var(--blue); color: var(--paper); border-radius: 14px;
+  background: var(--blue); color: var(--paper); border-radius: 0;
   padding: clamp(24px, 3.2vw, 46px); line-height: 1.6; text-wrap: pretty;
 }
 .frames p:first-child { color: var(--gold); }
@@ -104,5 +104,5 @@
 }
 
 .reminder { margin: auto 0 12px; font-size: 14px; line-height: 1.45; color: var(--ink); }
-.reminder[data-chosen="true"] { background: #fff1b8; border-radius: 10px; padding: 10px 12px; }
+.reminder[data-chosen="true"] { background: #fff3cf; border-radius: 0; padding: 10px 12px; }
 .reminder + a { margin-top: 0; }

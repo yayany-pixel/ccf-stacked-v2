@@ -1,12 +1,12 @@
 .title {font-family:var(--font-ceramic),Georgia,serif;font-size:clamp(62px,6.5vw,96px)!important;line-height:.96!important;overflow-wrap:anywhere;}
 .time {margin-top:14px;font-size:17px;line-height:1.6;}
 .notice {max-width:70ch;margin:16px 0 22px;line-height:1.6;}
-.included {font-size:14px;line-height:1.6;margin-bottom:18px;color:#41516a;}
+.included {font-size:14px;line-height:1.6;margin-bottom:18px;color:#55545e;}
 .pending {font-weight:650;margin-bottom:18px;}
 .pending strong {display:block;font-size:24px;}
 .pending span {display:block;font-size:14px;line-height:1.6;margin-top:5px;}
 .included a {text-decoration:underline;text-underline-offset:3px;}
-.patternCard {aspect-ratio:1;border-radius:14px;background:#eee7df;color:#762f31;display:flex;flex-direction:column;justify-content:center;padding:32px;gap:22px;}
+.patternCard {aspect-ratio:1;border-radius: 0;background:#fff3cf;color:#15141a;display:flex;flex-direction:column;justify-content:center;padding:32px;gap:22px;}
 .patternCard span {font-size:12px;text-transform:uppercase;letter-spacing:.12em;}
 .patternCard strong {font:650 clamp(36px,3.3vw,48px)/1.05 var(--font-ceramic),Georgia,serif;}
 .patternCard p {line-height:1.6;font-size:16px;}

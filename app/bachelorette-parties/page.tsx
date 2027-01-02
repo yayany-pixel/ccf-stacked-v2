@@ -1,3 +1,4 @@
+import PartyHero from "@/components/studio/PartyHero";
 import StudioSymbol from "@/components/StudioSymbol";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -93,55 +94,11 @@ export default function BachelorettePartiesPage() {
         }}
       />
 
-      {/* Hero Section */}
-      <section className="relative text-primary py-20 md:py-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="text-center max-w-4xl mx-auto">
-              <h1 className="text-4xl md:text-6xl font-bold mb-6">
-                Bachelorette Parties with a Creative Twist 💕
-              </h1>
-              <p className="text-xl md:text-2xl mb-8 text-primary/90">
-                Skip the typical bar crawl! Make pottery, mosaics, or glass art together. BYOB, Instagram-worthy, and unforgettable.
-              </p>
-
-              {/* Benefits */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 text-center">
-                <div className="bg-surface-secondary backdrop-blur-sm rounded-lg p-6">
-                  <div className="text-4xl mb-3">🍾</div>
-                  <h3 className="font-bold text-lg mb-2">BYOB Vibes</h3>
-                  <p className="text-sm text-primary/80">Bring champagne, wine, or cocktails to sip while you create</p>
-                </div>
-                <div className="bg-surface-secondary backdrop-blur-sm rounded-lg p-6">
-                  <div className="text-4xl mb-3">📸</div>
-                  <h3 className="font-bold text-lg mb-2">Insta-Worthy</h3>
-                  <p className="text-sm text-primary/80">Beautiful studio spaces perfect for photos & memories</p>
-                </div>
-                <div className="bg-surface-secondary backdrop-blur-sm rounded-lg p-6">
-                  <div className="text-4xl mb-3"><StudioSymbol symbol="✨" /></div>
-                  <h3 className="font-bold text-lg mb-2">Totally Unique</h3>
-                  <p className="text-sm text-primary/80">Create custom keepsakes from the celebration</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Link
-                  href="/private-events"
-                  className="bg-white text-accent px-8 py-4 rounded-full font-bold text-lg hover:bg-surface-secondary transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
-                >
-                  Plan Your Bachelorette 💍
-                </Link>
-                <Link
-                  href="#workshops"
-                  className="bg-surface-secondary backdrop-blur-sm text-primary px-8 py-4 rounded-full font-bold text-lg hover:bg-white/30 transition-all"
-                >
-                  See Workshop Ideas
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <PartyHero title="Bachelorette parties with clay on them" placement="bachelorette" cities={["Chicago", "Eugene"]} facts={["4 to 20 people and more", "BYOB, 21+", "Everyone takes something home"]}
+        photo={{ src: "/images/classes/bachelorette-party-clay-table.webp", w: 915, h: 1155, alt: "A bride in a veil laughing with her friends at a table of clay", pos: "50% 18%" }}
+        links={[{ href: "#workshops", label: "What you can make" }]}>
+        Skip the bar crawl. Make pottery, mosaics or glass art together instead, with your own drinks and decorations.
+      </PartyHero>
 
       {/* Why Choose Us */}
       <section className="py-20 bg-white">

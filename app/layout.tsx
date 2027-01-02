@@ -40,10 +40,10 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og-image.jpg",
+        url: "/images/brand/short-arms-share.png",
         width: 1200,
         height: 630,
-        alt: "Color Cocktail Factory — Pottery & Creative Workshops in Chicago & Eugene"
+        alt: "Two dinosaurs sharing one pottery wheel. Pottery classes, wobbly pots welcome."
       }
     ]
   },
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Color Cocktail Factory — Creative Workshops",
     description: "Premium pottery, glass art & creative workshops in Chicago and Eugene",
-    images: ["/og-image.jpg"]
+    images: ["/images/brand/short-arms-share.png"]
   },
   robots: {
     index: true,
@@ -76,9 +76,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="msvalidate.01" content="4E1B1FCE1F72D7354602A175C578AF4A" />
         <meta name="theme-color" content="#ffc629" />
         <meta name="facebook-domain-verification" content="mebaogz44r6k4onum9zlhduwf5r41e" />
-        <link rel="icon" href="/favicon.ico?v=20261006" sizes="16x16 32x32 48x48" />
-        <link rel="icon" href="/favicon.png?v=20261006" type="image/png" sizes="64x64" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006" sizes="180x180" />
+        <link rel="icon" href="/favicon.ico?v=20270101" sizes="16x16 32x32 48x48" />
+        <link rel="icon" href="/favicon.png?v=20270101" type="image/png" sizes="64x64" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20270101" sizes="180x180" />
         <link rel="describedby" href="/llms.txt" />
         <script
           dangerouslySetInnerHTML={{

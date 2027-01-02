@@ -31,6 +31,23 @@
 .facts li::before { content: ""; width: 8px; height: 8px; background: #2f6be6; }
 .facts li:nth-child(even)::before { background: #ffc629; }
 .hero .second { width: 100%; height: 56vw; max-height: 420px; border-top: 2px solid #15141a; }
+.crumbs { padding: 0 16px; border-bottom: 2px solid #15141a; font-size: 14px; }
+.crumbs ol { display: flex; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.crumbs li { display: flex; align-items: center; min-height: 40px; }
+.crumbs li + li::before { content: ""; width: 5px; height: 5px; margin: 0 9px; background: #15141a; }
+.crumbs li:last-child { overflow: hidden; text-overflow: ellipsis; }
+.crumbs a { display: flex; align-items: center; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
+/* The same offer once more, after the questions. */
+.again { --edge: 16px; padding: 28px var(--edge) 24px; background: #ffc629; border-block: 2px solid #15141a; }
+.again h2 { font: 750 44px/0.95 var(--square), "Arial Narrow", sans-serif; }
+.again > p { margin-top: 6px; font-size: 18px; }
+@media (min-width: 1000px) {
+  .crumbs { padding-inline: max(40px, calc((100vw - 1360px) / 2)); }
+  .again { --edge: max(40px, calc((100vw - 1360px) / 2)); padding-block: 48px; }
+  .again h2 { font-size: 72px; }
+  .again .next { max-width: 560px; }
+}
+
 /* The phone's booking bar. Its left end leaves room for Cleo's square. */
 .bar { position: fixed; inset: auto 0 0; z-index: 44; display: flex; align-items: center; gap: 12px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)) 68px; background: #fff; border-top: 2px solid #15141a; }
 .bar[hidden] { display: none; }

@@ -19,13 +19,13 @@
 .close { min-width: 44px; min-height: 44px; font-size: 26px; border-radius: 8px; }
 .close:hover { background: #edf2f7; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.actions button { flex: 1 1 auto; min-height: 44px; border: 1px solid #9bb0cb; border-radius: 8px; padding: 8px 10px; color: #254c88; font-weight: 600; background: #fffefa; }
+.actions button { flex: 1 1 auto; min-height: 44px; border: 1px solid #15141a; border-radius: 8px; padding: 8px 10px; color: #2f6be6; font-weight: 600; background: #fffefa; }
 .actions button:hover { background: #edf2f7; }
-.actions button:focus-visible, .options input:focus-visible, .close:focus-visible, .details summary:focus-visible { outline: 3px solid #254c88; outline-offset: 3px; }
+.actions button:focus-visible, .options input:focus-visible, .close:focus-visible, .details summary:focus-visible { outline: 3px solid #2f6be6; outline-offset: 3px; }
 .actions button:disabled { opacity: 0.5; cursor: not-allowed; }
 .options { border-top: 1px solid #d9dfe4; margin-top: 12px; padding-top: 4px; }
 .options label { display: flex; align-items: center; gap: 12px; margin: 8px 0; min-height: 44px; }
-.options input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 3px; accent-color: #254c88; }
+.options input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 3px; accent-color: #2f6be6; }
 .options label span span { display: block; }
 .details { margin-top: 12px; font-size: 13px; }
 .details summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
