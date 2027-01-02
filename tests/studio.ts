@@ -10,7 +10,7 @@ import { parseSiteClicks } from "../lib/siteClicks";
 import { answers, filterFromUrl, matches, nextDayWith, rowsOn, suggestedDay, suggestFor, suggestStart } from "../lib/studio/board";
 import { bookingHref } from "../lib/studio/book";
 import { BLUE, decodePot, drawScene, encodePot, multiply, otherInk, PAIRS, potFromReading, readPot, resting, shape, YELLOW } from "../lib/studio/clay";
-import { inviteHref, inviteText, parseInvite } from "../lib/studio/invite";
+import { inviteHref, inviteSubject, inviteText, parseInvite } from "../lib/studio/invite";
 import { readTimesKey, timesKey } from "../lib/activitySchedule";
 import { formatListedEvent } from "../lib/eventListing";
 import { buildEventsFromCatalog } from "../lib/eventsAPI";
@@ -20,7 +20,7 @@ import { hangWorks } from "../lib/studio/rooms";
 import { scheduleCache } from "../lib/studio/cacheHeaders";
 import { pixelPng } from "../lib/studio/png";
 import { homeMetadata } from "../lib/studio/meta";
-import { agesOf, outOfSeason, packSchedule, tidyTitle } from "../lib/studio/pack";
+import { agesOf, outOfSeason, packSchedule, statedDay, tidyTitle } from "../lib/studio/pack";
 import { clock, dayName, fullDay, has, local, priceOf, unpackClass, type StudioCity } from "../lib/studio/schedule";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/studio-schedule.json", import.meta.url), "utf8"));
@@ -100,6 +100,10 @@ assert.equal(answers(eugene, "eugene", friday, EUGENE)[0].name, "Date Night on t
 assert.equal(fullDay(suggestedDay(chicago, friday, CHICAGO).day), "Saturday, January 2", "a thin evening moves to Saturday");
 assert.equal(suggestedDay(chicago, friday, CHICAGO).moved, true);
 assert.equal(fullDay(suggestedDay(chicago, at("2027-01-02T23:00:00-06:00"), CHICAGO).day), "Sunday, January 3", "late on Saturday it is Sunday");
+{ // Seven classes at half past seven, at a quarter to seven: still an evening worth showing.
+  const seven = Array.from({ length: 7 }, (_, index) => ({ ...chicago[0], key: `x${index}`, flags: 0, starts: [{ ...chicago[0].starts[0], ms: at("2027-01-02T19:30:00-06:00") }] }));
+  assert.deepEqual(suggestedDay(seven, at("2027-01-02T18:45:00-06:00"), CHICAGO), { day: 20820, moved: false });
+}
 const saturday = rowsOn(20820, chicago, friday, CHICAGO);
 assert.equal(new Set(saturday.map(row => row.item.key)).size, saturday.length, "each class appears once a day");
 assert.ok(saturday.every(row => row.starts.every(start => local(start.ms, CHICAGO).day === 20820)));
@@ -128,6 +132,10 @@ assert.equal(tidyTitle("MAKE YOUR PET IN CLAY - Chicago", "chicago"), "Make Your
 assert.equal(tidyTitle("Chicago Beginners Pottery: 🐴 Make Your Own Ceramic Horse", "chicago"), "Beginners Pottery: Make Your Own Ceramic Horse");
 assert.equal(tidyTitle("Date Night Art Flight : Bonsai", "chicago"), "Date Night Art Flight: Bonsai");
 assert.equal(tidyTitle("Bunny Cups for Two | Parent & Me Pottery in Chicago", "chicago"), "Bunny Cups for Two: Parent & Me Pottery");
+assert.equal(tidyTitle("Easter in Chicago — The Easter Bunny Cup", "chicago"), "Easter in Chicago: The Easter Bunny Cup");
+assert.equal(fullDay(statedDay("The Easter Bunny Cup. Saturday, March 27, 2027 in Pilsen.")!), "Saturday, March 27");
+assert.equal(fullDay(statedDay("Chicago Beginner Wheel Throwing Series | April 2027 Four Tuesdays in Pilsen • April 6, 13, 20, 27")!), "Tuesday, April 6");
+assert.equal(statedDay("Runs all year"), null);
 assert.equal(agesOf("A first turn at the pottery wheel for ages 9–13. Each child"), "ages 9 to 13");
 assert.equal(agesOf("One ticket covers one child age 6 or older and one participating adult."), "age 6 and up");
 assert.equal(agesOf("A class that says nothing about it"), undefined);
@@ -141,6 +149,11 @@ assert.match(String((meta.title as { absolute: string }).absolute), /^Pottery Cl
 assert.doesNotMatch(String(homeMetadata({ ...packSchedule(data, "chicago"), classes: [] }).description), /\$/, "no price without Acuity");
 
 // --- Invitations ----------------------------------------------------------------------------
+assert.equal(inviteSubject("Date Night on the Wheel"), "Pottery");
+assert.equal(inviteSubject("Mug and Bowl", "Handbuilding"), "Pottery");
+assert.equal(inviteSubject("Glass Fusion", "Glass & lamps"), "Glass Fusion");
+assert.equal(inviteSubject("Date Night Candle Making", "Candles"), "Candle Making");
+assert.equal(inviteSubject("Bonsai for Beginners: Hands-On Workshop", "Plants"), "Bonsai");
 const invite = { id: 79006071, ms: at("2027-01-02T19:30:00-06:00"), city: "chicago" as const, pot: "925adgikmnprst" };
 assert.match(inviteHref(invite), /^\/yes\/79006071-[0-9a-z]{5,7}-925adgikmnprst$/);
 assert.deepEqual(parseInvite(inviteHref(invite).slice(5)), invite);

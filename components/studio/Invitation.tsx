@@ -70,7 +70,7 @@ function Card({ invite }: { invite: Required<Invite> }) {
   const start = starts.find(entry => entry.ms === invite.ms), others = otherDays(starts, invite.ms, zone, !start);
   const studio = STUDIO_LOCATIONS[city], { day, minutes } = local(invite.ms, zone), today = local(now, zone).day;
   const name = LEADERS[city].find(({ id }) => id === invite.id)?.short ?? item?.title;
-  const over = invite.ms <= now, open = Boolean(start) && live, gone = Boolean(item) && live && !start && !over;
+  const over = invite.ms <= now, open = Boolean(start) && live, lost = live && !item, gone = Boolean(item) && live && !start && !over;
 
   useEffect(() => {
     let gone = false, observer: ResizeObserver | null = null;
@@ -104,7 +104,7 @@ function Card({ invite }: { invite: Required<Invite> }) {
     setSaid(result === "shared" ? "sent" : "copied");
     bench.current?.join();
   };
-  const [left, right] = !item ? ["We lost that one.", ""] : over ? ["That time has passed.", others.length ? "Pick another." : ""] : gone ? ["That time is gone.", others.length ? "Pick another." : ""]
+  const [left, right] = lost ? ["We lost that one.", ""] : over ? ["That time has passed.", others.length ? "Pick another." : ""] : gone ? ["That time is gone.", others.length ? "Pick another." : ""]
     : said ? ["That’s two.", said === "sent" ? "See you there." : "Now tell them."] : ["They’re booking.", "Just say yes."];
 
   return <>
@@ -118,7 +118,7 @@ function Card({ invite }: { invite: Required<Invite> }) {
         <h2 id="what-title">{name ?? "A class at Color Cocktail Factory"}</h2>
         {item && <p>{kindOf(item)}</p>}
         <p><strong>{fullDay(day)}</strong><br />{start ? spanLabel(start, item!.minutes, zone) : clock(minutes)}, {studio.streetAddress}{city === "chicago" ? ", Pilsen" : `, ${studio.addressLocality}`}</p>
-        {item && !gone && !over && <button type="button" className={styles.yes} data-click-id="say-yes" onClick={() => void sayYes()}>{said ? "Say it again" : "Text back yes"}</button>}
+        {!lost && !gone && !over && <button type="button" className={styles.yes} data-click-id="say-yes" onClick={() => void sayYes()}>{said ? "Say it again" : "Text back yes"}</button>}
         {(gone || (item && over)) && <p>{others.length ? "These are still open." : "There are no new dates yet."}</p>}
         <p role="status" className={styles.note}>{note}</p>
       </section>
@@ -152,7 +152,7 @@ function Card({ invite }: { invite: Required<Invite> }) {
       </section>}
       <section className={styles.who}>
         <p>Color Cocktail Factory is a pottery studio in {studio.label}. <a href={GOOGLE_REVIEWS[city].url} target="_blank" rel="noopener noreferrer">{GOOGLE_REVIEWS[city].rating} on Google, from {GOOGLE_REVIEWS[city].reviews} reviews.</a></p>
-        {!item && <p><Link href={city === "eugene" ? "/eugene" : "/"}>See what is on</Link></p>}
+        {!item && <p><Link href={city === "eugene" ? "/eugene" : "/"} prefetch={false}>See what is on</Link></p>}
       </section>
     </main>
   </>;

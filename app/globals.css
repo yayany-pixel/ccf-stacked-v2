@@ -50,6 +50,8 @@
 html, body { height: 100%; }
 body:has(main.gift-certificates) > footer { display: none; }
 html { scroll-behavior: smooth; }
+/* Next.js gives the new page the keyboard, and browsers then scroll its top edge up under the edge of the screen. Keep the header in sight. */
+#main-content { scroll-margin-top: 96px; }
 
 body { 
   @apply bg-background text-primary antialiased;

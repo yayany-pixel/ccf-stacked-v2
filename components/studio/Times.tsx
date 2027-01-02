@@ -2,7 +2,7 @@
 
 import BookingLink from "@/components/BookingLink";
 import { bookingHref, bookingLabel } from "@/lib/studio/book";
-import { clock, local, shortDay, type Start, type StudioClass } from "@/lib/studio/schedule";
+import { clock, has, local, shortDay, type Start, type StudioClass } from "@/lib/studio/schedule";
 import { useSchedule } from "./Schedule";
 import styles from "./studio.module.css";
 
@@ -13,7 +13,7 @@ export function TimeButton({ item, name = item.title, start, withDay, placement,
   const { city, zone, now } = useSchedule();
   const { day, minutes } = local(start.ms, zone);
   return (
-    <BookingLink href={bookingHref(start, city)} target="_self" className={withDay ? styles.timeTwo : styles.time}
+    <BookingLink href={bookingHref(start, city, has(item, "series"))} target="_self" className={withDay ? styles.timeTwo : styles.time}
       ariaLabel={bookingLabel(item, name, start, city)} city={city} classNameText={item.title} classId={String(start.id)}
       appointmentTypeId={String(start.id)} classCategory={item.craft} displayedPrice={item.price ?? undefined}
       cardPosition={position} ctaLocation={placement}>

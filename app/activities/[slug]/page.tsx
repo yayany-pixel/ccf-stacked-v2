@@ -2,6 +2,7 @@ import { getActivityPhotoForCity } from "@/lib/classPhotos";
 import MetaActivityView from "@/components/MetaActivityView";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import TerrariumArticles from "@/components/TerrariumArticles";
 import { activitySources } from "@/lib/activityCalendarSources";
 import { timesKey } from "@/lib/activitySchedule";
@@ -42,8 +43,9 @@ export async function generateMetadata({
     };
   }
 
-  const fullTitle = `${activity.searchTitle ?? activity.heroTitle} | Color Cocktail Factory`;
   const city = searchParams?.city || searchParams?.location;
+  const name = activity.searchTitle ?? activity.heroTitle;
+  const fullTitle = `${city === "eugene" ? name.replace("Chicago", "Eugene") : name} | Color Cocktail Factory`;
   const photo = getActivityPhotoForCity(activity, city === "chicago" || city === "eugene" ? city : undefined);
   const photos = [photo, ...(activity.secondaryImage ? [activity.secondaryImage] : [])];
   // The price in the description is the live one, or none at all.
@@ -219,10 +221,11 @@ export default async function ActivityPage({
   };
 
   const sources = activitySources(activity.slug, pricing);
+  // Ask for the times while the page is still arriving, so that they are there when it wakes up. Not as a <link> in
+  // the page: React moves that into the head, and then Next.js no longer finds the top of the page to scroll to.
+  if (sources.length > 0) preload(`/api/times/${timesKey(sources)}`, { as: "fetch", crossOrigin: "anonymous" });
   return (
     <>
-      {/* Ask for the times while the page is still arriving, so that they are there when it wakes up. */}
-      {sources.length > 0 && <link rel="preload" as="fetch" href={`/api/times/${timesKey(sources)}`} crossOrigin="anonymous" />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

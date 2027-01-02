@@ -13,8 +13,9 @@ export type Guide = { slug: string; title: string; description: string };
 export const eachPrice = (price: string, title: string) => /date night|vip|valentine/i.test(title) ? price : price.replace(/ per (ticket|person)$/, " each");
 
 /** Everything below the dates: what happens, what it covers, questions, and where to go next. */
-export default function ClassBody({ activity, facts, showFinishing, includesInstruction, guides, related, end }: {
+export default function ClassBody({ activity, city, facts, showFinishing, includesInstruction, guides, related, end }: {
   activity: ActivityDetail;
+  city: "chicago" | "eugene";
   facts: [label: string, text: string][];
   showFinishing: boolean;
   includesInstruction: boolean;
@@ -47,10 +48,10 @@ export default function ClassBody({ activity, facts, showFinishing, includesInst
     {end}
     {related.length > 0 && <section className={styles.related} aria-labelledby="related-heading">
       <h2 id="related-heading">Or make something else</h2>
-      <ul>{related.map(item => <li key={item.slug}><Link href={`/activities/${item.slug}`} prefetch={false}>
+      <ul>{related.map(item => <li key={item.slug}><Link href={`/activities/${item.slug}?city=${city}`} prefetch={false}>
         <Image src={item.image.path} alt="" width={item.image.width ?? 400} height={item.image.height ?? 300} sizes="(min-width: 1000px) 320px, 112px" style={{ objectPosition: item.image.focalPosition || "center" }} />
         <span><b>{item.title}</b>{item.wasPrice && <del>${item.wasPrice}</del>} {eachPrice(item.displayPrice, item.title)}{item.adultThemed && <em>21+</em>}</span></Link></li>)}</ul>
-      <p><Link href="/#workshops">See every class and time</Link></p>
+      <p><Link href={city === "eugene" ? "/eugene#workshops" : "/#workshops"}>See every class and time</Link></p>
     </section>}
     {guides.length > 0 && <section className={styles.guides} aria-labelledby="activity-guide-heading">
       <h2 id="activity-guide-heading">Read before you come</h2>

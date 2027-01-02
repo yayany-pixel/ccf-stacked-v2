@@ -4,8 +4,9 @@ import Invitation from "@/components/studio/Invitation";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { LEADERS } from "@/lib/studio/board";
 import { encodePot, shape } from "@/lib/studio/clay";
-import { parseInvite, writtenTime } from "@/lib/studio/invite";
+import { inviteSubject, parseInvite, writtenTime, type Invite } from "@/lib/studio/invite";
 import { loadSchedule } from "@/lib/studio/load";
+import type { StudioSchedule } from "@/lib/studio/schedule";
 
 type Props = { params: { invite: string } };
 
@@ -14,12 +15,22 @@ export const revalidate = 120;
 export const dynamicParams = true;
 export const generateStaticParams = () => [];
 
+/**
+ * Only the class the invitation is about, which keeps the page light. When
+ * Acuity does not answer, the invitation still opens with its day and time, and
+ * the phone asks for the rest itself.
+ */
+async function scheduleFor({ id, city }: Invite): Promise<StudioSchedule> {
+  const schedule = await loadSchedule(city).catch((): StudioSchedule => ({ city, checkedAt: new Date().toISOString(), verified: false, horizonDays: 0, classes: [] }));
+  return { ...schedule, later: undefined, classes: schedule.classes.filter(item => item.id === id || item.options?.some(option => option.id === id)) };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const invite = parseInvite(params.invite);
   if (!invite) return { robots: { index: false, follow: false } };
-  const { classes } = await loadSchedule(invite.city), { label, timeZone } = STUDIO_LOCATIONS[invite.city];
+  const { classes } = await scheduleFor(invite), { label, timeZone } = STUDIO_LOCATIONS[invite.city];
   const item = classes.find(entry => entry.id === invite.id), name = LEADERS[invite.city].find(({ id }) => id === invite.id)?.short ?? item?.title ?? "Pottery";
-  const title = `Pottery, ${writtenTime(invite.ms, timeZone)}?`, description = `${name} at Color Cocktail Factory, ${label}. They’re booking. Just say yes.`;
+  const title = `${inviteSubject(name, item?.craft)}, ${writtenTime(invite.ms, timeZone)}?`, description = `${name} at Color Cocktail Factory, ${label}. They’re booking. Just say yes.`;
   const images = [{ url: `/yes/picture/${invite.pot ?? encodePot(shape("logo"))}`, width: 1208, height: 632, type: "image/png", alt: "A dinosaur at a pottery wheel with a pot, and an empty place beside it. Your turn." }];
   return {
     title: { absolute: title }, description, robots: { index: false, follow: false }, alternates: {},
@@ -31,5 +42,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function InvitationPage({ params }: Props) {
   const invite = parseInvite(params.invite);
   if (!invite) notFound();
-  return <Invitation invite={invite} schedule={await loadSchedule(invite.city)} />;
+  return <Invitation invite={invite} schedule={await scheduleFor(invite)} />;
 }

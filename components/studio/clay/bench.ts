@@ -305,9 +305,11 @@ export function createBench(canvas: HTMLCanvasElement, options: BenchOptions) {
   canvas.addEventListener("pointerup", pointerUp, { signal });
   canvas.addEventListener("pointercancel", pointerUp, { signal });
   }
-  const eye = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting && !document.hidden; if (seen) wake(); });
+  let inView = false;
+  const look = () => { seen = inView && !document.hidden; if (seen) wake(); };
+  const eye = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; look(); });
   eye.observe(canvas);
-  document.addEventListener("visibilitychange", () => { seen = !document.hidden; if (seen) wake(); }, { signal });
+  document.addEventListener("visibilitychange", look, { signal });
 
   paint(); wake();
   return {
@@ -320,14 +322,6 @@ export function createBench(canvas: HTMLCanvasElement, options: BenchOptions) {
     shape(name: ShapeName) {
       touched = true; soft = 1; aim = copy(shape(name)); clay = amountOf(aim); hands.aim = aim.h * 0.62;
       if (!reduced) leanSpeed += 18;
-      settle(); wake();
-    },
-    /** Arrow keys: squeeze or widen the wall the hands are on, or move the hands. */
-    nudge(change: number, up: number) {
-      if (!touched) { touched = true; aim = copy(pot); }
-      clay = amountOf(aim); hold.stroke = 0;
-      if (up) hands.aim = clamp(hands.aim + up, 0, aim.h);
-      if (change) { push(change, clamp(hands.aim / aim.h, 0, 1)); judge(); }
       settle(); wake();
     },
     /** New inks for the dinosaurs. They pour into the pot from the hands that hold them. */

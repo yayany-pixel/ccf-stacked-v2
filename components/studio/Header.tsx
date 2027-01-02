@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { trackCitySelection } from "@/lib/analytics";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { STUDIO_PHONE } from "@/lib/studio/proof";
 import type { MenuLink } from "@/lib/studio/menu";
@@ -28,6 +29,7 @@ export default function Header({ city, links, home = false }: { city: StudioCity
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("click", click); document.removeEventListener("keydown", key); };
   }, []);
+  useEffect(() => { if (home) try { localStorage.setItem("preferredCity", city); } catch { /* private window */ } }, [home, city]);
   const other = city === "chicago" ? "eugene" : "chicago";
   return (
     <header ref={header} className={home ? styles.header : `${styles.header} ${styles.bordered}`}>
@@ -36,7 +38,7 @@ export default function Header({ city, links, home = false }: { city: StudioCity
       <details className={styles.cityMenu}>
         <summary>{STUDIO_LOCATIONS[city].label}</summary>
         <div><p>You are looking at {STUDIO_LOCATIONS[city].label}.</p>
-          <a href={other === "eugene" ? "/eugene" : "/"}>Go to {other === "eugene" ? "Eugene, Oregon" : "Chicago"}</a></div>
+          <a href={other === "eugene" ? "/eugene" : "/"} onClick={() => trackCitySelection({ city: other, previous_city: city, placement: "header", selection_source: "city_toggle" })}>Go to {other === "eugene" ? "Eugene, Oregon" : "Chicago"}</a></div>
       </details>
       <details className={styles.menu}>
         <summary aria-label="Menu"><span /><span /><span /></summary>

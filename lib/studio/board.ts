@@ -19,9 +19,9 @@ export function filterFromUrl(params: URLSearchParams): BoardFilter | null {
 export const matches = (item: { filters: number }, filter: BoardFilter) =>
   filter === "All classes" || (item.filters & (1 << BOARD_FILTERS.indexOf(filter))) !== 0;
 
-export function matchesWords(item: StudioClass, words: string[]): boolean {
+export function matchesWords(item: { title: string; craft: string; text?: string }, words: string[]): boolean {
   if (!words.length) return true;
-  const text = `${item.title} ${item.craft} ${item.text}`.toLowerCase();
+  const text = `${item.title} ${item.craft} ${item.text ?? ""}`.toLowerCase();
   return words.every(word => text.includes(word));
 }
 
@@ -41,13 +41,13 @@ export function rowsOn(day: number | null, classes: StudioClass[], now: number, 
 
 /**
  * Which day to open on. The visitor never has to answer this first.
- * Today, while it still offers a real choice: six classes that start at least an
- * hour from now. After that Saturday, or Sunday once it is late on Saturday.
+ * Today, while it still offers a real choice: six classes you can still get to.
+ * After that Saturday, or Sunday once it is late on Saturday.
  */
 export function suggestedDay(classes: StudioClass[], now: number, zone: string): { day: number; moved: boolean } {
   const today = local(now, zone).day;
   const everyone = classes.filter(item => !has(item, "adult"));
-  const reachable = everyone.filter(item => item.starts.some(start => start.ms >= now + 60 * 60_000 && local(start.ms, zone).day === today)).length;
+  const reachable = everyone.filter(item => item.starts.some(start => start.ms >= now + HEAD_START && local(start.ms, zone).day === today)).length;
   if (reachable >= 6) return { day: today, moved: false };
   const weekday = weekdayOf(today);
   const target = weekday === 6 ? today + 1 : today + ((6 - weekday + 7) % 7 || 7);

@@ -13,7 +13,7 @@ import { trackSimpleEvent } from "./simpleAnalytics";
 /** Central, PII-free analytics. Never pass form or chat objects to this module. */
 export type BookingProvider = "rezclick" | "eventbrite" | "acuity" | "unknown";
 const allowed = new Set(
-  "city previous_city placement selection_source class_category class_name class_id appointment_type_id booking_provider link_url card_position item_list_name displayed_price mode batch_number click_target previous_visible_count new_visible_count total_available_classes page_path page_location page_referrer page_title currency items item_id item_name item_category index price quantity form_name lead_type activity group_size_range method scroll_depth metric_value metric_id metric_rating device_type connection_type non_interaction event_category section_name cta_location cta_text cta_type test_name variant duplicate".split(
+  "city previous_city placement selection_source class_category class_name class_id appointment_type_id booking_provider link_url card_position item_list_name displayed_price mode batch_number click_target previous_visible_count new_visible_count total_available_classes page_path page_location page_referrer page_title currency items item_id item_name item_category index price quantity form_name lead_type activity group_size_range method scroll_depth metric_value metric_id metric_rating device_type connection_type non_interaction event_category section_name cta_location cta_text cta_type test_name variant duplicate shape with_pot".split(
     " ",
   ),
 );

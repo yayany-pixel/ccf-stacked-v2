@@ -32,11 +32,17 @@ export function writtenTime(ms: number, zone: string): string {
   return `${fullDay(day)} at ${spokenClock(minutes)}`;
 }
 
+/** "Pottery" for anything in clay, otherwise the class by its short name: "Glass Fusion", "Bonsai", "Candle Making". */
+export function inviteSubject(title: string, craft = ""): string {
+  if (/wheel|clay|pottery|handbuilding|ceramic|\bmugs?\b|\bvases?\b/i.test(`${craft} ${title}`)) return "Pottery";
+  return title.split(":")[0].replace(/^(?:VIP\s+)?Date Night\s+(?=\S)/i, "").replace(/\s+for Beginners$/i, "").replace(/\s+(?:Workshop|Class)$/i, "").trim() || "A class";
+}
+
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-export function inviteText(ms: number, now: number, zone: string, pot: boolean): string {
+export function inviteText(ms: number, now: number, zone: string, pot: boolean, subject = "Pottery"): string {
   const when = spokenTime(ms, now, zone);
   return pot ? `I made us a pot. Want to make a real one? ${capital(when)}. Say yes and I'll book it.`
-    : `Pottery ${/^[A-Z]/.test(when) ? "on " : ""}${when}? Say yes and I'll book it.`;
+    : `${subject} ${/^[A-Z]/.test(when) ? "on " : ""}${when}? Say yes and I'll book it.`;
 }
 export const yesText = (ms: number, now: number, zone: string) => `Yes. ${capital(spokenTime(ms, now, zone))}.`;
 export const otherTimeText = (ms: number, now: number, zone: string) => `How about ${spokenTime(ms, now, zone)}?`;

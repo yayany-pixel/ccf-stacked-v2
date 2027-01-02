@@ -87,6 +87,51 @@ const TIME = /^https:\/\/colorcocktailfactory\.as\.me\/.*appointment\/\d+\/calen
       assert.ok((await first.boundingBox()).y < 664, "a time to book on the first screen");
     });
 
+    await check("from the list to a class", phone, async page => {
+      // This phone once looked at Eugene. A Chicago class still opens in Chicago, from the top.
+      await page.addInitScript(() => localStorage.setItem("ccf-city", "eugene"));
+      await page.goto(base + "/");
+      const title = page.locator("#classes h3 a", { hasText: "Date Night Pottery" }).first();
+      await title.scrollIntoViewIfNeeded();
+      await title.tap();
+      await page.waitForURL(/\/activities\/date-night-wheel\?city=chicago/);
+      await page.locator("#class-title").waitFor();
+      await page.waitForTimeout(600);
+      assert.ok(await page.evaluate(() => scrollY) < 80, "the class opens at its top");
+      assert.match(await page.locator("#class-title + p").textContent(), /\$55 for two/);
+      assert.match(await page.locator("header summary").first().textContent(), /Chicago/);
+      await page.goto(base + "/activities/date-night-wheel?city=eugene");
+      await page.waitForFunction(() => /Eugene/.test(document.querySelector("header summary").textContent));
+    });
+
+    await check("a fast clock and a quiet Acuity", phone, async page => {
+      await page.clock.install({ time: new Date(Date.now() + 12 * 60_000) });
+      await page.goto(base + "/");
+      await page.clock.runFor(200_000);
+      assert.equal(await page.locator("[data-click-section=answers] a[href*='/datetime/']").count(), 3, "prices do not depend on the phone's clock");
+      await page.route("**/api/schedule/**", route => route.fulfill({ status: 503, body: "" }));
+      await page.clock.runFor(15 * 60_000);
+      await page.getByText("We could not refresh the schedule just now").waitFor();
+    });
+
+    await check("searching ahead and typing a date", { viewport: { width: 1280, height: 800 }, timezoneId: "America/Chicago" }, async page => {
+      await page.goto(base + "/");
+      await page.locator("[data-click-id=more-filters]").click();
+      await page.locator("#class-search").fill("easter");
+      assert.ok(await page.locator("#further-title + ul a").count() > 0, "classes beyond the schedule can be found");
+      await page.locator("#class-search").fill("");
+      const field = page.locator("#workshops input[type=date]");
+      await field.focus();
+      const date = new Date(Date.now() + 30 * 86_400_000), iso = date.toISOString().slice(0, 10);
+      await page.keyboard.type(iso.slice(5, 7) + iso.slice(8, 10) + iso.slice(0, 4), { delay: 20 });
+      assert.equal(await field.inputValue(), iso, "a typed date stays");
+      const more = page.locator("#classes [data-click-id=more-times]").first();
+      await page.locator("[aria-label='Choose a day'] button").first().click();
+      await more.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.activeElement !== document.body && document.activeElement.closest("li[data-activity]"));
+    });
+
     await check("every filter answers", phone, async page => {
       await page.goto(base + "/");
       const crafts = page.locator("[aria-label='Choose a craft'] button"), status = page.locator("#workshops [role=status]");

@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { trackCardSelect, trackEvent } from "@/lib/analytics";
-import { openStarts, suggestFor, type Row } from "@/lib/studio/board";
-import { dayName, has, isoDay, lengthLabel, local, priceOf, type Start, type StudioClass } from "@/lib/studio/schedule";
+import { openStarts, suggestFor, towardsEvening, type Row } from "@/lib/studio/board";
+import { dayName, has, isoDay, lengthOf, local, priceOf, type Start, type StudioClass } from "@/lib/studio/schedule";
 import Ask from "./Ask";
 import { useSchedule } from "./Schedule";
 import { TimeButton } from "./Times";
@@ -32,12 +32,14 @@ export default function ClassRow({ row: { item, starts }, day, position, placeme
   const ref = useRef<HTMLLIElement>(null), panel = useId();
   const tracking = trackingFor(item, city, position, placement === "Homepage class list" ? "Homepage" : placement);
   useCardView(ref, tracking);
-  const { amount, covers } = priceOf(item), length = lengthLabel(item.minutes);
+  const { amount, covers } = priceOf(item), length = lengthOf(item);
   const adult = has(item, "adult");
   const select = (target: string) => trackCardSelect({ ...tracking, click_target: target, link_url: item.href ?? "" });
   const visible = day === null ? (starts.length > ON_ANY_DAY ? starts.slice(0, ON_ANY_DAY - 1) : starts) : starts.length > ON_A_DAY ? spread(starts, ON_A_DAY - 1) : starts, hiddenTimes = starts.length - visible.length;
-  const toggle = () => {
+  const toggle = (event?: React.MouseEvent) => {
     if (!open) {
+      // "4 more" disappears once it is pressed, so the keyboard moves on to what it opened.
+      if (event && (event.currentTarget as HTMLElement).dataset.clickId === "more-times") requestAnimationFrame(() => document.getElementById(panel)?.focus({ preventScroll: true }));
       select("more_times");
       trackEvent("homepage_calendar_class_open", { city, class_name: item.title, appointment_type_id: String(item.id), class_category: item.craft, class_date: day === null ? "any" : isoDay(day) });
     }
@@ -63,7 +65,7 @@ export default function ClassRow({ row: { item, starts }, day, position, placeme
           </div>
         )}
       </div>
-      <div id={panel} className={styles.panel} hidden={!open}>{open && <AllTimes item={item} placement={placement} position={position} intro />}</div>
+      <div id={panel} tabIndex={-1} className={styles.panel} hidden={!open}>{open && <AllTimes item={item} placement={placement} position={position} from={day} intro />}</div>
     </li>
   );
 }
@@ -71,16 +73,17 @@ export default function ClassRow({ row: { item, starts }, day, position, placeme
 const DAYS_FIRST = 5;
 
 /** Every open time of one class, day by day, with the two things people do before they book: read more and ask somebody. */
-export function AllTimes({ item, name = item.title, placement, position, intro }: { item: StudioClass; name?: string; placement: string; position?: number; intro?: boolean }) {
+export function AllTimes({ item, name = item.title, placement, position, from = null, intro }: { item: StudioClass; name?: string; placement: string; position?: number; /** The day somebody has chosen. Days before it are not what they asked for. */ from?: number | null; intro?: boolean }) {
   const { city, now, zone } = useSchedule();
   const [limit, setLimit] = useState(DAYS_FIRST);
-  const today = local(now, zone).day;
+  const today = local(now, zone).day, open = openStarts(item, now).filter(start => from === null || local(start.ms, zone).day >= from);
   const days = new Map<number, Start[]>();
-  for (const start of openStarts(item, now)) {
+  for (const start of open) {
     const { day } = local(start.ms, zone), list = days.get(day);
     if (list) list.push(start); else days.set(day, [start]);
   }
-  const all = [...days], ask = has(item, "adult") || has(item, "kids") ? undefined : suggestFor(item, now, zone)?.start;
+  const all = [...days], ask = has(item, "adult") || has(item, "kids") || has(item, "series") ? undefined
+    : from === null ? suggestFor(item, now, zone)?.start : towardsEvening(open.filter(start => local(start.ms, zone).day === (all[0]?.[0] ?? from)), zone);
   return <>
     {intro && item.text && <p className={styles.intro}>{item.text}</p>}
     <dl className={styles.days}>{all.slice(0, limit).map(([day, starts]) => <div key={day}>
@@ -90,7 +93,7 @@ export function AllTimes({ item, name = item.title, placement, position, intro }
     <div className={styles.panelEnd}>
       {all.length > limit && <button type="button" className={styles.plainLink} onClick={() => setLimit(limit + 10)}>More days</button>}
       {item.href && <Link href={item.href} prefetch={false} className={styles.plainLink} data-click-id="class-details">About this class</Link>}
-      {ask && <Ask city={city} now={now} id={ask.id} ms={ask.ms} title={name}><TimeButton item={item} name={name} start={ask} withDay placement="After an invitation" /></Ask>}
+      {ask && <Ask city={city} now={now} id={ask.id} ms={ask.ms} title={name} craft={item.craft}><TimeButton item={item} name={name} start={ask} withDay placement="After an invitation" /></Ask>}
     </div>
   </>;
 }

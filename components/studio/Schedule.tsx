@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { unpackClass, type StudioCity, type StudioClass, type StudioSchedule } from "@/lib/studio/schedule";
+import { unpackClass, type LaterClass, type StudioCity, type StudioClass, type StudioSchedule } from "@/lib/studio/schedule";
 
 const REFRESH = 120_000, RETRY = 15_000, GRACE = 10 * 60_000, WEEK = 7 * 86_400_000;
 
@@ -10,8 +10,10 @@ type Value = {
   city: StudioCity;
   zone: string;
   classes: StudioClass[];
+  /** Classes beyond the days Acuity was asked about: a name, a day and a price. */
+  later: LaterClass[];
   now: number;
-  /** False when Acuity has not confirmed this schedule recently. Prices and times are then hidden. */
+  /** False when no confirmed schedule has come for ten minutes. Prices and times are then hidden. */
   live: boolean;
 };
 const Context = createContext<Value | null>(null);
@@ -36,17 +38,11 @@ export function ScheduleProvider({ initial, children }: { initial: StudioSchedul
   const [schedule, setSchedule] = useState(initial);
   const [now, setNow] = useState(() => Date.parse(initial.checkedAt));
   const [live, setLive] = useState(initial.verified);
-  const latest = useRef({ checkedAt: Date.parse(initial.checkedAt), received: 0, verified: initial.verified });
+  const latest = useRef({ checkedAt: Date.parse(initial.checkedAt), received: 0, verified: initial.verified, answered: null as number | null });
 
   useEffect(() => {
     latest.current.received = performance.now();
-    const tick = () => {
-      const { checkedAt, received, verified } = latest.current;
-      const time = clockFrom(checkedAt, performance.now() - received);
-      setNow(time);
-      setLive(verified && time - checkedAt < GRACE);
-    };
-    // The first look may come from a page cached overnight. Give the refresh below a moment before judging it.
+    const tick = () => setNow(clockFrom(latest.current.checkedAt, performance.now() - latest.current.received));
     setNow(clockFrom(latest.current.checkedAt, 0));
     const timer = window.setInterval(tick, 30_000);
     return () => window.clearInterval(timer);
@@ -69,16 +65,19 @@ export function ScheduleProvider({ initial, children }: { initial: StudioSchedul
         if (next.city !== initial.city || !Array.isArray(next.classes) || !Number.isFinite(checkedAt) || !next.verified) throw new Error("incomplete");
         failures = 0;
         // The page and this address are cached separately. Keep whichever is newer.
-        if (latest.current.verified && checkedAt <= latest.current.checkedAt) return;
-        latest.current = { checkedAt, received: performance.now(), verified: true };
+        if (latest.current.verified && checkedAt <= latest.current.checkedAt) { latest.current.answered = performance.now(); setLive(true); return; }
+        latest.current = { checkedAt, received: performance.now(), verified: true, answered: performance.now() };
         setSchedule(next);
         setNow(clockFrom(checkedAt, 0));
         setLive(true);
       } catch {
         if (!active || current !== request) return;
         failures++;
-        const time = clockFrom(latest.current.checkedAt, performance.now() - latest.current.received);
-        if (time - latest.current.checkedAt >= GRACE) setLive(false);
+        // Prices and times are hidden only after an answer has failed to come, never because a phone's clock runs fast
+        // or a tab was away. Their age counts from the last answer, or from the page itself while there has been none.
+        const { checkedAt, received, answered } = latest.current;
+        const age = answered !== null ? performance.now() - answered : clockFrom(checkedAt, performance.now() - received) - checkedAt;
+        if (age >= GRACE) setLive(false);
       } finally {
         window.clearTimeout(timeout);
         if (active && current === request) wake = window.setTimeout(refresh, failures ? Math.min(REFRESH, RETRY * 2 ** (failures - 1)) : REFRESH);
@@ -99,6 +98,6 @@ export function ScheduleProvider({ initial, children }: { initial: StudioSchedul
   }, [initial.city]);
 
   const classes = useMemo(() => schedule.classes.map(unpackClass), [schedule]);
-  const value = useMemo(() => ({ city: initial.city, zone: STUDIO_LOCATIONS[initial.city].timeZone, classes, now, live }), [initial.city, classes, now, live]);
+  const value = useMemo(() => ({ city: initial.city, zone: STUDIO_LOCATIONS[initial.city].timeZone, classes, later: schedule.later ?? [], now, live }), [initial.city, classes, schedule.later, now, live]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

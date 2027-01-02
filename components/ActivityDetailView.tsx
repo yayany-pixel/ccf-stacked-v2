@@ -21,6 +21,7 @@ import { getClassGiftingContext } from "@/lib/gifts";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { trackEvent } from "@/lib/analytics";
 import NextTimes from "@/components/studio/NextTimes";
+import PageCity from "@/components/studio/PageCity";
 import type { NextTimes as Times } from "@/lib/studio/nextTimes";
 import ClassBody, { eachPrice } from "@/components/studio/ClassBody";
 import { spokenLength } from "@/lib/studio/schedule";
@@ -184,6 +185,7 @@ export default function ActivityDetailView({
 
   return (
     <>
+      <PageCity city={preferredCity} />
       {!hasCalendar && !Object.values(pricing.destinations).some(Boolean) && <p role="status" className="mx-auto my-4 max-w-3xl px-5 text-center text-sm text-primary">This workshop’s registration is not currently verified. <Link href="/events" className="underline">Browse current workshops</Link> or <a href="mailto:support@colorcocktailfactory.com" className="underline">contact the studio</a>.</p>}
       <nav className={hero.crumbs} aria-label="Breadcrumb"><ol><li><Link href="/" prefetch={false}>Home</Link></li><li><Link href="/activities" prefetch={false}>Classes</Link></li><li aria-current="page">{activity.title}</li></ol></nav>
 
@@ -231,7 +233,7 @@ export default function ActivityDetailView({
         <div className="mx-auto max-w-5xl px-6 mt-8"><MosaicTrivetFeature /></div>
       )}
 
-      <ClassBody activity={activity} facts={facts} related={relatedActivities.slice(0, 4)} guides={[...relatedGuides, ...visibleLocalGuides]}
+      <ClassBody activity={activity} city={preferredCity} facts={facts} related={relatedActivities.slice(0, 4)} guides={[...relatedGuides, ...visibleLocalGuides]}
         showFinishing={Boolean(activity.isPottery && !activity.finishingIncluded)} includesInstruction={activity.slug !== "open-studio"}
         end={<section className={hero.again} aria-labelledby="again-title">
           <h2 id="again-title">{isDateNight ? "Pick a night" : "Pick a time"}</h2>

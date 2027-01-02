@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { inviteHref, inviteText, spokenTime } from "@/lib/studio/invite";
+import { inviteHref, inviteSubject, inviteText, spokenTime } from "@/lib/studio/invite";
 import type { StudioCity } from "@/lib/studio/schedule";
 import { rememberAsked } from "./asked";
 import { Icon } from "./Logo";
@@ -15,13 +15,13 @@ import styles from "./Ask.module.css";
  * they made one, their pot into that thread. The button says which time it asks
  * for. Its child is the button that books it, for when the yes arrives.
  */
-export default function Ask({ city, now, id, ms, title, pot, placement = pot ? "clay" : "times", children }: { city: StudioCity; now: number; id: number; ms: number; title: string; pot?: string; placement?: string; children: ReactNode }) {
+export default function Ask({ city, now, id, ms, title, craft, pot, placement = pot ? "clay" : "times", children }: { city: StudioCity; now: number; id: number; ms: number; title: string; craft?: string; pot?: string; placement?: string; children: ReactNode }) {
   const [done, setDone] = useState<"" | "sent" | "copied" | "manual">("");
   const zone = STUDIO_LOCATIONS[city].timeZone, label = `${pot ? "Send this pot" : "Ask your person"}: ${spokenTime(ms, now, zone)}`;
   const url = typeof window === "undefined" ? "" : new URL(inviteHref({ id, ms, city, pot }), window.location.origin).toString();
 
   async function send() {
-    const text = inviteText(ms, now, zone, Boolean(pot));
+    const text = inviteText(ms, now, zone, Boolean(pot), inviteSubject(title, craft));
     trackEvent("invite_sent", { city, class_name: title, appointment_type_id: String(id), placement, method: "share" in navigator ? "share" : "copy" });
     if (navigator.share) {
       try { await navigator.share({ text, url }); setDone("sent"); rememberAsked({ id, ms, city }); return; }

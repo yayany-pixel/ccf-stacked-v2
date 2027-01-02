@@ -45,12 +45,16 @@ export type PackedClass = {
   options?: { id: number; label: string; calendar: number; at: number[] }[];
 };
 
+/** A class beyond the days Acuity was asked about. Its own description names its day, so a search for "Easter" finds it in January. */
+export type LaterClass = Pick<PackedClass, "id" | "title" | "craft" | "price" | "unit" | "href" | "flags" | "filters"> & { day: number };
+
 export type StudioSchedule = {
   city: StudioCity;
   checkedAt: string;
   verified: boolean;
   horizonDays: number;
   classes: PackedClass[];
+  later?: LaterClass[];
 };
 
 export type Start = { ms: number; spots: number | null; id: number; calendar: number; label?: string };
@@ -151,6 +155,9 @@ export function lengthLabel(minutes: number | null): string | null {
   if (minutes <= 100) return `${minutes} min`;
   return minutes % 60 === 0 ? `${minutes / 60} hours` : `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
 }
+
+/** What a row says about length. Acuity adds the lessons of a course together, and nobody means "8 hours" by four Tuesdays. */
+export const lengthOf = (item: Pick<PackedClass, "minutes" | "flags">): string | null => has(item, "series") ? "over several weeks" : lengthLabel(item.minutes);
 
 /** "90 minutes", "2 hours", "3 hours 10 minutes" */
 export function spokenLength(minutes: number): string {

@@ -27,6 +27,8 @@ export default function PartyRequest({ city: home, cities, href, title = "Plan a
   const heading = useRef<HTMLHeadingElement>(null);
   const [min, setMin] = useState("");
   useEffect(() => setMin(earliestDate(city)), [city]);
+  // Somebody who came from the Eugene pages is planning in Eugene.
+  useEffect(() => { if (cities?.includes("Eugene") && new URLSearchParams(window.location.search).get("city")?.toLowerCase() === "eugene") setCity("Eugene"); }, [cities]);
   useEffect(() => { if (request) heading.current?.focus(); }, [request, done]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
