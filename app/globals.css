@@ -53,7 +53,7 @@ html { scroll-behavior: smooth; }
 /* Next.js gives the new page the keyboard, and browsers then scroll its top edge up under the edge of the screen. Keep the header in sight. */
 #main-content { scroll-margin-top: 96px; }
 /* Netlify lays its own toolbar over the bottom of every preview, on top of the cookie question. Only previews have it. */
-iframe[src^="https://app.netlify.com"] { display: none !important; }
+div[data-netlify-site-id] { display: none !important; }
 
 body { 
   @apply bg-background text-primary antialiased;
@@ -430,4 +430,4 @@ h1, h2, h3, .font-serif { font-family: var(--square), "Arial Narrow", Arial, san
 
 /* Netlify lays its own toolbar over the foot of every preview. Our security policy
  * blocks what is inside it, which leaves a grey bar on top of the cookie buttons. */
-iframe[src^="https://app.netlify.com"] { display: none !important; }
+div[data-netlify-site-id] { display: none !important; }
