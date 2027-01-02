@@ -75,7 +75,7 @@ function Schedule({ sources, preferredCity, onCityChange, initialDay }: Props) {
                 <BookingLink href={url} target="_self" className={s.book} city={source.city} classNameText={title}
                   classId={activity.analyticsContentId ?? typeId} appointmentTypeId={typeId}
                   displayedPrice={activity.currentPrice ?? undefined} ctaLocation="Activity calendar"
-                  ariaLabel={"Book " + title + " on " + fullDayLabel(day) + " at " + time + " " + zone}>
+                  ariaLabel={(activity.isSeries ? "Book series, " : "Book " + time + ", ") + title + ", " + fullDayLabel(day) + (activity.isSeries ? " at " + time : "") + ", " + zone}>
                   {activity.isSeries ? "Book series" : "Book " + time} <ArrowUpRight size={16} aria-hidden="true" />
                 </BookingLink>}
             </li>;

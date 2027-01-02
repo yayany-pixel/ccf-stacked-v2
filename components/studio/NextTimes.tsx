@@ -32,11 +32,11 @@ function Row({ sources, city, title, category, first, ask }: Props) {
   if (!open?.times.length) return null;
   const { times, evenings } = open, today = local(shown.now, eventTimeZone(source.city)).day, length = lengthLabel(times[0].minutes);
   const button = (time: NextTime, place: string, index?: number) => {
-    const day = dayFromIso(time.date);
+    const day = dayFromIso(time.date), date = shortDay(day, today, time.start), at = clock(time.start);
     return <BookingLink key={time.id} href={time.url} target="_self" className={styles.time} city={source.city} classNameText={time.title} classId={time.contentId}
       appointmentTypeId={time.typeId} classCategory={category} displayedPrice={time.price ?? undefined} cardPosition={index} ctaLocation={place}
-      ariaLabel={`Book ${title}, ${fullDay(day)} at ${clock(time.start)}`}>
-      <small>{shortDay(day, today, time.start)}</small><span>{clock(time.start)}</span>
+      ariaLabel={`${date} ${at}, book ${title}, ${fullDay(day)}`}>
+      <small>{date}</small> <span>{at}</span>
     </BookingLink>;
   };
   return <>

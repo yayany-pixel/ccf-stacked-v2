@@ -1,6 +1,6 @@
 import { ACUITY_BOOKING_URL, ACUITY_SCHEDULER_PATH } from "@/lib/booking";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { clock, fullDay, local, priceOf, type Start, type StudioCity, type StudioClass } from "./schedule";
+import { fullDay, local, priceOf, type Start, type StudioCity, type StudioClass } from "./schedule";
 
 const two = (value: number) => String(value).padStart(2, "0");
 
@@ -23,8 +23,13 @@ export function bookingHref(start: Start, city: StudioCity, course = false): str
   return url.toString();
 }
 
-/** What a screen reader hears on a button that only shows a time. */
-export function bookingLabel(item: StudioClass, name: string, start: Start, city: StudioCity): string {
-  const { day, minutes } = local(start.ms, STUDIO_LOCATIONS[city].timeZone), { amount, covers } = priceOf(item);
-  return `Book ${name}${start.label ? `, ${start.label}` : ""}, ${fullDay(day)} at ${clock(minutes)}, ${amount} ${covers}`;
+/**
+ * What a screen reader hears on a button that only shows a time. It begins with
+ * the words that are on the button: somebody who tells the phone to tap
+ * "7:30 PM" has to get the button that says so.
+ */
+export function bookingLabel(item: StudioClass, name: string, start: Start, city: StudioCity, seen: string): string {
+  const { day } = local(start.ms, STUDIO_LOCATIONS[city].timeZone), { amount, covers } = priceOf(item);
+  const series = start.label && !seen.includes(start.label) ? `, ${start.label}` : "";
+  return `${seen}, ${seen.startsWith("Book") ? "" : "book "}${name}${series}, ${fullDay(day)}, ${amount} ${covers}`;
 }

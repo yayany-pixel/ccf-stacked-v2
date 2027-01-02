@@ -23,7 +23,7 @@ export default function Answers() {
     <ul className={styles.answers} data-click-section="answers">
       {LEADERS[city].map(({ id, short }) => <li key={id} className={styles.answer}>
         <div className={styles.what}><h2>{short}</h2><p>Current price and times are in Acuity</p></div>
-        <a className={styles.book} href={appointmentBookingUrl(id, STUDIO_BOOKING_CALENDARS[city])} aria-label={`See dates for ${short}`}><b>See</b><span>dates</span></a>
+        <a className={styles.book} href={appointmentBookingUrl(id, STUDIO_BOOKING_CALENDARS[city])} aria-label={`See dates for ${short}`}><b>See</b> <span>dates</span></a>
       </li>)}
     </ul>
   );
@@ -49,8 +49,8 @@ function AnswerRow({ answer: { item, name, start, also }, position }: { answer: 
       </div>
       <BookingLink href={bookingHref(start, city, has(item, "series"))} target="_self" className={styles.book} city={city} classNameText={item.title} classId={String(start.id)}
         appointmentTypeId={String(start.id)} classCategory={item.craft} displayedPrice={item.price ?? undefined} cardPosition={position}
-        ctaLocation="Homepage first screen" ariaLabel={bookingLabel(item, name, start, city)}>
-        <b>Book</b><span>{clock(at.minutes)}</span>
+        ctaLocation="Homepage first screen" ariaLabel={bookingLabel(item, name, start, city, `Book ${clock(at.minutes)}`)}>
+        <b>Book</b> <span>{clock(at.minutes)}</span>
       </BookingLink>
       <div id={panel} className={styles.panel} hidden={!open}>{open && <AllTimes item={item} name={name} placement="Homepage first screen" position={position} />}</div>
     </li>
@@ -67,8 +67,8 @@ function WaitingRow({ item, start }: { item: StudioClass; start: Start }) {
         <p>{name}, {spokenTime(start.ms, now, zone)}. <button type="button" className={styles.plainLink} data-click-id="forget-invitation" onClick={() => rememberAsked(null)}>Forget it</button></p>
       </div>
       <BookingLink href={bookingHref(start, city, has(item, "series"))} target="_self" className={styles.book} city={city} classNameText={item.title} classId={String(start.id)} appointmentTypeId={String(start.id)}
-        classCategory={item.craft} displayedPrice={item.price ?? undefined} ctaLocation="After an invitation" ariaLabel={bookingLabel(item, name, start, city)}>
-        <b>Book</b><span>{clock(local(start.ms, zone).minutes)}</span>
+        classCategory={item.craft} displayedPrice={item.price ?? undefined} ctaLocation="After an invitation" ariaLabel={bookingLabel(item, name, start, city, `Book ${clock(local(start.ms, zone).minutes)}`)}>
+        <b>Book</b> <span>{clock(local(start.ms, zone).minutes)}</span>
       </BookingLink>
     </li>
   );

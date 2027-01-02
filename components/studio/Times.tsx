@@ -11,15 +11,16 @@ export function TimeButton({ item, name = item.title, start, withDay, placement,
   item: StudioClass; name?: string; start: Start; withDay?: boolean; placement: string; position?: number;
 }) {
   const { city, zone, now } = useSchedule();
-  const { day, minutes } = local(start.ms, zone);
+  const { day, minutes } = local(start.ms, zone), at = clock(minutes);
+  const date = withDay && (start.label ?? shortDay(day, local(now, zone).day, minutes)), left = start.spots !== null && `${start.spots} left`;
   return (
     <BookingLink href={bookingHref(start, city, has(item, "series"))} target="_self" className={withDay ? styles.timeTwo : styles.time}
-      ariaLabel={bookingLabel(item, name, start, city)} city={city} classNameText={item.title} classId={String(start.id)}
+      ariaLabel={bookingLabel(item, name, start, city, [date, at, left].filter(Boolean).join(" "))} city={city} classNameText={item.title} classId={String(start.id)}
       appointmentTypeId={String(start.id)} classCategory={item.craft} displayedPrice={item.price ?? undefined}
       cardPosition={position} ctaLocation={placement}>
-      {withDay && <small>{start.label ?? shortDay(day, local(now, zone).day, minutes)}</small>}
-      <span>{clock(minutes)}</span>
-      {start.spots !== null && <small className={styles.left}>{start.spots} left</small>}
+      {date && <small>{date}</small>}{" "}
+      <span>{at}</span>{" "}
+      {left && <small className={styles.left}>{left}</small>}
     </BookingLink>
   );
 }

@@ -105,9 +105,9 @@ export default function Board() {
       </div>
 
       <div className={styles.tabs} role="group" aria-label="Choose a day">
-        <button type="button" aria-pressed={day === null} onClick={() => pick("any", "any_day")}><small>Any</small>day</button>
-        {tabs.map(date => <button type="button" key={date} data-date={isoDay(date)} aria-pressed={date === day} aria-label={`${date === today ? "Today, " : ""}${fullDay(date)}`} onClick={() => pick(date, "tab")}>
-          <small>{date === today ? "Today" : shortWeekday(date)}</small>{dayOfMonth(date)}
+        <button type="button" aria-pressed={day === null} onClick={() => pick("any", "any_day")}><small>Any</small> day</button>
+        {tabs.map(date => <button type="button" key={date} data-date={isoDay(date)} aria-pressed={date === day} aria-label={`${date === today ? "Today" : shortWeekday(date)} ${dayOfMonth(date)}, ${fullDay(date)}`} onClick={() => pick(date, "tab")}>
+          <small>{date === today ? "Today" : shortWeekday(date)}</small>{" "}{dayOfMonth(date)}
         </button>)}
         <span className={styles.later} data-on={beyond !== null || undefined}>
           <button type="button" aria-pressed={beyond !== null} onClick={openLater} tabIndex={-1} aria-hidden="true"><small>{beyond !== null ? monthName(beyond).slice(0, 3) : "Later"}</small>{beyond !== null ? dayOfMonth(beyond) : "…"}</button>
