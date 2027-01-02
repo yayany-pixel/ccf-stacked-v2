@@ -16,10 +16,13 @@ const KEEP = 600_000;
 
 /** Four times of one class, each opening Acuity with that time chosen. The row keeps its height while it loads. */
 export default function NextTimes(props: Props) {
-  return <Suspense fallback={<Waiting />}><Row {...props} /></Suspense>;
+  return <Suspense fallback={<Waiting ask={props.ask} />}><Row {...props} /></Suspense>;
 }
 
-const Waiting = () => <div className={styles.next} aria-busy="true"><p>Looking up the next times</p><div>{[0, 1, 2, 3].map(key => <span key={key} className={styles.wait} />)}</div></div>;
+const Waiting = ({ ask }: { ask?: boolean }) => <>
+  <div className={styles.next} aria-busy="true"><p>Looking up the next times</p><div>{[0, 1, 2, 3].map(key => <span key={key} className={styles.wait} />)}</div></div>
+  {ask && <div className={styles.ask}><span className={styles.waitAsk} /></div>}
+</>;
 
 function Row({ sources, city, title, category, first, ask }: Props) {
   const given = first ? use(first) : null;
@@ -27,7 +30,7 @@ function Row({ sources, city, title, category, first, ask }: Props) {
   const shown = useMemo(() => snapshot ? nextTimes(snapshot.data, sources, snapshot.now) : given, [snapshot, given, sources]);
   const source = sources.find(item => item.city === city) ?? sources[0];
   if (!source || (failed && (!given || Date.now() - given.now > KEEP))) return null;
-  if (!shown) return <Waiting />;
+  if (!shown) return <Waiting ask={ask && source.city !== "online"} />;
   const open = shown.cities[source.city];
   if (!open?.times.length) return null;
   const { times, evenings } = open, today = local(shown.now, eventTimeZone(source.city)).day, length = lengthLabel(times[0].minutes);

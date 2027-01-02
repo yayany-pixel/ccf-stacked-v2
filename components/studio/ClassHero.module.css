@@ -29,6 +29,7 @@
 .ask > .yes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 16px; }
 .ask { margin-top: 10px; }
 .ask .time { min-width: 92px; }
+.waitAsk { width: 270px; max-width: 100%; height: 48px; background: #e9b21d; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
 .actions { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 10px; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .options { display: grid; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }
