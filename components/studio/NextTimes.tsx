@@ -44,8 +44,6 @@ function Row({ sources, city, title, category, first, ask }: Props) {
       <p>{evenings ? "Evenings" : "Next times"}{length && `, ${length} each`}{source.city === "online" && `, ${STUDIO_LOCATIONS.chicago.timeZoneLabel}`}</p>
       <div>{times.map((time, index) => button(time, "Class page next times", index + 1))}</div>
     </div>
-    {ask && open.ask && source.city !== "online" && <div className={styles.ask}>
-      <Ask city={source.city} now={shown.now} id={Number(open.ask.typeId)} ms={open.ask.ms} title={title} placement="class_page">{button(open.ask, "After an invitation")}</Ask>
-    </div>}
+    {ask && open.ask && source.city !== "online" && <Ask city={source.city} now={shown.now} id={Number(open.ask.typeId)} ms={open.ask.ms} title={title} placement="class_page" look={{ ask: styles.ask, yes: styles.yes }}>{button(open.ask, "After an invitation")}</Ask>}
   </>;
 }

@@ -7,7 +7,6 @@ import { inviteHref, inviteSubject, inviteText, spokenTime } from "@/lib/studio/
 import type { StudioCity } from "@/lib/studio/schedule";
 import { rememberAsked } from "./asked";
 import { Icon } from "./Logo";
-import styles from "./Ask.module.css";
 
 /**
  * Most bookings are for two, and two people have to agree first. That happens in
@@ -15,7 +14,7 @@ import styles from "./Ask.module.css";
  * they made one, their pot into that thread. The button says which time it asks
  * for. Its child is the button that books it, for when the yes arrives.
  */
-export default function Ask({ city, now, id, ms, title, craft, pot, placement = pot ? "clay" : "times", children }: { city: StudioCity; now: number; id: number; ms: number; title: string; craft?: string; pot?: string; placement?: string; children: ReactNode }) {
+export default function Ask({ city, now, id, ms, title, craft, pot, placement = pot ? "clay" : "times", look, children }: { city: StudioCity; now: number; id: number; ms: number; title: string; craft?: string; pot?: string; placement?: string; /** Class names of the page it stands on, so that no page loads the styles of another. */ look: { ask: string; yes: string }; children: ReactNode }) {
   const [done, setDone] = useState<"" | "sent" | "copied" | "manual">("");
   const zone = STUDIO_LOCATIONS[city].timeZone, label = `${pot ? "Send this pot" : "Ask your person"}: ${spokenTime(ms, now, zone)}`;
   const url = typeof window === "undefined" ? "" : new URL(inviteHref({ id, ms, city, pot }), window.location.origin).toString();
@@ -33,10 +32,10 @@ export default function Ask({ city, now, id, ms, title, craft, pot, placement = 
   }
 
   return (
-    <div className={styles.ask}>
+    <div className={look.ask}>
       <button type="button" data-click-id="ask-someone" onClick={send} aria-label={`${label}. Sends an invitation to ${title}`}><Icon name="send" size={24} /> {label}</button>
       <p role="status">{done === "copied" ? "Copied. Paste it to your person." : done === "manual" ? <>Copy this link for your person: <span>{url}</span></> : null}</p>
-      {done && <p className={styles.yes}>When they say yes: {children}</p>}
+      {done && <p className={look.yes}>When they say yes: {children}</p>}
     </div>
   );
 }

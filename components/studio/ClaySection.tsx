@@ -163,7 +163,7 @@ export default function ClaySection() {
         {live && together && night && <>
           <h3>Or two, on one wheel</h3>
           <ul className={styles.rows}><ClassRow row={{ item: together, starts: openStarts(together, now) }} day={null} position={2} placement="Homepage clay" /></ul>
-          <Ask city={city} now={now} id={night.start.id} ms={night.start.ms} title={LEADERS[city][0].short} pot={encodePot(pot, pair)}><TimeButton item={together} name={LEADERS[city][0].short} start={night.start} withDay placement="After an invitation" /></Ask>
+          <Ask city={city} now={now} id={night.start.id} ms={night.start.ms} title={LEADERS[city][0].short} pot={encodePot(pot, pair)} look={{ ask: styles.ask, yes: styles.yes }}><TimeButton item={together} name={LEADERS[city][0].short} start={night.start} withDay placement="After an invitation" /></Ask>
         </>}
       </div>
     </section>

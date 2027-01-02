@@ -70,7 +70,7 @@ export default function ClassRow({ row: { item, starts }, day, position, placeme
   );
 }
 
-const DAYS_FIRST = 5;
+const DAYS_FIRST = 5, LOOK = { ask: styles.ask, yes: styles.yes };
 
 /** Every open time of one class, day by day, with the two things people do before they book: read more and ask somebody. */
 export function AllTimes({ item, name = item.title, placement, position, from = null, intro }: { item: StudioClass; name?: string; placement: string; position?: number; /** The day somebody has chosen. Days before it are not what they asked for. */ from?: number | null; intro?: boolean }) {
@@ -93,7 +93,7 @@ export function AllTimes({ item, name = item.title, placement, position, from = 
     <div className={styles.panelEnd}>
       {all.length > limit && <button type="button" className={styles.plainLink} onClick={() => setLimit(limit + 10)}>More days</button>}
       {item.href && <Link href={item.href} prefetch={false} className={styles.plainLink} data-click-id="class-details">About this class</Link>}
-      {ask && <Ask city={city} now={now} id={ask.id} ms={ask.ms} title={name} craft={item.craft}><TimeButton item={item} name={name} start={ask} withDay placement="After an invitation" /></Ask>}
+      {ask && <Ask city={city} now={now} id={ask.id} ms={ask.ms} title={name} craft={item.craft} look={LOOK}><TimeButton item={item} name={name} start={ask} withDay placement="After an invitation" /></Ask>}
     </div>
   </>;
 }

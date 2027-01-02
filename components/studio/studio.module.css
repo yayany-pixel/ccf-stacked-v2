@@ -75,6 +75,17 @@
 .waiting .what { height: auto; min-height: 78px; padding-block: 10px; }
 .waiting .plainLink { min-height: 0; }
 
+/* ---------- asking somebody ---------- */
+.ask { display: grid; justify-items: start; }
+.ask > button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 12px; background: var(--yellow); color: #15141a; font-size: 16px; font-weight: 650; text-align: left; cursor: pointer;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+.studio .ask > button:focus-visible { outline: 3px solid #2f6be6; outline-offset: -6px; }
+.studio .ask > p { margin: 0; font-size: 14px; }
+.ask > p > span { overflow-wrap: anywhere; user-select: all; }
+.studio .ask > .yes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 16px; }
+
 /* ---------- times ---------- */
 .times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .time, .timeTwo { position: relative; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; min-width: 76px; height: 46px; padding: 0 9px; background: var(--green); color: #fff; font-size: 15px; font-weight: 650; line-height: 18px; white-space: nowrap; }
