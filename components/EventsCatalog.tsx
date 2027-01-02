@@ -1,16 +1,16 @@
 "use client";
 
 import { potteryDateKit } from "@/lib/potteryDateKit";
-import { ActivityCard } from "./HomePageClient";
+import ActivityCard from "./homepage/ActivityCard";
 import ClassCarousel from "./homepage/ClassCarousel";
 import { useMemo } from "react";
 import { studioPickRank } from "@/lib/homepage/artwork";
 import { matchesClassFilter, matchesWorkshopDate, isAdultOnly } from "@/lib/workshopFilters";
 import type { HomepageData } from "@/lib/homepage/types";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import styles from "./HomePageClient.module.css";
+import styles from "./homepage/ActivityCard.module.css";
 
-/** Same cards as the home page, one card per appointment type on Events.
+/** One card per appointment type.
  * Unlike the date timeline, the catalog includes unscheduled workshops. */
 export default function EventsCatalog({ data, city, category, when, budget, audience, byob, query }: {
   data: HomepageData; city: string; category: string; when?: string; budget?: string; audience?: string; byob?: string; query?: string;

@@ -166,7 +166,7 @@ export default function ActivityDetailView({
   };
 
   const shownPrice = eachPrice(displayPricing.displayPrice, activity.title);
-  const nextTimes = !pricing.variants?.length && <NextTimes id={activity.destinations[preferredCity]?.appointmentTypeId} city={preferredCity} title={activity.title} category={activity.categoryLabel} />;
+  const nextTimes = !pricing.variants?.length && <NextTimes sources={calendarSources} city={preferredCity} title={activity.title} category={activity.categoryLabel} />;
   const facts: [string, string][] = [
     ["Duration", activity.duration],
     ["Ticket", admissionText],
@@ -177,7 +177,7 @@ export default function ActivityDetailView({
   return (
     <>
       {!hasCalendar && !Object.values(pricing.destinations).some(Boolean) && <p role="status" className="mx-auto my-4 max-w-3xl px-5 text-center text-sm text-primary">This workshop’s registration is not currently verified. <Link href="/events" className="underline">Browse current workshops</Link> or <a href="mailto:support@colorcocktailfactory.com" className="underline">contact the studio</a>.</p>}
-      <nav className={hero.crumbs} aria-label="Breadcrumb"><ol><li><Link href="/">Home</Link></li><li><Link href="/activities">Classes</Link></li><li aria-current="page">{activity.title}</li></ol></nav>
+      <nav className={hero.crumbs} aria-label="Breadcrumb"><ol><li><Link href="/" prefetch={false}>Home</Link></li><li><Link href="/activities" prefetch={false}>Classes</Link></li><li aria-current="page">{activity.title}</li></ol></nav>
 
       {/* The class, what it costs, and the next times to book, before anything else. */}
       <section ref={top} className={hero.hero} aria-labelledby="class-title">

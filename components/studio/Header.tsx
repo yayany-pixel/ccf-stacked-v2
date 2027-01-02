@@ -31,7 +31,7 @@ export default function Header({ city, links, home = false }: { city: StudioCity
   const other = city === "chicago" ? "eugene" : "chicago";
   return (
     <header ref={header} className={home ? styles.header : `${styles.header} ${styles.bordered}`}>
-      <Link href={city === "eugene" ? "/eugene" : "/"} className={styles.wordmark} aria-current={home ? "page" : undefined}>{!home && <Logo square={1} />}Color Cocktail Factory</Link>
+      <Link href={city === "eugene" ? "/eugene" : "/"} prefetch={false} className={styles.wordmark} aria-current={home ? "page" : undefined}>{!home && <Logo square={1} />}Color Cocktail Factory</Link>
       <nav className={styles.wideNav} aria-label="Main">{links.slice(0, 5).map(link => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}</nav>
       <details className={styles.cityMenu}>
         <summary>{STUDIO_LOCATIONS[city].label}</summary>

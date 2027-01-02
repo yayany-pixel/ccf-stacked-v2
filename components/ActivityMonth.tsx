@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DAYS, addDays, fullDayLabel, monthDays, parseDay, weekday } from "@/lib/homepage/calendar";
-import calendar from "./homepage/MonthCalendar.module.css";
+import calendar from "./MonthGrid.module.css";
 import s from "./ActivityMonth.module.css";
 
 const monthName = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });

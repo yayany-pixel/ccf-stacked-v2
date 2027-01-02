@@ -25,6 +25,3 @@ export function KidsHeader({ city }: { city?: CityParam }) {
 export function CityHeaderSwitch({ city, children }: { city: CityParam; children: ReactNode }) {
   return isKidsPath(usePathname() ?? "") ? <KidsHeader city={city} /> : <>{children}</>;
 }
-export function HideOnKids({ children }: { children: ReactNode }) {
-  return isKidsPath(usePathname() ?? "") ? null : <>{children}</>;
-}

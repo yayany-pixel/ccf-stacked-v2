@@ -46,7 +46,7 @@ async function say(text: string): Promise<"shared" | "copied" | "closed" | "manu
 function Card({ invite }: { invite: Required<Invite> }) {
   const { classes, city, now, zone, live } = useSchedule();
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), bench = useRef<Bench | null>(null);
-  const [said, setSaid] = useState(false), [note, setNote] = useState("");
+  const [said, setSaid] = useState(false), [note, setNote] = useState(""), [drawn, setDrawn] = useState(false);
   const made = useMemo(() => decodePot(invite.pot), [invite.pot]), pair = made?.pair ?? PAIRS[0];
   const item = classes.find(entry => entry.id === invite.id || entry.starts.some(start => start.id === invite.id));
   const starts = item ? openStarts(item, now).filter(start => start.id === invite.id) : [];
@@ -68,7 +68,7 @@ function Card({ invite }: { invite: Required<Invite> }) {
       };
       observer = new ResizeObserver(fit);
       observer.observe(host);
-      fit();
+      fit(); setDrawn(true);
     });
     trackEvent("invite_open", { city, appointment_type_id: String(invite.id), with_pot: Boolean(made) });
     return () => { gone = true; observer?.disconnect(); bench.current?.destroy(); bench.current = null; };
@@ -84,7 +84,7 @@ function Card({ invite }: { invite: Required<Invite> }) {
   return <>
     <main id="main-content" tabIndex={-1} data-click-section="invitation">
       <div ref={stage} className={styles.stage} style={{ "--left": pair[0], "--right": pair[1], "--on-left": textOn(pair[0]), "--on-right": textOn(pair[1]) } as CSSProperties}>
-        <canvas ref={canvas} width={79} height={52} role="img" aria-label={said ? "Two dinosaurs at one pottery wheel, all four hands on the pot" : "One dinosaur at a pottery wheel with a pot. The place beside it is empty."} />
+        <canvas ref={canvas} width={79} height={52} hidden={!drawn} role="img" aria-label={said ? "Two dinosaurs at one pottery wheel, all four hands on the pot" : "One dinosaur at a pottery wheel with a pot. The place beside it is empty."} />
         <h1><span>{!item ? "We lost that one." : over ? "That one has spun." : said ? "That’s two." : "They’re booking."}</span> <span>{!item || over ? "" : said ? "Tell them." : "Just say yes."}</span></h1>
       </div>
 

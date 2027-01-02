@@ -13,8 +13,8 @@ import MetaPixel from "@/components/MetaPixel";
 import Footer from "@/components/Footer";
 import AskCCFWidget from "@/components/askccf/AskCCFWidget";
 import PrivacyPreferences from "@/components/PrivacyPreferences";
-import { HideOnKids } from "@/components/kids/KidsChrome";
-import HomeChromeBoundary, { HideOnDesignPreview } from "@/components/homepage/HomeChromeBoundary";
+import HideOnKids from "@/components/kids/HideOnKids";
+import HomeChromeBoundary from "@/components/homepage/HomeChromeBoundary";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -115,16 +115,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to main content
         </a>
-        <HideOnDesignPreview><HideOnKids><HomeChromeBoundary><SiteHeader /></HomeChromeBoundary></HideOnKids></HideOnDesignPreview>
+        <HideOnKids><HomeChromeBoundary><SiteHeader /></HomeChromeBoundary></HideOnKids>
         {children}
-        <HideOnDesignPreview><HideOnKids>
-          <HomeChromeBoundary>
-          <Footer />
-          </HomeChromeBoundary>
-        </HideOnKids>
+        <HideOnKids><HomeChromeBoundary><Footer /></HomeChromeBoundary></HideOnKids>
         <AskCCFWidget />
         <PrivacyPreferences />
-        </HideOnDesignPreview>
       </body>
     </html>
   );

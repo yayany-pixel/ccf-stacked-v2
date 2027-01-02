@@ -4,6 +4,7 @@
 .page :is(a, button):focus-visible { outline: 3px solid #2f6be6; outline-offset: 2px; }
 .stage { position: relative; height: calc(100px + 38 * 100vw / 79); overflow: hidden; background: linear-gradient(90deg, var(--right) 50%, var(--left) 50%); border-bottom: var(--line); }
 .stage canvas { position: absolute; bottom: 0; left: 50%; translate: -50% 0; max-width: none; image-rendering: pixelated; }
+.stage [hidden] { display: none; }
 .stage h1 { position: relative; display: grid; grid-template-columns: 1fr 1fr; font: 750 min(8.7vw, 96px)/0.92 var(--square), "Arial Narrow", sans-serif; }
 .stage h1 span { padding: 14px 8px 0 var(--edge); color: var(--on-right); }
 .stage h1 span + span { padding-left: 14px; color: var(--on-left); }

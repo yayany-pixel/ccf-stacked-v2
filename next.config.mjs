@@ -49,6 +49,8 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   swcMinify: true,
+  // Each page loads its own styles. Merging them sent every online workshop's CSS to the homepage.
+  experimental: { cssChunking: 'strict' },
   async rewrites() {
     return [
       { source: '/sitemap-:key.xml', destination: '/maps/:key' },

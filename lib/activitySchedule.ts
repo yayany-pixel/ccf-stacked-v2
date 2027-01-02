@@ -40,6 +40,19 @@ export function matchingActivities(activities: HomepageActivity[], source: Activ
   });
 }
 
+const GROUPS = ["handbuilding", "painting", "paper-pigment", "parent-and-me"] as const;
+/** Which classes a page is about, short enough for an address: "79006071,91935746" or "handbuilding". */
+export function timesKey(sources: ActivitySource[]): string {
+  return [...new Set(sources.flatMap(source => source.group ? [source.group] : (source.offerings ?? []).map(offering => String(offering.id))))].sort().join(",");
+}
+/** The other direction, for the server. Null for anything that is not a short list of class numbers and known groups. */
+export function readTimesKey(key: string): ((activity: HomepageActivity) => boolean) | null {
+  const parts = key.split(",");
+  if (!key || parts.length > 40 || !parts.every(part => /^\d{1,12}$/.test(part) || (GROUPS as readonly string[]).includes(part))) return null;
+  const ids = new Set(parts.filter(part => /^\d/.test(part)).map(Number)), groups = GROUPS.filter(group => parts.includes(group));
+  return activity => ids.has(activity.appointmentTypeId) || groups.some(group => (["chicago", "eugene"] as const).some(city => matchingActivities([activity], { city, group }).length > 0));
+}
+
 export function activityTimes(data: HomepageData, source: ActivitySource, now: number): ActivityTime[] {
   if (data.catalogState !== "verified" || data.availabilityState !== "verified") return [];
   const { city } = source;

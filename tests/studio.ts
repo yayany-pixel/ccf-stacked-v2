@@ -11,6 +11,8 @@ import { answers, filterFromUrl, matches, nextDayWith, rowsOn, suggestedDay, sug
 import { bookingHref } from "../lib/studio/book";
 import { BLUE, decodePot, drawScene, encodePot, multiply, otherInk, PAIRS, potFromReading, readPot, resting, shape, YELLOW } from "../lib/studio/clay";
 import { inviteHref, inviteText, parseInvite } from "../lib/studio/invite";
+import { readTimesKey, timesKey } from "../lib/activitySchedule";
+import { scheduleCache } from "../lib/studio/cacheHeaders";
 import { pixelPng } from "../lib/studio/png";
 import { homeMetadata } from "../lib/studio/meta";
 import { outOfSeason, packSchedule, tidyTitle } from "../lib/studio/pack";
@@ -156,6 +158,18 @@ assert.ok(Math.abs(widest - (31 - 20)) <= 2, `widest where they stopped longest:
   const png = pixelPng(151, 79, 8, fill => drawScene(fill, resting(151, 79, own, PAIRS[1], { rest: 1, away: 60 })));
   assert.deepEqual([...png.slice(1, 4)], [80, 78, 71]);
   assert.ok(png.length < 12_000, `a message picture is ${png.length} bytes`);
+}
+
+// --- A class page asks only for its own classes -------------------------------------------------
+{
+  const key = timesKey([{ city: "chicago", offerings: [{ id: 79006071 }] }, { city: "eugene", offerings: [{ id: 91935746 }] }]);
+  assert.equal(key, "79006071,91935746");
+  const wanted = readTimesKey(key)!;
+  assert.deepEqual(data.activities.filter(wanted).map(item => item.appointmentTypeId).sort(), [79006071, 91935746].filter(id => data.activities.some(item => item.appointmentTypeId === id)));
+  assert.ok(readTimesKey("handbuilding"));
+  for (const bad of ["", "everything", "79006071,", "79006071;1", "../homepage", Array.from({ length: 41 }, (_, index) => index).join(",")]) assert.equal(readTimesKey(bad), null, bad);
+  assert.match(scheduleCache(true)["Netlify-CDN-Cache-Control"], /stale-while-revalidate/);
+  assert.deepEqual(scheduleCache(false), { "Cache-Control": "no-store" }, "a failed answer is never kept");
 }
 
 // --- Every section name in the site can be counted ---------------------------------------------

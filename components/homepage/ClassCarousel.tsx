@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import styles from "../HomePageClient.module.css";
+import styles from "./ActivityCard.module.css";
 
 /** A native, single-row shelf. Links and disclosure controls keep their own keys. */
 export default function ClassCarousel({ children, resetKey, count, batchSize = count }: {

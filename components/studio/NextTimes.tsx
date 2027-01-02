@@ -1,40 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import BookingLink from "@/components/BookingLink";
-import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { openStarts } from "@/lib/studio/board";
-import { bookingHref, bookingLabel } from "@/lib/studio/book";
-import { clock, lengthLabel, local, shortDay, unpackClass, type StudioCity, type StudioClass, type StudioSchedule } from "@/lib/studio/schedule";
+import { activityTimes, type ActivitySource } from "@/lib/activitySchedule";
+import { STUDIO_LOCATIONS, eventTimeZone } from "@/lib/locations";
+import { clock, dayFromIso, fullDay, lengthLabel, local, shortDay } from "@/lib/studio/schedule";
+import { useClassTimes } from "./classTimes";
 import styles from "./ClassHero.module.css";
 
 /** The next four times of one class, each opening Acuity with that time chosen. The row keeps its height while it loads. */
-export default function NextTimes({ id, city, title, category }: { id?: number | string; city: StudioCity; title: string; category: string }) {
-  const [item, setItem] = useState<StudioClass | null | undefined>(undefined);
-  useEffect(() => {
-    let active = true;
-    setItem(undefined);
-    if (!id) { setItem(null); return; }
-    fetch(`/api/schedule/${city}`).then(response => response.ok ? response.json() as Promise<StudioSchedule> : null)
-      .then(schedule => {
-        if (!active) return;
-        const packed = schedule?.verified ? schedule.classes.find(entry => entry.id === Number(id)) : undefined;
-        setItem(packed ? unpackClass(packed) : null);
-      }).catch(() => { if (active) setItem(null); });
-    return () => { active = false; };
-  }, [id, city]);
-  if (item === null) return null;
-  const now = Date.now(), zone = STUDIO_LOCATIONS[city].timeZone, today = local(now, zone).day, length = item && lengthLabel(item.minutes);
+export default function NextTimes({ sources, city, title, category }: { sources: ActivitySource[]; city: string; title: string; category: string }) {
+  const { snapshot, failed } = useClassTimes(sources);
+  const source = sources.find(item => item.city === city) ?? sources[0];
+  const times = useMemo(() => snapshot && source ? activityTimes(snapshot.data, source, snapshot.now).filter(time => time.spots !== 0).slice(0, 4) : null, [snapshot, source]);
+  if (failed || !source || times?.length === 0) return null;
+  const zone = eventTimeZone(source.city), today = snapshot ? local(snapshot.now, zone).day : 0, length = lengthLabel(times?.[0].activity.durationMinutes ?? null);
   return (
-    <div className={styles.next} aria-busy={item === undefined}>
-      <p>{item === undefined ? "Looking up the next times" : <>Next times{length && `, ${length} each`}</>}</p>
-      <div>{item === undefined ? [0, 1, 2, 3].map(key => <span key={key} className={styles.wait} />) : openStarts(item, now).slice(0, 4).map((start, index) => {
-        const { day, minutes } = local(start.ms, zone);
-        return <BookingLink key={start.ms} href={bookingHref(start, city)} target="_self" className={styles.time} city={city} classNameText={title} classId={String(start.id)}
-          appointmentTypeId={String(start.id)} classCategory={category} displayedPrice={item.price ?? undefined} cardPosition={index + 1} ctaLocation="Class page next times" ariaLabel={bookingLabel(item, title, start, city)}>
-          <small>{shortDay(day, today, minutes)}</small><span>{clock(minutes)}</span>
+    <div className={styles.next} aria-busy={!times}>
+      <p>{times ? <>Next times{length && `, ${length} each`}{source.city === "online" && `, ${STUDIO_LOCATIONS.chicago.timeZoneLabel}`}</> : "Looking up the next times"}</p>
+      <div>{times ? times.map((time, index) => {
+        const day = dayFromIso(time.date), id = String(time.activity.appointmentTypeId);
+        return <BookingLink key={time.id} href={time.url} target="_self" className={styles.time} city={source.city} classNameText={time.activity.title} classId={time.activity.analyticsContentId ?? id}
+          appointmentTypeId={id} classCategory={category} displayedPrice={time.activity.currentPrice ?? undefined} cardPosition={index + 1} ctaLocation="Class page next times"
+          ariaLabel={`Book ${title}, ${fullDay(day)} at ${clock(time.start)}`}>
+          <small>{shortDay(day, today, time.start)}</small><span>{clock(time.start)}</span>
         </BookingLink>;
-      })}</div>
+      }) : [0, 1, 2, 3].map(key => <span key={key} className={styles.wait} />)}</div>
     </div>
   );
 }

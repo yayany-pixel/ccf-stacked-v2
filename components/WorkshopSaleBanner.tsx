@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { resolveSaleDeadline, saleSecondsRemaining, saleTimeUnits, WORKSHOP_SALE_CONFIG, type WorkshopSaleConfig } from "@/lib/homepage/sale";
-import styles from "./HomePageClient.module.css";
+import styles from "./homepage/ActivityCard.module.css";
 
 export default function WorkshopSaleBanner({ config = WORKSHOP_SALE_CONFIG }: { config?: WorkshopSaleConfig }) {
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(null);

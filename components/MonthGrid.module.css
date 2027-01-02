@@ -1,0 +1,122 @@
+.calendar {
+  --cal-ink: #15141a;
+  --cal-blue: #2f5325;
+  --cal-muted: #4b4a54;
+  --cal-line: #15141a;
+  --cal-wash: #fff3cf;
+  --cal-border: #15141a;
+  margin: 56px 0 50px;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--cal-line);
+  color: var(--cal-ink);
+}
+
+.monthCard {
+  padding: 16px;
+  border: 1px solid var(--cal-line);
+  border-radius: 0;
+  background: #fff;
+}
+
+.monthHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.calendar .monthHeader h3 {
+  color: var(--cal-ink);
+  font: 650 17px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.02em;
+}
+
+.arrows { display: flex; gap: 4px; }
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+  color: var(--cal-blue);
+  background: transparent;
+}
+
+.calendar button:disabled { cursor: default; }
+.arrows button:disabled { color: #8d8c95; }
+.arrows button:hover:not(:disabled) { background: var(--cal-wash); }
+
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.weekday {
+  padding-bottom: 7px;
+  color: var(--cal-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.calendar .day {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 49px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--cal-muted);
+  background: transparent;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar .day[data-has-classes] { background: var(--cal-wash); color: #15141a; }
+.calendar .day:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cal-blue); }
+.calendar .day:disabled { color: #8d8c95; }
+.calendar .day[aria-pressed="true"] { background: var(--cal-blue); color: #fff; }
+.calendar .day[aria-current="date"]::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.day small { font-size: 10px; font-weight: 500; }
+.day:disabled small { visibility: hidden; }
+
+.monthFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 13px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cal-line);
+  font-size: 11px;
+  color: var(--cal-muted);
+}
+
+@media (max-width: 780px) {
+  .calendar { margin: 40px 0 34px; padding-top: 25px; }
+  .monthCard { padding: 12px 13px 9px; }
+  .monthHeader { margin-bottom: 8px; }
+  .calendar .day { min-height: 43px; }
+  .monthFooter { margin-top: 8px; }
+}

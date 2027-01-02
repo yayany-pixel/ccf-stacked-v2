@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import TerrariumArticles from "@/components/TerrariumArticles";
 import { activitySources } from "@/lib/activityCalendarSources";
+import { timesKey } from "@/lib/activitySchedule";
 import ActivityDetailView from "@/components/ActivityDetailView";
 import {
   getActivityDetailBySlug,
@@ -214,8 +215,11 @@ export default async function ActivityPage({
     ]
   };
 
+  const sources = activitySources(activity.slug, pricing);
   return (
     <>
+      {/* Ask for the times while the page is still arriving, so that they are there when it wakes up. */}
+      {sources.length > 0 && <link rel="preload" as="fetch" href={`/api/times/${timesKey(sources)}`} crossOrigin="anonymous" />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -233,7 +237,7 @@ export default async function ActivityPage({
             eugene: getActivityPhotoForCity(activity, "eugene"),
           }}
           pricing={pricing}
-          calendarSources={activitySources(activity.slug, pricing)}
+          calendarSources={sources}
           terrariumArticles={["terrarium", "date-night-terrarium"].includes(activity.slug) ? <TerrariumArticles /> : null}
           relatedActivities={relatedActivities}
           relatedGuides={getWorkshopGuidesForActivity(activity.slug).map(({ slug, title, description }) => ({ slug, title, description }))}
