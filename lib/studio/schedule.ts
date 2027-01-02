@@ -28,6 +28,8 @@ export type PackedClass = {
   /** The price is the lowest of several options. */
   from?: boolean;
   minutes: number | null;
+  /** Who a children's class is for, in Acuity's own numbers: "ages 9 to 13". */
+  ages?: string;
   photo: { src: string; w: number; h: number; alt: string; pos: string; /** Twelve colours of the picture, three hex digits each. */ tiles?: string };
   text: string;
   href: string | null;
@@ -148,6 +150,12 @@ export function lengthLabel(minutes: number | null): string | null {
   if (!minutes) return null;
   if (minutes <= 100) return `${minutes} min`;
   return minutes % 60 === 0 ? `${minutes / 60} hours` : `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
+}
+
+/** "90 minutes", "2 hours", "3 hours 10 minutes" */
+export function spokenLength(minutes: number): string {
+  const hours = Math.floor(minutes / 60), rest = minutes % 60;
+  return minutes <= 100 ? `${minutes} minutes` : [`${hours} ${hours === 1 ? "hour" : "hours"}`, rest ? `${rest} minutes` : ""].filter(Boolean).join(" ");
 }
 
 /* ---------- prices ---------- */

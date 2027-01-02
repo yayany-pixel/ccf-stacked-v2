@@ -13,7 +13,7 @@
     "test:studio": "node --import tsx tests/studio.ts",
     "test:audit": "node --import tsx tests/audit-fixes.ts",
     "test:audit:browser": "node tests/audit-fixes-browser.cjs",
-    "test:homepage:browser": "node tests/homepage-browser.cjs",
+    "test:studio:browser": "node tests/studio-browser.cjs",
     "test:homepage:booking": "node tests/homepage-booking.cjs",
     "test": "node --import tsx tests/selftest.ts && node --import tsx tests/askccf-regression.ts && node --import tsx tests/cleo.ts && node --import tsx tests/acuity-mcp.ts && node --import tsx tests/site-repairs.ts && node --import tsx tests/qa-comprehensive-repairs.ts && node --import tsx tests/live-pricing-parity.ts",
     "test:clarity": "node --import tsx tests/clarity.ts",
@@ -24,8 +24,7 @@
     "test:meta:browser": "node tests/analytics-browser.cjs && node tests/meta-navigation.cjs",
     "test:meta:migration:browser": "node tests/meta-navigation.cjs && node tests/meta-consent-browser.cjs && node tests/meta-form-browser.cjs",
     "test:catalog": "node --import tsx tests/unified-catalog.ts",
-    "test:calendar": "node --import tsx tests/homepage-calendar.ts",
-    "test:calendar:browser": "node tests/homepage-calendar-browser.cjs"
+    "test:calendar": "node --import tsx tests/homepage-calendar.ts"
   },
   "dependencies": {
     "@netlify/database": "^2.0.1",

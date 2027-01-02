@@ -17,6 +17,9 @@
 @media (hover: hover) { .time:hover { background: #15141a; } }
 .time:focus-visible { outline: 3px solid #ffc629; outline-offset: -7px; }
 .wait { background: #e9b21d; }
+/* Couples first have to agree. The same invitation as on the homepage. */
+.ask { --ask: #fff; margin-top: 10px; }
+.ask .time { min-width: 92px; }
 .actions { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 10px; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .options { display: grid; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }

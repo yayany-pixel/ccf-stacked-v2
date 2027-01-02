@@ -7,15 +7,20 @@ import { sessionBookingUrl } from "../lib/homepage/calendar";
 import { buildHomepageData } from "../lib/homepage/data";
 import { STUDIO_LOCATIONS } from "../lib/locations";
 import { parseSiteClicks } from "../lib/siteClicks";
-import { answers, filterFromUrl, matches, nextDayWith, rowsOn, suggestedDay, suggestStart } from "../lib/studio/board";
+import { answers, filterFromUrl, matches, nextDayWith, rowsOn, suggestedDay, suggestFor, suggestStart } from "../lib/studio/board";
 import { bookingHref } from "../lib/studio/book";
 import { BLUE, decodePot, drawScene, encodePot, multiply, otherInk, PAIRS, potFromReading, readPot, resting, shape, YELLOW } from "../lib/studio/clay";
 import { inviteHref, inviteText, parseInvite } from "../lib/studio/invite";
 import { readTimesKey, timesKey } from "../lib/activitySchedule";
+import { formatListedEvent } from "../lib/eventListing";
+import { buildEventsFromCatalog } from "../lib/eventsAPI";
+import { getAllActivityDetails } from "../lib/activityRegistry";
+import { nextTimes } from "../lib/studio/nextTimes";
+import { hangWorks } from "../lib/studio/rooms";
 import { scheduleCache } from "../lib/studio/cacheHeaders";
 import { pixelPng } from "../lib/studio/png";
 import { homeMetadata } from "../lib/studio/meta";
-import { outOfSeason, packSchedule, tidyTitle } from "../lib/studio/pack";
+import { agesOf, outOfSeason, packSchedule, tidyTitle } from "../lib/studio/pack";
 import { clock, dayName, fullDay, has, local, priceOf, unpackClass, type StudioCity } from "../lib/studio/schedule";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/studio-schedule.json", import.meta.url), "utf8"));
@@ -75,11 +80,21 @@ const three = answers(chicago, "chicago", friday, CHICAGO);
 assert.deepEqual(three.map(answer => answer.name), ["Date Night on the Wheel", "Wheel Throwing for Beginners", "Mug and Bowl"]);
 assert.equal(clock(local(three[0].start.ms, CHICAGO).minutes), "7:30 PM");
 const monday = at("2027-01-04T10:00:00-06:00");
-const weekday = suggestStart(find(79006071), monday, CHICAGO)!;
+const weekday = suggestFor(find(79006071), monday, CHICAGO)!;
 assert.equal(fullDay(local(weekday.start.ms, CHICAGO).day), "Friday, January 8", "early in the week the weekend leads");
 assert.ok(weekday.also && weekday.also.ms < weekday.start.ms, "and tonight is offered beside it");
 assert.ok(answers(chicago, "chicago", at("2027-01-02T23:30:00-06:00"), CHICAGO).every(answer => answer.start.ms > at("2027-01-02T23:30:00-06:00")), "nothing that has already started");
 assert.equal(answers(eugene, "eugene", friday, EUGENE)[0].name, "Date Night on the Wheel");
+{ // A Saturday with a class every two hours.
+  const hours = (day: string, ...list: string[]) => list.map(time => ({ ms: at(`${day}T${time}:00-06:00`) }));
+  const starts = [...hours("2027-01-09", "11:30", "13:30", "15:30", "17:30", "19:30"), ...hours("2027-01-10", "13:30", "17:30")];
+  const pick = (now: string, date: boolean) => { const { start } = suggestStart(starts, at(now), CHICAGO, date)!, { day, minutes } = local(start.ms, CHICAGO); return `${fullDay(day).split(",")[0]} ${clock(minutes)}`; };
+  assert.equal(pick("2027-01-09T10:00:00-06:00", false), "Saturday 11:30 AM", "on the day itself the next class you can reach");
+  assert.equal(pick("2027-01-09T10:00:00-06:00", true), "Saturday 7:30 PM", "but a date belongs to the evening");
+  assert.equal(pick("2027-01-08T21:00:00-06:00", false), "Saturday 7:30 PM", "and so does any day that is not today");
+  assert.equal(pick("2027-01-09T19:10:00-06:00", true), "Sunday 5:30 PM", "too late for tonight");
+  assert.equal(suggestStart(starts, at("2027-01-11T00:00:00-06:00"), CHICAGO, true), null);
+}
 
 // --- Which day to open on -----------------------------------------------------------------
 assert.equal(fullDay(suggestedDay(chicago, friday, CHICAGO).day), "Saturday, January 2", "a thin evening moves to Saturday");
@@ -112,6 +127,10 @@ for (const address of ["/", "/?city=chicago&gclid=abc", "/chicago?gclid=abc", "/
 assert.equal(tidyTitle("MAKE YOUR PET IN CLAY - Chicago", "chicago"), "Make Your Pet in Clay");
 assert.equal(tidyTitle("Chicago Beginners Pottery: 🐴 Make Your Own Ceramic Horse", "chicago"), "Beginners Pottery: Make Your Own Ceramic Horse");
 assert.equal(tidyTitle("Date Night Art Flight : Bonsai", "chicago"), "Date Night Art Flight: Bonsai");
+assert.equal(tidyTitle("Bunny Cups for Two | Parent & Me Pottery in Chicago", "chicago"), "Bunny Cups for Two: Parent & Me Pottery");
+assert.equal(agesOf("A first turn at the pottery wheel for ages 9–13. Each child"), "ages 9 to 13");
+assert.equal(agesOf("One ticket covers one child age 6 or older and one participating adult."), "age 6 and up");
+assert.equal(agesOf("A class that says nothing about it"), undefined);
 assert.equal(outOfSeason("Clay Pumpkin Lantern", at("2027-01-02T12:00:00-06:00"), "chicago"), true);
 assert.equal(outOfSeason("Clay Pumpkin Lantern", at("2026-10-02T12:00:00-05:00"), "chicago"), false);
 assert.equal(outOfSeason("Make Your Own Snowman Candle Holder", at("2027-01-02T12:00:00-06:00"), "chicago"), false);
@@ -176,4 +195,50 @@ assert.ok(Math.abs(widest - (31 - 20)) <= 2, `widest where they stopped longest:
 for (const section of ["answers", "class-board", "clay", "proof", "doors", "class-index", "visit", "invitation", "class-calendar"])
   assert.ok(parseSiteClicks([{ page: "home", section, action: "link", activity: null, target: null }]), section);
 
-console.log("Studio homepage checks passed: coverage, packing, booking links, clock, answers, board, old links, search text and invitations.");
+// --- The times that travel with a class page ---------------------------------------------
+{
+  const sources = [{ city: "chicago" as const, offerings: [{ id: 79006071 }] }, { city: "eugene" as const, offerings: [{ id: 91935746 }] }];
+  const now = captured.getTime(), next = nextTimes(data, sources, now);
+  assert.deepEqual(Object.keys(next.cities), ["chicago", "eugene"]);
+  const { times, evenings, ask } = next.cities.chicago, source = find(79006071);
+  assert.ok(evenings && times.length === 4);
+  assert.equal(new Set(times.map(time => time.date)).size, 4, "a couple sees one time a night");
+  assert.ok(times.every(time => time.start >= 17 * 60 && source.starts.some(start => start.ms === time.ms)), "each of them an evening that Acuity has open");
+  assert.equal(ask?.ms, times[0].ms, "on a Friday they ask each other about tonight");
+  const monday = nextTimes(data, sources, at("2027-01-04T10:00:00-06:00")).cities.chicago;
+  assert.deepEqual(monday.times.map(time => fullDay(local(time.ms, CHICAGO).day).split(",")[0]).slice(1), ["Friday", "Saturday", "Sunday"], "early in the week the weekend comes next");
+  assert.equal(fullDay(local(monday.ask!.ms, CHICAGO).day), "Friday, January 8");
+  const everyday = nextTimes(data, [{ city: "chicago", offerings: [{ id: 79006616 }] }], now).cities.chicago, wheel = find(79006616);
+  assert.deepEqual([everyday.evenings, everyday.ask], [false, null]);
+  assert.deepEqual(everyday.times.map(time => time.ms), wheel.starts.slice(0, 4).map(start => start.ms), "any other class shows its next four times");
+  for (const time of times) { assert.match(time.url, /appointment\/79006071\//); assert.equal(time.price, 55); assert.equal(time.title, data.activities.find(item => item.appointmentTypeId === 79006071)!.title); }
+  const later = nextTimes(data, sources, source.starts[0].ms + 60_000);
+  assert.ok(later.cities.chicago.times.every(time => time.ms > source.starts[0].ms), "a class that has begun is not offered");
+}
+
+// --- The wall: every class with a page hangs once ----------------------------------------
+async function wall() {
+  const rooms = await hangWorks(catalog), hung = rooms.flatMap(room => room.works.map(work => work.slug));
+  assert.equal(new Set(hung).size, hung.length);
+  for (const { slug } of getAllActivityDetails()) assert.equal(hung.includes(slug), !["private-parties", "gift-cards", "glass-blowing"].includes(slug), slug);
+  const room = (id: string) => rooms.find(item => item.id === id)!.works;
+  assert.equal(room("romance-room")[0].slug, "date-night-wheel");
+  assert.equal(room("romance-room")[0].price, "$55 for two", "the wall shows the live Acuity price");
+  assert.deepEqual(room("after-dark").map(work => work.slug).sort(), getAllActivityDetails().filter(item => item.adultThemed).map(item => item.slug).sort(), "adults-only classes stay behind their own door");
+  assert.ok((await hangWorks(null)).every(item => item.works.every(work => work.price === null)), "no price rather than a guessed one");
+}
+
+// --- The departure board -----------------------------------------------------------------
+{
+  const events = buildEventsFromCatalog(catalog, slots, captured).events.map(event => formatListedEvent(event, captured));
+  assert.ok(events.length > 0);
+  for (const event of events) {
+    const moment = local(Date.parse(event.startDate), event.timeZone);
+    assert.equal(event.clock, clock(moment.minutes), event.title);
+    assert.equal(event.day, fullDay(moment.day));
+    assert.equal(event.zone === null, event.city === "Chicago", "only times outside Chicago name their zone");
+    assert.ok(!/- ?Chicago$/.test(event.name), event.name);
+  }
+}
+
+wall().then(() => console.log("Studio homepage checks passed: coverage, packing, booking links, clock, answers, board, old links, search text and invitations."), error => { console.error(error); process.exit(1); });

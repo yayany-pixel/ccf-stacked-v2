@@ -13,7 +13,7 @@ import styles from "./studio.module.css";
 
 const CRAFTS = BOARD_FILTERS.filter(filter => ICON[filter]);
 const EXTRAS = BOARD_FILTERS.filter(filter => !ICON[filter]);
-const FIRST = 6, STEP = 12, STRIP = 14;
+const FIRST = 6, STRIP = 14;
 type Sort = "popular" | "soonest" | "price";
 
 function forgetUrlFilter() {
@@ -90,7 +90,7 @@ export default function Board() {
         {day !== null && picked === null && suggestion.moved && <p>{leftToday > 0
           ? <>Only {leftToday} left {local(now, zone).minutes >= 1020 ? "tonight" : "today"}, so this is {dayName(day, today).toLowerCase() === "tomorrow" ? "tomorrow" : longWeekday(day)}.{" "}
             <button type="button" className={styles.plainLink} onClick={() => pick(today, "today_link")}>Show me {local(now, zone).minutes >= 1020 ? "tonight" : "today"}</button></>
-          : <>The next classes are on {fullDay(day)}.</>}</p>}
+          : <>Nothing left {local(now, zone).minutes >= 1020 ? "tonight" : "today"}. Here is {day === today + 1 ? "tomorrow" : longWeekday(day)}.</>}</p>}
       </div>
 
       <div className={styles.tabs} role="group" aria-label="Choose a day" ref={strip}>
@@ -134,8 +134,7 @@ export default function Board() {
             {upcoming !== null ? <button type="button" className={styles.solid} onClick={() => pick(upcoming, "next_match")}>See {fullDay(upcoming)}</button>
               : <button type="button" className={styles.solid} onClick={clear}>See every class</button>}
           </div>}
-        {live && rows.length > limit && <button type="button" className={styles.showMore} data-click-id="show-more-classes" onClick={() => setLimit(limit + (limit === FIRST ? STEP : 100))}>
-          {limit === FIRST ? `Show all ${rows.length} classes` : "Show the rest"}</button>}
+        {live && rows.length > limit && <button type="button" className={styles.showMore} data-click-id="show-more-classes" onClick={() => setLimit(rows.length)}>Show all {rows.length} classes</button>}
       </div>
     </section>
   );

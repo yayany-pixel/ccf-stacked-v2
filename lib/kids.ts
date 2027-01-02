@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CityParam } from "./config";
 import { STUDIO_LOCATIONS } from "./locations";
+import { has, type StudioSchedule } from "./studio/schedule";
 import { FIRST_POTTERY_PHOTOS } from "./workshopPhotos";
 
 export const KIDS_PHOTO = "/images/classes/chicago-kids-wheel-hands.webp";
@@ -28,9 +29,11 @@ export const KIDS_SCHEDULE = {
 } as const;
 export const KIDS_FORM_FIELDS = ["form-name", "bot-field", "name", "email", "city", "interest", "ageRange", "details", "consent", "source", "campaign"] as const;
 export const KIDS_PARTY_EXTRA_FIELDS = ["phone", "alternateDate", "preferredTime", "ageRange", "adultCount", "referral", "source", "campaign"] as const;
-export function isKidsPath(path: string) {
-  return path === "/kids" || /^\/(chicago|eugene)\/kids-(birthday-parties|pottery-classes)(\/|$)/.test(path);
-}
+/** The children's classes on sale in one studio, or null when Acuity has none or did not answer. */
+export const kidsSchedule = (schedule: StudioSchedule | null): StudioSchedule | null => {
+  const classes = schedule?.verified ? schedule.classes.filter(item => has(item, "kids")) : [];
+  return schedule && classes.length ? { ...schedule, classes } : null;
+};
 export function kidsMetadata(city: CityParam, birthday: boolean): Metadata {
   const label = STUDIO_LOCATIONS[city].label;
   const eugeneClasses = city === "eugene" && !birthday;
@@ -40,7 +43,7 @@ export function kidsMetadata(city: CityParam, birthday: boolean): Metadata {
     ? `A little clay, a lot of birthday imagination. Kids pottery parties in ${city === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon"} from $350. Clay, tools and instruction included.`
     : eugeneClasses
       ? "Explore planned kids wheel throwing and clay handbuilding at our Eugene studio. See suggested ages, Pacific Time schedules, and how to get class updates."
-      : `Explore kids wheel throwing and creative clay classes in ${label}. See our proposed after-school schedule and sign up for class announcements.`;
+      : `Kids wheel throwing and parent-and-child clay classes in ${label}. See ages, prices and open dates, or sign up for class announcements.`;
   const url = `https://colorcocktailfactory.com/${city}/kids-${birthday ? "birthday-parties" : "pottery-classes"}`;
   const photo = kidsPagePhoto(city, birthday);
   const image = { url: photo.url, width: photo.width, height: photo.height, alt: photo.alt };

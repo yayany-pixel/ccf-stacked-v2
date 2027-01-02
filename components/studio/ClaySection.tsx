@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { LEADERS, openStarts, suggestStart } from "@/lib/studio/board";
-import { encodePot, inkName, mixSentence, multiply, otherInk, PAIRS, potFromReading, readPot, shape, textOn, wallAt, type Pair, type Pot, type Reading, type ShapeName } from "@/lib/studio/clay";
+import { LEADERS, openStarts, suggestFor } from "@/lib/studio/board";
+import { encodePot, inkName, mixSentence, otherInk, PAIRS, potFromReading, readPot, shape, textOn, wallAt, type Pair, type Pot, type Reading, type ShapeName } from "@/lib/studio/clay";
 import { has, type StudioClass } from "@/lib/studio/schedule";
 import type { Bench } from "./clay/bench";
 import Ask from "./Ask";
 import ClassRow from "./ClassRow";
 import { Logo } from "./Logo";
 import { useSchedule } from "./Schedule";
+import { TimeButton } from "./Times";
 import styles from "./studio.module.css";
 
 const NAMES: Record<Reading, [soFar: string, done: string]> = {
@@ -124,8 +125,7 @@ export default function ClaySection() {
     for (const name of MADE_IN[made]) { const found = classes.find(item => name.test(item.title) && open(item)); if (found) return found; }
     return beginner && open(beginner) ? beginner : null;
   }, [classes, made, now, beginner]);
-  const night = together ? suggestStart(together, now, zone) : null;
-  const mix = multiply(pair[0], pair[1]);
+  const night = together ? suggestFor(together, now, zone) : null;
 
   const choose = (name: ShapeName) => {
     bench.current?.shape(name);
@@ -140,7 +140,7 @@ export default function ClaySection() {
 
   return (
     <section id="clay" ref={section} className={styles.clay} aria-labelledby="clay-title" data-click-section="clay"
-      style={{ "--left": pair[0], "--right": pair[1], "--mix": mix, "--on-left": textOn(pair[0]), "--on-right": textOn(pair[1]), "--on-mix": textOn(mix) } as CSSProperties}>
+      style={{ "--left": pair[0], "--right": pair[1], "--on-left": textOn(pair[0]), "--on-right": textOn(pair[1]) } as CSSProperties}>
       <div ref={stage} className={styles.stage}>
         <h2 id="clay-title">{theirs ? "You started this one." : "These two started one."}</h2>
         <p className={styles.voice} role="status">{words}</p>
@@ -155,7 +155,7 @@ export default function ClaySection() {
           <svg viewBox="0 0 23 17" width="46" height="34" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={silhouette(name)} /></svg>{label}</button>)}
       </div>
       <div className={styles.made}>
-        <p>{started ? "Tap a dinosaur to change the glaze. Two colors always make a third." : theirs ? "It is widest where you stopped to look. Finish it with your thumb." : "Lend them a thumb. Squeeze the clay, or pick a shape."}</p>
+        <p>{started ? "Tap a dinosaur to change the glaze. Two colors always make a third." : theirs ? "Your scrolling spun the wheel. Your thumb does the rest." : "Lend them a thumb. Squeeze the clay, or pick a shape."}</p>
         {live && offer && <>
           <h3>Make one for real</h3>
           <ul className={styles.rows}><ClassRow key={offer.key} row={{ item: offer, starts: openStarts(offer, now) }} day={null} position={1} placement="Homepage clay" /></ul>
@@ -163,7 +163,7 @@ export default function ClaySection() {
         {live && together && night && <>
           <h3>Or two, on one wheel</h3>
           <ul className={styles.rows}><ClassRow row={{ item: together, starts: openStarts(together, now) }} day={null} position={2} placement="Homepage clay" /></ul>
-          <Ask item={together} name={LEADERS[city][0].short} start={night.start} pot={encodePot(pot, pair)} label="Need a yes? Send this pot" />
+          <Ask city={city} now={now} id={night.start.id} ms={night.start.ms} title={LEADERS[city][0].short} pot={encodePot(pot, pair)}><TimeButton item={together} name={LEADERS[city][0].short} start={night.start} withDay placement="After an invitation" /></Ask>
         </>}
       </div>
     </section>

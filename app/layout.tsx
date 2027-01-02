@@ -13,7 +13,6 @@ import MetaPixel from "@/components/MetaPixel";
 import Footer from "@/components/Footer";
 import AskCCFWidget from "@/components/askccf/AskCCFWidget";
 import PrivacyPreferences from "@/components/PrivacyPreferences";
-import HideOnKids from "@/components/kids/HideOnKids";
 import HomeChromeBoundary from "@/components/homepage/HomeChromeBoundary";
 
 export const viewport: Viewport = {
@@ -115,9 +114,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to main content
         </a>
-        <HideOnKids><HomeChromeBoundary><SiteHeader /></HomeChromeBoundary></HideOnKids>
+        <HomeChromeBoundary><SiteHeader /></HomeChromeBoundary>
         {children}
-        <HideOnKids><HomeChromeBoundary><Footer /></HomeChromeBoundary></HideOnKids>
+        <HomeChromeBoundary><Footer /></HomeChromeBoundary>
         <AskCCFWidget />
         <PrivacyPreferences />
       </body>

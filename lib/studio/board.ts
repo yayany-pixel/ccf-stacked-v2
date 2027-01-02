@@ -87,28 +87,33 @@ export const LEADERS: Record<StudioCity, { id: number; short: string; still: Reg
 
 export type Answer = { item: StudioClass; name: string; start: Start; also: Start | null };
 
+const EVENING = 19 * 60 + 30;
+/** Of several times on one day, the one nearest to half past seven. */
+export const towardsEvening = <T extends { ms: number }>(starts: T[], zone: string): T | undefined =>
+  [...starts].sort((a, b) => Math.abs(local(a.ms, zone).minutes - EVENING) - Math.abs(local(b.ms, zone).minutes - EVENING))[0];
+
 /**
- * One finished suggestion per leading class. From Friday to Sunday that is the
- * next class you can reach. Earlier in the week most people are planning the
- * weekend, so Friday evening leads and tonight is offered beside it.
+ * One finished suggestion per leading class. Earlier in the week most people are
+ * planning the weekend, so Friday evening leads and tonight is offered beside
+ * it. From Friday to Sunday it is the next class you can reach, except that a
+ * date belongs to the evening, and so does any day that is not today.
  */
-export function suggestStart(item: StudioClass, now: number, zone: string): { start: Start; also: Start | null } | null {
-  const open = openStarts(item, now).filter(start => start.ms >= now + HEAD_START);
-  const first = open[0] ?? openStarts(item, now)[0];
+export function suggestStart<T extends { ms: number }>(starts: T[], now: number, zone: string, date: boolean): { start: T; also: T | null } | null {
+  const ahead = starts.filter(start => start.ms > now), open = ahead.filter(start => start.ms >= now + HEAD_START);
+  const first = open[0] ?? ahead[0];
   if (!first) return null;
-  const today = local(now, zone).day, weekday = weekdayOf(today);
+  const today = local(now, zone).day, weekday = weekdayOf(today), on = (day: number) => open.filter(start => local(start.ms, zone).day === day);
   if (weekday >= 1 && weekday <= 4) {
     const friday = today + (5 - weekday);
     for (const day of [friday, friday + 1, friday + 2]) {
-      const there = open.filter(start => local(start.ms, zone).day === day);
-      if (!there.length) continue;
-      const evening = [...there].sort((a, b) => Math.abs(local(a.ms, zone).minutes - 1170) - Math.abs(local(b.ms, zone).minutes - 1170))[0];
-      return { start: evening, also: first.ms < evening.ms ? first : null };
+      const evening = towardsEvening(on(day), zone);
+      if (evening) return { start: evening, also: first.ms < evening.ms ? first : null };
     }
   }
   const day = local(first.ms, zone).day;
-  return { start: first, also: open.find(start => local(start.ms, zone).day > day) ?? null };
+  return { start: (day !== today || date) && towardsEvening(on(day), zone) || first, also: open.find(start => local(start.ms, zone).day > day) ?? null };
 }
+export const suggestFor = (item: StudioClass, now: number, zone: string) => suggestStart(item.starts, now, zone, has(item, "date"));
 
 export function answers(classes: StudioClass[], city: StudioCity, now: number, zone: string): Answer[] {
   const found: Answer[] = [];
@@ -117,7 +122,7 @@ export function answers(classes: StudioClass[], city: StudioCity, now: number, z
   for (const item of [...leaders, ...classes.filter(item => !has(item, "adult") && !has(item, "kids") && !has(item, "series"))]) {
     if (found.length === 3) break;
     if (found.some(answer => answer.item.key === item.key)) continue;
-    const pick = suggestStart(item, now, zone);
+    const pick = suggestFor(item, now, zone);
     const leader = LEADERS[city].find(({ id }) => id === item.id);
     if (pick) found.push({ item, name: leader?.still.test(item.title) ? leader.short : item.title, ...pick });
   }

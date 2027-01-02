@@ -27,7 +27,7 @@ export function tidyTitle(title: string, city: StudioCity): string {
   const label = STUDIO_LOCATIONS[city].label;
   let name = title.replace(/&(?:amp;)+/gi, "&")
     .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, "")
-    .replace(new RegExp(`\\s*[-–—|:]\\s*${label}\\s*$`, "i"), "")
+    .replace(new RegExp(`\\s*(?:[-–—|:]|\\bin\\b)\\s*${label}\\s*$`, "i"), "")
     .replace(new RegExp(`^${label}\\s*(?:[-–—|:]\\s*|(?=Beginners|Date Night))`, "i"), "")
     .replace(/\s*\|\s*/g, ": ").replace(/\s+:/g, ":").replace(/\s+-(?=\w)|(?<=\w)-\s+/g, ": ")
     .replace(/\s+/g, " ").replace(/\.$/, "").trim();
@@ -35,6 +35,14 @@ export function tidyTitle(title: string, city: StudioCity): string {
     name = name.toLowerCase().split(" ").map((word, index) => index && SMALL.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
   }
   return name;
+}
+
+/** A parent's first question. Only what the class description in Acuity says. */
+export function agesOf(text: string | null | undefined): string | undefined {
+  const range = /\bages?\s+(\d{1,2})\s*(?:[-–—]|to)\s*(\d{1,2})\b/i.exec(text ?? "");
+  if (range) return `ages ${range[1]} to ${range[2]}`;
+  const from = /\b(?:ages?|child(?:ren)? ages?)\s+(\d{1,2})\s*(?:\+|(?:and|or) (?:older|up))/i.exec(text ?? "");
+  return from ? `age ${from[1]} and up` : undefined;
 }
 
 function detailHref(activity: HomepageActivity): string | null {
@@ -70,7 +78,7 @@ function packClass(card: HomepageActivity, city: StudioCity, now: number): Packe
 
   const photo = workshopCover(card);
   const adult = isAdultOnly(card);
-  const price = card.currentPrice;
+  const price = card.currentPrice, ages = agesOf(card.listingDescription ?? card.description);
   const pair = card.priceUnit === "for two" || card.priceUnit === "for two — one child and one adult";
   const named = { title: card.acuityTitle || card.title, category: card.category, kidsFamily: card.kidsFamily, isSeries: card.isSeries, adultThemed: card.adultThemed, minimumAge: card.minimumAge, appointmentTypeId: card.appointmentTypeId };
   const date = matchesClassFilter(named, "Date night");
@@ -92,6 +100,7 @@ function packClass(card: HomepageActivity, city: StudioCity, now: number): Packe
     ...(card.formerPrice && price !== null && card.formerPrice.amount > price ? { was: card.formerPrice.amount } : {}),
     ...(variants && new Set(variants.map(item => item.currentPrice)).size > 1 ? { from: true } : {}),
     minutes: card.durationMinutes ?? null,
+    ...(card.kidsFamily && ages ? { ages } : {}),
     photo: { src: photo.path, w: photo.width, h: photo.height, alt: photo.alt, pos: photo.focalPosition ?? "50% 50%", tiles: (tiles as Record<string, string>)[photo.path] },
     text: shorten(card.description),
     href: detailHref(card),

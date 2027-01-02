@@ -98,9 +98,11 @@ export default async function ActivityPage({
   }
 
   const pricing = await getActivityPricing(activity, catalog);
-  const openStudioMinutes = activity.slug === "open-studio"
-    ? catalog?.find(item => item.location === "chicago" && item.id === String(activity.destinations.chicago?.appointmentTypeId))?.durationMinutes
-    : null;
+  // How long it takes, in Acuity's own numbers, so that the page never says "90 to 120 minutes" above a class of 90.
+  const minutes = Object.fromEntries((["chicago", "eugene"] as const).flatMap(city => {
+    const found = pricing.variants?.length ? null : catalog?.find(item => item.location === city && item.id === String(activity.destinations[city]?.appointmentTypeId))?.durationMinutes;
+    return found && found > 0 ? [[city, found]] : [];
+  })) as Partial<Record<"chicago" | "eugene", number>>;
 
   // Get related activities from same or other categories, protecting general audience
   const allActivities = getAllActivityDetails();
@@ -232,7 +234,8 @@ export default async function ActivityPage({
           price={primaryLivePrice ?? undefined}
         />
         <ActivityDetailView
-          activity={openStudioMinutes && openStudioMinutes > 0 ? { ...activity, duration: `${openStudioMinutes} minutes` } : activity}
+          activity={activity}
+          minutes={minutes}
           photosByCity={{
             chicago: getActivityPhotoForCity(activity, "chicago"),
             eugene: getActivityPhotoForCity(activity, "eugene"),

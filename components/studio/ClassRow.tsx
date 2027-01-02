@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { trackCardSelect, trackEvent } from "@/lib/analytics";
-import { openStarts, type Row } from "@/lib/studio/board";
+import { openStarts, suggestFor, type Row } from "@/lib/studio/board";
 import { dayName, has, isoDay, lengthLabel, local, priceOf, type Start, type StudioClass } from "@/lib/studio/schedule";
 import Ask from "./Ask";
 import { useSchedule } from "./Schedule";
@@ -22,7 +22,9 @@ export function tiled(tiles?: string) {
   return { background: rows.join(",") };
 }
 
-const SHOWN = 3;
+/** On a chosen day most classes fit in two lines of times. A longer day shows its whole span, so that the evening is never the part you cannot see. */
+const ON_A_DAY = 6, ON_ANY_DAY = 3;
+const spread = <T,>(list: T[], count: number) => Array.from({ length: count }, (_, index) => list[Math.round(index * (list.length - 1) / (count - 1))]);
 
 export default function ClassRow({ row: { item, starts }, day, position, placement = "Homepage class list" }: { row: Row; day: number | null; position: number; placement?: string }) {
   const { city } = useSchedule();
@@ -33,7 +35,7 @@ export default function ClassRow({ row: { item, starts }, day, position, placeme
   const { amount, covers } = priceOf(item), length = lengthLabel(item.minutes);
   const adult = has(item, "adult");
   const select = (target: string) => trackCardSelect({ ...tracking, click_target: target, link_url: item.href ?? "" });
-  const visible = starts.length > SHOWN ? starts.slice(0, SHOWN - 1) : starts, hiddenTimes = starts.length - visible.length;
+  const visible = day === null ? (starts.length > ON_ANY_DAY ? starts.slice(0, ON_ANY_DAY - 1) : starts) : starts.length > ON_A_DAY ? spread(starts, ON_A_DAY - 1) : starts, hiddenTimes = starts.length - visible.length;
   const toggle = () => {
     if (!open) {
       select("more_times");
@@ -51,12 +53,13 @@ export default function ClassRow({ row: { item, starts }, day, position, placeme
         <h3>{item.href ? <Link href={item.href} prefetch={false} data-click-id="class-title" onClick={() => select("title")}>{item.title}</Link> : item.title}</h3>
         <div className={styles.price}>
           <p>{item.was && <del>${item.was}</del>}<strong>{amount}</strong> {covers}{length && `, ${length}`}{adult && <b>21+</b>}</p>
-          {!(adult && item.href) && <button type="button" className={styles.details} aria-expanded={open} aria-controls={panel} data-click-id="class-details" aria-label={`${open ? "Close" : "More about"} ${item.title}`} onClick={toggle}>{open ? "Close" : "More"}</button>}
+          {!(adult && item.href) && <button type="button" className={styles.details} aria-expanded={open} aria-controls={panel} data-click-id="class-details" aria-label={`${open ? "Close" : "Details of"} ${item.title}`} onClick={toggle}>{open ? "Close" : "Details"}</button>}
         </div>
+        {item.ages && <p className={styles.ages}>{item.ages.replace(/^a/, "A")}</p>}
         {adult && item.href ? <p><Link href={item.href} prefetch={false} className={styles.plainLink} onClick={() => select("explore_class_dates")}>See this class and its dates</Link></p> : (
           <div className={styles.times}>
             {visible.map(start => <TimeButton key={start.ms} item={item} start={start} withDay={day === null || Boolean(start.label)} placement={placement} position={position} />)}
-            {hiddenTimes > 0 && !open && <button type="button" className={styles.more} aria-expanded={open} aria-controls={panel} data-click-id="more-times" aria-label={`${hiddenTimes} more times for ${item.title}`} onClick={toggle}>+{hiddenTimes}</button>}
+            {hiddenTimes > 0 && !open && <button type="button" className={styles.more} aria-expanded={open} aria-controls={panel} data-click-id="more-times" aria-label={`${hiddenTimes} more times for ${item.title}`} onClick={toggle}>{hiddenTimes} more</button>}
           </div>
         )}
       </div>
@@ -69,7 +72,7 @@ const DAYS_FIRST = 5;
 
 /** Every open time of one class, day by day, with the two things people do before they book: read more and ask somebody. */
 export function AllTimes({ item, name = item.title, placement, position, intro }: { item: StudioClass; name?: string; placement: string; position?: number; intro?: boolean }) {
-  const { now, zone } = useSchedule();
+  const { city, now, zone } = useSchedule();
   const [limit, setLimit] = useState(DAYS_FIRST);
   const today = local(now, zone).day;
   const days = new Map<number, Start[]>();
@@ -77,7 +80,7 @@ export function AllTimes({ item, name = item.title, placement, position, intro }
     const { day } = local(start.ms, zone), list = days.get(day);
     if (list) list.push(start); else days.set(day, [start]);
   }
-  const all = [...days], first = all[0]?.[1][0];
+  const all = [...days], ask = has(item, "adult") || has(item, "kids") ? undefined : suggestFor(item, now, zone)?.start;
   return <>
     {intro && item.text && <p className={styles.intro}>{item.text}</p>}
     <dl className={styles.days}>{all.slice(0, limit).map(([day, starts]) => <div key={day}>
@@ -87,7 +90,7 @@ export function AllTimes({ item, name = item.title, placement, position, intro }
     <div className={styles.panelEnd}>
       {all.length > limit && <button type="button" className={styles.plainLink} onClick={() => setLimit(limit + 10)}>More days</button>}
       {item.href && <Link href={item.href} prefetch={false} className={styles.plainLink} data-click-id="class-details">About this class</Link>}
-      {first && !has(item, "adult") && !has(item, "kids") && <Ask item={item} name={name} start={first} />}
+      {ask && <Ask city={city} now={now} id={ask.id} ms={ask.ms} title={name}><TimeButton item={item} name={name} start={ask} withDay placement="After an invitation" /></Ask>}
     </div>
   </>;
 }

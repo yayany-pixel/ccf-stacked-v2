@@ -308,16 +308,18 @@ export function drawScene(fill: Fill, scene: Scene) {
     if (b < a) run(b - 1, aY, a - b, DARK); else if (b > a) run(a - 1, bY, b - a, DARK);
     if (bEnd > aEnd) run(aEnd, aY, bEnd - aEnd + 1, DARK); else if (bEnd < aEnd) run(bEnd, bY, aEnd - bEnd + 1, DARK);
   }
-  /* The open mouth: you look slightly down into it. */
+  /* The open mouth. A pale rim runs all the way round, and it is dark inside: without the far side of the rim the pot wears a lid. */
   {
-    const [x0, w, Y] = rows[height - 1], centre = x0 + (w - 1) / 2, radius = (w - 1) / 2, deep = radius >= 11 ? 3 : radius >= 5 ? 2 : 1;
+    const [x0, w, Y] = rows[height - 1], centre = x0 + (w - 1) / 2, radius = (w - 1) / 2, deep = radius >= 5 ? 3 : 2;
     const tone = height > 3 ? glazeTones(multiply(glaze[0].p >= 0.6 ? glaze[0].now : glaze[0].old, glaze[1].p >= 0.6 ? glaze[1].now : glaze[1].old)) : CLAY;
+    const inside = height < 7 ? tone.dark : DARK;
     run(x0, Y, w, tone.light);
     let previous = radius;
-    for (let down = 1; down <= deep; down++) {
-      const half = Math.round(radius * Math.sqrt(1 - (down / (deep + 1)) ** 2) - 0.2), edge = down === 1 ? 1 : 0;
-      run(centre - half, Y - down, 2 * half + 1, down === 1 ? tone.dark : tone.deep);
-      run(centre - previous - edge, Y - down, previous - half + edge, DARK); run(centre + half + 1, Y - down, previous - half + edge, DARK);
+    for (let up = 1; up <= deep; up++) {
+      const half = Math.round(radius * Math.sqrt(1 - (up / (deep + 1)) ** 2) - 0.2), edge = up === 1 ? 1 : 0;
+      run(centre - half, Y - up, 2 * half + 1, tone.light);
+      if (up < deep) run(centre - half + 1, Y - up, 2 * half - 1, inside);
+      run(centre - previous - edge, Y - up, previous - half + edge, DARK); run(centre + half + 1, Y - up, previous - half + edge, DARK);
       previous = half;
     }
     run(centre - previous, Y - deep - 1, 2 * previous + 1, DARK);

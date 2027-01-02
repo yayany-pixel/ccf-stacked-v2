@@ -1,49 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
-import { inviteHref, inviteText } from "@/lib/studio/invite";
-import type { Start, StudioClass } from "@/lib/studio/schedule";
+import { inviteHref, inviteText, spokenTime } from "@/lib/studio/invite";
+import type { StudioCity } from "@/lib/studio/schedule";
 import { rememberAsked } from "./asked";
 import { Icon } from "./Logo";
-import { useSchedule } from "./Schedule";
-import { TimeButton } from "./Times";
-import styles from "./studio.module.css";
+import styles from "./Ask.module.css";
 
 /**
  * Most bookings are for two, and two people have to agree first. That happens in
  * a text thread the website never sees. This puts the class, the time and, if
- * they made one, their pot into that thread.
+ * they made one, their pot into that thread. The button says which time it asks
+ * for. Its child is the button that books it, for when the yes arrives.
  */
-export default function Ask({ item, name = item.title, start, pot, label = "Need a yes? Send this" }: {
-  item: StudioClass; name?: string; start: Start; pot?: string; label?: string;
-}) {
-  const { city, now } = useSchedule();
+export default function Ask({ city, now, id, ms, title, pot, placement = pot ? "clay" : "times", children }: { city: StudioCity; now: number; id: number; ms: number; title: string; pot?: string; placement?: string; children: ReactNode }) {
   const [done, setDone] = useState<"" | "sent" | "copied" | "manual">("");
-  const zone = STUDIO_LOCATIONS[city].timeZone;
-  const url = typeof window === "undefined" ? "" : new URL(inviteHref({ id: start.id, ms: start.ms, city, pot }), window.location.origin).toString();
+  const zone = STUDIO_LOCATIONS[city].timeZone, label = `${pot ? "Send this pot" : "Ask your person"}: ${spokenTime(ms, now, zone)}`;
+  const url = typeof window === "undefined" ? "" : new URL(inviteHref({ id, ms, city, pot }), window.location.origin).toString();
 
   async function send() {
-    const text = inviteText(start.ms, now, zone, Boolean(pot));
-    trackEvent("invite_sent", { city, class_name: item.title, appointment_type_id: String(start.id), placement: pot ? "clay" : "times", method: "share" in navigator ? "share" : "copy" });
+    const text = inviteText(ms, now, zone, Boolean(pot));
+    trackEvent("invite_sent", { city, class_name: title, appointment_type_id: String(id), placement, method: "share" in navigator ? "share" : "copy" });
     if (navigator.share) {
-      try { await navigator.share({ text, url }); setDone("sent"); rememberAsked({ id: start.id, ms: start.ms, city }); return; }
+      try { await navigator.share({ text, url }); setDone("sent"); rememberAsked({ id, ms, city }); return; }
       catch (error) { if ((error as Error).name === "AbortError") return; }
     }
     try { await navigator.clipboard.writeText(`${text} ${url}`); setDone("copied"); }
     catch { setDone("manual"); }
-    rememberAsked({ id: start.id, ms: start.ms, city });
+    rememberAsked({ id, ms, city });
   }
 
   return (
     <div className={styles.ask}>
-      <button type="button" className={styles.askLine} data-click-id="ask-someone" onClick={send}
-        aria-label={`${label}. An invitation to ${name}`}>
-        <Icon name="send" size={24} /> {label}
-      </button>
+      <button type="button" data-click-id="ask-someone" onClick={send} aria-label={`${label}. Sends an invitation to ${title}`}><Icon name="send" size={24} /> {label}</button>
       <p role="status">{done === "copied" ? "Copied. Paste it to your person." : done === "manual" ? <>Copy this link for your person: <span>{url}</span></> : null}</p>
-      {done && <p className={styles.whenYes}>When they say yes: <TimeButton item={item} name={name} start={start} withDay placement="After an invitation" /></p>}
+      {done && <p className={styles.yes}>When they say yes: {children}</p>}
     </div>
   );
 }

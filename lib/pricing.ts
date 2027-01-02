@@ -1,4 +1,4 @@
-import { getCatalog, type CatalogClass } from "@/lib/askccf/catalog";
+import { chatPricing, getCatalog, type CatalogClass } from "@/lib/askccf/catalog";
 import { ACTIVITY_MANIFEST } from "@/lib/homepage/manifest";
 import type { ActivityDetail } from "@/lib/activityRegistry";
 import { getPromotionalOverride } from "@/lib/promotions";
@@ -116,7 +116,7 @@ export async function getLivePrice(
     : null;
 
   // Determine ticket unit from live catalog covers count
-  const priceUnit: PriceUnit = unitFromCoverage(live?.pricing.covers);
+  const priceUnit: PriceUnit = unitFromCoverage(live ? chatPricing(live).covers : undefined);
 
   // A former price needs matching, active promotion evidence, never a multiplier.
   const verifiedPromo = promo && promo.city === city && promo.promoPrice === currentPrice && promo.priceUnit === priceUnit ? promo : null;

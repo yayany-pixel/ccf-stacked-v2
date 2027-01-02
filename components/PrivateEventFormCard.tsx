@@ -122,7 +122,7 @@ export default function PrivateEventFormCard({
         <input type="hidden" name="form-name" value="private-party" />
         <input type="hidden" name="bot-field" style={{ display: 'none' }} aria-hidden="true" />
 
-        <div className="mt-5 grid gap-3 md:grid-cols-2">
+        <div className="mt-5 grid gap-3 md:grid-cols-2 [&_label]:min-w-0 [&_:is(input,select,textarea)]:w-full [&_:is(input,select,textarea)]:min-w-0">
           <label className="grid gap-1">
             <span className="text-xs font-semibold uppercase tracking-wide text-primary/65">Name</span>
             <input

@@ -97,12 +97,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Cauldron Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -211,11 +211,11 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Date Night on the Wheel",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
+        "title": "Everything is ready for you",
         "body": "Clay, tools and friendly, step-by-step instruction are included. Bring your curiosity and enjoy making something together."
       }
     ],
@@ -327,12 +327,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Wheel Throwing for Beginners",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
       }
     ],
     "included": [
@@ -449,12 +449,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Turkish Lamp Mosaic",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -554,12 +554,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Ceramic Mug and a Bowl",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -668,12 +668,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Terrarium Class",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -781,12 +781,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Date Night Terrarium",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -885,12 +885,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Beginner Mosaic Class",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -997,12 +997,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Organic Candle Making",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -1111,12 +1111,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "VIP Date Night Painting",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -1217,12 +1217,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Cat Vase Making",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -1328,12 +1328,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Clay Pumpkin Lantern",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -1433,12 +1433,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Glass Fusion",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -1549,12 +1549,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Bonsai Class",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -1662,12 +1662,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Date Night on Fire",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -1870,12 +1870,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Wine Glass Painting",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -1992,12 +1992,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Mushroom Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -2098,12 +2098,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Watercolor for Beginners",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -2202,12 +2202,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Cup Creations on the Wheel",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
       }
     ],
     "included": [
@@ -2321,12 +2321,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Matcha Bowl on the Wheel",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
       }
     ],
     "included": [
@@ -2436,12 +2436,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Date Night Candle Making",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -2540,12 +2540,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Ghost Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -2644,12 +2644,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Oogie Boogie Candle Holder",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -2758,12 +2758,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Monster Lantern Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -2854,12 +2854,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Make & Paint a Charcuterie Board",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -2969,12 +2969,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Handbuilt Vase Making",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -3078,12 +3078,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Soap Making",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -3182,12 +3182,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Duck Soap Holder",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -3389,12 +3389,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Pumpkin on the Wheel",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
       }
     ],
     "included": [
@@ -3487,12 +3487,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Date Night Ceramic Chess",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -3597,12 +3597,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Date Night Watercolor for Two",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -3712,12 +3712,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "VIP Date Night Bonsai",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [
@@ -3809,12 +3809,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Vase Making on the Wheel",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
       }
     ],
     "included": [
@@ -3913,12 +3913,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Make & Paint on the Wheel",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For wheel throwing, this class focuses on the craft and attempt of shaping clay without guaranteeing a finished piece on your first try."
       }
     ],
     "included": [
@@ -4017,12 +4017,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Pipe & Ashtray Making",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -4133,12 +4133,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Boobs Coffee Mug",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -4239,12 +4239,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Dildos Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -4345,12 +4345,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Pussy Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included. For handbuilding, we'll guide you through shaping and attaching clay to create your piece."
       }
     ],
     "included": [
@@ -4451,12 +4451,12 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "whatYouMake": "Live Online Cauldron Pottery",
     "theExperience": [
       {
-        "title": "Guided Instruction & Atmosphere",
-        "body": "Join our instructors for an engaging, hands-on session. Our studio provides a welcoming, low-pressure atmosphere where everyone can explore their creative side."
+        "title": "An instructor shows you how",
+        "body": "You work with your hands, and somebody who does this every week is there to show you and to help when it goes sideways."
       },
       {
-        "title": "Materials & Equipment Provided",
-        "body": "All materials, tools, and personalized artist coaching are provided for the duration of the workshop. "
+        "title": "Everything is ready for you",
+        "body": "All materials, tools and coaching are included."
       }
     ],
     "included": [

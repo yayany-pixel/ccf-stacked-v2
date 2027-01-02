@@ -23,6 +23,7 @@ import { trackEvent } from "@/lib/analytics";
 import NextTimes from "@/components/studio/NextTimes";
 import type { NextTimes as Times } from "@/lib/studio/nextTimes";
 import ClassBody, { eachPrice } from "@/components/studio/ClassBody";
+import { spokenLength } from "@/lib/studio/schedule";
 import hero from "@/components/studio/ClassHero.module.css";
 
 export type RelatedActivityWithPrice = ActivityDetail & {
@@ -51,6 +52,7 @@ export default function ActivityDetailView({
   initialCity,
   calendarSources,
   firstTimes,
+  minutes = {},
   terrariumArticles,
 }: {
   activity: ActivityDetail;
@@ -63,6 +65,8 @@ export default function ActivityDetailView({
   calendarSources: ActivitySource[];
   /** Sent with the page, so that the next times can be booked before any script has run. */
   firstTimes?: Promise<Times | null>;
+  /** Length of the class in each studio, from Acuity. */
+  minutes?: Partial<Record<CityParam, number>>;
   terrariumArticles: React.ReactNode;
 }) {
   const isDateNight = activity.slug === "date-night-wheel";
@@ -170,9 +174,9 @@ export default function ActivityDetailView({
   };
 
   const shownPrice = eachPrice(displayPricing.displayPrice, activity.title);
-  const nextTimes = !pricing.variants?.length && <NextTimes sources={calendarSources} city={preferredCity} title={activity.title} category={activity.categoryLabel} first={firstTimes} />;
+  const nextTimes = (ask: boolean) => !pricing.variants?.length && <NextTimes sources={calendarSources} city={preferredCity} title={activity.title} category={activity.categoryLabel} first={firstTimes} ask={ask} />;
   const facts: [string, string][] = [
-    ["Duration", activity.duration],
+    ["Duration", minutes[preferredCity] ? spokenLength(minutes[preferredCity]!) : activity.duration],
     ["Ticket", admissionText],
     ["Drinks", allowsByob ? "BYOB. Alcohol for guests 21 and over." : familyClass ? "Alcohol-free kids and family session." : "Live online. Join from home."],
     ...practicalInfo.map((info): [string, string] => [info.label, info.label === "Location" && (isDateNight || activity.slug === "ceramic-chess") ? STUDIO_LOCATIONS[preferredCity].address : info.text]),
@@ -195,7 +199,7 @@ export default function ActivityDetailView({
             <strong>{shownPrice}</strong>
             {!isDateNight && displayPricing.isFlashSale ? <span>{displayPricing.flashSaleLabel || "Current promotion"}</span> : !isDateNight && admissionNote && <span>{admissionNote}</span>}
           </p>
-          {nextTimes}
+          {nextTimes(true)}
           {pricing.variants && pricing.variants.length > 1 && <ul className={hero.options}>{pricing.variants.map(option => <li key={option.id}>
             <span><b>{option.title}</b>{eachPrice(option.formattedPrice, `${activity.title} ${option.title}`)}</span><a href={option.bookingUrl} className="book-button">Book</a></li>)}</ul>}
           <div className={hero.actions}>
@@ -215,7 +219,7 @@ export default function ActivityDetailView({
             <li>{isDateNight ? (preferredCity === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon") : activity.locationsOffered}</li>
             {(activity.minimumAge === 21 || activity.adultThemed) && <li>21+ adults only</li>}
             {activity.beginnerFriendly && <li>Beginners welcome</li>}
-            {allowsByob ? <li>BYOB, alcohol 21+</li> : familyClass ? <li>Alcohol-free</li> : null}
+            {allowsByob ? <li>Bring your own bottle, 21 and over</li> : familyClass ? <li>Alcohol-free</li> : null}
           </ul>
         </div>
         {activity.secondaryImage && <WorkshopCardPhoto photo={activity.secondaryImage} className={hero.second} sizes="(min-width: 1000px) 480px, 100vw" />}
@@ -232,7 +236,7 @@ export default function ActivityDetailView({
         end={<section className={hero.again} aria-labelledby="again-title">
           <h2 id="again-title">{isDateNight ? "Pick a night" : "Pick a time"}</h2>
           <p>{activity.title}, {shownPrice}</p>
-          {nextTimes}
+          {nextTimes(false)}
           <div className={hero.actions}><button type="button" onClick={openBooking} className={pricing.variants?.length ? "book-button" : hero.more} {...bookingAttributes}>{pricing.variants?.length ? "See dates and book" : "All dates"}</button>
             {giftContext && <Link href={giftContext.href} className={hero.more} onClick={() => trackEvent("cta_click", {
               event_category: "CTA", cta_location: "Activity Detail Bottom Banner", cta_text: giftContext.label, cta_type: "secondary",

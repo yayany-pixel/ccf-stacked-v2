@@ -10,7 +10,7 @@ import { decodePot, PAIRS, shape, textOn } from "@/lib/studio/clay";
 import { otherTimeText, yesText, type Invite } from "@/lib/studio/invite";
 import { menuFor } from "@/lib/studio/menu";
 import { GOOGLE_REVIEWS } from "@/lib/studio/proof";
-import { clock, fullDay, has, local, priceOf, shortDay, type StudioSchedule } from "@/lib/studio/schedule";
+import { clock, fullDay, has, local, priceOf, shortDay, type StudioClass, type StudioSchedule } from "@/lib/studio/schedule";
 import type { Bench } from "./clay/bench";
 import { tiled } from "./ClassRow";
 import Header from "./Header";
@@ -38,6 +38,23 @@ async function say(text: string): Promise<"shared" | "copied" | "closed" | "manu
   try { await navigator.clipboard.writeText(text); return "copied"; } catch { return "manual"; }
 }
 
+/** "Can't do Saturday?" The same hour on other days, one time a day. When the time itself is gone, the rest of that day comes first. */
+function otherDays<T extends { ms: number }>(starts: T[], ms: number, zone: string, sameDay: boolean): T[] {
+  const asked = local(ms, zone), byDay = new Map<number, T[]>();
+  for (const start of starts) { const { day } = local(start.ms, zone); if (start.ms !== ms) byDay.set(day, [...(byDay.get(day) ?? []), start]); }
+  const near = (list: T[]) => [...list].sort((a, b) => Math.abs(local(a.ms, zone).minutes - asked.minutes) - Math.abs(local(b.ms, zone).minutes - asked.minutes));
+  const that = sameDay ? near(byDay.get(asked.day) ?? []).slice(0, 2) : [];
+  return [...that, ...[...byDay].filter(([day]) => day !== asked.day).map(([, list]) => near(list)[0])].slice(0, 6);
+}
+
+/** What it is, for somebody who has only read a text message. */
+const KINDS: Record<string, string> = { "Glass & lamps": "A glass and lamp class", Candles: "A candle class", Plants: "A plant class", Painting: "A painting class", "Soap & bath": "A soap class" };
+function kindOf(item: StudioClass): string {
+  const two = priceOf(item).covers === "for two" ? " for two" : "";
+  if (/wheel/i.test(`${item.craft} ${item.title}`)) return `Pottery${two}, ${two && has(item, "date") ? "at one wheel" : "on the wheel"}`;
+  return `${KINDS[item.craft] ?? (/clay|pottery|handbuilding/i.test(`${item.craft} ${item.title}`) ? "A pottery class" : "A creative class")}${two}`;
+}
+
 /**
  * For the person who was asked. It does not open with a price or a Book button,
  * because neither is their job: somebody else is booking. Their job is one word,
@@ -46,14 +63,14 @@ async function say(text: string): Promise<"shared" | "copied" | "closed" | "manu
 function Card({ invite }: { invite: Required<Invite> }) {
   const { classes, city, now, zone, live } = useSchedule();
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), bench = useRef<Bench | null>(null);
-  const [said, setSaid] = useState(false), [note, setNote] = useState(""), [drawn, setDrawn] = useState(false);
+  const [said, setSaid] = useState<"" | "sent" | "copied">(""), [note, setNote] = useState(""), [drawn, setDrawn] = useState(false);
   const made = useMemo(() => decodePot(invite.pot), [invite.pot]), pair = made?.pair ?? PAIRS[0];
   const item = classes.find(entry => entry.id === invite.id || entry.starts.some(start => start.id === invite.id));
   const starts = item ? openStarts(item, now).filter(start => start.id === invite.id) : [];
-  const start = starts.find(entry => entry.ms === invite.ms), others = starts.filter(entry => entry.ms !== invite.ms).slice(0, 6);
+  const start = starts.find(entry => entry.ms === invite.ms), others = otherDays(starts, invite.ms, zone, !start);
   const studio = STUDIO_LOCATIONS[city], { day, minutes } = local(invite.ms, zone), today = local(now, zone).day;
   const name = LEADERS[city].find(({ id }) => id === invite.id)?.short ?? item?.title;
-  const over = invite.ms <= now, open = Boolean(start) && live;
+  const over = invite.ms <= now, open = Boolean(start) && live, gone = Boolean(item) && live && !start && !over;
 
   useEffect(() => {
     let gone = false, observer: ResizeObserver | null = null;
@@ -77,23 +94,32 @@ function Card({ invite }: { invite: Required<Invite> }) {
   const answer = async (text: string, event: string) => {
     trackEvent(event, { city, appointment_type_id: String(invite.id), class_name: item?.title });
     const result = await say(text);
-    setNote(result === "copied" ? `Copied: “${text}” Paste it into your chat.` : result === "manual" ? `Send them this: “${text}”` : result === "shared" ? "Sent. See you at the wheel." : "");
+    setNote(result === "copied" ? `Copied: “${text}” Paste it into your chat.` : result === "manual" ? `Send them this: “${text}”` : "");
+    return result;
   };
-  const sayYes = () => { setSaid(true); bench.current?.join(); void answer(yesText(invite.ms, now, zone), "invite_yes"); };
+  // The second dinosaur sits down when the answer has left this phone, not when the share sheet opens.
+  const sayYes = async () => {
+    const result = await answer(yesText(invite.ms, now, zone), "invite_yes");
+    if (result === "closed") return;
+    setSaid(result === "shared" ? "sent" : "copied");
+    bench.current?.join();
+  };
+  const [left, right] = !item ? ["We lost that one.", ""] : over ? ["That time has passed.", others.length ? "Pick another." : ""] : gone ? ["That time is gone.", others.length ? "Pick another." : ""]
+    : said ? ["That’s two.", said === "sent" ? "See you there." : "Now tell them."] : ["They’re booking.", "Just say yes."];
 
   return <>
     <main id="main-content" tabIndex={-1} data-click-section="invitation">
       <div ref={stage} className={styles.stage} style={{ "--left": pair[0], "--right": pair[1], "--on-left": textOn(pair[0]), "--on-right": textOn(pair[1]) } as CSSProperties}>
         <canvas ref={canvas} width={79} height={52} hidden={!drawn} role="img" aria-label={said ? "Two dinosaurs at one pottery wheel, all four hands on the pot" : "One dinosaur at a pottery wheel with a pot. The place beside it is empty."} />
-        <h1><span>{!item ? "We lost that one." : over ? "That one has spun." : said ? "That’s two." : "They’re booking."}</span> <span>{!item || over ? "" : said ? "Tell them." : "Just say yes."}</span></h1>
+        <h1><span>{left}</span> <span>{right}</span></h1>
       </div>
 
       <section className={styles.what} aria-labelledby="what-title">
         <h2 id="what-title">{name ?? "A class at Color Cocktail Factory"}</h2>
+        {item && <p>{kindOf(item)}</p>}
         <p><strong>{fullDay(day)}</strong><br />{start ? spanLabel(start, item!.minutes, zone) : clock(minutes)}, {studio.streetAddress}{city === "chicago" ? ", Pilsen" : `, ${studio.addressLocality}`}</p>
-        {item && open && !over && <button type="button" className={styles.yes} data-click-id="say-yes" onClick={sayYes}>{said ? "Say it again" : "Say yes"}</button>}
-        {item && !open && !over && <p>That time is no longer open. These are.</p>}
-        {item && over && <p>{others.length ? "It comes around again." : "There are no new dates yet."}</p>}
+        {item && !gone && !over && <button type="button" className={styles.yes} data-click-id="say-yes" onClick={() => void sayYes()}>{said ? "Say it again" : "Text back yes"}</button>}
+        {(gone || (item && over)) && <p>{others.length ? "These are still open." : "There are no new dates yet."}</p>}
         <p role="status" className={styles.note}>{note}</p>
       </section>
 
@@ -101,7 +127,7 @@ function Card({ invite }: { invite: Required<Invite> }) {
         <section className={styles.other} aria-labelledby="other-title">
           <h3 id="other-title">Can’t do {local(invite.ms, zone).day - today < 7 ? fullDay(day).split(",")[0] : "that day"}?</h3>
           <p>Tap a time and send it back.</p>
-          <div>{others.map(other => { const at = local(other.ms, zone); return <button type="button" key={other.ms} data-click-id="other-time" onClick={() => void answer(otherTimeText(other.ms, now, zone), "invite_other_time")}><small>{shortDay(at.day, today, at.minutes)}</small>{clock(at.minutes)}</button>; })}</div>
+          <div>{others.map(other => { const at = local(other.ms, zone); return <button type="button" key={other.ms} data-click-id="other-time" onClick={() => void answer(otherTimeText(other.ms, now, zone), "invite_other_time").then(result => { if (result === "shared") setNote("Sent."); })}><small>{shortDay(at.day, today, at.minutes)}</small>{clock(at.minutes)}</button>; })}</div>
         </section>
       ) : (
         <section className={styles.other} aria-label="Open times"><div>{others.map(other => <TimeButton key={other.ms} item={item} name={name} start={other} withDay placement="Invitation" />)}</div></section>

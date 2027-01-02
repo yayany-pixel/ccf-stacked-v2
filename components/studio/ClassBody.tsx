@@ -3,6 +3,7 @@ import Link from "next/link";
 import PotteryFinishingSection from "@/components/PotteryFinishingSection";
 import { PRICING } from "@/lib/constants";
 import type { ActivityDetail } from "@/lib/activityRegistry";
+import { craftSteps } from "@/lib/studio/steps";
 import styles from "./ClassBody.module.css";
 
 export type RelatedClass = ActivityDetail & { displayPrice: string; wasPrice?: number | null };
@@ -21,11 +22,13 @@ export default function ClassBody({ activity, facts, showFinishing, includesInst
   related: RelatedClass[];
   end: React.ReactNode;
 }) {
+  const craft = craftSteps(activity.slug);
   return <>
     <div className={styles.body}>
       <section aria-labelledby="experience-heading">
         <h2 id="experience-heading">What happens</h2>
-        {activity.theExperience.map(item => <div key={item.title} className={styles.step}><h3>{item.title}</h3><p>{item.body}</p></div>)}
+        {(craft?.steps ?? activity.theExperience).map(item => <div key={item.title} className={styles.step}><h3>{item.title}</h3><p>{item.body}</p></div>)}
+        {craft?.note && <p className={styles.note}>{craft.note}</p>}
       </section>
       <section aria-labelledby="included-heading">
         <h2 id="included-heading">What is included</h2>
