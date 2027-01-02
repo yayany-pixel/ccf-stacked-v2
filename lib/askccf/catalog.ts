@@ -195,6 +195,9 @@ const COUPLE_PATTERNS: RegExp[] = [
   /ticket\s+(?:is\s+)?(?:good\s+)?for two/i,
   /(?:includes|covers)\s+two (?:people|guests|seats)/i,
   /one (?:lamp|kit|project) for two people/i,
+  // The Valentine's listings say "One booking admits two people" and Late Night
+  // says "One $60 ticket admits two people sharing one wheel".
+  /\bone (?:\$\d+(?:\.\d{2})? )?(?:booking|ticket|registration|reservation) admits (?:two|2) (?:people|guests|adults)\b/i,
 ];
 
 /**
@@ -240,7 +243,7 @@ export function derivePricing(name: string, description: string, price: string |
     };
   }
 
-  const singleEvidence = all.find((sentence) => /one (?:ticket|registration) (?:includes|covers|admits) one (?:student|person|participant)|\bper (?:person|participant)\b/i.test(sentence));
+  const singleEvidence = all.find((sentence) => /one (?:ticket|registration|booking) (?:includes|covers|admits) one (?:student|person|participant)|\bper (?:person|participant)\b/i.test(sentence));
   const isPerPersonWorkshop = /wine glass|mosaic creations|cat vase|mushroom|cup creation/i.test(name);
   if (singleEvidence || isPerPersonWorkshop) return {
     price: numeric, currency: "USD", unit: "per_ticket", covers: 1,
