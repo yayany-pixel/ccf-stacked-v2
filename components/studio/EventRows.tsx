@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ListedEvent } from "@/lib/eventListing";
+import { isAdultOnly } from "@/lib/workshopFilters";
 import { eachPrice } from "./ClassBody";
 import styles from "./EventsBoard.module.css";
 
@@ -15,7 +16,7 @@ export default function EventRows({ events, action }: { events: ListedEvent[]; a
       return <li key={event.id}>
         <time dateTime={event.startDate}>{event.clock}{event.zone && <small>{event.zone}</small>}</time>
         <div><h3><Link href={`/events/${event.slug}`} prefetch={false}>{event.name}</Link></h3>
-          <p>{price && <><b>{eachPrice(price, event.title)}</b>, </>}{event.city === "Virtual" ? "live online" : event.city}</p></div>
+          <p>{price && <><b>{eachPrice(price, event.title)}</b>, </>}{event.city === "Virtual" ? "live online" : event.city}{isAdultOnly(event) && <em>21+</em>}</p></div>
         {action(event, index + 1)}
       </li>;
     })}</ul>

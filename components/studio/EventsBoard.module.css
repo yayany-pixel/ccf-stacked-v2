@@ -34,6 +34,7 @@
 .board h3 a::before { content: ""; position: absolute; inset: -12px 0 -30px; }
 .board li p { margin-top: 3px; font-size: 15px; line-height: 19px; }
 .board li p b { font-weight: 650; }
+.board li p em { margin-left: 8px; padding: 0 6px; background: #15141a; color: #fff; font-size: 13px; font-style: normal; font-weight: 600; }
 .board li :global(.book-button) { min-height: 48px; padding: 0; }
 .none { padding: 24px var(--edge) 32px !important; font-size: 18px; }
 .end { min-height: 1px; border-top: 2px solid #15141a; }
