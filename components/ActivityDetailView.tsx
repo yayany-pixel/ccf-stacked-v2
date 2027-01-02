@@ -2,7 +2,7 @@
 
 import MosaicTrivetFeature from "@/app/online-mosaic-workshop/WorkshopFeature";
 import WorkshopCardPhoto from "@/components/WorkshopCardPhoto";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
@@ -20,6 +20,8 @@ import type { CityParam } from "@/lib/config";
 import { getClassGiftingContext } from "@/lib/gifts";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { trackEvent } from "@/lib/analytics";
+import NextTimes from "@/components/studio/NextTimes";
+import hero from "@/components/studio/ClassHero.module.css";
 
 export type RelatedActivityWithPrice = ActivityDetail & {
   displayPrice: string;
@@ -60,6 +62,15 @@ export default function ActivityDetailView({
 }) {
   const isDateNight = activity.slug === "date-night-wheel";
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  // On phones a booking bar follows once the price and times at the top are out of sight.
+  const top = useRef<HTMLElement>(null);
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    if (!top.current) return;
+    const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    observer.observe(top.current);
+    return () => observer.disconnect();
+  }, []);
 
   const availableCities = useMemo<CityParam[]>(() => {
     const cities = calendarSources.map(source => source.city).filter((city): city is CityParam => city !== "online");
@@ -173,142 +184,42 @@ export default function ActivityDetailView({
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className={`relative overflow-hidden bg-surface-secondary py-16 sm:py-24`}>
-        <div className="sparkle-noise absolute inset-0 opacity-20 pointer-events-none" />
-        <div className="relative mx-auto max-w-7xl px-6">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            {/* Left Column: Heading, Intro, CTAs */}
-            <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <TagPill>{activity.categoryIcon} {activity.categoryLabel}</TagPill>
-                <TagPill>{isDateNight ? (preferredCity === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon") : activity.locationsOffered}</TagPill>
-                {!isDateNight && displayPricing.isFlashSale ? (
-                  <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
-                    ⚡ {displayPricing.flashSaleLabel || "Current promotion"}
-                  </span>
-                ) : !isDateNight && displayPricing.hasSaleBadge ? (
-                  <span className="rounded-full border border-border bg-surface-secondary px-3 py-1 text-xs font-bold text-accent">
-                    ⚡ Limited-Time Sale
-                  </span>
-                ) : null}
-                {(activity.minimumAge === 21 || activity.adultThemed) && (
-                  <span className="rounded-full border border-red-500/40 bg-red-500/20 px-3 py-1 text-xs font-bold text-red-800">
-                    🔞 21+ Adults Only
-                  </span>
-                )}
-                {activity.beginnerFriendly && <TagPill>{isDateNight ? "Beginner-friendly" : "✨ Beginner Friendly"}</TagPill>}
-                {allowsByob ? <TagPill>BYOB · Alcohol 21+</TagPill> : familyClass ? <TagPill>Alcohol-free</TagPill> : null}
-              </div>
-
-              <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-primary sm:text-5xl lg:text-6xl leading-[1.1]">
-                {activity.heroTitle}
-              </h1>
-
-              <p className="mt-6 text-lg sm:text-xl leading-relaxed text-primary/90 max-w-2xl">
-                {isPilsenMugClass
-                  ? "Make a cup for your next coffee. In our Pilsen studio, you’ll shape a mug and a bowl by hand, then add your own handle, texture and details. Beginners are welcome at 1142 W. 18th St."
-                  : activity.heroDescription}
-              </p>
-              {isPilsenMugClass && (
-                <p className="mt-3 text-sm leading-relaxed text-primary/90">
-                  Want to try the wheel?{" "}
-                  <Link href="/activities/beginner-wheel?city=chicago" className="font-semibold underline underline-offset-4">
-                    Explore beginner wheel throwing in Pilsen
-                  </Link>
-                </p>
-              )}
-
-              {/* Price & Coverage Highlight */}
-              <div className="mt-6 flex flex-wrap items-baseline gap-3">
-                {!isDateNight && displayPricing.wasPrice && displayPricing.displayPrice !== "See price at checkout" && (
-                  <del className="font-serif text-xl sm:text-2xl text-primary/50" aria-label="Original price">
-                    ${displayPricing.wasPrice}{" "}
-                  </del>
-                )}
-                <span className="font-serif text-2xl sm:text-3xl font-bold text-accent">
-                  {displayPricing.displayPrice}
-                </span>
-                {!isDateNight && admissionNote && (
-                  <span className="rounded-full border border-border bg-btn/20 px-3 py-1 text-xs font-semibold text-accent">
-                    {admissionNote}
-                  </span>
-                )}
-              </div>
-
-              {/* Turkish Lamp Options Direct Links */}
-              {pricing.variants && pricing.variants.length > 1 && (
-                <div className="mt-6 grid gap-3 sm:grid-cols-3 max-w-3xl">
-                  {pricing.variants.map((v) => (
-                    <div
-                      key={v.id}
-                      className="rounded-2xl border border-border bg-surface-secondary p-4 flex flex-col justify-between backdrop-blur-sm"
-                    >
-                      <div>
-                        <div className="font-semibold text-primary text-sm">{v.title}</div>
-                        <div className="mt-1 text-xs font-bold text-accent">{v.formattedPrice}</div>
-                      </div>
-                      <a
-                        href={v.bookingUrl}
-                        className="mt-3 inline-flex items-center justify-center rounded-xl px-3 py-2 text-xs font-bold text-primary shadow-md hover: hover: transition"
-                      >
-                        Book {v.title} →
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Top Booking CTA Button */}
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={openBooking}
-                  className="inline-flex items-center justify-center rounded-2xl via-rose-500 px-8 py-4 text-base font-bold text-primary shadow-xl shadow-soft transition-all duration-200 hover:scale-[1.02] hover:shadow-soft focus:outline-none focus:ring-2 focus:ring-pink-400"
-                  {...bookingAttributes}
-                >
-                  See Dates &amp; Book
-                  <span className="ml-2 text-lg" aria-hidden="true">→</span>
-                </button>
-                {giftContext && (
-                  <Link
-                    href={giftContext.href}
-                    onClick={() =>
-                      trackEvent("cta_click", {
-                        event_category: "CTA",
-                        cta_location: "Activity Detail Hero",
-                        cta_text: giftContext.label,
-                        cta_type: "secondary",
-                        city: giftContext.city,
-                        class_name: activity.title,
-                        class_id: activity.slug,
-                      })
-                    }
-                    className="inline-flex items-center justify-center rounded-2xl border border-border bg-surface-secondary px-6 py-4 text-sm font-semibold text-primary/90 backdrop-blur-sm transition hover:bg-surface-secondary hover:text-primary"
-                  >
-                    🎁 {giftContext.label}
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Right Column: Strong Activity Image */}
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden rounded-3xl border border-border bg-surface-secondary shadow-2xl backdrop-blur-md">
-                <Image
-                  src={photo.path}
-                  alt={photo.alt}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 480px, 100vw"
-                  className="object-cover"
-                  style={{ objectPosition: photo.focalPosition || "center" }}
-                />
-              </div>
-              <WorkshopCardPhoto photo={activity.secondaryImage} className="mt-4 aspect-video rounded-2xl border border-border" sizes="(min-width: 1024px) 480px, 90vw" />
-            </div>
+      {/* The class, what it costs, and the next times to book, before anything else. */}
+      <section ref={top} className={hero.hero} aria-labelledby="class-title">
+        <div className={hero.photo}>
+          <Image src={photo.path} alt={photo.alt} width={photo.width ?? 1200} height={photo.height ?? 900} priority sizes="(min-width: 1000px) 58vw, 100vw" style={{ objectPosition: photo.focalPosition || "center" }} />
+        </div>
+        <div className={hero.panel}>
+          <h1 id="class-title">{activity.heroTitle}</h1>
+          <p className={hero.price}>
+            {!isDateNight && displayPricing.wasPrice && displayPricing.displayPrice !== "See price at checkout" && <del aria-label="Original price">${displayPricing.wasPrice}</del>}
+            <strong>{displayPricing.displayPrice}</strong>
+            {!isDateNight && displayPricing.isFlashSale ? <span>{displayPricing.flashSaleLabel || "Current promotion"}</span> : !isDateNight && admissionNote && <span>{admissionNote}</span>}
+          </p>
+          {!pricing.variants?.length && <NextTimes id={activity.destinations[preferredCity]?.appointmentTypeId} city={preferredCity} title={activity.title} category={activity.categoryLabel} />}
+          {pricing.variants && pricing.variants.length > 1 && <ul className={hero.options}>{pricing.variants.map(option => <li key={option.id}>
+            <span><b>{option.title}</b>{option.formattedPrice}</span><a href={option.bookingUrl} className="book-button">Book</a></li>)}</ul>}
+          <div className={hero.actions}>
+            <button type="button" onClick={openBooking} className={pricing.variants?.length ? "book-button" : hero.more} {...bookingAttributes}>{pricing.variants?.length ? "See dates and book" : "All dates"}</button>
+            {giftContext && <Link href={giftContext.href} className={hero.more} onClick={() => trackEvent("cta_click", {
+              event_category: "CTA", cta_location: "Activity Detail Hero", cta_text: giftContext.label, cta_type: "secondary",
+              city: giftContext.city, class_name: activity.title, class_id: activity.slug,
+            })}>{giftContext.label}</Link>}
           </div>
         </div>
+        <div className={hero.words}>
+          <p>{isPilsenMugClass
+            ? "Make a cup for your next coffee. In our Pilsen studio, you’ll shape a mug and a bowl by hand, then add your own handle, texture and details. Beginners are welcome at 1142 W. 18th St."
+            : activity.heroDescription}</p>
+          {isPilsenMugClass && <p>Want to try the wheel? <Link href="/activities/beginner-wheel?city=chicago">Explore beginner wheel throwing in Pilsen</Link></p>}
+          <ul className={hero.facts}>
+            <li>{isDateNight ? (preferredCity === "chicago" ? "Pilsen, Chicago" : "Eugene, Oregon") : activity.locationsOffered}</li>
+            {(activity.minimumAge === 21 || activity.adultThemed) && <li>21+ adults only</li>}
+            {activity.beginnerFriendly && <li>Beginners welcome</li>}
+            {allowsByob ? <li>BYOB, alcohol 21+</li> : familyClass ? <li>Alcohol-free</li> : null}
+          </ul>
+        </div>
+        {activity.secondaryImage && <WorkshopCardPhoto photo={activity.secondaryImage} className={hero.second} sizes="(min-width: 1000px) 480px, 100vw" />}
       </section>
 
       <ActivityCalendar sources={calendarSources} preferredCity={preferredCity} onCityChange={setPreferredCity} />
@@ -552,7 +463,7 @@ export default function ActivityDetailView({
                 <button
                   type="button"
                   onClick={openBooking}
-                  className="rounded-full px-8 py-4 font-semibold text-primary shadow-lg shadow-soft transition hover: hover:"
+                  className="book-button"
                   {...bookingAttributes}
                 >
                   See Dates &amp; Book →
@@ -625,7 +536,7 @@ export default function ActivityDetailView({
                   <button
                     type="button"
                     onClick={openBooking}
-                    className="mt-5 w-full inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold text-primary shadow-md hover: hover: transition"
+                    className="book-button mt-5 w-full"
                     {...bookingAttributes}
                   >
                     See Dates &amp; Book →
@@ -713,18 +624,9 @@ export default function ActivityDetailView({
       </div>
 
       {/* Mobile Sticky Booking Bar */}
-      <div data-calendar-shortcut="" className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 sm:hidden">
-        <button
-          type="button"
-          onClick={openBooking}
-          className="w-full flex items-center justify-between rounded-2xl px-6 py-3.5 text-sm font-bold text-primary shadow-2xl shadow-soft backdrop-blur-md active:scale-95 transition"
-          {...bookingAttributes}
-        >
-          <span>{activity.title}</span>
-          <span className="inline-flex items-center gap-1 font-semibold">
-            See Dates &amp; Book →
-          </span>
-        </button>
+      <div data-calendar-shortcut="" className={hero.bar} hidden={!pastHero}>
+        <p><b>{activity.title}</b><span>{displayPricing.displayPrice}</span></p>
+        <button type="button" onClick={openBooking} className="book-button" {...bookingAttributes}>Dates</button>
       </div>
 
       {/* Location Selection Panel (Modal) */}

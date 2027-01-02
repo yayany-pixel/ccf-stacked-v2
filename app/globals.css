@@ -61,23 +61,24 @@ body:has(.studio-home) > footer .sparkle-noise { display: none; }
 }
 html { scroll-behavior: smooth; }
 
-/* The homepage's porcelain palette also carries through its cookie controls. */
-body:has(.cobalt-home) { background: #fcfbf7; }
+/* The cookie controls wear the same theme on every page. */
 body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) {
-  background: #fffefa;
-  color: #243b5c;
-  border-color: #d9dfe4;
-  box-shadow: 0 8px 32px #1834591c;
+  background: #ffffff;
+  color: #15141a;
+  border: 2px solid #15141a;
+  border-radius: 0;
+  box-shadow: none;
 }
 body [aria-labelledby="privacy-banner-title"] { width: min(360px, calc(100vw - 32px)); font-size: 12px; }
 body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button {
-  color: #254c88;
-  border-color: #9bb0cb;
-  background: #fffefa;
-  font-size: 12px;
+  color: #15141a;
+  border-color: #15141a;
+  border-radius: 0;
+  background: #ffffff;
+  font-size: 13px;
 }
-body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:hover { background: #edf2f7; }
-body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:focus-visible { outline-color: #254c88; }
+body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:hover { background: #fff3cf; }
+body :is([aria-labelledby="privacy-banner-title"], [aria-labelledby="privacy-dialog-title"]) button:focus-visible { outline-color: #2f6be6; }
 @media (max-width: 480px) {
   body [aria-labelledby="privacy-banner-title"] { width: calc(100vw - 24px); }
 }
@@ -571,33 +572,52 @@ video { object-fit: cover; }
   }
 }
 
-/* Cobalt & Clay is the shared production theme, including legacy templates. */
-:root, [data-theme="cobalt-clay"] {
+/* Short Arms, the shared theme. The rules behind it are written at the top of
+ * components/studio/studio.module.css: yellow and blue mix to green, and green is
+ * kept for booking; corners are square; type is drawn from the logo's squares. */
+:root, [data-theme="short-arms"] {
   color-scheme: light;
-  --theme-bg: #fcfbf7; --theme-surface: #fffefa; --theme-surface-secondary: #edf2f7;
-  --theme-text: #243b5c; --theme-text-secondary: #53657b;
-  --theme-btn: #254c88; --theme-btn-text: #ffffff; --theme-accent: #254c88;
-  --theme-border: #d9dfe4; --theme-badge-bg: #edf2f7; --theme-badge-text: #254c88;
-  --theme-shadow: 0 4px 20px #1834590c; --theme-glow: none;
-  --color-mud: 216 56% 34%; --color-glass: 216 56% 34%; --color-roots: 216 56% 34%;
-  --color-crush: 216 56% 34%; --color-paper: 216 56% 34%; --color-romance: 216 56% 34%;
-  --color-family: 216 56% 34%; --color-private: 216 56% 34%;
+  --theme-bg: #ffffff; --theme-surface: #ffffff; --theme-surface-secondary: #fff6dc;
+  --theme-text: #15141a; --theme-text-secondary: #4b4a54;
+  --theme-btn: #2f5325; --theme-btn-text: #ffffff; --theme-accent: #1f52c0;
+  --theme-border: #15141a; --theme-badge-bg: #ffc629; --theme-badge-text: #15141a;
+  --theme-shadow: none; --theme-glow: none;
+  --color-mud: 222 77% 54%; --color-glass: 222 77% 54%; --color-roots: 222 77% 54%;
+  --color-crush: 222 77% 54%; --color-paper: 222 77% 54%; --color-romance: 222 77% 54%;
+  --color-family: 222 77% 54%; --color-private: 222 77% 54%;
+  /* Older stylesheets ask for the headline font by this name. */
+  --font-ceramic: var(--square);
 }
-body { cursor: auto; }
+body { cursor: auto; font-family: var(--plain), "Helvetica Neue", Arial, sans-serif; }
 a, button { cursor: pointer; }
-h1, h2, h3, .font-serif { font-family: var(--font-ceramic), Georgia, serif; }
+h1, h2, h3, .font-serif { font-family: var(--square), "Arial Narrow", Arial, sans-serif; letter-spacing: 0; }
 .shadow-glass { box-shadow: var(--theme-shadow); }
 .sparkle-noise::before, .ccf-grain, .ccf-snow, .ccf-flicker { display: none; }
-:focus-visible { outline: 3px solid #6c8fbe; outline-offset: 4px; }
+:focus-visible { outline: 3px solid #2f6be6; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-.studio-symbol { display: inline-flex; vertical-align: middle; color: #254c88; }
+/* Utility classes from earlier templates, squared off. */
+[data-theme="short-arms"] [class*="rounded"] { border-radius: 0; }
+[data-theme="short-arms"] [class*="shadow-"]:not(:focus-visible) { box-shadow: none; }
+[data-theme="short-arms"] .font-serif { line-height: 1; }
+[data-theme="short-arms"] :is(h1, h2, h3).font-bold { font-weight: 700; }
+
+/* The one green button. It always opens dates or Acuity. */
+.book-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px;
+  background: #2f5325; color: #fff; font-size: 17px; font-weight: 650; text-align: center;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+.book-button:hover { background: #15141a; }
+.book-button:focus-visible { outline: 3px solid #ffc629; outline-offset: -7px; }
+
+.studio-symbol { display: inline-flex; vertical-align: middle; color: #15141a; }
 .studio-symbol svg { width: 1.5em; height: 1.5em; }
-.shimmer-text { background: none !important; -webkit-text-fill-color: #254c88 !important; animation: none !important; }
+.shimmer-text { background: none !important; -webkit-text-fill-color: #15141a !important; animation: none !important; }
 .badge-glow, .shimmer-ring { animation: none !important; }
 
-.btn-interactive.border-0, .bg-btn { background: #254c88; color: #fff; }
-.btn-interactive.border-0:hover { background: #183459; }
+.btn-interactive.border-0, .bg-btn { background: #2f5325; color: #fff; }
+.btn-interactive.border-0:hover { background: #15141a; }
 
 /* On small screens the calendar already has a booking action of its own. */
 @media (max-width: 820px) {

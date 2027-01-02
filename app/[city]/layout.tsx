@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Header from "@/components/Header";
 import HolidayOverlay from "@/components/HolidayOverlay";
 import { getCityByParam } from "@/lib/links";
 import { buildCityMetadata } from "@/lib/seo";
@@ -26,7 +25,6 @@ export default function CityLayout({
   return (
     <>
       <HolidayOverlay />
-      <Header city={city} />
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger

@@ -9,7 +9,9 @@ import { STUDIO_LOCATIONS } from "../lib/locations";
 import { parseSiteClicks } from "../lib/siteClicks";
 import { answers, filterFromUrl, matches, nextDayWith, rowsOn, suggestedDay, suggestStart } from "../lib/studio/board";
 import { bookingHref } from "../lib/studio/book";
+import { BLUE, decodePot, drawScene, encodePot, multiply, otherInk, PAIRS, potFromReading, readPot, resting, shape, YELLOW } from "../lib/studio/clay";
 import { inviteHref, inviteText, parseInvite } from "../lib/studio/invite";
+import { pixelPng } from "../lib/studio/png";
 import { homeMetadata } from "../lib/studio/meta";
 import { packSchedule, tidyTitle } from "../lib/studio/pack";
 import { clock, dayName, fullDay, has, local, priceOf, unpackClass, type StudioCity } from "../lib/studio/schedule";
@@ -115,12 +117,42 @@ assert.doesNotMatch(String(homeMetadata({ ...packSchedule(data, "chicago"), clas
 
 // --- Invitations ----------------------------------------------------------------------------
 const invite = { id: 79006071, ms: at("2027-01-02T19:30:00-06:00"), city: "chicago" as const, pot: "925adgikmnprst" };
-const address = new URL(inviteHref(invite), "https://colorcocktailfactory.com");
-assert.deepEqual(parseInvite(Object.fromEntries(address.searchParams)), invite);
-assert.ok(address.toString().length < 90);
-assert.deepEqual(parseInvite({ c: "<script>", t: "../", p: "\"><img", in: "paris" }), { id: null, ms: null, city: "chicago", pot: null });
+assert.match(inviteHref(invite), /^\/yes\/79006071-[0-9a-z]{5,7}-925adgikmnprst$/);
+assert.deepEqual(parseInvite(inviteHref(invite).slice(5)), invite);
+const eugeneInvite = { id: 91935746, ms: invite.ms, city: "eugene" as const, pot: null };
+assert.deepEqual(parseInvite(inviteHref(eugeneInvite).slice(5)), eugeneInvite);
+assert.ok(inviteHref(invite).length < 50);
+for (const bad of ["", "<script>", "../", "79006071", "79006071-../..", "79006071-29q1x4-short", "paris79006071-29q1x4", "79006071-29q1x4-925adgikmnprst-more"]) assert.equal(parseInvite(bad), null, bad);
 assert.equal(inviteText(invite.ms, friday, CHICAGO, false), "Pottery tomorrow at 7:30? Say yes and I'll book it.");
 assert.equal(inviteText(invite.ms, at("2026-12-29T12:00:00-06:00"), CHICAGO, true), "I made us a pot. Want to make a real one? Saturday at 7:30. Say yes and I'll book it.");
+
+// --- The clay --------------------------------------------------------------------------------
+for (const name of ["bowl", "cup", "vase", "plate", "jar", "lump"] as const) {
+  assert.equal(readPot(shape(name)), name);
+  const back = decodePot(encodePot(shape(name), PAIRS[3]))!;
+  assert.equal(readPot(back.pot), name, `${name} survives the trip through a link`);
+  assert.deepEqual(back.pair, PAIRS[3]);
+}
+for (const bad of [null, "", "925adgikmnprs", "925adgikmnprstt", "295adgikmnprst", "965adgikmnprst", "925adgikmnpr<t"]) assert.equal(decodePot(bad), null, String(bad));
+assert.equal(multiply(YELLOW, BLUE), "#2f5325", "the studio's green is its yellow over its blue");
+for (const pair of PAIRS) {
+  assert.notEqual(pair[0], pair[1]);
+  for (const side of [0, 1] as const) { const next = otherInk(pair, side); assert.ok(PAIRS.includes(next as never)); assert.notEqual(next[side], pair[side]); assert.equal(next[1 - side], pair[1 - side]); }
+}
+assert.equal(potFromReading(new Float32Array(32)), null, "nobody has read anything yet");
+assert.equal(potFromReading(Float32Array.from({ length: 32 }, (_, index) => index === 3 ? 20_000 : 0)), null, "one long look is not a pot");
+const reading = Float32Array.from({ length: 32 }, (_, index) => index === 20 ? 6000 : index % 3 ? 0 : 400), own = potFromReading(reading)!;
+assert.equal(own.r.length, 32);
+const widest = Array.from(own.r).indexOf(Math.max(...Array.from(own.r)));
+assert.ok(Math.abs(widest - (31 - 20)) <= 2, `widest where they stopped longest: ${widest}`);
+{
+  let cells = 0; const seen = new Set<string>();
+  drawScene((x, y, w, h, colour) => { assert.ok(Number.isInteger(x) && Number.isInteger(y) && w > 0 && h > 0, "whole squares only"); assert.match(colour, /^#[0-9a-f]{6}$/); cells += w * h; seen.add(colour); }, resting(79, 52, own, PAIRS[0]));
+  assert.ok(cells > 79 * 52 && seen.size > 8);
+  const png = pixelPng(151, 79, 8, fill => drawScene(fill, resting(151, 79, own, PAIRS[1], { rest: 1, away: 60 })));
+  assert.deepEqual([...png.slice(1, 4)], [80, 78, 71]);
+  assert.ok(png.length < 12_000, `a message picture is ${png.length} bytes`);
+}
 
 // --- Every section name in the site can be counted ---------------------------------------------
 for (const section of ["answers", "class-board", "clay", "proof", "doors", "class-index", "visit", "invitation", "class-calendar"])

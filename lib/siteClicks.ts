@@ -3,7 +3,7 @@ export const CLICK_BATCH_SIZE = 20;
 const PUBLIC_PAGES = new Set([
   "activities", "blog", "book", "chicago", "classes", "collections", "contact", "eugene",
   "events", "faq", "gift-cards", "glaze", "kids", "locations", "online", "policies",
-  "pottery-membership", "private-events", "studio", "teach",
+  "pottery-membership", "private-events", "studio", "teach", "yes",
 ]);
 
 // A batch with one unknown section is refused whole, so every data-click-section in the site belongs here.

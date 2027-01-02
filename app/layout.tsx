@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import localFont from "next/font/local";
-const ceramic = localFont({ src: "../public/fonts/cormorant-garamond-latin.woff2", display: "swap", variable: "--font-ceramic", weight: "300 700", preload: false });
+import { plain, square } from "@/components/studio/fonts";
+import SiteHeader from "@/components/studio/SiteHeader";
 import { generateOrganizationSchema } from "@/lib/enhancedStructuredData";
 import SiteClicks from "@/components/SiteClicks";
 import BookingAnalytics from "@/components/BookingAnalytics";
@@ -11,7 +11,6 @@ import MicrosoftClarity from "@/components/MicrosoftClarity";
 import OpenAIPixel from "@/components/OpenAIPixel";
 import MetaPixel from "@/components/MetaPixel";
 import Footer from "@/components/Footer";
-import PrivatePartyCTA from "@/components/PrivatePartyCTA";
 import AskCCFWidget from "@/components/askccf/AskCCFWidget";
 import PrivacyPreferences from "@/components/PrivacyPreferences";
 import { HideOnKids } from "@/components/kids/KidsChrome";
@@ -72,10 +71,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const isPreview = process.env.CONTEXT === "deploy-preview" || process.env.CONTEXT === "branch-deploy";
 
   return (
-    <html lang="en" data-theme="cobalt-clay" className={ceramic.variable}>
+    <html lang="en" data-theme="short-arms" className={`${square.variable} ${plain.variable}`}>
       <head>
         <meta name="msvalidate.01" content="4E1B1FCE1F72D7354602A175C578AF4A" />
-        <meta name="theme-color" content="#254c88" />
+        <meta name="theme-color" content="#ffc629" />
         <meta name="facebook-domain-verification" content="mebaogz44r6k4onum9zlhduwf5r41e" />
         <link rel="icon" href="/favicon.ico?v=20261006" sizes="16x16 32x32 48x48" />
         <link rel="icon" href="/favicon.png?v=20261006" type="image/png" sizes="64x64" />
@@ -116,11 +115,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to main content
         </a>
+        <HideOnDesignPreview><HideOnKids><HomeChromeBoundary><SiteHeader /></HomeChromeBoundary></HideOnKids></HideOnDesignPreview>
         {children}
         <HideOnDesignPreview><HideOnKids>
           <HomeChromeBoundary>
           <Footer />
-          <PrivatePartyCTA variant="sticky" />
           </HomeChromeBoundary>
         </HideOnKids>
         <AskCCFWidget />

@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Invitation from "@/components/studio/Invitation";
+import { STUDIO_LOCATIONS } from "@/lib/locations";
+import { LEADERS } from "@/lib/studio/board";
+import { encodePot, shape } from "@/lib/studio/clay";
+import { parseInvite, writtenTime } from "@/lib/studio/invite";
+import { loadSchedule } from "@/lib/studio/load";
+
+type Props = { params: { invite: string } };
+
+// The sender's phone fetches the preview first, so the page is already built when the other person opens it.
+export const revalidate = 120;
+export const dynamicParams = true;
+export const generateStaticParams = () => [];
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const invite = parseInvite(params.invite);
+  if (!invite) return { robots: { index: false, follow: false } };
+  const { classes } = await loadSchedule(invite.city), { label, timeZone } = STUDIO_LOCATIONS[invite.city];
+  const item = classes.find(entry => entry.id === invite.id), name = LEADERS[invite.city].find(({ id }) => id === invite.id)?.short ?? item?.title ?? "Pottery";
+  const title = `Pottery, ${writtenTime(invite.ms, timeZone)}?`, description = `${name} at Color Cocktail Factory, ${label}. They’re booking. Just say yes.`;
+  const images = [{ url: `/yes/picture/${invite.pot ?? encodePot(shape("logo"))}`, width: 1208, height: 632, type: "image/png", alt: "A dinosaur at a pottery wheel with a pot, and an empty place beside it. Your turn." }];
+  return {
+    title: { absolute: title }, description, robots: { index: false, follow: false }, alternates: {},
+    openGraph: { title, description, type: "website", siteName: "Color Cocktail Factory", images },
+    twitter: { card: "summary_large_image", title, description, images: images.map(image => image.url) },
+  };
+}
+
+export default async function InvitationPage({ params }: Props) {
+  const invite = parseInvite(params.invite);
+  if (!invite) notFound();
+  return <Invitation invite={invite} schedule={await loadSchedule(invite.city)} />;
+}

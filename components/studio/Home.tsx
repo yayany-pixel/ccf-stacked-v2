@@ -1,20 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import PartyRequest from "@/components/homepage/PartyRequest";
-import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { potteryDateKit } from "@/lib/potteryDateKit";
+import { menuFor } from "@/lib/studio/menu";
 import { GOOGLE_REVIEWS, STUDIO_EMAIL, STUDIO_PHONE } from "@/lib/studio/proof";
 import type { IconName } from "@/lib/studio/pixels";
 import type { PackedClass, StudioCity, StudioSchedule } from "@/lib/studio/schedule";
 import Answers from "./Answers";
 import Board from "./Board";
 import ClaySection from "./ClaySection";
-import Header, { type MenuLink } from "./Header";
+import Header from "./Header";
 import { Icon, Logo } from "./Logo";
 import { ScheduleProvider } from "./Schedule";
+import SiteFooter from "./SiteFooter";
 import You from "./You";
-import { plain, square } from "./fonts";
 import styles from "./studio.module.css";
 
 const HERO = {
@@ -23,20 +23,6 @@ const HERO = {
 } as const;
 
 const VALENTINES_OVER = Date.parse("2027-02-15T06:00:00Z");
-
-function menuFor(city: StudioCity): MenuLink[] {
-  const eugene = city === "eugene";
-  return [
-    { href: "#workshops", label: "Classes" },
-    { href: eugene ? "/eugene/kids-pottery-classes" : "/kids", label: "Kids and families" },
-    { href: "#private-party", label: "Private parties" },
-    { href: eugene ? "/eugene/gift-cards" : "/gift-cards?city=chicago", label: "Gift cards" },
-    { href: "#our-studios", label: "Visit" },
-    { href: "/events?city=virtual", label: "Live online" },
-    { href: "/blog", label: "Journal" },
-    { href: "/teach", label: "Teach with us" },
-  ];
-}
 
 type Door = { href: string; icon: IconName; title: string; text: string };
 function doorsFor(city: StudioCity, now: number): Door[] {
@@ -60,13 +46,13 @@ const CRAFT_ORDER = ["Wheel throwing", "Handbuilding", "Pottery painting", "Glas
 
 export default function Home({ schedule }: { schedule: StudioSchedule }) {
   const { city } = schedule, studio = STUDIO_LOCATIONS[city], hero = HERO[city], reviews = GOOGLE_REVIEWS[city];
-  const links = menuFor(city), doors = doorsFor(city, Date.parse(schedule.checkedAt));
+  const links = menuFor(city, true), doors = doorsFor(city, Date.parse(schedule.checkedAt));
   const crafts = new Map<string, PackedClass[]>();
   for (const item of schedule.classes) if (item.href) crafts.set(item.craft, [...(crafts.get(item.craft) ?? []), item]);
   const partyHref = city === "eugene" ? "/eugene/private-parties" : "/private-events?city=chicago";
 
   return (
-    <div className={`${styles.studio} ${square.variable} ${plain.variable}`} data-design="short-arms">
+    <div className={styles.studio} data-design="short-arms">
       <ScheduleProvider initial={schedule}>
         <Header city={city} links={links} home />
         <main id="main-content" tabIndex={-1}>
@@ -91,7 +77,7 @@ export default function Home({ schedule }: { schedule: StudioSchedule }) {
           </section>
           {crafts.size > 0 && <section className={styles.index} aria-labelledby="index-title" data-click-section="class-index">
             <h2 id="index-title">Everything you can make here</h2>
-            {CRAFT_ORDER.filter(craft => crafts.has(craft)).map(craft => <details key={craft}><summary>{craft}</summary>
+            {CRAFT_ORDER.filter(craft => crafts.has(craft)).map(craft => <details key={craft}><summary>{craft === "Creative workshop" ? "And the rest" : craft}</summary>
               <ul>{crafts.get(craft)!.map(item => <li key={item.key}><Link href={item.href!} prefetch={false}>{item.title}</Link></li>)}</ul></details>)}
           </section>}
           <section id="our-studios" className={styles.visit} aria-labelledby="visit-title" data-click-section="visit">
@@ -106,12 +92,7 @@ export default function Home({ schedule }: { schedule: StudioSchedule }) {
             <p>{city === "chicago" ? <>We also have a studio in Oregon. <a href="/eugene">Pottery classes in Eugene</a></> : <>We also have a studio in Illinois. <a href="/">Pottery classes in Chicago</a></>}</p>
           </section>
         </main>
-        <footer className={styles.footer}>
-          <Logo square={5} className={styles.footerLogo} line="#ffffff" left="#15141a" right="#15141a" pot="#ffc629" wheel="#15141a" />
-          <p className={styles.motto}>The future is handmade...</p>
-          <nav aria-label="Footer">{links.map(link => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}
-            <a href="https://www.instagram.com/colorcocktailfactory" target="_blank" rel="noopener noreferrer">Instagram</a><PrivacyPreferencesButton /></nav>
-        </footer>
+        <SiteFooter />
       </ScheduleProvider>
     </div>
   );

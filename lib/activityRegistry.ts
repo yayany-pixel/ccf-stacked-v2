@@ -20,6 +20,8 @@ export type ActivityDetail = {
   title: string;
   navLabel: string;
   heroTitle: string;
+  /** Browser and search title, when the heading on the page is not what people search for. */
+  searchTitle?: string;
   heroDescription: string;
   shortDescription: string;
   category: "mud-room" | "glass-room" | "roots-room" | "crush-create" | "paper-pigment" | "romance-room" | "family" | "special";
@@ -188,8 +190,9 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
     "slug": "date-night-wheel",
     "title": "Date Night on the Wheel",
     "navLabel": "Date Night",
-    "heroTitle": "Make Something Together",
-    "heroDescription": "Skip dinner and a movie. Get your hands in the clay, laugh together and create a one-of-a-kind masterpiece to remember the night. Beginners welcome — clay, tools and instruction included. BYOB.",
+    "heroTitle": "Pottery date night on the wheel",
+    "searchTitle": "Pottery Date Night in Chicago",
+    "heroDescription": "Two of you, one wheel, four hands getting in each other’s way. An instructor shows you how. Clay, tools and teaching are included, and beginners are exactly who it is for. Bring your own bottle.",
     "shortDescription": "Share one wheel, make two pieces together.",
     "category": "romance-room",
     "categoryLabel": "Romance Room",

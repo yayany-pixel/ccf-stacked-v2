@@ -40,12 +40,15 @@ export async function generateMetadata({
     };
   }
 
-  const fullTitle = `${activity.heroTitle} | Color Cocktail Factory`;
+  const fullTitle = `${activity.searchTitle ?? activity.heroTitle} | Color Cocktail Factory`;
   const city = searchParams?.city || searchParams?.location;
   const photo = getActivityPhotoForCity(activity, city === "chicago" || city === "eugene" ? city : undefined);
   const photos = [photo, ...(activity.secondaryImage ? [activity.secondaryImage] : [])];
-  const description = activity.slug === "date-night-wheel" && (city === "chicago" || city === "eugene")
-    ? `Make something one of a kind at a BYOB pottery date night in ${city === "chicago" ? "Pilsen, Chicago. $55" : "Eugene, Oregon. $50"} for two. Beginners welcome; clay, tools and instruction included.`
+  // The price in the description is the live one, or none at all.
+  const datePrice = activity.slug === "date-night-wheel"
+    ? (await getActivityPricing(activity, await getCatalog().catch(() => null))).destinations[city === "eugene" ? "eugene" : "chicago"]?.currentPrice : null;
+  const description = activity.slug === "date-night-wheel"
+    ? `A pottery date night in ${city === "eugene" ? "Eugene, Oregon" : "Pilsen, Chicago"}. ${datePrice ? `$${datePrice} covers two` : "One ticket covers two"}, with clay, tools and step-by-step teaching. Beginners welcome. BYOB. Pick a night and book.`
     : activity.heroDescription;
   const url = `https://colorcocktailfactory.com/activities/${activity.slug}`;
 

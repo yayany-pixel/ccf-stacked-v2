@@ -12,7 +12,7 @@ export default function You({ titleId }: { titleId: string }) {
   if (!beginner || !pick) return <h2 id={titleId}>You, soon.</h2>;
   const { day, minutes } = local(pick.start.ms, zone), today = local(now, zone).day;
   return <>
-    <h2 id={titleId}>You, {dayName(day, today, minutes).replace(/^(To)/, match => match.toLowerCase())} at {clock(minutes + 45)}.</h2>
+    <h2 id={titleId}>You, {dayName(day, today, minutes).replace(/^(To)/, match => match.toLowerCase())} at {clock(minutes + 45).replace(" ", "\u00a0")}.</h2>
     <p><TimeButton item={beginner} start={pick.start} withDay placement="Homepage photograph" /></p>
   </>;
 }

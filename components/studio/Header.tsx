@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { STUDIO_PHONE } from "@/lib/studio/proof";
+import type { MenuLink } from "@/lib/studio/menu";
 import type { StudioCity } from "@/lib/studio/schedule";
-import styles from "./studio.module.css";
-
-export type MenuLink = { href: string; label: string };
+import { Logo } from "./Logo";
+import styles from "./Header.module.css";
 
 export default function Header({ city, links, home = false }: { city: StudioCity; links: MenuLink[]; home?: boolean }) {
   const header = useRef<HTMLElement>(null);
@@ -30,8 +30,8 @@ export default function Header({ city, links, home = false }: { city: StudioCity
   }, []);
   const other = city === "chicago" ? "eugene" : "chicago";
   return (
-    <header ref={header} className={styles.header}>
-      <Link href={city === "eugene" ? "/eugene" : "/"} className={styles.wordmark} aria-current={home ? "page" : undefined}>Color Cocktail Factory</Link>
+    <header ref={header} className={home ? styles.header : `${styles.header} ${styles.bordered}`}>
+      <Link href={city === "eugene" ? "/eugene" : "/"} className={styles.wordmark} aria-current={home ? "page" : undefined}>{!home && <Logo square={1} />}Color Cocktail Factory</Link>
       <nav className={styles.wideNav} aria-label="Main">{links.slice(0, 5).map(link => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}</nav>
       <details className={styles.cityMenu}>
         <summary>{STUDIO_LOCATIONS[city].label}</summary>

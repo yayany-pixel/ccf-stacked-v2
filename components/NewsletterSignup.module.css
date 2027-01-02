@@ -1,0 +1,12 @@
+.form { margin-top: 32px; max-width: 560px; }
+.form h2 { color: #fff !important; }
+.form > div { display: flex; margin-top: 12px; }
+.form input[type="email"] { flex: 1; min-width: 0; height: 52px; padding: 0 12px; border: 0; border-radius: 0; background: #fff; color: #15141a; font: 400 16px/1 var(--plain), sans-serif; }
+.form input::placeholder { color: #55545e; opacity: 1; }
+.form button { height: 52px; padding: 0 16px; border: 0; background: #ffc629; color: #15141a; font: 650 16px/1 var(--plain), sans-serif; white-space: nowrap; cursor: pointer; }
+@media (hover: hover) { .form button:hover { background: #fff; } }
+.form button:disabled { opacity: 0.6; }
+.form small { font-size: 14px; color: #c9c8d0; }
+.form p[role="alert"] { margin-top: 8px; color: #ffc629; }
+.form p:last-child { margin-top: 8px; }
+@media (min-width: 1000px) { .form { margin-top: 0; } }

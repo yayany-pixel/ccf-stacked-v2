@@ -24,11 +24,11 @@ export function tiled(tiles?: string) {
 
 const SHOWN = 3;
 
-export default function ClassRow({ row: { item, starts }, day, position }: { row: Row; day: number | null; position: number }) {
+export default function ClassRow({ row: { item, starts }, day, position, placement = "Homepage class list" }: { row: Row; day: number | null; position: number; placement?: string }) {
   const { city } = useSchedule();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null), panel = useId();
-  const tracking = trackingFor(item, city, position, "Homepage");
+  const tracking = trackingFor(item, city, position, placement === "Homepage class list" ? "Homepage" : placement);
   useCardView(ref, tracking);
   const { amount, covers } = priceOf(item), length = lengthLabel(item.minutes);
   const adult = has(item, "adult");
@@ -55,12 +55,12 @@ export default function ClassRow({ row: { item, starts }, day, position }: { row
         </div>
         {adult && item.href ? <p><Link href={item.href} prefetch={false} className={styles.plainLink} onClick={() => select("explore_class_dates")}>See this class and its dates</Link></p> : (
           <div className={styles.times}>
-            {visible.map(start => <TimeButton key={start.ms} item={item} start={start} withDay={day === null || Boolean(start.label)} placement="Homepage class list" position={position} />)}
+            {visible.map(start => <TimeButton key={start.ms} item={item} start={start} withDay={day === null || Boolean(start.label)} placement={placement} position={position} />)}
             {hiddenTimes > 0 && !open && <button type="button" className={styles.more} aria-expanded={open} aria-controls={panel} data-click-id="more-times" aria-label={`${hiddenTimes} more times for ${item.title}`} onClick={toggle}>+{hiddenTimes}</button>}
           </div>
         )}
       </div>
-      <div id={panel} className={styles.panel} hidden={!open}>{open && <AllTimes item={item} placement="Homepage class list" position={position} intro />}</div>
+      <div id={panel} className={styles.panel} hidden={!open}>{open && <AllTimes item={item} placement={placement} position={position} intro />}</div>
     </li>
   );
 }

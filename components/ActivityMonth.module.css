@@ -10,7 +10,7 @@
 .month.month button[data-date] { min-height: 40px; }
 .month.month [data-full] { text-decoration: line-through; }
 .month.month [data-full][aria-pressed="false"] { color: #6c6260; background: #f3eeeb; }
-.month button:focus-visible { outline: 3px solid #bc650b; outline-offset: 1px; }
+.month button:focus-visible { outline: 3px solid #2f6be6; outline-offset: 1px; }
 .key, .full { display: flex; align-items: center; gap: .45rem; font-size: .8rem; min-height: 24px; }
-.key::before, .full::before { content: ""; width: 13px; height: 13px; background: var(--cal-wash); border: 1px solid var(--cal-border); border-radius: 3px; }
+.key::before, .full::before { content: ""; width: 13px; height: 13px; background: var(--cal-wash); border: 1px solid var(--cal-border); border-radius: 0; }
 .full::before { background: linear-gradient(transparent 46%, #6c6260 46% 54%, transparent 54%), #f3eeeb; border-color: #d0c7c1; }

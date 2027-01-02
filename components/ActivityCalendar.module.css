@@ -3,7 +3,7 @@
   margin: clamp(2rem, 5vw, 4rem) auto;
   padding: 0 clamp(12px, 3vw, 24px);
   scroll-margin-top: 100px;
-  color: #20323e;
+  color: #15141a;
   container-type: inline-size;
 }
 .top, .cities, .location, .agenda li, .book, .message { display: flex; align-items: center; }
@@ -11,27 +11,27 @@
 .top, .message { flex-wrap: wrap; }
 .section h2, .section h3 {
   font: 600 clamp(34px, 4vw, 46px)/1.1 var(--font-ceramic), Georgia, serif;
-  letter-spacing: -.035em; color: #19375e;
+  letter-spacing: 0; color: #15141a;
 }
-.cities { padding: 4px; background: #e7eef7; border-radius: 32px; }
-.cities button, .book { border-radius: 28px; padding: 11px 20px; font-size: 15px; font-weight: 650; min-height: 44px; }
-.cities [aria-pressed="true"], .section .book { background: #2048a4; color: white; }
+.cities { padding: 4px; background: #fff3cf; border-radius: 0; }
+.cities button, .book { border-radius: 0; padding: 11px 20px; font-size: 15px; font-weight: 650; min-height: 44px; }
+.cities [aria-pressed="true"], .section .book { background: #2f5325; color: white; }
 .cities [aria-pressed="false"]:hover { background: white; }
-.location { gap: 7px; color: #475969; padding-block: 14px 22px; border-bottom: 1px solid #bdcbd4; font-size: 15px; }
-.location svg { flex-shrink: 0; color: #2048a4; }
+.location { gap: 7px; color: #4b4a54; padding-block: 14px 22px; border-bottom: 1px solid #15141a; font-size: 15px; }
+.location svg { flex-shrink: 0; color: #2f5325; }
 .layout { display: grid; grid-template-columns: minmax(287px, 36%) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5cqw, 64px); margin-top: 26px; }
 .section .agenda h3 { font-size: clamp(29px, 3vw, 36px); }
-.zone { color: #51616b; font-size: 14px; margin: 5px 0 15px; }
-.agenda li { padding: 17px 0; border-top: 1px solid #d4dbdc; }
+.zone { color: #4b4a54; font-size: 14px; margin: 5px 0 15px; }
+.agenda li { padding: 17px 0; border-top: 1px solid #15141a; }
 .details { display: grid; gap: 3px; line-height: 1.4; }
-.details time { color: #2048a4; font-weight: 700; font-size: 18px; }
-.details span, .full { color: #51616b; font-size: 15px; }
+.details time { color: #2f5325; font-weight: 700; font-size: 18px; }
+.details span, .full { color: #4b4a54; font-size: 15px; }
 .full { font-weight: 650; }
 .section .book, .full { gap: 5px; white-space: nowrap; flex-shrink: 0; }
-.section .book:hover { background: #173773; }
+.section .book:hover { background: #15141a; }
 .message { padding-block: 24px; gap: 8px 18px; }
-.link { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; color: #2048a4; }
-.section :is(a, button):focus-visible { outline: 3px solid #bc650b; outline-offset: 3px; }
+.link { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; color: #2f5325; }
+.section :is(a, button):focus-visible { outline: 3px solid #2f6be6; outline-offset: 3px; }
 @container (max-width: 720px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px; }
   .layout > :first-child { justify-self: center; }
