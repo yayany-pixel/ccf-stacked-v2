@@ -88,7 +88,7 @@ export default function LampHistoryArticle({ post }: { post: BlogPost }) {
 
         <section className={styles.studio} aria-labelledby="lamp-studio">
           <Image src="/images/classes/approved-42-9vzaFl-cda788618ed1.webp"
-            width={1200} height={900} sizes="(max-width: 760px) 100vw, 520px"
+            width={768} height={900} sizes="(max-width: 760px) 100vw, 520px"
             alt="Two Color Cocktail Factory guests with their glowing mosaic shades and pattern sheets." />
           <div>
             <p className={styles.kicker}>Pilsen &nbsp; / &nbsp; Chicago</p>

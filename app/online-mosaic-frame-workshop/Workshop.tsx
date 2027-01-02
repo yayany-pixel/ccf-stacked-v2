@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import BrandLogo from "@/components/BrandLogo";
-import {ArrowDown,PackageOpen,Mail,Clock3} from "lucide-react";
+import { ArrowDown, PackageOpen, Mail, Clock3 } from "lucide-react";
 import OnlineWorkshopCalendar, { KitBooking, KitHeading } from "@/components/OnlineWorkshopCalendar";
 import {framePath,frameDate,frameKits,frameMoney,framePrice,frameCutoff,type FrameSession} from "@/lib/mosaicFrameSessions";
 import s from "../online-terrarium-workshop/workshop.module.css";
@@ -11,7 +10,6 @@ export default function Workshop({session}:{session?:FrameSession}){
  const closed=!!session&&frameCutoff(session)<=now;
  const inquiry="mailto:support@colorcocktailfactory.com?subject="+encodeURIComponent("Online mosaic frame class"+(session?" — "+frameDate(session,true):""));
  return <main className={s.page} id="main-content" tabIndex={-1}>
- <header className={s.header}><Link href="/" className={s.brand} aria-label="Color Cocktail Factory home"><BrandLogo/><span>Color Cocktail Factory</span></Link><nav aria-label="Mosaic frame class navigation"><Link href="/events?city=virtual">Online classes</Link><a href="#how">How it works</a><a href={closed ? framePath+"#dates" : "#kits"}>{closed ? "Other dates" : "Choose a frame"} <ArrowDown size={15}/></a></nav></header>
  <section className={s.hero} aria-labelledby="frame-title"><div className={s.intro}><div className={s.copy}>
  <p className={s.eyebrow}>Live online class / Two hours</p><h1 className={b.title} id="frame-title">Mosaic<br/>picture frames{session&&<span className={s.heroDate}><time dateTime={session.start}>Sunday, {frameDate(session,true)}</time></span>}</h1>
  <p className={s.lead}>A little color for a favorite memory. Choose your frame design, receive the kit at home and join us to arrange and glue your mosaic, one piece at a time.</p>

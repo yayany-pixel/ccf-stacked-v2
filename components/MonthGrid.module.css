@@ -29,7 +29,6 @@
 .calendar .monthHeader h3 {
   color: var(--cal-ink);
   font: 650 17px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  letter-spacing: -.02em;
 }
 
 .arrows { display: flex; gap: 4px; }

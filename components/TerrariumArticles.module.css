@@ -9,7 +9,6 @@
   font-family: var(--font-ceramic), Georgia, serif;
   font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -.025em;
   text-wrap: balance;
 }
 .section h2 { font-size: clamp(2rem, 4vw, 2.85rem); margin-bottom: 1.25rem; }

@@ -4,17 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { cityBookingUrl } from "@/lib/booking";
 import { BOARD_FILTERS, filterFromUrl, matches, matchesWords, nextDayWith, rowsOn, suggestedDay, type BoardFilter } from "@/lib/studio/board";
-import type { IconName } from "@/lib/studio/pixels";
 import { dayFromIso, dayName, dayOfMonth, fullDay, isoDay, local, longWeekday, monthName, shortWeekday } from "@/lib/studio/schedule";
 import ClassRow from "./ClassRow";
+import { CRAFT_ICON as ICON } from "./craftIcons";
 import { Icon } from "./Logo";
 import { useSchedule } from "./Schedule";
 import styles from "./studio.module.css";
 
-const ICON: Partial<Record<BoardFilter, IconName>> = {
-  "All classes": "all", "Date night": "date", Pottery: "pottery", "Wheel throwing": "wheel", Handbuilding: "hand", "Pottery painting": "paintpot", Painting: "paint",
-  "Glass & lamps": "lamp", Candles: "candle", Plants: "plant", "Soap & bath": "soap", "Kids & families": "kids", "Class series": "series",
-};
 const CRAFTS = BOARD_FILTERS.filter(filter => ICON[filter]);
 const EXTRAS = BOARD_FILTERS.filter(filter => !ICON[filter]);
 const FIRST = 6, STEP = 12, STRIP = 14;

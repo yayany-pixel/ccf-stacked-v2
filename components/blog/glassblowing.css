@@ -9,15 +9,15 @@
 .glass-article-root nav,.glass-article-root footer,.glass-article-root .navlink{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .glass-article-root nav{padding:23px 0 20px;border-bottom:1.5px solid var(--blue);margin-bottom:clamp(32px,4vw,56px)}
 .glass-article-root nav a,.glass-article-root footer a{font:650 .93rem/1.35 var(--sans);color:var(--blue)}
-.glass-article-root nav .wordmark{font:700 1.05rem/1.16 Georgia,serif;letter-spacing:-.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.glass-article-root nav .wordmark{font:700 1.05rem/1.16 Georgia,serif;text-decoration:none;display:flex;align-items:center;gap:10px}
 .glass-article-root .mark{display:inline-grid;grid-template-columns:repeat(2,10px);gap:2px;transform:rotate(-8deg);margin-left:1px}
 .glass-article-root .mark i{width:10px;height:10px;background:var(--blue)}
 .glass-article-root .mark i:nth-child(2){background:#ef501a;transform:translate(2px,-2px) rotate(13deg)}
 .glass-article-root .mark i:nth-child(3){background:#ffb709}
 .glass-article-root nav .navlink{text-align:right;justify-content:end}
 .glass-article-root h1,.glass-article-root h2,.glass-article-root h3,.glass-article-root p,.glass-article-root ul,.glass-article-root figure,.glass-article-root ol,.glass-article-root blockquote,.glass-article-root dl,.glass-article-root dd{margin:0}
-.glass-article-root h1,.glass-article-root h2,.glass-article-root h3{line-height:1.095;letter-spacing:-.041em;text-wrap:balance;font-weight:normal}
-.glass-article-root h1{color:var(--blue);font-size:clamp(3rem,6.5vw,5.15rem);line-height:1.01;letter-spacing:-.055em}
+.glass-article-root h1,.glass-article-root h2,.glass-article-root h3{line-height:1.095;text-wrap:balance;font-weight:normal}
+.glass-article-root h1{color:var(--blue);font-size:clamp(3rem,6.5vw,5.15rem);line-height:1.01;}
 .glass-article-root h2{font-size:clamp(2rem,4.2vw,2.88rem);margin:0 0 .58em}
 .glass-article-root h3{font-size:clamp(1.6rem,3vw,2.05rem);margin-bottom:.5em}
 .glass-article-root p+p{margin-top:1em}
@@ -25,11 +25,11 @@
 .glass-article-root .kicker,.glass-article-root .num,.glass-article-root .over{font:730 .77rem/1.4 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--rust);margin-bottom:1rem}
 .glass-article-root .center{max-width:730px;margin-inline:auto}
 .glass-article-root .titlezone{text-align:center;margin:0 auto 2.25rem;max-width:1000px}
-.glass-article-root .titlezone .deck{font-size:clamp(1.12rem,2.2vw,1.4rem);line-height:1.46;max-width:665px;margin:1.15rem auto 0;letter-spacing:-.01em}
+.glass-article-root .titlezone .deck{font-size:clamp(1.12rem,2.2vw,1.4rem);line-height:1.46;max-width:665px;margin:1.15rem auto 0;}
 .glass-article-root .cover{width:100%;display:block;height:auto;aspect-ratio:2/1}
 .glass-article-root article>section,.glass-article-root article>.intro,.glass-article-root article>aside,.glass-article-root .story,.glass-article-root article>.wide{max-width:690px;margin:clamp(2.7rem,5vw,4rem) auto}
 .glass-article-root article>.intro{margin-top:clamp(2rem,4vw,3.3rem)}
-.glass-article-root .intro>p:first-of-type{font-size:1.28em;line-height:1.45;letter-spacing:-.021em}
+.glass-article-root .intro>p:first-of-type{font-size:1.28em;line-height:1.45;}
 .glass-article-root article>.wide{max-width:936px}
 .glass-article-root figcaption,.glass-article-root .small,.glass-article-root .status,.glass-article-root .legend,.glass-article-root .tipp,.glass-article-root button,.glass-article-root .pdf,.glass-article-root .directions{font:500 .95rem/1.55 var(--sans)}
 .glass-article-root figcaption{margin:.77rem auto 0;color:#514c54;max-width:690px}

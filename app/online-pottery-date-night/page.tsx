@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, PackageOpen, Heart, RefreshCw } from "lucide-react";
-import BrandLogo from "@/components/BrandLogo";
 import { upcomingPotteryDates, local, chicagoDay } from "@/lib/potteryDateSessions";
 import DateNightCalendar from "./DateNightCalendar";
 import { potteryDateKit as kit } from "@/lib/potteryDateKit";
@@ -31,15 +29,6 @@ export default async function PotteryDateNight() {
     deadline: local(date.cutoff, "EEEE, MMMM d 'at' h:mm a"),
   }));
   return <main id="main-content" tabIndex={-1} className={s.page}>
-    <header className={s.header}>
-      <Link href="/" className={s.brand} aria-label="Color Cocktail Factory home">
-        <BrandLogo /><span>Color Cocktail Factory</span>
-      </Link>
-      <nav aria-label="Workshop navigation">
-        <Link href="/chicago">Chicago classes</Link>
-        <Link href="/events?city=virtual">Online classes</Link>
-      </nav>
-    </header>
     <section className={s.hero} aria-labelledby="date-title">
       <div className={s.intro}>
         <div className={s.copy}>

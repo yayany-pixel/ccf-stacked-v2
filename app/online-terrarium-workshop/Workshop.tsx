@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, Mail, PackageOpen, Sprout } from "lucide-react";
-import BrandLogo from "@/components/BrandLogo";
 import { terrariumPath, type TerrariumSession, sessionDate, deadline } from "@/lib/terrariumSessions";
 import OnlineWorkshopCalendar, { KitHeading } from "@/components/OnlineWorkshopCalendar";
 import TerrariumArticles from "@/components/TerrariumArticles";
@@ -20,16 +19,6 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
   const action = closed ? "Other dates" : session ? "Choose your kit" : "Choose a date";
   return (
     <main className={s.page} id="main-content" tabIndex={-1}>
-      <header className={s.header}>
-        <Link href="/" aria-label="Color Cocktail Factory home" className={s.brand}>
-          <BrandLogo /><span>Color Cocktail Factory</span>
-        </Link>
-        <nav aria-label="Workshop navigation">
-          {session ? <Link href={calendar}>All dates</Link> : <Link href="/events?city=virtual">Online classes</Link>}
-          <a href="#how">How it works</a>
-          <a href={closed ? calendar : "#kits"}>{closed ? "Other dates" : "Choose a kit"} <ArrowDown size={15} aria-hidden="true" /></a>
-        </nav>
-      </header>
       <section className={s.hero} aria-labelledby="workshop-title">
         <div className={s.intro}>
           <div className={s.copy}>
@@ -45,10 +34,6 @@ export default function Workshop({ session }: { session?: TerrariumSession }) {
         </div>
         <div className={s.cover}>
           <Image src={photoPath + file} fill unoptimized priority alt={alt} />
-          <svg className={s.spark} viewBox="0 0 110 140" aria-hidden="true">
-            <path d="M55 3Q49 54 5 66Q50 73 54 128Q65 77 105 66Q62 57 55 3Z" />
-            <path d="M95 0Q93 17 80 20Q94 23 95 39Q98 23 109 20Q97 17 95 0Z" />
-          </svg>
           <a href={session?.tip ? "#design" : "#kits"} className={s.credit}>Pictured · {session?.featured || "The Glasshouse"}</a>
         </div>
       </section>

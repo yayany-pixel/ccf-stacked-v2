@@ -1,7 +1,7 @@
 import { differenceInCalendarDays } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import type { NormalizedEvent } from "@/lib/eventsAPI";
-import { STUDIO_LOCATIONS } from "@/lib/locations";
+import { tidyTitle } from "@/lib/studio/pack";
 import { matchesClassFilter, matchesWorkshopDate, isStudioByob, isAdultOnly } from "@/lib/workshopFilters";
 
 export const EVENT_PAGE_SIZE = 48;
@@ -21,32 +21,29 @@ export function filterListedEvents(events: NormalizedEvent[], city: string, cate
 }
 
 export type ListedEvent = NormalizedEvent & {
-  dateGroup: string;
-  timelineDate: string;
-  gridDate: string;
+  /** The class name without the city and the shouting Acuity needs. */
+  name: string;
+  /** "2027-01-02", "Saturday, January 2", "Tomorrow" */
+  date: string;
+  day: string;
+  near: string | null;
+  /** "7:30 PM", and the time zone where the studio is not in Chicago. */
+  clock: string;
+  zone: string | null;
 };
 
 // Compute the labels once on the server so Safari and the server render the same text.
 export function formatListedEvent(event: NormalizedEvent, now: Date): ListedEvent {
-  const start = new Date(event.startDate);
-  const { timeZone } = event;
+  const start = new Date(event.startDate), { timeZone } = event;
   const daysAhead = differenceInCalendarDays(toZonedTime(start, timeZone), toZonedTime(now, timeZone));
-
-  let dateGroup = start.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone });
-  if (daysAhead === 0) dateGroup = "Today";
-  else if (daysAhead === 1) dateGroup = "Tomorrow";
-  else if (start.getTime() < now.getTime() + 7 * 86400000) dateGroup = "This Week";
-
-  const dayOptions = { weekday: "short", month: "short", day: "numeric" } as const;
-  const timeOptions = { hour: "numeric", minute: "2-digit", timeZoneName: "short" } as const;
-  const localTime = (zone: string) => start.toLocaleTimeString("en-US", { ...timeOptions, timeZone: zone });
-  const gridTime = event.city === "Virtual"
-    ? localTime(timeZone) + " / " + localTime(STUDIO_LOCATIONS.eugene.timeZone)
-    : localTime(timeZone);
+  const label = (options: Intl.DateTimeFormatOptions) => start.toLocaleString("en-US", { ...options, timeZone }).replace(/\u202f/g, " ");
   return {
     ...event,
-    dateGroup,
-    timelineDate: start.toLocaleString("en-US", { ...dayOptions, ...timeOptions, timeZone }),
-    gridDate: start.toLocaleDateString("en-US", { ...dayOptions, timeZone }) + " at " + gridTime,
+    name: tidyTitle(event.title, event.city === "Eugene" ? "eugene" : "chicago"),
+    date: start.toLocaleDateString("en-CA", { timeZone }),
+    day: label({ weekday: "long", month: "long", day: "numeric" }),
+    near: daysAhead === 0 ? "Today" : daysAhead === 1 ? "Tomorrow" : null,
+    clock: label({ hour: "numeric", minute: "2-digit" }).replace(":00", ""),
+    zone: event.city === "Chicago" ? null : label({ hour: "numeric", timeZoneName: "short" }).split(" ").pop() ?? null,
   };
 }

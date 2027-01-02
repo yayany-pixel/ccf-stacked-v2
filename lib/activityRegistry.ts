@@ -441,10 +441,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "filename": "Turkish Mosaic Lamp - Chicago.webp",
       "driveFileId": "1WFd8fUpeTML-DZSu8gQ4-ViDpW9vzaFl",
       "path": "/images/classes/approved-42-9vzaFl-cda788618ed1.webp",
-      "width": 1200,
+      "width": 768,
       "height": 900,
       "alt": "Two workshop guests with colorful mosaic lamps",
-      "focalPosition": "50% 50%"
+      "focalPosition": "50% 42%"
     },
     "whatYouMake": "Turkish Lamp Mosaic",
     "theExperience": [
@@ -660,10 +660,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "filename": "Eugene 🌿 Date Night Terrarium Workshop.webp",
       "driveFileId": "1-TTFdz3-dOIFw7_KSVjMP6mfxSbe3SrC",
       "path": "/images/classes/approved-16-be3SrC-424e14c07efd.webp",
-      "width": 1200,
+      "width": 675,
       "height": 900,
       "alt": "Two guests arranging plants in terrarium containers",
-      "focalPosition": "48% 50%"
+      "focalPosition": "50% 25%"
     },
     "whatYouMake": "Terrarium Class",
     "theExperience": [
@@ -773,10 +773,10 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "filename": "Eugene 🌿 Date Night Terrarium Workshop.webp",
       "driveFileId": "1-TTFdz3-dOIFw7_KSVjMP6mfxSbe3SrC",
       "path": "/images/classes/approved-16-be3SrC-424e14c07efd.webp",
-      "width": 1200,
+      "width": 675,
       "height": 900,
       "alt": "Two guests arranging plants in terrarium containers",
-      "focalPosition": "48% 50%"
+      "focalPosition": "50% 25%"
     },
     "whatYouMake": "Date Night Terrarium",
     "theExperience": [
@@ -1654,7 +1654,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "filename": "Date Night On Fire - VIP EXPERIENCE.webp",
       "driveFileId": "1r7cdx8xM97TKHY7yrmIM4W3bRM0WVDdt",
       "path": "/images/classes/approved-10-0WVDdt-8552826d25e5.webp",
-      "width": 1200,
+      "width": 627,
       "height": 900,
       "alt": "Hands shaping a tall clay vessel on a pottery wheel",
       "focalPosition": "52% 65%"
@@ -1759,7 +1759,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "driveFileId": "1N4Smjtmki9ib-oTL2xL8ipQCL4hnfruv",
       "path": "/images/classes/approved-36-hnfruv-c1631ba91192.webp",
       "width": 816,
-      "height": 612,
+      "height": 526,
       "alt": "Pottery painting at the studio and examples of painted plates",
       "focalPosition": "50% 52%"
     },
@@ -1984,8 +1984,8 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "filename": "Mushroom Pottery - Chicago.webp",
       "driveFileId": "1ASVnYO-DEJjWKu2IV5_54cuI6TcnT_gx",
       "path": "/images/classes/approved-33-cnT_gx-4c03060fd117.webp",
-      "width": 1200,
-      "height": 900,
+      "width": 896,
+      "height": 881,
       "alt": "A handmade clay bowl decorated with little mushrooms",
       "focalPosition": "50% 50%"
     },
@@ -3174,7 +3174,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "filename": "Eugene Duck Soap holder.webp",
       "driveFileId": "1F6_m5BS08ufMK-lkDrUvOPMCU7iHzJZB",
       "path": "/images/classes/approved-18-iHzJZB-062e8f625073.webp",
-      "width": 1200,
+      "width": 896,
       "height": 900,
       "alt": "A white ceramic duck-shaped soap holder",
       "focalPosition": "50% 50%"
@@ -4337,7 +4337,7 @@ export const ACTIVITY_REGISTRY: Record<string, ActivityDetail> = {
       "filename": "Pussy Pottery - Chicago.webp",
       "driveFileId": "1EubdimRySRYd_IYvDKPlbPZXE9qZICjD",
       "path": "/images/classes/approved-38-qZICjD-8bdf861bfae5.webp",
-      "width": 1200,
+      "width": 896,
       "height": 900,
       "alt": "An arrangement of body-inspired ceramic vessels",
       "focalPosition": "50% 50%"

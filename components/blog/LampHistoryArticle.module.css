@@ -36,7 +36,6 @@
 .hero h1 {
   font-size: clamp(2.65rem, 5.4vw, 4.9rem);
   line-height: 1.04;
-  letter-spacing: -.035em;
   margin: 20px 0;
   text-wrap: balance;
 }
@@ -55,7 +54,6 @@
 .page article h2 {
   font-size: clamp(1.82rem, 3.2vw, 2.55rem);
   line-height: 1.15;
-  letter-spacing: -.02em;
   margin: 0 0 20px;
   text-wrap: balance;
   scroll-margin-top: 5rem;

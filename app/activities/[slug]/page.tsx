@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import TerrariumArticles from "@/components/TerrariumArticles";
 import { activitySources } from "@/lib/activityCalendarSources";
 import { timesKey } from "@/lib/activitySchedule";
+import { firstTimes } from "@/lib/studio/firstTimes";
 import ActivityDetailView from "@/components/ActivityDetailView";
 import {
   getActivityDetailBySlug,
@@ -238,6 +239,7 @@ export default async function ActivityPage({
           }}
           pricing={pricing}
           calendarSources={sources}
+          firstTimes={sources.length && !pricing.variants?.length ? firstTimes(sources) : undefined}
           terrariumArticles={["terrarium", "date-night-terrarium"].includes(activity.slug) ? <TerrariumArticles /> : null}
           relatedActivities={relatedActivities}
           relatedGuides={getWorkshopGuidesForActivity(activity.slug).map(({ slug, title, description }) => ({ slug, title, description }))}

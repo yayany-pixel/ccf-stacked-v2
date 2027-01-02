@@ -4,8 +4,8 @@
 .article a:hover{text-decoration-thickness:2px}
 .article a:focus-visible{outline:2px solid #813923;outline-offset:3px}
 .article h1,.article h2,.article h3,.deck{font-family:Georgia,serif;color:#382d25;text-wrap:balance}
-.article h1{font-size:clamp(2.75rem,6.5vw,4.9rem);line-height:1.03;letter-spacing:-.055em;margin:1.45rem 0 .65rem;max-width:13em}
-.article h2{font-size:clamp(1.8rem,4.8vw,2.75rem);line-height:1.12;letter-spacing:-.035em;margin:0 0 1rem}
+.article h1{font-size:clamp(2.75rem,6.5vw,4.9rem);line-height:1.03;margin:1.45rem 0 .65rem;max-width:13em}
+.article h2{font-size:clamp(1.8rem,4.8vw,2.75rem);line-height:1.12;margin:0 0 1rem}
 .article h3{font-size:1.45rem;line-height:1.22;font-weight:bold;margin:1.15rem 0 .5rem}
 .article p{margin:.7rem 0 1rem}
 .article .deck{font-size:clamp(1.35rem,3vw,1.8rem);font-style:italic}

@@ -9,12 +9,12 @@
 .watercolor-article-root button,.watercolor-article-root a,.watercolor-article-root summary{touch-action:manipulation}
 .watercolor-article-root .mast,.watercolor-article-root .introtools{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .watercolor-article-root .mast{padding:19px 0 16px;border-bottom:1px solid var(--blue);font:600 .98rem/1.32 var(--sans)}
-.watercolor-article-root .brand{font:700 1.32rem/1.22 var(--display);letter-spacing:-.035em;text-decoration:none}
+.watercolor-article-root .brand{font:700 1.32rem/1.22 var(--display);text-decoration:none}
 .watercolor-article-root .download,.watercolor-article-root .back,.watercolor-article-root .notes>a{font:600 .92rem/1.35 var(--sans);display:inline-flex;align-items:center;gap:5px;min-height:40px}
 .watercolor-article-root .download span{font:400 1.2rem Georgia,serif}
 .watercolor-article-root p,.watercolor-article-root h1,.watercolor-article-root h2,.watercolor-article-root h3,.watercolor-article-root figure{margin:0}
 .watercolor-article-root p+p{margin-top:.9em}
-.watercolor-article-root h1,.watercolor-article-root h2,.watercolor-article-root h3{color:var(--blue);font-family:var(--display);font-weight:400;line-height:1.08;letter-spacing:-.036em;text-wrap:balance}
+.watercolor-article-root h1,.watercolor-article-root h2,.watercolor-article-root h3{color:var(--blue);font-family:var(--display);font-weight:400;line-height:1.08;text-wrap:balance}
 .watercolor-article-root h1{font-size:clamp(3.15rem,5.25vw,4.8rem);line-height:1.01;margin:14px 0 22px}
 .watercolor-article-root h1 em{font-weight:400}
 .watercolor-article-root h2{font-size:clamp(2.1rem,3.25vw,3rem);margin:0 0 20px}
@@ -104,7 +104,7 @@
  .watercolor-article-root .opening,.watercolor-article-root .spread,.watercolor-article-root .first,.watercolor-article-root .lesson,.watercolor-article-root .finish{display:flex;flex-direction:column;gap:0;align-items:stretch}
  .watercolor-article-root .opening{margin:27px 0 29px}
  .watercolor-article-root .label,.watercolor-article-root .num{font-size:.72rem;letter-spacing:.115em}
- .watercolor-article-root h1{font-size:clamp(2.42rem,10.9vw,3.6rem);letter-spacing:-.042em;margin:10px 0 16px;line-height:1.04}
+ .watercolor-article-root h1{font-size:clamp(2.42rem,10.9vw,3.6rem);margin:10px 0 16px;line-height:1.04}
  .watercolor-article-root .tools{margin:10px 0 13px;column-gap:21px}.watercolor-article-root .tools summary{font-size:.88rem}
  .watercolor-article-root details nav{column-gap:14px}.watercolor-article-root details nav a{font-size:.89rem;gap:5px}
  .watercolor-article-root .project,.watercolor-article-root .first{padding-top:31px;margin-top:34px}.watercolor-article-root .first{margin-top:0}

@@ -70,7 +70,8 @@ function Schedule({ sources, preferredCity, onCityChange, initialDay }: Props) {
                 <strong>{title}</strong>
                 <span>{priceLabel(activity)}{spots !== null && spots > 0 && spots <= 3 ? " · " + spots + (spots === 1 ? " spot left" : " spots left") : ""}</span>
               </div>
-              {spots === 0 ? <span className={s.full}>Sold out</span> :
+              {/* Acuity also reports no places shortly before a class, and while another class holds the wheels. */}
+              {spots === 0 ? <span className={s.full}>Booking closed</span> :
                 <BookingLink href={url} target="_self" className={s.book} city={source.city} classNameText={title}
                   classId={activity.analyticsContentId ?? typeId} appointmentTypeId={typeId}
                   displayedPrice={activity.currentPrice ?? undefined} ctaLocation="Activity calendar"

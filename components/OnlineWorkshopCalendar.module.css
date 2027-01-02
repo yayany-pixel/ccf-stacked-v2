@@ -1,6 +1,6 @@
-.section { background: #e7edec; scroll-margin-top: 20px; }
+.section { background: #fff6dc; border-bottom: 2px solid #15141a; scroll-margin-top: 20px; }
 .container { width: min(88%, 1030px); margin-inline: auto; padding-block: clamp(34px, 5vw, 60px); }
-.container h2, .selection h3 { font: 650 clamp(38px, 3.8vw, 55px)/1.04 var(--serif); letter-spacing: -.04em; }
+.container h2, .selection h3 { font: 650 clamp(38px, 3.8vw, 55px)/1.04 var(--serif); }
 .layout { display: grid; grid-template-columns: minmax(278px, 336px) minmax(0, 1fr); gap: clamp(30px, 5.5vw, 82px); align-items: center; margin-top: 28px; }
 .selection { line-height: 1.55; font-size: 16px; }
 .selection h3 { font-size: clamp(32px, 3.35vw, 47px); margin: 8px 0 18px; }
@@ -10,11 +10,11 @@
 .deadline { max-width: 38ch; margin-top: 18px; text-wrap: pretty; }
 .actions { margin-top: 20px; flex-wrap: wrap; gap: 12px 22px; }
 .actions a { min-height: 44px; font-size: 15px; font-weight: 650; }
-.actions a:first-child { background: var(--blue); color: white; padding: 12px 22px; border-radius: 32px; }
-.actions a:first-child:hover { background: #123568; }
+.actions a:first-child { background: #15141a; color: white; padding: 12px 22px; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+
 .actions a:last-child:hover, .allDates a:hover time, .change, .otherDate { text-decoration: underline; text-underline-offset: 4px; }
 .notice { margin-top: 20px; line-height: 1.55; }
-.allDates { border-top: 1px solid #afc1c5; margin-top: 26px; }
+.allDates { border-top: 2px solid #15141a; margin-top: 26px; }
 .allDates summary { padding-top: 15px; font-weight: 600; cursor: pointer; }
 .allDates div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(238px, 100%), 1fr)); gap: 16px 24px; margin-top: 18px; }
 .allDates a { padding-block: 6px; }

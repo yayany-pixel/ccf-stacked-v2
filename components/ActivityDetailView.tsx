@@ -21,6 +21,7 @@ import { getClassGiftingContext } from "@/lib/gifts";
 import { STUDIO_LOCATIONS } from "@/lib/locations";
 import { trackEvent } from "@/lib/analytics";
 import NextTimes from "@/components/studio/NextTimes";
+import type { NextTimes as Times } from "@/lib/studio/nextTimes";
 import ClassBody, { eachPrice } from "@/components/studio/ClassBody";
 import hero from "@/components/studio/ClassHero.module.css";
 
@@ -49,6 +50,7 @@ export default function ActivityDetailView({
   relatedLocalGuides = [],
   initialCity,
   calendarSources,
+  firstTimes,
   terrariumArticles,
 }: {
   activity: ActivityDetail;
@@ -59,6 +61,8 @@ export default function ActivityDetailView({
   relatedLocalGuides?: RelatedLocalGuideCard[];
   initialCity?: CityParam;
   calendarSources: ActivitySource[];
+  /** Sent with the page, so that the next times can be booked before any script has run. */
+  firstTimes?: Promise<Times | null>;
   terrariumArticles: React.ReactNode;
 }) {
   const isDateNight = activity.slug === "date-night-wheel";
@@ -166,7 +170,7 @@ export default function ActivityDetailView({
   };
 
   const shownPrice = eachPrice(displayPricing.displayPrice, activity.title);
-  const nextTimes = !pricing.variants?.length && <NextTimes sources={calendarSources} city={preferredCity} title={activity.title} category={activity.categoryLabel} />;
+  const nextTimes = !pricing.variants?.length && <NextTimes sources={calendarSources} city={preferredCity} title={activity.title} category={activity.categoryLabel} first={firstTimes} />;
   const facts: [string, string][] = [
     ["Duration", activity.duration],
     ["Ticket", admissionText],

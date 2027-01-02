@@ -1,7 +1,7 @@
 .page {
-  --blue: #173fa1;
+  --blue: #2f6be6;
   --gold: #ffc629;
-  --ink: #142f54;
+  --ink: #15141a;
   --paper: #ffffff;
 }
 .page h1, .page h2, .page h3 { font-family: var(--serif); }
@@ -12,7 +12,7 @@
 .page section[id="kits"] h2 { font-size: clamp(46px, 5vw, 80px); }
 .quote { font-size: 14px; line-height: 1.6; margin-top: 18px; }
 .quote a, .details a, .notice a, .dialogNote a { text-decoration: underline; text-underline-offset: 3px; }
-.quote a { color: #fff3cf; }
+.quote a { color: inherit; }
 .cover { background: #fff3cf; display: grid; place-items: center; min-height: clamp(440px, 39vw, 720px); }
 .cluster { position: relative; width: min(90%, 760px); aspect-ratio: 1.25; isolation: isolate; }
 .cluster div {
@@ -48,7 +48,7 @@
   min-height: 44px;
 }
 .times button:enabled:hover { border-color: var(--blue); }
-.times [aria-pressed="true"] { background: var(--blue); color: white; border-color: var(--blue); }
+.times [aria-pressed="true"] { background: #15141a; color: white; }
 .times button:disabled { color: #585958; background: #fff3cf; }
 .deadline { margin-top: 10px; }
 .notice { margin-top: 24px; line-height: 1.6; }
@@ -59,10 +59,10 @@
   font-size: 15px; line-height: 1.5;
 }
 .details > div { display: grid; justify-items: start; gap: 5px; min-width: 0; }
-.details strong { font: 700 clamp(24px, 2.2vw, 32px)/1.15 var(--serif); letter-spacing: -.035em; }
+.details strong { font: 700 clamp(24px, 2.2vw, 32px)/1.15 var(--serif); }
 .details label, .details a, .notice a { font-weight: 650; }
 .details select { font: inherit; font-size: 16px; padding: 8px 10px; min-height: 44px; max-width: 100%; background: white; border: 1px solid #15141a; border-radius: 0; }
-.details select:focus-visible { outline: 3px solid #be5119; outline-offset: 3px; }
+.details select:focus-visible { outline: 3px solid #2f6be6; outline-offset: 3px; }
 .details select + span, .dialogNote { font-size: 14px; line-height: 1.5; }
 .page article h3 { font-size: clamp(27px, 2.2vw, 36px); }
 .page article a { min-height: 48px; gap: 7px; padding-inline: 12px; text-align: center; }
@@ -73,7 +73,7 @@
   padding: clamp(24px, 3.2vw, 46px); line-height: 1.6; text-wrap: pretty;
 }
 .frames p:first-child { color: var(--gold); }
-.frames h3 { margin: 18px 0; font-size: clamp(40px, 4vw, 64px); font-weight: 650; line-height: 1.02; letter-spacing: -.045em; }
+.frames h3 { margin: 18px 0; font-size: clamp(40px, 4vw, 64px); font-weight: 650; line-height: 1.02; }
 .frames a { color: var(--gold); margin-top: 24px; min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 650; }
 .frames a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .viewer { overflow: auto; }
@@ -87,7 +87,7 @@
   .page section[id="how"] h2 { font-size: 46px; }
   .page header a { line-height: 1.05; }
   .details { margin-bottom: 24px; }
-  .details > div + div { border-top: 1px solid #becad5; padding-top: 14px; width: 100%; }
+  .details > div + div { border-top: 2px solid #15141a; padding-top: 14px; width: 100%; }
   .details select { width: 100%; }
   .image span { bottom: 10px; right: 10px; }
   .viewer a { font-size: 14px; padding-inline: 12px; gap: 7px; text-align: center; }

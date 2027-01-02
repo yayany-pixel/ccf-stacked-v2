@@ -1101,10 +1101,10 @@ export function resolveGiftExperiences(
           ),
           photo: {
             path: "/images/classes/approved-42-9vzaFl-cda788618ed1.webp",
-            width: 1200,
+            width: 768,
             height: 900,
             alt: "Two workshop guests with colorful mosaic lamps",
-            focalPosition: "50% 50%",
+            focalPosition: "50% 42%",
           },
           included: [
             "Dollar-value certificate ($50, $100, $150, $200, or $250) redeemable across 19 verified Chicago workshops",

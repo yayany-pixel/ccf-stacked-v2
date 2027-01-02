@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowDown, Clock3, Mail, PackageOpen } from "lucide-react";
-import BrandLogo from "@/components/BrandLogo";
 import { kits, photoPath, price, settings, support, workshopPath, quoteEmail } from "./kits";
 import { loadSchedule } from "./schedule.server";
 import Booking from "./Booking";
@@ -27,16 +25,6 @@ export default async function MosaicWorkshop() {
   const schedule = await loadSchedule(Date.now());
   const now = Date.now();
   return <main id="main-content" tabIndex={-1} className={s.page + " " + m.page}>
-    <header className={s.header}>
-      <Link href="/" aria-label="Color Cocktail Factory home" className={s.brand}>
-        <BrandLogo /><span>Color Cocktail Factory</span>
-      </Link>
-      <nav aria-label="Mosaic workshop navigation">
-        <Link href="/online-mosaic-frame-workshop">Mosaic frames</Link>
-        <a href="#how">How it works</a>
-        <a href="#kits">See designs <ArrowDown aria-hidden size={15} /></a>
-      </nav>
-    </header>
     <section className={s.hero} aria-labelledby="mosaic-title">
       <div className={s.intro}>
         <div className={s.copy}>
@@ -56,9 +44,6 @@ export default async function MosaicWorkshop() {
             <Image src={photoPath + kit.image} alt={kit.alt} fill unoptimized priority={kit === kits[1]} />
           </div>)}
         </div>
-        <svg className={s.spark} viewBox="0 0 90 90" aria-hidden>
-          <path d="M32 0Q34 28 64 34Q37 37 32 69Q27 39 0 34Q27 29 32 0M72 49Q74 65 89 69Q75 71 72 88Q68 72 54 69Q68 66 72 49" />
-        </svg>
         <a href="#kits" className={s.credit}>Browse all {kits.length} designs ↓</a>
       </div>
     </section>
