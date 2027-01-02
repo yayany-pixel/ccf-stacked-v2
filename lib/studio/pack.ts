@@ -110,7 +110,20 @@ function packClass(card: HomepageActivity, city: StudioCity, now: number): Packe
   };
 }
 
-/** Every bookable class of one studio, in the studio's own sales order, adults-only last. */
+/**
+ * A clay pumpkin lantern in January looks like a shop nobody has tidied. Out of
+ * its months a themed class moves to the end of the list. It stays bookable.
+ */
+const SEASONS: [RegExp, number[]][] = [
+  [/pumpkin|halloween|witch|spooky/i, [9, 10]],
+  [/snowman|christmas|santa|gingerbread|ornament|hanukkah/i, [11, 12, 1, 2]],
+];
+export function outOfSeason(title: string, now: number, city: StudioCity): boolean {
+  const month = Number(new Intl.DateTimeFormat("en-US", { timeZone: STUDIO_LOCATIONS[city].timeZone, month: "numeric" }).format(now));
+  return SEASONS.some(([name, months]) => name.test(title) && !months.includes(month));
+}
+
+/** Every bookable class of one studio, in the studio's own sales order, then the ones out of season, then adults-only. */
 export function packSchedule(data: HomepageData, city: StudioCity): StudioSchedule {
   const now = Date.parse(data.checkedAt);
   const verified = data.catalogState === "verified" && data.availabilityState === "verified";
@@ -119,9 +132,9 @@ export function packSchedule(data: HomepageData, city: StudioCity): StudioSchedu
     .filter(card => card.city === city && card.offeringState === "active" && Boolean(card.bookingUrl))
     .sort(compareHomepagePopularity)
     .flatMap(card => packClass(card, city, now) ?? []);
-  const adults = classes.filter(item => item.flags & FLAG.adult);
+  const place = (item: PackedClass) => item.flags & FLAG.adult ? 2 : outOfSeason(item.title, now, city) ? 1 : 0;
   return {
     city, checkedAt: data.checkedAt, verified, horizonDays: data.availabilityWindowDays,
-    classes: verified ? [...classes.filter(item => !(item.flags & FLAG.adult)), ...adults] : [],
+    classes: verified ? [0, 1, 2].flatMap(group => classes.filter(item => place(item) === group)) : [],
   };
 }

@@ -125,6 +125,8 @@ export function getActiveExperiment() {
     if (theme === "earthy" || theme === "cyberpunk") {
       return { test_name: "site_theme_v1", variant: theme };
     }
+    // Every event says which design it came from, so a 50/50 split can be judged on paid bookings.
+    if (theme === "short-arms") return { test_name: "site_design_2027", variant: theme };
   }
   return {};
 }

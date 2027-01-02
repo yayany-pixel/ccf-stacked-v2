@@ -13,7 +13,7 @@ import { BLUE, decodePot, drawScene, encodePot, multiply, otherInk, PAIRS, potFr
 import { inviteHref, inviteText, parseInvite } from "../lib/studio/invite";
 import { pixelPng } from "../lib/studio/png";
 import { homeMetadata } from "../lib/studio/meta";
-import { packSchedule, tidyTitle } from "../lib/studio/pack";
+import { outOfSeason, packSchedule, tidyTitle } from "../lib/studio/pack";
 import { clock, dayName, fullDay, has, local, priceOf, unpackClass, type StudioCity } from "../lib/studio/schedule";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/studio-schedule.json", import.meta.url), "utf8"));
@@ -110,6 +110,10 @@ for (const address of ["/", "/?city=chicago&gclid=abc", "/chicago?gclid=abc", "/
 assert.equal(tidyTitle("MAKE YOUR PET IN CLAY - Chicago", "chicago"), "Make Your Pet in Clay");
 assert.equal(tidyTitle("Chicago Beginners Pottery: 🐴 Make Your Own Ceramic Horse", "chicago"), "Beginners Pottery: Make Your Own Ceramic Horse");
 assert.equal(tidyTitle("Date Night Art Flight : Bonsai", "chicago"), "Date Night Art Flight: Bonsai");
+assert.equal(outOfSeason("Clay Pumpkin Lantern", at("2027-01-02T12:00:00-06:00"), "chicago"), true);
+assert.equal(outOfSeason("Clay Pumpkin Lantern", at("2026-10-02T12:00:00-05:00"), "chicago"), false);
+assert.equal(outOfSeason("Make Your Own Snowman Candle Holder", at("2027-01-02T12:00:00-06:00"), "chicago"), false);
+assert.equal(outOfSeason("Ghost: Pottery After Dark", at("2027-02-14T12:00:00-06:00"), "chicago"), false);
 const meta = homeMetadata(packSchedule(data, "chicago"));
 assert.match(String(meta.description), /Wheel throwing \$35, date night \$55 for two/);
 assert.match(String((meta.title as { absolute: string }).absolute), /^Pottery Classes in Chicago/);
