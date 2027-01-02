@@ -25,13 +25,16 @@ async function scheduleFor({ id, city }: Invite): Promise<StudioSchedule> {
   return { ...schedule, later: undefined, classes: schedule.classes.filter(item => item.id === id || item.options?.some(option => option.id === id)) };
 }
 
+/** The picture in the chat. A preview shows its own, because the live site does not have these pages yet. */
+const PICTURES = process.env.CCF_DESIGN_PREVIEW === "true" ? process.env.CCF_DEPLOY_ORIGIN ?? "" : "";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const invite = parseInvite(params.invite);
   if (!invite) return { robots: { index: false, follow: false } };
   const { classes } = await scheduleFor(invite), { label, timeZone } = STUDIO_LOCATIONS[invite.city];
   const item = classes.find(entry => entry.id === invite.id), name = LEADERS[invite.city].find(({ id }) => id === invite.id)?.short ?? item?.title ?? "Pottery";
   const title = `${inviteSubject(name, item?.craft)}, ${writtenTime(invite.ms, timeZone)}?`, description = `${name} at Color Cocktail Factory, ${label}. They’re booking. Just say yes.`;
-  const images = [{ url: `/yes/picture/${invite.pot ?? encodePot(shape("logo"))}`, width: 1208, height: 632, type: "image/png", alt: "A dinosaur at a pottery wheel with a pot, and an empty place beside it. Your turn." }];
+  const images = [{ url: `${PICTURES}/yes/picture/${invite.pot ?? encodePot(shape("logo"))}`, width: 1208, height: 632, type: "image/png", alt: "A dinosaur at a pottery wheel with a pot, and an empty place beside it. Your turn." }];
   return {
     title: { absolute: title }, description, robots: { index: false, follow: false }, alternates: {},
     openGraph: { title, description, type: "website", siteName: "Color Cocktail Factory", images },
