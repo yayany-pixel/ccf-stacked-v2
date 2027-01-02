@@ -37,7 +37,7 @@ export default function EventsCatalog({ data, city, category, when, budget, audi
       <h2 id="workshop-catalog-heading">Explore all workshops</h2>
       <p>All public classes from Acuity, including classes with no upcoming sessions. {activities.length} matching workshops.</p>
     </div>
-    {activities.length ? <ClassCarousel count={activities.length} resetKey={[city,category,when,budget,audience,byob,query].join(":")}>
+    {activities.length ? <ClassCarousel batchSize={8} count={activities.length} resetKey={[city,category,when,budget,audience,byob,query].join(":")}>
       {activities.map((item, index) => <ActivityCard key={item.appointmentTypeId} activity={item} position={index+1} city={item.city === "eugene" ? "eugene" : "chicago"} now={now} placement="Events" />)}
     </ClassCarousel> : <p>No public workshops match these filters. Try another location or category.</p>}
   </section>;

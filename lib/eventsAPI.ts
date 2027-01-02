@@ -116,17 +116,18 @@ export function buildEventsFromCatalog(catalog: CatalogClass[], slots: PublicCla
   return { data, events: [...events.values()].sort((a,b) => Date.parse(a.startDate) - Date.parse(b.startDate) || a.id.localeCompare(b.id, "en")) };
 }
 
+function rollingWindow(from: Date, days: number) {
+  return {
+    minDate: localDateAndTime(from.toISOString(), "eugene").date,
+    maxDate: localDateAndTime(new Date(from.getTime() + days * 86_400_000).toISOString(), "chicago").date,
+  };
+}
+
 export async function getEventsSnapshot(daysAhead = AVAILABILITY_WINDOW_DAYS) {
   const now = new Date();
-  // If all the kit variants make the full window too large for Acuity,
-  // fall back to the short, cached date ranges used on the studio pages.
-  const slots = getPublicClassSchedule(daysAhead, false, { timeoutMs: 8_000 }).catch(() => {
-    const end = new Date(now.getTime() + daysAhead * 86_400_000);
-    return getBookableSlotsInRange({
-      minDate: localDateAndTime(now.toISOString(), "eugene").date,
-      maxDate: localDateAndTime(end.toISOString(), "chicago").date,
-    });
-  });
+  // One request for all 60 days outlasted its eight-second limit, and every
+  // visitor waited for that before these short, cached ranges were tried.
+  const slots = getBookableSlotsInRange(rollingWindow(now, daysAhead));
   const [catalog, schedule] = await Promise.allSettled([getCatalog(), slots]);
   if (catalog.status === "rejected") throw catalog.reason;
   return buildEventsFromCatalog(catalog.value, schedule.status === "fulfilled" ? schedule.value : null, now, daysAhead);
@@ -146,8 +147,8 @@ export async function getPublicEventInventory(appointmentTypeId?: string, range?
   const scheduleQuery = { appointmentTypeId, timeoutMs, range, calendarId, revalidate: appointmentTypeId ? 0 : 120 };
   const [catalogResult, bookable, schedule] = await Promise.allSettled([
     getCatalog({ fresh: Boolean(appointmentTypeId), timeoutMs }),
-    range && !appointmentTypeId
-      ? getBookableSlotsInRange(range, calendarId)
+    !appointmentTypeId
+      ? getBookableSlotsInRange(range ?? rollingWindow(checkedAt, days), calendarId)
       : getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, false, bookingQuery),
     getPublicClassSchedule(AVAILABILITY_WINDOW_DAYS, true, scheduleQuery),
   ]);
